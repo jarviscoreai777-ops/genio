@@ -1,0 +1,1778 @@
+/* =========================================================
+   Genio — script.js
+   Plain JavaScript, no libraries.
+   Sections:
+     1. Languages + interface text (i18n)
+     2. Storage  (the ONLY place that reads/writes saved data)
+     3. App state
+     4. Rendering
+     5. Interactions (like, save, tabs, filters, language)
+     6. Start
+   ========================================================= */
+(function () {
+  "use strict";
+
+  /* ---------------------------------------------------------
+     1. LANGUAGES + INTERFACE TEXT
+     To add a language: add it to LANGS, then add a block with
+     the same keys to I18N (copy "en" and translate). Quotes
+     fall back to English if a translation is missing.
+     --------------------------------------------------------- */
+  const LANGS = {
+    en: { label: "English", short: "EN" },
+    bn: { label: "বাংলা", short: "বাং" }
+  };
+  const DEFAULT_LANG = "en";
+
+  const I18N = {
+    en: {
+      tagline: "WORDS OF GREAT MINDS",
+      tabAll: "All Quotes",
+      tabSaved: "Saved",
+      language: "Language",
+      cat_all: "All",
+      cat_faith: "Faith & Wisdom",
+      cat_science: "Scientists & Thinkers",
+      cat_athletes: "Athletes",
+      cat_business: "Business",
+      cat_rulers: "Rulers & Commanders",
+      cat_writers: "Writers & Poets",
+      cat_philosophy: "Philosophy",
+      cat_film: "Film & Creators",
+      cat_fun: "Just for Fun",
+      like: "Like",
+      unlike: "Remove like",
+      save: "Save",
+      unsave: "Remove from saved",
+      saved: "Saved",
+      attributed: "Commonly attributed",
+      original: "Original",
+      swipe: "Swipe up",
+      toastSaved: "Saved to your list",
+      toastUnsaved: "Removed from saved",
+      toastStorage: "Your browser blocks storage, so likes and saves will reset when you reload.",
+      emptySavedTitle: "No saved quotes yet",
+      emptySavedText: "Tap the bookmark on any quote and it will wait for you here.",
+      emptyCatTitle: "Nothing here yet",
+      emptyCatText: "There are no quotes in this category for this view.",
+      browse: "Browse quotes",
+      footerAbout: "Wisdom and motivation from great minds of every faith, field and corner of the world.",
+      footerNote: "Some quotes are popularly attributed; translations may not be perfect. Please verify sources.",
+      footerLegend: "Cards marked “Commonly attributed” are popular sayings whose original source is unclear.",
+      backTop: "Back to top",
+      endTitle: "You reached the end",
+      roundTitle: "You have seen all {total} quotes",
+      roundText: "Keep scrolling — they come again in a new order.",
+      counter: "{n} / {total}",
+      or_arabic: "Arabia & Islamic world",
+      or_persian: "Persia",
+      or_roman: "Ancient Rome",
+      or_greek: "Ancient Greece",
+      or_chinese: "China",
+      or_indian: "India",
+      or_bengali: "Bengal",
+      or_european: "Europe",
+      or_americas: "The Americas",
+      or_african: "Africa",
+      or_levant: "Middle East",
+      or_japanese: "Japan",
+      share: "Share",
+      copy: "Copy",
+      copied: "Quote copied",
+      copyFail: "Could not copy. Please copy by hand.",
+      shareMaking: "Making image…",
+      shareDownloaded: "Image saved to your device",
+      shareFail: "Sharing is not available here",
+      search: "Search",
+      searchPlaceholder: "Search a name or word…",
+      searchClose: "Close search",
+      results: "{n} results",
+      noResultsTitle: "No quotes found",
+      noResultsText: "Try another name or word, in English or Bangla.",
+      qotd: "Quote of the day",
+      offlineReady: "Genio now works offline",
+      photo: "Photo",
+      mood_motivation: "Motivation",
+      mood_sad: "Feeling low",
+      mood_study: "Study",
+      mood_success: "Success",
+      mood_peace: "Peace of mind",
+      moods: "Moods",
+      about: "About",
+      years: "Lived",
+      country: "From",
+      field: "Known for",
+      wiki: "Read more on Wikipedia",
+      close: "Close",
+      tapName: "Tap to learn about {name}",
+      install: "Install app",
+      iosInstall: "iPhone: tap Share, then “Add to Home Screen”",
+      installed: "Genio is installed",
+      fb_menu: "Give feedback",
+      fb_title: "Your feedback",
+      fb_sub: "Tell us what is good and what needs fixing. It helps make Genio better.",
+      fb_rate: "How do you like Genio?",
+      fb_r_good: "Love it",
+      fb_r_ok: "It's okay",
+      fb_r_bad: "Not good",
+      fb_good: "What did you like?",
+      fb_bad: "What is bad or needs fixing?",
+      fb_contact: "Your email (optional, if you want a reply)",
+      fb_send: "Send feedback",
+      fb_sending: "Sending…",
+      fb_thanks: "Thank you! Your feedback was sent.",
+      fb_empty: "Please write something first.",
+      fb_error: "Could not send. Please check your internet and try again.",
+      fb_off: "Feedback is not switched on yet. (Site owner: see README, step 13.)"
+    },
+    bn: {
+      tagline: "মহান মানুষদের কথা",
+      tabAll: "সব উক্তি",
+      tabSaved: "সেভ করা",
+      language: "ভাষা",
+      cat_all: "সব",
+      cat_faith: "ধর্ম ও প্রজ্ঞা",
+      cat_science: "বিজ্ঞানী ও চিন্তাবিদ",
+      cat_athletes: "খেলোয়াড়",
+      cat_business: "ব্যবসা",
+      cat_rulers: "শাসক ও সেনাপতি",
+      cat_writers: "লেখক ও কবি",
+      cat_philosophy: "দর্শন",
+      cat_film: "সিনেমা ও ক্রিয়েটর",
+      cat_fun: "শুধু মজা",
+      like: "লাইক",
+      unlike: "লাইক সরান",
+      save: "সেভ",
+      unsave: "সেভ থেকে সরান",
+      saved: "সেভ করা",
+      attributed: "প্রচলিত উক্তি",
+      original: "মূল",
+      swipe: "উপরে সোয়াইপ করুন",
+      toastSaved: "আপনার তালিকায় সেভ হয়েছে",
+      toastUnsaved: "সেভ থেকে সরানো হয়েছে",
+      toastStorage: "আপনার ব্রাউজার স্টোরেজ বন্ধ রেখেছে, তাই রিলোড করলে লাইক ও সেভ মুছে যাবে।",
+      emptySavedTitle: "এখনও কিছু সেভ করা হয়নি",
+      emptySavedText: "যেকোনো উক্তির বুকমার্ক বাটনে চাপ দিন, সেটি এখানে জমা থাকবে।",
+      emptyCatTitle: "এখানে এখনও কিছু নেই",
+      emptyCatText: "এই ভাগে এই মুহূর্তে কোনো উক্তি নেই।",
+      browse: "উক্তি দেখুন",
+      footerAbout: "সব ধর্ম, সব পেশা আর পৃথিবীর সব প্রান্তের মহান মানুষদের প্রজ্ঞা ও অনুপ্রেরণা।",
+      footerNote: "কিছু উক্তি প্রচলিতভাবে কারও নামে বলা হয়; অনুবাদ নিখুঁত না-ও হতে পারে। দয়া করে উৎস যাচাই করুন।",
+      footerLegend: "“প্রচলিত উক্তি” লেখা কার্ডগুলো জনপ্রিয় কথা, যার মূল উৎস নিশ্চিত নয়।",
+      backTop: "শুরুতে ফিরুন",
+      endTitle: "আপনি শেষে পৌঁছেছেন",
+      roundTitle: "আপনি সব {total}টি উক্তি দেখেছেন",
+      roundText: "স্ক্রল করতে থাকুন — উক্তিগুলো নতুন ক্রমে আবার আসবে।",
+      counter: "{n} / {total}",
+      or_arabic: "আরব ও ইসলামি বিশ্ব",
+      or_persian: "পারস্য",
+      or_roman: "প্রাচীন রোম",
+      or_greek: "প্রাচীন গ্রিস",
+      or_chinese: "চীন",
+      or_indian: "ভারতবর্ষ",
+      or_bengali: "বাংলা",
+      or_european: "ইউরোপ",
+      or_americas: "আমেরিকা",
+      or_african: "আফ্রিকা",
+      or_levant: "মধ্যপ্রাচ্য",
+      or_japanese: "জাপান",
+      share: "শেয়ার",
+      copy: "কপি",
+      copied: "উক্তি কপি হয়েছে",
+      copyFail: "কপি করা গেল না। হাতে কপি করুন।",
+      shareMaking: "ছবি তৈরি হচ্ছে…",
+      shareDownloaded: "ছবি আপনার ডিভাইসে সেভ হয়েছে",
+      shareFail: "এখানে শেয়ার করা যাচ্ছে না",
+      search: "খুঁজুন",
+      searchPlaceholder: "নাম বা শব্দ লিখে খুঁজুন…",
+      searchClose: "সার্চ বন্ধ করুন",
+      results: "{n}টি ফলাফল",
+      noResultsTitle: "কোনো উক্তি পাওয়া যায়নি",
+      noResultsText: "অন্য নাম বা শব্দ লিখে দেখুন, বাংলা বা ইংরেজিতে।",
+      qotd: "আজকের উক্তি",
+      offlineReady: "Genio এখন ইন্টারনেট ছাড়াও চলবে",
+      photo: "ছবি",
+      mood_motivation: "অনুপ্রেরণা",
+      mood_sad: "মন খারাপ",
+      mood_study: "পড়াশোনা",
+      mood_success: "সাফল্য",
+      mood_peace: "মনের শান্তি",
+      moods: "মুড",
+      about: "পরিচিতি",
+      years: "সময়কাল",
+      country: "দেশ",
+      field: "পরিচিতি",
+      wiki: "উইকিপিডিয়ায় আরও পড়ুন",
+      close: "বন্ধ করুন",
+      tapName: "{name} সম্পর্কে জানতে চাপুন",
+      install: "অ্যাপ হিসেবে ইনস্টল করুন",
+      iosInstall: "আইফোনে: Share চাপুন, তারপর “Add to Home Screen”",
+      installed: "Genio ইনস্টল হয়েছে",
+      fb_menu: "মতামত দিন",
+      fb_title: "আপনার মতামত",
+      fb_sub: "কী ভালো লাগল আর কী ঠিক করা দরকার, জানান। এতে Genio আরও ভালো হবে।",
+      fb_rate: "Genio কেমন লাগছে?",
+      fb_r_good: "খুব ভালো",
+      fb_r_ok: "মোটামুটি",
+      fb_r_bad: "ভালো না",
+      fb_good: "কী ভালো লাগল?",
+      fb_bad: "কী খারাপ বা ঠিক করা দরকার?",
+      fb_contact: "আপনার ইমেইল (ইচ্ছা হলে, উত্তর চাইলে)",
+      fb_send: "মতামত পাঠান",
+      fb_sending: "পাঠানো হচ্ছে…",
+      fb_thanks: "ধন্যবাদ! আপনার মতামত পাঠানো হয়েছে।",
+      fb_empty: "আগে কিছু লিখুন।",
+      fb_error: "পাঠানো যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।",
+      fb_off: "মতামত নেওয়া এখনও চালু হয়নি। (সাইটের মালিক: README-র ১৩ নম্বর ধাপ দেখুন।)"
+    }
+  };
+  // Cultural themes: each quote's "origin" picks one (see style.css "Cultural themes")
+  const THEMES = ["arabic", "persian", "roman", "greek", "chinese", "indian", "bengali", "european", "americas", "african", "levant", "japanese"];
+
+  const CATEGORIES = ["all", "faith", "philosophy", "science", "athletes", "film", "business", "rulers", "writers", "fun"];
+  /* Emoji after each quote (add ?emoji=0 to the address to hide them) */
+  const EMOJI_ON = !/[?&]emoji=0/.test(location.search);
+  function catLabel(c) { return t("cat_" + c); }
+  // one emoji that fits the meaning, right after the quote line (not on faith cards)
+  const QUOTE_EMOJI = window.GENIO_EMOJI || {};
+  function quoteEmoji(q) {
+    const e = EMOJI_ON && q.category !== "faith" && (q.emoji || QUOTE_EMOJI[q.id]);
+    return e ? ' <span class="q-emoji" aria-hidden="true">' + esc(e) + "</span>" : "";
+  }
+  const PALETTE_COUNT = 12;
+
+  /* ---------------------------------------------------------
+     2. STORAGE
+     Everything that remembers the visitor is in this block.
+     Later, replace the inside of these functions with calls
+     to a real database (for example Supabase) and a login.
+     --------------------------------------------------------- */
+  const Store = (function () {
+    const KEY = "genio.v1";
+    let memory = { likes: [], saves: [], lang: null };
+    let available = true;
+
+    try {
+      const raw = window.localStorage.getItem(KEY);
+      if (raw) {
+        const data = JSON.parse(raw);
+        memory.likes = Array.isArray(data.likes) ? data.likes : [];
+        memory.saves = Array.isArray(data.saves) ? data.saves : [];
+        memory.lang = typeof data.lang === "string" ? data.lang : null;
+      }
+      // test write
+      window.localStorage.setItem(KEY + ".test", "1");
+      window.localStorage.removeItem(KEY + ".test");
+    } catch (e) {
+      available = false;
+    }
+
+    function persist() {
+      if (!available) return;
+      try { window.localStorage.setItem(KEY, JSON.stringify(memory)); }
+      catch (e) { available = false; }
+    }
+
+    function toggleIn(list, id) {
+      const i = list.indexOf(id);
+      if (i === -1) { list.push(id); return true; }
+      list.splice(i, 1); return false;
+    }
+
+    return {
+      isAvailable: function () { return available; },
+      /** Returns a copy of what this visitor has liked/saved + their language. */
+      getState: function () {
+        return { likes: memory.likes.slice(), saves: memory.saves.slice(), lang: memory.lang };
+      },
+      /** Like or unlike a quote. Returns true if it is now liked. */
+      toggleLike: function (id) { const on = toggleIn(memory.likes, id); persist(); return on; },
+      /** Save or unsave a quote. Returns true if it is now saved. */
+      toggleSave: function (id) { const on = toggleIn(memory.saves, id); persist(); return on; },
+      /** Remember the chosen language. */
+      setLang: function (lang) { memory.lang = lang; persist(); }
+    };
+  })();
+
+  /* ---------------------------------------------------------
+     3. APP STATE
+     --------------------------------------------------------- */
+  const ALL_QUOTES = interleave(Array.isArray(window.GENIO_QUOTES) ? window.GENIO_QUOTES : []);
+  const saved0 = Store.getState().lang;
+  const state = {
+    lang: LANGS[saved0] ? saved0 : DEFAULT_LANG,
+    tab: "all",
+    category: "all",
+    mood: "",
+    query: ""
+  };
+  const MOODS = ["motivation", "sad", "study", "success", "peace"];
+  const MOOD_SETS = {};
+  (function () {
+    const m = window.GENIO_MOODS || {};
+    MOODS.forEach(function (k) { MOOD_SETS[k] = {}; (m[k] || []).forEach(function (id) { MOOD_SETS[k][id] = true; }); });
+  })();
+
+  // Mix categories so the "All" feed feels varied (faith, science, athletes, ...)
+  function interleave(list, rotate) {
+    const groups = {};
+    list.forEach(function (q) { (groups[q.category] = groups[q.category] || []).push(q); });
+    const keys = CATEGORIES.filter(function (c) { return groups[c]; });
+    Object.keys(groups).forEach(function (k) { if (keys.indexOf(k) === -1) keys.push(k); });
+    if (rotate && keys.length > 1) { const r = Math.floor(Math.random() * keys.length); keys.push.apply(keys, keys.splice(0, r)); }
+    const out = [];
+    let added = true;
+    while (added) {
+      added = false;
+      keys.forEach(function (k) { const q = groups[k].shift(); if (q) { out.push(q); added = true; } });
+    }
+    return out;
+  }
+
+  /* ---------------------------------------------------------
+     helpers
+     --------------------------------------------------------- */
+  const $ = function (sel, root) { return (root || document).querySelector(sel); };
+  const $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+  const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  /* Graphics quality, chosen automatically for each phone:
+       high = all effects (strong phones)
+       mid  = no scroll parallax and no blur effect on words (most phones)
+       low  = also no endless background animations ("lite", cheap phones)
+     If scrolling is still slow, it steps down by itself and remembers it.
+     Force one for testing with ?q=high, ?q=mid or ?q=low (?lite=1 = low). */
+  const QUALITY_KEY = "genio.quality.v1";
+  const QUALITY = (function () {
+    const m = location.search.match(/[?&]q=(high|mid|low)/);
+    if (m) return m[1];
+    if (/[?&]lite=1/.test(location.search)) return "low";
+    if (/[?&]lite=0/.test(location.search)) return "high";
+    // v13: Sir's S24 Ultra still felt jank with the moving layers, so every
+    // phone now gets the calm, smooth look: nothing moves while you scroll,
+    // only a short entrance after a card stops. (?q=high still shows all effects.)
+    return "low";
+  })();
+  let qualityNow = QUALITY;
+  function applyQuality(q) {
+    qualityNow = q;
+    const c = document.documentElement.classList;
+    c.remove("q-high", "q-mid", "q-low", "lite");
+    c.add("q-" + q);
+    if (q === "low") c.add("lite");
+  }
+  applyQuality(QUALITY);
+  const forcedQuality = /[?&](q|lite)=/.test(location.search);
+  // watch the first few seconds of scrolling; step down once if frames are slow
+  const perfWatch = { frames: [], last: 0, active: false, done: forcedQuality || QUALITY === "low", until: 0 };
+  function watchScrollSpeed() {
+    if (perfWatch.done || perfWatch.active) return;
+    perfWatch.active = true; perfWatch.last = 0; perfWatch.until = performance.now() + 1200;
+    requestAnimationFrame(function tick(t) {
+      if (perfWatch.last) perfWatch.frames.push(t - perfWatch.last);
+      perfWatch.last = t;
+      if (t < perfWatch.until) { requestAnimationFrame(tick); return; }
+      perfWatch.active = false;
+      if (perfWatch.frames.length < 90) return; // need about 3 short scrolls of data
+      const f = perfWatch.frames.slice().sort(function (x, y) { return x - y; });
+      const p75 = f[Math.floor(f.length * 0.75)];
+      perfWatch.done = true;
+      if (p75 > 28) {
+        const next = qualityNow === "high" ? "mid" : "low";
+        applyQuality(next);
+        if (next !== "high") clearParallax();
+        try { localStorage.setItem(QUALITY_KEY, next); } catch (e) {}
+      }
+    });
+  }
+
+  function t(key) {
+    const pack = I18N[state.lang] || I18N[DEFAULT_LANG];
+    return pack[key] != null ? pack[key] : (I18N[DEFAULT_LANG][key] || key);
+  }
+  function pick(obj) {
+    if (obj == null) return "";
+    if (typeof obj === "string") return obj;
+    return obj[state.lang] || obj[DEFAULT_LANG] || "";
+  }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function toLocalDigits(n) {
+    const s = String(n);
+    if (state.lang !== "bn") return s;
+    return s.replace(/\d/g, function (d) { return "০১২৩৪৫৬৭৮৯"[d]; });
+  }
+  // small deterministic pseudo-random (same sparkles every time)
+  function rand(seed) { const x = Math.sin(seed * 9301 + 49297) * 233280; return x - Math.floor(x); }
+
+  /* ---------------------------------------------------------
+     4. RENDERING
+     --------------------------------------------------------- */
+  const els = {
+    app: $("#app"),
+    header: $("#header"),
+    feed: $("#feed"),
+    chips: $("#chips"),
+    langBtn: $("#langBtn"),
+    langMenu: $("#langMenu"),
+    langCode: $("#langCode"),
+    savedCount: $("#savedCount"),
+    toast: $("#toast"),
+    searchBar: $("#searchBar"),
+    searchInput: $("#searchInput"),
+    searchClose: $("#searchClose"),
+    searchCount: $("#searchCount")
+  };
+
+  const ICONS = {
+    quote: '<svg class="quote-mark reveal" style="--i:0" viewBox="0 0 34 26" aria-hidden="true"><path fill="currentColor" d="M0 26V15.6C0 6.9 4.6 1.7 13.1 0l1.5 3.6C9.7 5 7.5 8 7.3 12h6.3v14H0zm19.4 0V15.6C19.4 6.9 24 1.7 32.5 0L34 3.6c-4.9 1.4-7.1 4.4-7.3 8.4H33v14H19.4z"/></svg>',
+    heart: '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="heart-fill" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" d="M12 20.3s-7.6-4.6-9.3-9.4C1.6 7.6 3.7 4.3 7 4.1c2-.1 3.6 1 5 2.8 1.4-1.8 3-2.9 5-2.8 3.3.2 5.4 3.5 4.3 6.8-1.7 4.8-9.3 9.4-9.3 9.4z"/></svg>',
+    bookmark: '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="bm-fill" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" d="M6.5 3.5h11a1 1 0 0 1 1 1v16l-6.5-4.3-6.5 4.3v-16a1 1 0 0 1 1-1z"/></svg>',
+    source: '<svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5zM4 5.5v16"/></svg>',
+    spark: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 0c0 6.6 5.4 12 12 12-6.6 0-12 5.4-12 12 0-6.6-5.4-12-12-12C6.6 12 12 6.6 12 0z"/></svg>',
+    chevron: '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M6 14l6-6 6 6"/></svg>',
+    bookmarkBig: '<svg width="32" height="32" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" d="M6.5 3.5h11a1 1 0 0 1 1 1v16l-6.5-4.3-6.5 4.3v-16a1 1 0 0 1 1-1z"/></svg>',
+    share: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M12 15V3.5M7.5 8 12 3.5 16.5 8M5 12.5v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>',
+    copy: '<svg viewBox="0 0 24 24" aria-hidden="true"><g class="ic-copy" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6.5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/></g><path class="ic-check" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+    search: '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+    sun: '<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 0c0 6.6 5.4 12 12 12-6.6 0-12 5.4-12 12 0-6.6-5.4-12-12-12C6.6 12 12 6.6 12 0z"/></svg>',
+    up: '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M12 19V5M6 11l6-6 6 6"/></svg>'
+  };
+
+  function sparkles(seed) {
+    let html = "";
+    for (let i = 0; i < 4; i++) {
+      const r1 = rand(seed * 7 + i), r2 = rand(seed * 13 + i * 3), r3 = rand(seed * 3 + i * 11);
+      const size = 6 + Math.round(r3 * 9);
+      html += '<span class="spark" style="--x:' + (6 + r1 * 86).toFixed(1) + '%;--y:' + (8 + r2 * 84).toFixed(1) +
+        '%;--s:' + size + 'px;--d:' + (4 + r3 * 4).toFixed(1) + 's;--delay:' + (r1 * 4).toFixed(1) + 's">' + ICONS.spark + "</span>";
+    }
+    return html;
+  }
+
+  function background(paletteIndex, seed, themed) {
+    return '<div class="card-bg" aria-hidden="true">' +
+      (themed ? '<span class="theme-scene"></span>' : "") +
+      '<span class="orb orb-1"></span><span class="orb orb-2"></span></div>';
+  }
+
+  /* ---------- Speaker picture ----------
+     1. A real photo/painting with a free licence (photos.js), or
+     2. a respectful symbol for scriptures, prophets and companions
+        (no faces are shown for them), or
+     3. the person's initials in gold.                              */
+  const PHOTOS = window.GENIO_PHOTOS || {};
+  // Always a symbol, never a face: scriptures, the Prophet ﷺ, companions
+  const SYMBOL_OF = {
+    "The Holy Qur'an": "islam",
+    "Prophet Muhammad ﷺ": "islam",
+    "Umar ibn al-Khattab": "islam",
+    "Ali ibn Abi Talib": "islam",
+    "Khalid ibn al-Walid": "islam",
+    "The Bible": "cross",
+    "Bhagavad Gita": "om",
+    "Zoroastrian teaching": "flame",
+    "Hillel the Elder": "scroll",
+    "Japanese proverb": "enso"
+  };
+  // A free photo/painting is shown when we have one; otherwise this symbol
+  const SYMBOL_IF_NO_PHOTO = { "Gautama Buddha": "wheel", "Guru Nanak": "khanda" };
+  const G = 'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"';
+  const SYMBOLS = {
+    // crescent and star (outline draws on, then fills; the star pops and twinkles)
+    islam: '<path ' + G + ' stroke-width="1.6" d="M30 12.51A14 14 0 1 0 30 35.49A11.54 11.54 0 1 1 30 12.51Z"/>' +
+      '<path class="sym-fill" fill="currentColor" fill-opacity=".9" d="M30 12.51A14 14 0 1 0 30 35.49A11.54 11.54 0 1 1 30 12.51Z"/>' +
+      '<path class="sym-star" fill="currentColor" d="M34.20 19.00L35.43 22.30L38.96 22.45L36.20 24.65L37.14 28.05L34.20 26.10L31.26 28.05L32.20 24.65L29.44 22.45L32.97 22.30Z"/>',
+    cross: '<g ' + G + ' stroke-width="2.4"><path d="M24 7v34M14 17h20"/></g><circle cx="24" cy="17" r="13" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="1"/>',
+    om: '<g ' + G + ' stroke-width="2.2"><path d="M11 15.5c3.5-4 12-3.6 12 2.6 0 4-3.6 6.2-8 6.2 6 0 10 2.6 9.4 7.8-.7 6-9.6 7.4-14.2 2.6"/>' +
+      '<path d="M23.5 25c5.5-3 12-2.4 14 3.4 1.8 5.6-1.6 10.4-6.6 9.6"/><path d="M27 10.5c3 3.2 9 3.2 12 0"/></g><circle cx="33" cy="6.2" r="1.8" fill="currentColor"/>',
+    scroll: '<g ' + G + '><rect x="14" y="12" width="20" height="24" rx="2"/><path d="M11 9v30M37 9v30M18 18h12M18 23h12M18 28h8"/></g>',
+    wheel: '<g ' + G + '><circle cx="24" cy="24" r="15"/><circle cx="24" cy="24" r="4"/><path d="M24 9v30M9 24h30M13.4 13.4l21.2 21.2M34.6 13.4L13.4 34.6"/></g>',
+    khanda: '<g ' + G + '><circle cx="24" cy="25" r="9"/><path d="M24 6v32M21 9h6"/><path d="M14 16c-6 6-4 16 4 20M34 16c6 6 4 16-4 20"/></g>',
+    flame: '<path ' + G + ' d="M24 40c-7 0-11-5-10-11 1-5 5-7 6-13 4 3 5 7 4 10 2-1 3-3 3-6 5 4 8 9 7 13-1 4-4 7-10 7z"/><path ' + G + ' d="M24 40c-3 0-4-2-4-4 0-3 3-4 4-7 2 2 4 4 4 7 0 2-1 4-4 4z"/>',
+    enso: '<path fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" d="M33 12A14 14 0 1 0 38 22"/>'
+  };
+  // the honorific ﷺ after the Prophet's name is shown a little larger
+  function nameHtml(str) { return esc(str).replace(/\uFDFA/g, '<span class="saw" lang="ar">\uFDFA</span>'); }
+  function symbolSvg(sym) {
+    return '<svg viewBox="0 0 48 48" class="sym-svg">' + SYMBOLS[sym].replace(/<(path|rect|circle)(?=[^>]*stroke=)/g, '<$1 pathLength="1"') + "</svg>";
+  }
+  function symbolOf(name) {
+    if (SYMBOL_OF[name]) return SYMBOL_OF[name];
+    const ph = PHOTOS[name];
+    if (SYMBOL_IF_NO_PHOTO[name] && !(ph && ph.src)) return SYMBOL_IF_NO_PHOTO[name];
+    return "";
+  }
+  /* Big, soft, faded picture behind the text (photo, symbol or silhouette) */
+  function portraitHtml(q) {
+    const name = q.author && q.author.en;
+    const sym = symbolOf(name);
+    if (sym) return '<div class="portrait pt-symbol" aria-hidden="true">' + symbolSvg(sym) + "</div>";
+    const ph = PHOTOS[name];
+    if (ph && ph.src) return '<div class="portrait pt-photo" aria-hidden="true"><img src="' + esc(ph.src) + '" alt="" width="320" height="320" decoding="async"></div>';
+    return '<div class="portrait pt-sil" aria-hidden="true">' + silhouetteHtml(q).replace('class="avatar av-sil"', 'class="pt-sil-inner"') + "</div>";
+  }
+  function initials(name) {
+    const words = String(name).replace(/[^A-Za-z\u00C0-\u024F .'-]/g, "").split(/\s+/).filter(function (w) { return w.length > 1 || /[A-Z]/.test(w); });
+    if (!words.length) return "G";
+    const first = words[0][0], last = words.length > 1 ? words[words.length - 1][0] : "";
+    return (first + last).toUpperCase();
+  }
+  function avatarHtml(q) {
+    const name = q.author && q.author.en;
+    const sym = symbolOf(name);
+    if (sym) return '<span class="avatar av-symbol" aria-hidden="true">' + symbolSvg(sym) + "</span>";
+    const ph = PHOTOS[name];
+    if (ph && ph.src) {
+      return '<span class="avatar av-photo" data-initials="' + esc(initials(name)) + '"><img src="' + esc(ph.src) + '" alt="' + esc(pick(q.author)) + '" width="128" height="128" decoding="async"' +
+        (ph.pos ? ' style="object-position:' + esc(ph.pos) + '"' : "") + "></span>";
+    }
+    return silhouetteHtml(q);
+  }
+  /* No free photo: a self-drawn, faceless silhouette (copyright-free).
+     The outline (hair, glasses, clothes) follows the person, the face stays empty. */
+  const LOOKS = {
+    "Steve Jobs": { hair: "receding", beard: "stubble", glasses: "round", wear: "turtleneck" },
+    "Elon Musk": { hair: "short", wear: "suitOpen" },
+    "Cristiano Ronaldo": { hair: "quiff", wear: "jersey", number: "7" },
+    "Bill Gates": { hair: "side", glasses: "rect", wear: "suitTie" },
+    "Jeff Bezos": { hair: "bald", wear: "suitOpen" },
+    "Bruce Lee": { hair: "side", wear: "tshirt" },
+    "Nelson Mandela": { hair: "grey", wear: "shirt" },
+    "A. P. J. Abdul Kalam": { hair: "long", wear: "suitOpen" },
+    "Richard Feynman": { hair: "wavy", wear: "suitTie" },
+    "Pelé": { hair: "short", wear: "jersey", number: "10" },
+    "Lao Tzu": { hair: "bald", beard: "full", wear: "robe" },
+    "John S. Mbiti": { hair: "short", glasses: "rect", wear: "suitTie" }
+  };
+  function lookFor(q) {
+    if (LOOKS[q.author.en]) return LOOKS[q.author.en];
+    if (q.category === "athletes") return { hair: "short", wear: "jersey" };
+    if (q.category === "business" || q.category === "rulers") return { hair: "short", wear: "suitTie" };
+    if (q.origin === "greek" || q.origin === "roman") return { hair: "short", beard: "full", wear: "robe" };
+    if (["arabic", "persian", "indian", "levant", "bengali", "chinese", "japanese"].indexOf(q.origin) !== -1) return { hair: "short", beard: "full", wear: "robe" };
+    return { hair: "side", wear: "suitOpen" };
+  }
+  const HAIR = {
+    short: '<path d="M21.6 22c-.6-7.4 4-11.6 10.4-11.6s11 4.2 10.4 11.6c-1.4-3.6-4-5.8-10.4-5.8S23 18.4 21.6 22z"/>',
+    side: '<path d="M21.5 23c-1-8 4-12.8 11-12.6 6.6.2 10.6 4.6 9.9 12.4-1-3.4-2.6-5.6-5.4-6.6-4.6 1.8-10.6 1.6-15.5 6.8z"/>',
+    quiff: '<path d="M21.6 22.5c-.8-6.8 2.4-11 7-12.4 3.4-3 9.4-3 12.6.6 1.8 2.4 1.6 6.8.6 11.4-1.2-3.4-3.6-5.4-9.6-5.4-6.2 0-9.2 2.2-10.6 5.8z"/>',
+    receding: '<path d="M21.7 27.5c-.9-4.6-.3-8 1.8-10.4.6 2.4 1.6 3.8 3 4.6-2 1.2-3.6 3-4.8 5.8zM42.3 27.5c.9-4.6.3-8-1.8-10.4-.6 2.4-1.6 3.8-3 4.6 2 1.2 3.6 3 4.8 5.8z"/>',
+    wavy: '<path d="M21 24c-2-9 3-14.6 11-14.6s13 5.6 11 14.6c-.6-2.6-1.6-4.4-3-5.4-1.4 1.6-3.4 1-4.6-.4-1.6 1.6-4.4 1.6-6 0-1.4 1.4-3.6 1.6-5 .2-1.6 1.2-2.6 3-3.4 5.6z"/>',
+    long: '<path d="M20.6 30c-2.4-12 2.6-19.6 11.4-19.6S45.8 18 43.4 30c-.4-6.6-2.4-10.6-6-12.4-4.4 1.4-9.6 1.4-14 0-1.4 2.8-2.6 7-2.8 12.4z"/>',
+    grey: '<path d="M21.6 22c-.6-7.4 4-11.6 10.4-11.6s11 4.2 10.4 11.6c-1.4-3.6-4-5.8-10.4-5.8S23 18.4 21.6 22z" fill="#FCF3EA" fill-opacity=".75"/>',
+    bald: ""
+  };
+  const WEAR = {
+    turtleneck: '<path d="M24.5 35.5h15v7.5q-7.5 3.4-15 0z" fill="#0F3D3A" fill-opacity=".55"/><path d="M24.9 38h14.2M24.9 40.4h14.2" stroke="#F5DABF" stroke-opacity=".35" stroke-width=".7"/>',
+    suitTie: '<path d="M25 41l7 9 7-9" fill="none" stroke="#0F3D3A" stroke-width="2.2" stroke-linejoin="round"/><path d="M32 50l-2.4 4 2.4 10 2.4-10z" fill="#0F3D3A" opacity=".75"/><path d="M20 44l9 9M44 44l-9 9" stroke="#0F3D3A" stroke-width="1.6" opacity=".55"/>',
+    suitOpen: '<path d="M25.5 41l6.5 8 6.5-8" fill="none" stroke="#0F3D3A" stroke-width="2" stroke-linejoin="round"/><path d="M20 44l9 10M44 44l-9 10" stroke="#0F3D3A" stroke-width="1.6" opacity=".55"/>',
+    jersey: '<path d="M25 41q7 7 14 0" fill="none" stroke="#0F3D3A" stroke-width="2.6"/><path d="M14 52q4-4 8-5M50 52q-4-4-8-5" stroke="#0F3D3A" stroke-width="2" opacity=".55" fill="none"/>',
+    tshirt: '<path d="M25.5 41q6.5 5 13 0" fill="none" stroke="#0F3D3A" stroke-width="2"/>',
+    shirt: '<path d="M26 41l6 6 6-6M32 47v17" fill="none" stroke="#0F3D3A" stroke-width="1.8" stroke-linejoin="round"/>',
+    robe: '<path d="M24 42q8 5 16 0M27 44q5 10 5 20M37 44q-5 10-5 20" fill="none" stroke="#0F3D3A" stroke-width="1.6" opacity=".6"/>'
+  };
+  function silhouetteHtml(q) {
+    const L = lookFor(q);
+    let beard = "";
+    if (L.beard === "full") beard = '<path d="M22.4 28c.4 7 4.4 11.4 9.6 11.4s9.2-4.4 9.6-11.4c-2 3-5.4 4.4-9.6 4.4s-7.6-1.4-9.6-4.4z" fill="currentColor"/>';
+    if (L.beard === "stubble") beard = '<path d="M23.4 30.5c1.4 5 4.6 7.8 8.6 7.8s7.2-2.8 8.6-7.8" fill="none" stroke="#0F3D3A" stroke-opacity=".35" stroke-width="1.6" stroke-dasharray=".6 1"/>';
+    let glasses = "";
+    if (L.glasses === "round") glasses = '<g fill="none" stroke="#0F3D3A" stroke-opacity=".7" stroke-width="1.1"><circle cx="27.6" cy="25" r="3.3"/><circle cx="36.4" cy="25" r="3.3"/><path d="M30.9 25h2.2M24.3 24.6l-2.4-.6M39.7 24.6l2.4-.6"/></g>';
+    if (L.glasses === "rect") glasses = '<g fill="none" stroke="#0F3D3A" stroke-opacity=".7" stroke-width="1.1"><rect x="23.6" y="22.6" width="7" height="4.8" rx="1.4"/><rect x="33.4" y="22.6" width="7" height="4.8" rx="1.4"/><path d="M30.6 24.6h2.8"/></g>';
+    const num = L.number ? '<text x="32" y="60" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="9" fill="#0F3D3A" fill-opacity=".55">' + esc(L.number) + "</text>" : "";
+    const body = L.wear === "robe" ? '<path d="M6 66c0-16 11.5-26 26-26s26 10 26 26z" fill="currentColor" fill-opacity=".62"/>'
+      : '<path d="M8 66c0-17 10.7-25 24-25s24 8 24 25z" fill="currentColor" fill-opacity=".62"/>';
+    return '<span class="avatar av-sil" aria-hidden="true"><svg viewBox="0 0 64 64">' +
+      '<circle class="sil-ring" cx="32" cy="32" r="31" fill="none" stroke="currentColor" stroke-opacity=".25" stroke-dasharray="2 3"/>' +
+      '<g class="sil-body"><path d="M27.4 32h9.2v10h-9.2z" fill="currentColor" fill-opacity=".8"/>' + body + (WEAR[L.wear] || "") + num + "</g>" +
+      '<g class="sil-head"><ellipse cx="32" cy="25" rx="10.5" ry="12.2" fill="currentColor" fill-opacity=".9"/>' + beard +
+      '<g fill="currentColor">' + (HAIR[L.hair] || "") + "</g>" + glasses + "</g></svg></span>";
+  }
+  function photoCredit(q) {
+    const ph = PHOTOS[q.author && q.author.en];
+    if (!ph || !ph.src || symbolOf(q.author.en)) return "";
+    return '<p class="photo-credit reveal" style="--i:6">' + esc(t("photo")) + ": " + esc(ph.credit || "Wikimedia Commons") + " · " + esc(ph.license || "") + "</p>";
+  }
+
+  // split the quote into words so they can float in one by one
+  function wordsHtml(text) {
+    const parts = text.split(/(\s+)/);
+    let k = 0, out = "";
+    parts.forEach(function (w) {
+      if (!w) return;
+      if (/^\s+$/.test(w)) { out += " "; return; }
+      out += '<span class="w" style="--d:' + Math.min(k * 38, 900) + 'ms">' + esc(w) + "</span>";
+      k++;
+    });
+    return out;
+  }
+
+  function quoteCard(q, index, n, total, s, qotd) {
+    const liked = s.likes.indexOf(q.id) !== -1;
+    const isSaved = s.saves.indexOf(q.id) !== -1;
+    const text = pick(q.text);
+    const long = text.length > (state.lang === "bn" ? 120 : 130);
+    const pal = index % PALETTE_COUNT;
+    const themed = THEMES.indexOf(q.origin) !== -1;
+    const look = themed ? "th-" + q.origin + (index % 2 ? " alt" : "") : "pal-" + pal;
+    const num = parseInt(String(q.id).replace(/\D/g, ""), 10) || index;
+
+    let original = "";
+    if (q.original && q.original.text) {
+      original = '<p class="original reveal" style="--i:1" lang="' + esc(q.original.lang || "") + '" dir="' + esc(q.original.dir || "ltr") + '">' +
+        esc(q.original.text) + "</p>";
+    }
+    const attributed = q.confidence === "attributed"
+      ? '<span class="attr-badge">' + esc(t("attributed")) + "</span>" : "";
+
+    return (
+      '<article class="card ' + look + (q.original ? " has-original" : "") + (qotd ? " is-qotd" : "") + '" data-id="' + esc(q.id) + '" aria-roledescription="quote" aria-label="' + esc(pick(q.author)) + '">' +
+        background(pal, num, themed) + portraitHtml(q) +
+        '<div class="card-scroll"><div class="card-inner">' +
+          '<div class="card-meta reveal" style="--i:0">' +
+            (qotd ? '<span class="qotd-badge">' + ICONS.sun + esc(t("qotd")) + " · " + esc(todayLabel()) + "</span>" : "") +
+            '<span class="cat-chip">' + esc(catLabel(q.category)) + "</span>" + attributed +
+            (themed ? '<span class="origin-chip">' + esc(t("or_" + q.origin)) + "</span>" : "") + "</div>" +
+          ICONS.quote +
+          original +
+          '<blockquote class="q-text' + (long ? " is-long" : "") + '">' + wordsHtml(text) + quoteEmoji(q) + "</blockquote>" +
+          '<div class="gold-line reveal" style="--i:3"></div>' +
+          '<div class="person reveal" style="--i:3" role="button" tabindex="0" data-person="' + esc(q.author.en) + '" aria-label="' + esc(t("tapName").replace("{name}", pick(q.author))) + '">' + avatarHtml(q) +
+            '<div class="person-text"><p class="author">' + nameHtml(pick(q.author)) + "</p>" +
+            '<p class="role">' + esc(pick(q.role)) + "</p></div></div>" +
+          '<p class="source reveal" style="--i:5">' + ICONS.source + "<span>" + esc(pick(q.sourceNote)) + "</span></p>" +
+          photoCredit(q) +
+        "</div></div>" +
+        '<div class="card-bar">' +
+          '<div class="actions">' +
+            '<button class="act act-like" data-action="like" aria-pressed="' + liked + '" aria-label="' + esc(liked ? t("unlike") : t("like")) + '">' +
+              ICONS.heart + '<span class="num">' + toLocalDigits(liked ? 1 : 0) + "</span></button>" +
+            '<button class="act act-save" data-action="save" aria-pressed="' + isSaved + '" aria-label="' + esc(isSaved ? t("unsave") : t("save")) + '">' +
+              ICONS.bookmark + "</button>" +
+            '<button class="act act-copy" data-action="copy" aria-label="' + esc(t("copy")) + '">' + ICONS.copy + "</button>" +
+            '<button class="act act-share" data-action="share" aria-label="' + esc(t("share")) + '">' + ICONS.share + "</button>" +
+          "</div>" +
+        "</div>" +
+        (index === 0 && total > 1 ? '<div class="swipe-hint" aria-hidden="true">' + ICONS.chevron + "<span>" + esc(t("swipe")) + "</span></div>" : "") +
+      "</article>"
+    );
+  }
+
+  function infoCard(kind, pal, total, infinite) {
+    if (kind === "empty-search") {
+      return (
+        '<article class="card card-info pal-' + pal + '">' + background(pal, 98) +
+          '<div class="card-scroll"><div class="card-inner">' +
+            '<div class="info-icon reveal" style="--i:0">' + ICONS.search + "</div>" +
+            '<h2 class="info-title reveal" style="--i:1">' + esc(t("noResultsTitle")) + "</h2>" +
+            '<p class="info-text reveal" style="--i:2">' + esc(t("noResultsText")) + "</p>" +
+          "</div></div>" +
+        "</article>"
+      );
+    }
+    if (kind === "empty-saved" || kind === "empty-cat") {
+      const saved = kind === "empty-saved";
+      return (
+        '<article class="card card-info pal-' + pal + '">' + background(pal, 99) +
+          '<div class="card-scroll"><div class="card-inner">' +
+            '<div class="info-icon reveal" style="--i:0">' + ICONS.bookmarkBig + "</div>" +
+            '<h2 class="info-title reveal" style="--i:1">' + esc(t(saved ? "emptySavedTitle" : "emptyCatTitle")) + "</h2>" +
+            '<p class="info-text reveal" style="--i:2">' + esc(t(saved ? "emptySavedText" : "emptyCatText")) + "</p>" +
+            '<button class="btn-gold reveal" style="--i:3" data-action="browse">' + esc(t("browse")) + "</button>" +
+          "</div></div>" +
+        "</article>"
+      );
+    }
+    // footer card
+    return (
+      '<article class="card card-info card-footer pal-' + pal + '">' + background(pal, 77) +
+        '<div class="card-scroll"><div class="card-inner">' +
+          '<img class="footer-logo reveal" style="--i:0" src="logo.svg" alt="">' +
+          (infinite
+            ? '<h2 class="info-title reveal" style="--i:0">' + esc(t("roundTitle").replace("{total}", toLocalDigits(total))) + "</h2>" +
+              '<p class="info-text round-text reveal" style="--i:1">' + esc(t("roundText")) + "</p>" +
+              '<div class="round-arrow reveal" style="--i:1" aria-hidden="true">' + ICONS.chevron + "</div>"
+            : '<p class="footer-word reveal" style="--i:0">Genio</p>') +
+          '<p class="footer-tag reveal" style="--i:1">' + esc(t("tagline")) + "</p>" +
+          '<p class="info-text reveal" style="--i:1">' + esc(t("footerAbout")) + "</p>" +
+          '<p class="footer-note reveal" style="--i:2">' + esc(t("footerNote")) + "</p>" +
+          '<p class="footer-legend reveal" style="--i:3">' + esc(t("footerLegend")) + "</p>" +
+          '<button class="btn-gold reveal" style="--i:4" data-action="top">' + ICONS.up + esc(t("backTop")) + "</button>" +
+          '<p class="footer-copy reveal" style="--i:5">© ' + toLocalDigits(new Date().getFullYear()) + " Genio</p>" +
+        "</div></div>" +
+      "</article>"
+    );
+  }
+
+  /* search: looks in English AND Bangla text, name and role */
+  function norm(str) {
+    return String(str || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").trim();
+  }
+  const SEARCH_INDEX = {};
+  function searchText(q) {
+    if (!SEARCH_INDEX[q.id]) {
+      const bits = [];
+      ["text", "author", "role"].forEach(function (k) {
+        const v = q[k]; if (!v) return;
+        if (typeof v === "string") bits.push(v); else Object.keys(v).forEach(function (l) { bits.push(v[l]); });
+      });
+      SEARCH_INDEX[q.id] = norm(bits.join(" | "));
+    }
+    return SEARCH_INDEX[q.id];
+  }
+
+  function currentList(s) {
+    const words = norm(state.query).split(" ").filter(Boolean);
+    return ALL_QUOTES.filter(function (q) {
+      if (state.tab === "saved" && s.saves.indexOf(q.id) === -1) return false;
+      if (words.length) {
+        const hay = searchText(q);
+        return words.every(function (w) { return hay.indexOf(w) !== -1; });
+      }
+      if (state.category !== "all" && q.category !== state.category) return false;
+      if (state.mood && !(MOOD_SETS[state.mood] && MOOD_SETS[state.mood][q.id])) return false;
+      return true;
+    });
+  }
+
+  /* ---------- "Seen" memory ----------
+     Remembers which quotes this visitor has already seen (on this device),
+     so every refresh starts with quotes they have NOT seen yet. When all
+     quotes are seen, the list starts over. Quote of the day shows once a day. */
+  const Seen = (function () {
+    const KEY = "genio.seen.v1";
+    let data = { ids: [], qotd: "" };
+    try {
+      const raw = window.localStorage.getItem(KEY);
+      if (raw) { const d = JSON.parse(raw); data.ids = Array.isArray(d.ids) ? d.ids : []; data.qotd = typeof d.qotd === "string" ? d.qotd : ""; }
+    } catch (e) {}
+    let set = {}; data.ids.forEach(function (id) { set[id] = true; });
+    let timer = null;
+    function save() {
+      clearTimeout(timer);
+      timer = setTimeout(function () { try { window.localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} }, 400);
+    }
+    return {
+      has: function (id) { return !!set[id]; },
+      add: function (id) { if (id && !set[id]) { set[id] = true; data.ids.push(id); save(); } },
+      reset: function (keep) { set = {}; data.ids = []; (keep || []).forEach(function (id) { set[id] = true; data.ids.push(id); }); save(); },
+      qotdShown: function () { return data.qotd === dateKey(); },
+      markQotd: function () { if (data.qotd !== dateKey()) { data.qotd = dateKey(); save(); } }
+    };
+  })();
+  // world regions, so every part of the world shows up regularly while scrolling
+  const REGION_OF = { arabic: "mideast", persian: "mideast", levant: "mideast", turkish: "mideast",
+    african: "africa", european: "europe", roman: "europe", greek: "europe", americas: "americas",
+    chinese: "eastasia", japanese: "eastasia", korean: "eastasia", indian: "southasia", bengali: "southasia", southasia: "southasia" };
+  // spread each region evenly over the whole list (random inside each region),
+  // then avoid the same category or the same person twice in a row
+  function spread(list) {
+    const groups = {};
+    shuffled(list).forEach(function (q) { const r = REGION_OF[q.origin] || "other"; (groups[r] = groups[r] || []).push(q); });
+    const keyed = [];
+    Object.keys(groups).forEach(function (r) {
+      const g = groups[r], n = g.length;
+      g.forEach(function (q, i) { keyed.push({ q: q, k: (i + Math.random()) / n }); });
+    });
+    keyed.sort(function (a, b) { return a.k - b.k; });
+    const out = keyed.map(function (x) { return x.q; });
+    for (let i = 1; i < out.length; i++) {
+      const a = out[i - 1], b = out[i];
+      if (a.category === b.category || a.author.en === b.author.en) {
+        for (let j = i + 1; j < Math.min(out.length, i + 6); j++) {
+          const c = out[j];
+          if (c.category !== a.category && c.author.en !== a.author.en) { out[i] = c; out[j] = b; break; }
+        }
+      }
+    }
+    return out;
+  }
+  // a fresh order every time: unseen quotes first (shuffled, categories mixed), then the rest
+  function freshOrder(list) {
+    let unseen = list.filter(function (q) { return !Seen.has(q.id); });
+    if (!unseen.length && list.length) {
+      // everything in this list was seen: start over for these quotes
+      const ids = {}; list.forEach(function (q) { ids[q.id] = true; });
+      Seen.reset(ALL_QUOTES.filter(function (q) { return Seen.has(q.id) && !ids[q.id]; }).map(function (q) { return q.id; }));
+      unseen = list.slice();
+    }
+    const seenOnes = list.filter(function (q) { return unseen.indexOf(q) === -1; });
+    return spread(unseen).concat(spread(seenOnes));
+  }
+
+  /* quote of the day: same quote for everyone on the same date */
+  function dateKey() {
+    const d = new Date();
+    return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
+  }
+  function todayLabel() {
+    try {
+      return new Date().toLocaleDateString(state.lang === "bn" ? "bn-BD" : "en-GB", { day: "numeric", month: "long" });
+    } catch (e) { return dateKey(); }
+  }
+  function quoteOfTheDay() {
+    if (!ALL_QUOTES.length) return null;
+    const key = dateKey();
+    let h = 2166136261;
+    for (let i = 0; i < key.length; i++) { h ^= key.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return ALL_QUOTES[(h >>> 0) % ALL_QUOTES.length];
+  }
+
+  /* ---------- Infinite feed ----------
+     "seq" is the endless list of items to show: first the quotes in
+     order, then an "end of round" card, then the same quotes again in
+     a new shuffled order, and so on. No quotes are invented.
+     Only a small window of cards is kept in the page (MAX_DOM) so
+     cheap phones stay fast: old cards are removed, new ones added. */
+  // at most 12 cards live in the page at once (lighter for every phone);
+  // 4 are added/removed at a time so the window never "ping-pongs"
+  const BATCH = 4, AHEAD = 3, MAX_DOM = 12;
+  const feed = { base: [], seq: [], infinite: false, start: 0, end: 0, empty: null };
+
+  function shuffled(list, avoidFirstId) {
+    const a = list.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+    }
+    if (a.length > 1 && a[0].id === avoidFirstId) { const tmp = a[0]; a[0] = a[1]; a[1] = tmp; }
+    return a;
+  }
+
+  function addRound(list) {
+    list.forEach(function (q, i) { feed.seq.push({ type: "q", q: q, n: i }); });
+    feed.seq.push({ type: "end" });
+  }
+
+  function ensureSeq(n) {
+    if (!feed.infinite) return;
+    while (feed.seq.length < n) {
+      const prev = feed.seq[feed.seq.length - 2];
+      addRound(shuffled(feed.base, prev && prev.q ? prev.q.id : null));
+    }
+  }
+
+  function itemHtml(i, s) {
+    const item = feed.seq[i];
+    const total = feed.base.length;
+    if (item.type === "end") return infoCard("footer", (i + 5) % PALETTE_COUNT, total, feed.infinite);
+    return quoteCard(item.q, i, item.n, total, s, item.qotd);
+  }
+
+  function rangeHtml(a, b) {
+    const s = Store.getState();
+    let html = "";
+    for (let i = a; i < b; i++) html += itemHtml(i, s);
+    return html;
+  }
+
+  function renderFeed() {
+    const s = Store.getState();
+    feed.base = currentList(s);
+    feed.seq = [];
+    feed.start = 0;
+    feed.empty = null;
+    // repeat endlessly only in "All Quotes" and only when there is enough variety
+    feed.infinite = state.tab === "all" && !state.query && feed.base.length >= 3;
+    if (feed.base.length === 0) {
+      feed.empty = state.query ? "empty-search" : (state.tab === "saved" && s.saves.length === 0 ? "empty-saved" : "empty-cat");
+      feed.seq.push({ type: "end" });
+    } else {
+      const qd = state.tab === "all" && state.category === "all" && !state.mood && !state.query && !Seen.qotdShown() ? quoteOfTheDay() : null;
+      if (qd) feed.seq.push({ type: "q", q: qd, n: 0, qotd: true });
+      let first = feed.infinite ? freshOrder(feed.base) : feed.base;
+      if (qd && first.length > 1 && first[0].id === qd.id) first = first.slice(1).concat(first[0]);
+      addRound(first);
+    }
+    updateSearchCount();
+    ensureSeq(BATCH);
+    feed.end = Math.min(BATCH, feed.seq.length);
+    renderWindow();
+    els.feed.scrollTop = 0;
+    els.feed.classList.remove("has-scrolled"); hasScrolled = false;
+  }
+
+  /* rebuild the cards currently in the window (used after a language switch) */
+  function renderWindow() {
+    let html = feed.empty ? infoCard(feed.empty, 7) : "";
+    html += rangeHtml(feed.start, feed.end);
+    els.feed.innerHTML = html;
+    observeCards(els.feed);
+    parallaxCards = [];
+    requestAnimationFrame(parallax);
+  }
+
+  function cardHeight() { return els.feed.clientHeight || 1; }
+  function currentCard() { return els.feed.children[Math.round(els.feed.scrollTop / cardHeight())] || null; }
+  // after adding/removing cards, put the same card back on screen
+  // (works the same in Chrome, Safari and Firefox)
+  function keepOnScreen(card) { if (card && card.parentNode) els.feed.scrollTop = card.offsetTop; }
+
+  function appendMore() {
+    ensureSeq(feed.end + BATCH);
+    const to = Math.min(feed.end + BATCH, feed.seq.length);
+    if (to <= feed.end) return;
+    const frag = document.createElement("div");
+    frag.innerHTML = rangeHtml(feed.end, to);
+    const added = Array.prototype.slice.call(frag.children);
+    const cur = currentCard();
+    added.forEach(function (c) { els.feed.appendChild(c); });
+    observeList(added);
+    feed.end = to;
+    // keep the page light: drop cards far above
+    const extra = (feed.end - feed.start) - MAX_DOM;
+    if (extra > 0) removeTop(extra);
+    keepOnScreen(cur);
+  }
+
+  function prependMore() {
+    if (feed.start <= 0) return;
+    const from = Math.max(0, feed.start - BATCH);
+    const frag = document.createElement("div");
+    frag.innerHTML = rangeHtml(from, feed.start);
+    const added = Array.prototype.slice.call(frag.children);
+    const first = els.feed.firstElementChild;
+    const cur = currentCard();
+    added.forEach(function (c) { els.feed.insertBefore(c, first); });
+    observeList(added);
+    feed.start = from;
+    const extra = (feed.end - feed.start) - MAX_DOM;
+    if (extra > 0) removeBottom(extra);
+    keepOnScreen(cur);
+  }
+
+  function removeTop(n) {
+    const cards = $$(".card", els.feed).slice(0, n);
+    cards.forEach(function (c) { if (observer) observer.unobserve(c); c.remove(); });
+    feed.start += cards.length;
+  }
+  function removeBottom(n) {
+    const all = $$(".card", els.feed);
+    const cards = all.slice(all.length - n);
+    cards.forEach(function (c) { if (observer) observer.unobserve(c); c.remove(); });
+    feed.end -= cards.length;
+  }
+
+  // While a finger or a fling is moving the feed we do NOT touch the page:
+  // adding/removing cards mid-scroll makes Android stop the fling (a jerk).
+  // Cards are added/removed only once the scroll has come to rest.
+  let scrollTick = false, idleTimer = 0;
+  function updateWindow() {
+    clearTimeout(idleTimer);
+    const count = els.feed.children.length;
+    const idx = Math.round(els.feed.scrollTop / cardHeight());
+    if (idx >= count - AHEAD) appendMore();
+    else if (idx < AHEAD && feed.start > 0) prependMore();
+  }
+  function onFeedScroll() {
+    if (!hasScrolled && els.feed.scrollTop > 40) { hasScrolled = true; els.feed.classList.add("has-scrolled"); }
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(updateWindow, HAS_SCROLLEND ? 400 : 140);
+    if (scrollTick) return;
+    scrollTick = true;
+    requestAnimationFrame(function () {
+      scrollTick = false;
+      // safety: at the very edge, load right away so the screen is never empty
+      const count = els.feed.children.length;
+      const idx = Math.round(els.feed.scrollTop / cardHeight());
+      if (idx >= count - 1 || (idx <= 0 && feed.start > 0)) updateWindow();
+      if (!SDA) parallax();
+      watchScrollSpeed();
+    });
+  }
+  let hasScrolled = false;
+  const HAS_SCROLLEND = "onscrollend" in window;
+  // browser runs the parallax itself (CSS scroll-driven animation)
+  const SDA = !!(window.CSS && CSS.supports && CSS.supports("animation-timeline: view()"));
+
+  /* parallax: each card gets --p (-1 above, 0 centred, +1 below).
+     CSS moves the scene, emblem and text by different amounts. */
+  let parallaxCards = [];
+  const PARALLAX_SEL = ".card-inner, .theme-scene, .theme-emblem, .theme-pattern, .card-bar, .portrait";
+  const layerCache = new WeakMap();
+  function layersOf(c) {
+    let l = layerCache.get(c);
+    if (!l) { l = Array.prototype.slice.call(c.querySelectorAll(PARALLAX_SEL)); layerCache.set(c, l); }
+    return l;
+  }
+  // values are set on the moving layers only (not the whole card), so the
+  // browser does not have to restyle every word of the quote on each frame
+  function setP(c, p, pa) {
+    if (c.__p === p) return;
+    c.__p = p;
+    layersOf(c).forEach(function (el) {
+      if (p === null) { el.style.removeProperty("--p"); el.style.removeProperty("--pa"); }
+      else { el.style.setProperty("--p", p); el.style.setProperty("--pa", pa); }
+    });
+  }
+  function clearParallax() {
+    parallaxCards.forEach(function (c) { setP(c, null, null); });
+    parallaxCards = [];
+  }
+  function parallax() {
+    if (SDA || reduceMotion || qualityNow !== "high") return;
+    const h = cardHeight(), top = els.feed.scrollTop;
+    const idx = Math.floor(top / h);
+    const kids = els.feed.children;
+    const now = [kids[idx - 1], kids[idx], kids[idx + 1], kids[idx + 2]].filter(Boolean);
+    // read all positions first, then write (avoids forced re-layouts)
+    const vals = now.map(function (c) { return Math.max(-1, Math.min(1, (c.offsetTop - top) / h)); });
+    parallaxCards.forEach(function (c) { if (now.indexOf(c) === -1) setP(c, null, null); });
+    now.forEach(function (c, i) { setP(c, vals[i].toFixed(3), Math.abs(vals[i]).toFixed(3)); });
+    parallaxCards = now;
+  }
+
+  function renderChips() {
+    els.chips.innerHTML = '<button class="chip chip-search" data-search="open" aria-label="' + esc(t("search")) + '"><span>' + ICONS.search + "</span></button>" + CATEGORIES.map(function (c) {
+      return '<button class="chip" data-cat="' + c + '" aria-pressed="' + (state.category === c) + '"><span>' + esc(catLabel(c)) + "</span></button>";
+    }).join("") + '<span class="chip-sep" role="separator" aria-label="' + esc(t("moods")) + '"></span>' + MOODS.map(function (m) {
+      return '<button class="chip chip-mood" data-mood="' + m + '" aria-pressed="' + (state.mood === m) + '"><span>' + esc(t("mood_" + m)) + "</span></button>";
+    }).join("");
+  }
+
+  function renderLangMenu() {
+    els.langMenu.innerHTML = Object.keys(LANGS).map(function (code) {
+      return '<button class="lang-option" role="menuitemradio" lang="' + code + '" data-lang="' + code + '" aria-checked="' + (state.lang === code) + '">' +
+        "<span>" + esc(LANGS[code].label) + '</span><span class="tick" aria-hidden="true">✓</span></button>';
+    }).join("") + '<button class="lang-option fb-option" data-feedback="1"><span>' + esc(t("fb_menu")) + "</span></button>" + installHtml();
+    els.langCode.textContent = LANGS[state.lang].short;
+    els.langBtn.setAttribute("aria-label", t("language") + ": " + LANGS[state.lang].label);
+  }
+
+  function renderStaticText() {
+    document.documentElement.lang = state.lang;
+    $$("[data-i18n]").forEach(function (el) { el.textContent = t(el.getAttribute("data-i18n")); });
+    $(".tabs").setAttribute("data-active", state.tab);
+    els.searchInput.placeholder = t("searchPlaceholder");
+    els.searchClose.setAttribute("aria-label", t("searchClose"));
+    $$(".tab").forEach(function (b) {
+      const on = b.getAttribute("data-tab") === state.tab;
+      b.classList.toggle("is-active", on);
+      b.setAttribute("aria-selected", on);
+    });
+    updateSavedCount();
+  }
+
+  function updateSavedCount() {
+    const n = Store.getState().saves.length;
+    els.savedCount.hidden = n === 0;
+    els.savedCount.textContent = toLocalDigits(n);
+  }
+
+  function renderAll() {
+    renderStaticText();
+    renderChips();
+    renderLangMenu();
+    renderFeed();
+    requestAnimationFrame(measureHeader);
+  }
+
+  /* header height -> CSS variable so cards never hide under it */
+  function measureHeader() {
+    const h = Math.ceil(els.header.getBoundingClientRect().height);
+    document.documentElement.style.setProperty("--header-h", h + "px");
+  }
+
+  /* IntersectionObserver: animate cards as they enter the screen */
+  let observer = null;
+  function observeList(cards) {
+    if (!("IntersectionObserver" in window)) {
+      cards.forEach(function (c) { c.classList.add("is-visible", "is-live"); });
+      return;
+    }
+    if (!observer) {
+      observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          // reveal plays once and stays (no reverse animation on the card you scroll away from);
+          // only the endless effects stop when the card is off screen
+          if (e.isIntersecting) e.target.classList.add("is-visible");
+          e.target.classList.toggle("is-live", e.isIntersecting);
+          if (e.isIntersecting) {
+            const id = e.target.getAttribute("data-id");
+            if (id) Seen.add(id);
+            if (e.target.classList.contains("is-qotd")) Seen.markQotd();
+          }
+        });
+      }, { root: els.feed, threshold: 0.8 });
+    }
+    cards.forEach(function (c) { observer.observe(c); });
+  }
+  function observeCards(root) {
+    if (observer) observer.disconnect();
+    observeList($$(".card", root));
+  }
+
+  /* ---------------------------------------------------------
+     5. INTERACTIONS
+     --------------------------------------------------------- */
+  let toastTimer = null;
+  function toast(msg) {
+    els.toast.textContent = msg;
+    els.toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { els.toast.classList.remove("show"); }, 1800);
+  }
+
+  /* ---------- Copy ---------- */
+  function quotePlainText(q) {
+    let str = "\u201C" + pick(q.text) + "\u201D\n\u2014 " + pick(q.author);
+    if (q.original && q.original.text) str = q.original.text + "\n" + str;
+    if (q.confidence === "attributed") str += " (" + t("attributed") + ")";
+    str += "\n" + pick(q.sourceNote) + "\n\nGenio \u00B7 " + t("tagline");
+    if (location.protocol.indexOf("http") === 0) str += "\n" + location.origin + location.pathname;
+    return str;
+  }
+  function copyText(str) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(str).catch(function () { return legacyCopy(str); });
+    }
+    return legacyCopy(str);
+  }
+  function legacyCopy(str) {
+    return new Promise(function (resolve, reject) {
+      const ta = document.createElement("textarea");
+      ta.value = str; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      ta.remove();
+      ok ? resolve() : reject(new Error("copy failed"));
+    });
+  }
+  function quoteById(id) {
+    for (let i = 0; i < ALL_QUOTES.length; i++) if (ALL_QUOTES[i].id === id) return ALL_QUOTES[i];
+    return null;
+  }
+  function onCopy(card, btn) {
+    const q = quoteById(card.getAttribute("data-id"));
+    if (!q) return;
+    track("copy/" + q.id);
+    copyText(quotePlainText(q)).then(function () {
+      btn.classList.add("done"); popAnim(btn);
+      setTimeout(function () { btn.classList.remove("done"); }, 1600);
+      toast(t("copied"));
+    }, function () { toast(t("copyFail")); });
+  }
+
+  /* ---------- Share as image (canvas, no libraries) ---------- */
+  const LOGO_URI = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><rect width="120" height="120" rx="28" fill="#0F3D3A"/><path d="M84.6 42.8 A30 30 0 1 0 90 60 L62 60" fill="none" stroke="#FFF7EE" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M93 20 Q93 31 104 31 Q93 31 93 42 Q93 31 82 31 Q93 31 93 20Z" fill="#F5DABF" stroke="#F5DABF" stroke-width="3" stroke-linejoin="round"/></svg>');
+
+  function loadImg(src) {
+    return new Promise(function (resolve) {
+      if (!src) { resolve(null); return; }
+      const img = new Image();
+      img.onload = function () { resolve(img); };
+      img.onerror = function () { resolve(null); };
+      img.src = src;
+    });
+  }
+  function cssUrl(el) {
+    if (!el) return null;
+    const bg = getComputedStyle(el).backgroundImage || "";
+    const i = bg.indexOf('url("data:');
+    if (i === -1) return null;
+    const j = bg.indexOf('")', i);
+    return j === -1 ? null : bg.slice(i + 5, j);
+  }
+  function wrapLines(ctx, text, maxW) {
+    const words = text.split(/\s+/), lines = [];
+    let line = "";
+    words.forEach(function (w) {
+      const test = line ? line + " " + w : w;
+      if (ctx.measureText(test).width > maxW && line) { lines.push(line); line = w; } else line = test;
+    });
+    if (line) lines.push(line);
+    return lines;
+  }
+
+  function drawShareImage(q, card, withArt) {
+    const W = 1080, H = 1350, PAD = 96;
+    const cv = document.createElement("canvas");
+    cv.width = W; cv.height = H;
+    const ctx = cv.getContext("2d");
+    const cs = getComputedStyle(card);
+    const c1 = cs.getPropertyValue("--c1").trim() || "#0F3D3A";
+    const c2 = cs.getPropertyValue("--c2").trim() || "#5E1B22";
+    const c3 = cs.getPropertyValue("--c3").trim() || "#7A2A32";
+    const bn = state.lang === "bn";
+    const fontMain = bn ? '"Hind Siliguri", "Noto Sans Arabic", sans-serif' : '"Space Grotesk", "Noto Sans Arabic", sans-serif';
+
+    const g = ctx.createLinearGradient(0, 0, W * 0.6, H);
+    g.addColorStop(0, c1); g.addColorStop(0.55, c2); g.addColorStop(1, c3);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    const glow = ctx.createRadialGradient(W * 0.85, H * 0.12, 0, W * 0.85, H * 0.12, W * 0.6);
+    glow.addColorStop(0, "rgba(245, 218, 191,0.22)"); glow.addColorStop(1, "rgba(245, 218, 191,0)");
+    ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
+
+    const pending = [loadImg(LOGO_URI)];
+    if (withArt) {
+      pending.push(loadImg(cssUrl(card.querySelector(".theme-pattern"))));
+      pending.push(loadImg(cssUrl(card.querySelector(".theme-emblem"))));
+      pending.push(loadImg(cssUrl(card.querySelector(".theme-scene"))));
+      const ph = card.querySelector(".av-photo img");
+      pending.push(loadImg(ph ? ph.src : null));
+    }
+    return Promise.all(pending).then(function (imgs) {
+      const logo = imgs[0], pat = imgs[1], emb = imgs[2], scene = imgs[3], face = imgs[4];
+      if (pat) {
+        ctx.save(); ctx.globalAlpha = 0.07;
+        const sc = 2; const pc = document.createElement("canvas");
+        pc.width = (pat.width || 40) * sc; pc.height = (pat.height || 40) * sc;
+        pc.getContext("2d").drawImage(pat, 0, 0, pc.width, pc.height);
+        ctx.fillStyle = ctx.createPattern(pc, "repeat"); ctx.fillRect(0, 0, W, H); ctx.restore();
+      }
+      if (emb) { ctx.save(); ctx.globalAlpha = 0.14; ctx.drawImage(emb, W - 520, 150, 640, 640); ctx.restore(); }
+      if (scene) {
+        ctx.save(); ctx.globalAlpha = 0.85; ctx.drawImage(scene, -120, H - 660, W + 240, 660); ctx.restore();
+        const fade = ctx.createLinearGradient(0, H - 700, 0, H - 380);
+        fade.addColorStop(0, c2); fade.addColorStop(1, "rgba(0, 0, 0,0)");
+        ctx.save(); ctx.globalAlpha = 0.55; ctx.fillStyle = fade; ctx.fillRect(0, H - 700, W, 320); ctx.restore();
+      }
+
+      // brand row
+      if (logo) ctx.drawImage(logo, PAD, PAD - 10, 84, 84);
+      ctx.fillStyle = "#FFF7EE"; ctx.textBaseline = "alphabetic";
+      ctx.font = '700 54px "Space Grotesk", sans-serif'; ctx.fillText("Genio", PAD + 104, PAD + 44);
+      ctx.fillStyle = "#F5DABF"; ctx.font = (bn ? '500 26px "Hind Siliguri", sans-serif' : '500 20px "Space Grotesk", sans-serif');
+      ctx.fillText(bn ? t("tagline") : "W O R D S   O F   G R E A T   M I N D S", PAD + 106, PAD + 76);
+
+      // category line
+      let y = PAD + 190;
+      ctx.font = "600 30px " + fontMain; ctx.fillStyle = "#F5DABF";
+      let meta = t("cat_" + q.category);
+      if (q.origin && THEMES.indexOf(q.origin) !== -1) meta += "  \u00B7  " + t("or_" + q.origin);
+      ctx.fillText(meta, PAD, y);
+      if (q.confidence === "attributed") {
+        ctx.font = "500 26px " + fontMain; ctx.fillStyle = "rgba(252, 243, 234,0.85)";
+        ctx.fillText(t("attributed"), PAD, y + 44); y += 44;
+      }
+
+      // big quote mark
+      y += 70;
+      ctx.fillStyle = "#F5DABF"; ctx.font = '700 150px Georgia, serif'; ctx.fillText("\u201C", PAD - 8, y + 70);
+      y += 100;
+
+      const maxW = W - PAD * 2;
+      if (q.original && q.original.text) {
+        const rtl = q.original.dir === "rtl";
+        ctx.font = (rtl ? '500 52px "Noto Sans Arabic", sans-serif' : 'italic 500 46px Georgia, serif');
+        ctx.fillStyle = "#FFF7EE";
+        ctx.save();
+        if (rtl) { ctx.direction = "rtl"; ctx.textAlign = "right"; }
+        q.original.text.split("\n").forEach(function (part) {
+          wrapLines(ctx, part, maxW).forEach(function (ln) { ctx.fillText(ln, rtl ? W - PAD : PAD, y); y += rtl ? 80 : 64; });
+        });
+        ctx.restore();
+        y += 18;
+      }
+
+      // fit the quote text
+      const text = pick(q.text);
+      const bottomLimit = H - 330;
+      let size = 66, lines, lh;
+      do {
+        ctx.font = "500 " + size + "px " + fontMain;
+        lh = Math.round(size * (bn ? 1.55 : 1.32));
+        lines = wrapLines(ctx, text, maxW);
+        size -= 3;
+      } while (y + lines.length * lh > bottomLimit - 170 && size > 30);
+      ctx.fillStyle = "#FFF7EE";
+      ctx.shadowColor = "rgba(5, 26, 25,0.6)"; ctx.shadowBlur = 18;
+      lines.forEach(function (ln) { y += lh; ctx.fillText(ln, PAD, y); });
+      ctx.shadowBlur = 0;
+
+      // gold line + author
+      y += 50;
+      const gl = ctx.createLinearGradient(PAD, 0, PAD + 120, 0);
+      gl.addColorStop(0, "#F5DABF"); gl.addColorStop(1, "rgba(245, 218, 191,0)");
+      ctx.fillStyle = gl; ctx.fillRect(PAD, y, 120, 4);
+      y += 62;
+      let tx = PAD;
+      if (face) {
+        const R = 56, cx = PAD + R, cy = y - 14;
+        ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.clip();
+        const sw = Math.min(face.width, face.height);
+        ctx.drawImage(face, (face.width - sw) / 2, 0, sw, sw, cx - R, cy - R, R * 2, R * 2);
+        ctx.restore();
+        ctx.strokeStyle = "#F5DABF"; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(cx, cy, R + 2, 0, Math.PI * 2); ctx.stroke();
+        tx = PAD + R * 2 + 30;
+      }
+      ctx.fillStyle = "#F5DABF"; ctx.font = "700 40px " + fontMain; ctx.fillText(pick(q.author), tx, y);
+      y += 46;
+      ctx.fillStyle = "rgba(252, 243, 234,0.9)"; ctx.font = "400 28px " + fontMain;
+      wrapLines(ctx, pick(q.role), maxW - (tx - PAD)).slice(0, 2).forEach(function (ln) { ctx.fillText(ln, tx, y); y += 38; });
+      if (face) y = Math.max(y, y + 10);
+      ctx.fillStyle = "rgba(252, 243, 234,0.72)"; ctx.font = "400 24px " + fontMain;
+      wrapLines(ctx, pick(q.sourceNote), maxW).slice(0, 2).forEach(function (ln) { ctx.fillText(ln, PAD, y + 4); y += 34; });
+
+      // footer
+      ctx.fillStyle = "rgba(9, 38, 36,0.55)"; ctx.fillRect(0, H - 96, W, 96);
+      ctx.fillStyle = "rgba(252, 243, 234,0.85)"; ctx.font = "500 26px " + fontMain;
+      ctx.fillText("Genio \u00B7 " + (bn ? "মহান মানুষদের কথা" : "Words of Great Minds"), PAD, H - 38);
+
+      return new Promise(function (resolve, reject) {
+        try {
+          cv.toBlob(function (b) { b ? resolve(b) : reject(new Error("no blob")); }, "image/png");
+        } catch (e) { reject(e); }
+      });
+    });
+  }
+
+  let sharing = false;
+  function onShare(card, btn) {
+    if (sharing) return;
+    const q = quoteById(card.getAttribute("data-id"));
+    if (!q) return;
+    sharing = true;
+    track("share/" + q.id);
+    btn.classList.add("busy");
+    toast(t("shareMaking"));
+    const fontsReady = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+    fontsReady
+      .then(function () { return drawShareImage(q, card, true); })
+      .catch(function () { return drawShareImage(q, card, false); })   // some browsers block SVG art on canvas
+      .then(function (blob) {
+        const file = new File([blob], "genio-" + q.id + ".png", { type: "image/png" });
+        const text = quotePlainText(q);
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          return navigator.share({ files: [file], title: "Genio", text: text });
+        }
+        // fallback: download the picture, and copy the text so it can be pasted
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url; a.download = file.name;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+        copyText(text).catch(function () {});
+        toast(t("shareDownloaded"));
+      })
+      .catch(function (err) {
+        if (err && err.name === "AbortError") return;     // user closed the share sheet
+        toast(t("shareFail"));
+      })
+      .then(function () { sharing = false; btn.classList.remove("busy"); });
+  }
+
+  /* ---------- Search ---------- */
+  let searchTimer = null;
+  function openSearch() {
+    els.header.classList.add("is-searching");
+    els.searchBar.hidden = false;
+    els.searchInput.placeholder = t("searchPlaceholder");
+    requestAnimationFrame(function () { els.searchInput.focus(); });
+    requestAnimationFrame(measureHeader);
+  }
+  function closeSearch() {
+    els.header.classList.remove("is-searching");
+    els.searchBar.hidden = true;
+    els.searchInput.value = "";
+    if (state.query) { state.query = ""; transition(renderFeed); }
+    requestAnimationFrame(measureHeader);
+  }
+  function onSearchInput() {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(function () {
+      const v = els.searchInput.value.trim();
+      if (v === state.query) return;
+      state.query = v;
+      renderFeed();
+    }, 220);
+  }
+  function updateSearchCount() {
+    if (!els.searchCount) return;
+    els.searchCount.textContent = state.query ? t("results").replace("{n}", toLocalDigits(feed.base.length)) : "";
+  }
+
+  function popAnim(btn) {
+    if (reduceMotion) return;
+    btn.classList.remove("pop");
+    void btn.offsetWidth; // restart animation
+    btn.classList.add("pop");
+  }
+
+  function heartBurst(btn, color) {
+    if (reduceMotion) return;
+    const b = document.createElement("span");
+    b.className = "burst";
+    b.setAttribute("aria-hidden", "true");
+    const svg = btn.querySelector("svg");
+    const colors = color ? [color] : ["#E85C6C", "#F5DABF", "#F2A0A8", "#FFF7EE"];
+    let html = "";
+    for (let i = 0; i < 10; i++) {
+      html += '<i style="--a:' + (i * 36) + 'deg;--bc:' + colors[i % colors.length] + '"></i>';
+    }
+    b.innerHTML = html;
+    // centre the burst on the icon
+    const r = btn.getBoundingClientRect(), ir = svg.getBoundingClientRect();
+    b.style.left = (ir.left - r.left + ir.width / 2) + "px";
+    b.style.top = (ir.top - r.top + ir.height / 2) + "px";
+    btn.appendChild(b);
+    setTimeout(function () { b.remove(); }, 700);
+  }
+
+  // the same quote can appear more than once in the endless feed
+  function sameCards(id) {
+    return $$(".card", els.feed).filter(function (c) { return c.getAttribute("data-id") === id; });
+  }
+
+  function onLike(card, btn) {
+    const id = card.getAttribute("data-id");
+    const on = Store.toggleLike(id);
+    sameCards(id).forEach(function (c) {
+      const b = c.querySelector(".act-like");
+      b.setAttribute("aria-pressed", on);
+      b.setAttribute("aria-label", on ? t("unlike") : t("like"));
+      b.querySelector(".num").textContent = toLocalDigits(on ? 1 : 0);
+    });
+    popAnim(btn);
+    if (on) heartBurst(btn);
+  }
+
+  function onSave(card, btn) {
+    const id = card.getAttribute("data-id");
+    const on = Store.toggleSave(id);
+    sameCards(id).forEach(function (c) {
+      const b = c.querySelector(".act-save");
+      b.setAttribute("aria-pressed", on);
+      b.setAttribute("aria-label", on ? t("unsave") : t("save"));
+    });
+    popAnim(btn);
+    if (on) heartBurst(btn, "#F5DABF");
+    toast(on ? t("toastSaved") : t("toastUnsaved"));
+    updateSavedCount();
+  }
+
+  /* fade the feed out, change things, fade back in */
+  function transition(change) {
+    if (reduceMotion) { change(); return; }
+    els.feed.classList.add("is-fading");
+    setTimeout(function () {
+      change();
+      requestAnimationFrame(function () { els.feed.classList.remove("is-fading"); });
+    }, 200);
+  }
+
+  function setTab(tab) {
+    if (tab === state.tab) { smoothTop(); return; }
+    transition(function () { state.tab = tab; renderStaticText(); renderFeed(); });
+  }
+  function markChips() {
+    $$("[data-cat]", els.chips).forEach(function (c) { c.setAttribute("aria-pressed", c.getAttribute("data-cat") === state.category); });
+    $$("[data-mood]", els.chips).forEach(function (c) { c.setAttribute("aria-pressed", c.getAttribute("data-mood") === state.mood); });
+  }
+  function setMood(m) {
+    state.mood = state.mood === m ? "" : m;   // tap again = off
+    markChips();
+    track("mood/" + (state.mood || "off"));
+    transition(renderFeed);
+  }
+  function setCategory(cat) {
+    if (cat === state.category && !(cat === "all" && state.mood)) { smoothTop(); return; }
+    state.category = cat;
+    if (cat === "all") state.mood = "";
+    markChips();
+    const active = els.chips.querySelector('[data-cat="' + cat + '"]');
+    if (active && active.scrollIntoView) active.scrollIntoView({ inline: "center", block: "nearest", behavior: reduceMotion ? "auto" : "smooth" });
+    transition(renderFeed);
+  }
+  function setLang(lang) {
+    closeLangMenu();
+    if (!LANGS[lang] || lang === state.lang) return;
+    const keepTop = els.feed.scrollTop;
+    const apply = function () {
+      state.lang = lang;
+      Store.setLang(lang);
+      renderStaticText();
+      renderChips();
+      renderLangMenu();
+      renderWindow();          // same cards, new language, same place
+      updateSearchCount();
+      els.feed.scrollTop = keepTop;
+      requestAnimationFrame(measureHeader);
+    };
+    if (reduceMotion) { apply(); return; }
+    els.app.classList.add("is-switching");
+    setTimeout(function () {
+      apply();
+      requestAnimationFrame(function () { els.app.classList.remove("is-switching"); });
+    }, 180);
+  }
+  function smoothTop() {
+    if (feed.start > 0) { transition(renderFeed); return; }   // far down the endless feed: rebuild from the start
+    els.feed.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
+  }
+
+  function openLangMenu() {
+    els.langMenu.hidden = false;
+    els.langBtn.setAttribute("aria-expanded", "true");
+    const cur = els.langMenu.querySelector('[aria-checked="true"]');
+    if (cur) cur.focus({ preventScroll: true });
+  }
+  function closeLangMenu() {
+    els.langMenu.hidden = true;
+    els.langBtn.setAttribute("aria-expanded", "false");
+  }
+
+  /* ---------- Visitor counting (optional, privacy-friendly) ----------
+     Turned on only when index.html sets GENIO_CONFIG.goatcounter
+     (see README). No cookies, no personal data.                       */
+  const CONFIG = window.GENIO_CONFIG || {};
+  function startAnalytics() {
+    const code = String(CONFIG.goatcounter || "").trim();
+    if (!/^[a-z0-9-]+$/i.test(code) || location.protocol.indexOf("http") !== 0) return;
+    const sc = document.createElement("script");
+    sc.async = true;
+    sc.src = "https://gc.zgo.at/count.js";
+    sc.setAttribute("data-goatcounter", "https://" + code + ".goatcounter.com/count");
+    document.head.appendChild(sc);
+  }
+  function track(path) {
+    try {
+      if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: path, title: path, event: true });
+    } catch (e) { /* counting must never break the site */ }
+  }
+
+  /* ---------- About a person (tap the name or picture) ---------- */
+  const PEOPLE = window.GENIO_PEOPLE || {};
+  let sheetEl = null, sheetReturn = null;
+  function personPicture(name) {
+    const q = ALL_QUOTES.filter(function (x) { return x.author.en === name; })[0];
+    if (!q) return "";
+    return avatarHtml(q).replace('class="avatar', 'class="avatar sheet-avatar');
+  }
+  function openPerson(name, from) {
+    const info = PEOPLE[name];
+    const q = ALL_QUOTES.filter(function (x) { return x.author.en === name; })[0];
+    if (!q) return;
+    closePerson(true);
+    sheetReturn = from || null;
+    const row = function (label, val) { return val ? '<div class="sheet-row"><dt>' + esc(label) + "</dt><dd>" + esc(val) + "</dd></div>" : ""; };
+    const ph = PHOTOS[name];
+    const credit = ph && ph.src && !symbolOf(name) ? '<p class="sheet-credit">' + esc(t("photo")) + ": " + esc(ph.credit || "") + " · " + esc(ph.license || "") + "</p>" : "";
+    const html =
+      '<div class="sheet-backdrop" data-close="1"></div>' +
+      '<section class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">' +
+        '<div class="sheet-grip" aria-hidden="true"></div>' +
+        '<button class="sheet-close" data-close="1" aria-label="' + esc(t("close")) + '"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>' +
+        '<div class="sheet-head">' + personPicture(name) +
+          '<div><p class="sheet-kicker">' + esc(t("about")) + '</p><h2 id="sheetTitle" class="sheet-name">' + nameHtml(pick(q.author)) + "</h2>" +
+          '<p class="sheet-role">' + esc(info && info.field ? pick(info.field) : pick(q.role)) + "</p></div></div>" +
+        (info ? '<dl class="sheet-facts">' + row(t("years"), info.years ? (state.lang === "bn" ? toLocalDigits(info.years) : info.years) : "") + row(t("country"), info.country ? pick(info.country) : "") + "</dl>" +
+          (info.bio ? '<p class="sheet-bio">' + esc(pick(info.bio)) + "</p>" : "") : "") +
+        (info && info.wiki ? '<a class="sheet-wiki" href="' + esc(info.wiki) + '" target="_blank" rel="noopener">' + esc(t("wiki")) + ' <span aria-hidden="true">↗</span></a>' : "") +
+        credit +
+      "</section>";
+    mountSheet(html);
+    track("person/" + name);
+  }
+  function mountSheet(html) {
+    sheetEl = document.createElement("div");
+    sheetEl.className = "sheet-wrap";
+    sheetEl.innerHTML = html;
+    document.body.appendChild(sheetEl);
+    sheetEl.addEventListener("click", function (e) { if (e.target.closest("[data-close]")) closePerson(); });
+    requestAnimationFrame(function () { requestAnimationFrame(function () { if (sheetEl) sheetEl.classList.add("is-open"); }); });
+    const cb = sheetEl.querySelector(".sheet-close");
+    if (cb) cb.focus({ preventScroll: true });
+  }
+
+  /* ---------- Feedback (sent to a free Formspree form; see README step 13) ---------- */
+  function feedbackId() {
+    const id = String(CONFIG.formspree || "").trim();
+    return /^[a-z0-9]+$/i.test(id) ? id : "";
+  }
+  function openFeedback(from) {
+    closePerson(true);
+    sheetReturn = from || null;
+    const rate = function (v) { return '<label class="fb-rate"><input type="radio" name="rating" value="' + v + '"><span>' + esc(t("fb_r_" + v)) + "</span></label>"; };
+    const html =
+      '<div class="sheet-backdrop" data-close="1"></div>' +
+      '<section class="sheet sheet-fb" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">' +
+        '<div class="sheet-grip" aria-hidden="true"></div>' +
+        '<button class="sheet-close" data-close="1" aria-label="' + esc(t("close")) + '"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>' +
+        '<form class="fb-form" novalidate>' +
+          '<h2 id="sheetTitle" class="sheet-name fb-title">' + esc(t("fb_title")) + "</h2>" +
+          '<p class="fb-sub">' + esc(t("fb_sub")) + "</p>" +
+          '<fieldset class="fb-rates"><legend>' + esc(t("fb_rate")) + "</legend>" + rate("good") + rate("ok") + rate("bad") + "</fieldset>" +
+          '<label class="fb-field"><span>' + esc(t("fb_good")) + '</span><textarea name="good" rows="3" maxlength="2000"></textarea></label>' +
+          '<label class="fb-field"><span>' + esc(t("fb_bad")) + '</span><textarea name="bad" rows="3" maxlength="2000"></textarea></label>' +
+          '<label class="fb-field"><span>' + esc(t("fb_contact")) + '</span><input type="email" name="email" maxlength="200" autocomplete="email"></label>' +
+          '<input type="text" name="_gotcha" class="fb-hp" tabindex="-1" autocomplete="off" aria-hidden="true">' +
+          '<p class="fb-status" role="status" aria-live="polite"></p>' +
+          '<button type="submit" class="sheet-wiki fb-send">' + esc(t("fb_send")) + "</button>" +
+        "</form>" +
+      "</section>";
+    mountSheet(html);
+    const form = sheetEl.querySelector(".fb-form");
+    form.addEventListener("submit", function (e) { e.preventDefault(); sendFeedback(form); });
+    form.addEventListener("input", function () { const st = form.querySelector(".fb-status"); if (st && st.classList.contains("is-error")) { st.textContent = ""; st.className = "fb-status"; } });
+    form.addEventListener("change", function () { const st = form.querySelector(".fb-status"); if (st && st.classList.contains("is-error")) { st.textContent = ""; st.className = "fb-status"; } });
+    track("feedback/open");
+  }
+  function sendFeedback(form) {
+    const status = form.querySelector(".fb-status");
+    const btn = form.querySelector(".fb-send");
+    const data = new FormData(form);
+    const good = String(data.get("good") || "").trim(), bad = String(data.get("bad") || "").trim();
+    const rating = String(data.get("rating") || "");
+    status.className = "fb-status";
+    if (!good && !bad && !rating) { status.textContent = t("fb_empty"); status.classList.add("is-error"); return; }
+    if (String(data.get("_gotcha") || "")) return;
+    const id = feedbackId();
+    if (!id) { status.textContent = t("fb_off"); status.classList.add("is-error"); return; }
+    btn.disabled = true; btn.textContent = t("fb_sending");
+    const body = { rating: rating, good: good, bad: bad, email: String(data.get("email") || "").trim(), language: state.lang, page: location.href.split("#")[0] };
+    fetch("https://formspree.io/f/" + id, { method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" }, body: JSON.stringify(body) })
+      .then(function (r) { if (!r.ok) throw new Error("bad"); })
+      .then(function () {
+        form.innerHTML = '<p class="fb-done">' + esc(t("fb_thanks")) + "</p>";
+        track("feedback/sent");
+        setTimeout(function () { closePerson(); }, 1800);
+      })
+      .catch(function () { status.textContent = t("fb_error"); status.classList.add("is-error"); btn.disabled = false; btn.textContent = t("fb_send"); });
+  }
+  function closePerson(now) {
+    if (!sheetEl) return;
+    const el = sheetEl; sheetEl = null;
+    if (now || reduceMotion) el.remove();
+    else { el.classList.remove("is-open"); setTimeout(function () { el.remove(); }, 380); }
+    if (sheetReturn && !now) { try { sheetReturn.focus({ preventScroll: true }); } catch (e) {} }
+    sheetReturn = null;
+  }
+
+  /* ---------- Install as a phone app ---------- */
+  let installEvent = null;
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
+  const isStandalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault();
+    installEvent = e;
+    renderLangMenu();
+  });
+  window.addEventListener("appinstalled", function () { installEvent = null; renderLangMenu(); toast(t("installed")); track("installed"); });
+  function installHtml() {
+    if (isStandalone || location.protocol.indexOf("http") !== 0) return "";
+    if (installEvent) return '<button class="lang-option install-option" data-install="1"><span>📲 ' + esc(t("install")) + "</span></button>";
+    if (isIOS) return '<p class="install-hint">📲 ' + esc(t("iosInstall")) + "</p>";
+    return "";
+  }
+  function doInstall() {
+    if (!installEvent) return;
+    const ev = installEvent; installEvent = null;
+    closeLangMenu();
+    ev.prompt();
+    if (ev.userChoice) ev.userChoice.then(function () { renderLangMenu(); });
+  }
+
+  function bindEvents() {
+    // feed: like / save / browse / top (event delegation = one listener)
+    els.feed.addEventListener("click", function (e) {
+      const who = e.target.closest("[data-person]");
+      if (who) { openPerson(who.getAttribute("data-person"), who); return; }
+      const btn = e.target.closest("[data-action]");
+      if (!btn) return;
+      const action = btn.getAttribute("data-action");
+      const card = btn.closest(".card");
+      els.feed.classList.add("has-scrolled"); hasScrolled = true;
+      if (action === "like") onLike(card, btn);
+      else if (action === "save") onSave(card, btn);
+      else if (action === "copy") onCopy(card, btn);
+      else if (action === "share") onShare(card, btn);
+      else if (action === "browse") {
+        transition(function () { state.tab = "all"; state.category = "all"; state.mood = ""; renderStaticText(); renderChips(); renderFeed(); });
+      } else if (action === "top") smoothTop();
+    });
+
+    els.feed.addEventListener("scroll", onFeedScroll, { passive: true });
+    if (HAS_SCROLLEND) els.feed.addEventListener("scrollend", updateWindow, { passive: true });
+
+    // if a photo fails to load, show the initials instead
+    els.feed.addEventListener("error", function (e) {
+      const img = e.target;
+      if (!img || img.tagName !== "IMG" || !img.parentNode || !img.parentNode.classList.contains("av-photo")) return;
+      const box = img.parentNode;
+      const card = box.closest(".card");
+      const q = card && quoteById(card.getAttribute("data-id"));
+      if (q) box.outerHTML = silhouetteHtml(q).replace('class="avatar av-sil"', 'class="avatar av-sil" style="opacity:1;transform:none"');
+    }, true);
+
+    // tabs
+    $$(".tab").forEach(function (b) {
+      b.addEventListener("click", function () { setTab(b.getAttribute("data-tab")); });
+    });
+
+    // chips
+    els.chips.addEventListener("click", function (e) {
+      if (e.target.closest("[data-search]")) { openSearch(); return; }
+      const md = e.target.closest("[data-mood]");
+      if (md) { setMood(md.getAttribute("data-mood")); return; }
+      const c = e.target.closest("[data-cat]");
+      if (c) setCategory(c.getAttribute("data-cat"));
+    });
+
+    // search
+    els.searchInput.addEventListener("input", onSearchInput);
+    els.searchInput.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") { e.preventDefault(); els.searchInput.blur(); }
+    });
+    els.searchClose.addEventListener("click", closeSearch);
+
+    // language
+    els.langBtn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      if (els.langMenu.hidden) openLangMenu(); else closeLangMenu();
+    });
+    els.langMenu.addEventListener("click", function (e) {
+      if (e.target.closest("[data-install]")) { doInstall(); return; }
+      if (e.target.closest("[data-feedback]")) { closeLangMenu(); openFeedback(els.langBtn); return; }
+      const o = e.target.closest("[data-lang]");
+      if (o) setLang(o.getAttribute("data-lang"));
+    });
+    document.addEventListener("click", function (e) {
+      if (!els.langMenu.hidden && !e.target.closest(".lang")) closeLangMenu();
+    });
+
+    // logo = back to top of All
+    $("#brandLink").addEventListener("click", function (e) {
+      e.preventDefault();
+      if (state.tab !== "all" || state.category !== "all" || state.mood) {
+        transition(function () { state.tab = "all"; state.category = "all"; state.mood = ""; renderStaticText(); renderChips(); renderFeed(); });
+      } else smoothTop();
+    });
+
+    // keyboard (desktop): arrows / j k move between cards, Esc closes menu
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") {
+        if (sheetEl) { closePerson(); return; }
+        if (!els.searchBar.hidden) { closeSearch(); return; }
+        closeLangMenu(); els.langBtn.focus(); return;
+      }
+      if (sheetEl) return;
+      const act = document.activeElement;
+      if ((e.key === "Enter" || e.key === " ") && act && act.hasAttribute && act.hasAttribute("data-person")) { e.preventDefault(); openPerson(act.getAttribute("data-person"), act); return; }
+      const tag = (act && act.tagName) || "";
+      if (tag === "INPUT" || tag === "TEXTAREA" || !els.langMenu.hidden) return;
+      let dir = 0;
+      if (e.key === "ArrowDown" || e.key === "j" || e.key === "PageDown") dir = 1;
+      if (e.key === "ArrowUp" || e.key === "k" || e.key === "PageUp") dir = -1;
+      if (!dir) return;
+      e.preventDefault();
+      els.feed.scrollBy({ top: dir * els.feed.clientHeight, behavior: reduceMotion ? "auto" : "smooth" });
+    });
+
+    // keep header measurement correct
+    if ("ResizeObserver" in window) new ResizeObserver(measureHeader).observe(els.header);
+    window.addEventListener("resize", measureHeader);
+  }
+
+  /* ---------------------------------------------------------
+     6. START
+     --------------------------------------------------------- */
+  bindEvents();
+  renderAll();
+  startAnalytics();
+  if (!Store.isAvailable()) setTimeout(function () { toast(t("toastStorage")); }, 800);
+})();

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0F3D3A">
+  <meta name="description" content="Genio — Words of Great Minds. Wisdom and motivation from great minds around the world, in English and Bangla.">
+  <title>Genio — Words of Great Minds</title>
+  <meta name="claude:search" content="Genio is a mobile-first quotes website with full-screen, swipe-up cards of wisdom from scientists, scriptures, philosophers, athletes, business leaders and rulers. Visitors search, filter by category, like, save, copy and share quotes as images, see a quote of the day, and switch between English and Bangla. Dark navy cards with animated gradients and gold accents, like a short-video feed for quotes.">
+
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-title" content="Genio">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app" id="app">
+
+    <!-- Header -->
+    <header class="header" id="header">
+      <div class="header-row">
+        <a class="brand" href="#" id="brandLink" aria-label="Genio">
+          <img src="logo.svg" alt="" width="34" height="34" class="brand-logo">
+          <span class="brand-text">
+            <span class="wordmark">Genio</span>
+            <span class="tagline" data-i18n="tagline">WORDS OF GREAT MINDS</span>
+          </span>
+        </a>
+
+        <div class="tabs" role="tablist" aria-label="Views" data-active="all">
+          <span class="tab-ind" aria-hidden="true"></span>
+          <button class="tab is-active" role="tab" aria-selected="true" data-tab="all" data-i18n="tabAll">All Quotes</button>
+          <button class="tab" role="tab" aria-selected="false" data-tab="saved">
+            <span data-i18n="tabSaved">Saved</span><span class="tab-count" id="savedCount" hidden>0</span>
+          </button>
+        </div>
+
+        <div class="lang">
+          <button class="lang-btn" id="langBtn" aria-haspopup="true" aria-expanded="false" aria-controls="langMenu">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 12h18M12 3c2.6 2.5 4 5.6 4 9s-1.4 6.5-4 9c-2.6-2.5-4-5.6-4-9s1.4-6.5 4-9z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+            <span class="lang-code" id="langCode">EN</span>
+          </button>
+          <div class="lang-menu" id="langMenu" role="menu" hidden></div>
+        </div>
+      </div>
+
+      <nav class="chips" id="chips" aria-label="Categories"></nav>
+
+      <div class="search-bar" id="searchBar" role="search" hidden>
+        <label class="search-field">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <input id="searchInput" type="search" inputmode="search" autocomplete="off" enterkeyhint="search" placeholder="Search a name or word…" aria-label="Search">
+          <span class="search-count" id="searchCount" aria-live="polite"></span>
+        </label>
+        <button class="search-close" id="searchClose" aria-label="Close search">
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Feed -->
+    <main class="feed" id="feed" tabindex="-1" aria-live="polite"></main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <noscript>
+    <p style="color:#FFF7EE;text-align:center;padding:2rem;font-family:sans-serif">Please turn on JavaScript to read Genio. / Genio দেখতে JavaScript চালু করুন।</p>
+  </noscript>
+
+  <script>
+    /* ===== SETTINGS =====
+       Visitor counting (free, no cookies): make an account at https://www.goatcounter.com
+       and choose a "code", e.g. "genio" -> your dashboard is https://genio.goatcounter.com
+       Then write that code between the quotes below, e.g.  goatcounter: "genio"
+       Leave it empty ("") to turn counting off. */
+    window.GENIO_CONFIG = {
+      goatcounter: "",
+      /* Feedback form (free): make a form at https://formspree.io and copy the
+         form ID (the letters after /f/ in its address, e.g. "xyzabcd"). */
+      formspree: ""
+    };
+  </script>
+  <script src="quotes.js"></script>
+  <script src="photos.js"></script>
+  <script src="people.js"></script>
+  <script src="script.js"></script>
+  <script>
+    // Home-screen install and offline mode only work on a real website (http/https),
+    // not when index.html is opened by double-click.
+    if (location.protocol.indexOf("http") === 0) {
+      var m = document.createElement("link"); m.rel = "manifest"; m.href = "manifest.webmanifest"; document.head.appendChild(m);
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", function () {
+          navigator.serviceWorker.register("sw.js").catch(function () { /* not allowed here: the site still works online */ });
+        });
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+/* =========================================================
+   Genio — sw.js (service worker = offline helper)
+   Works only when the site is on the internet (http/https),
+   e.g. Netlify or Cloudflare Pages. Not on double-click.
+   After you change any file, raise VERSION (v1 -> v2) so
+   visitors get the new files.
+   ========================================================= */
+const VERSION = "genio-v15";
+const FONT_CACHE = "genio-fonts-v1";
+const SHELL = [
+  "./",
+  "./index.html",
+  "./style.css",
+  "./script.js",
+  "./quotes.js",
+  "./photos.js",
+  "./people.js",
+  "./logo.svg",
+  "./manifest.webmanifest",
+  "./icons/icon-192.png",
+  "./icons/icon-512.png"
+];
+
+self.addEventListener("install", function (event) {
+  event.waitUntil(
+    caches.open(VERSION).then(function (cache) { return cache.addAll(SHELL); }).then(function () { return self.skipWaiting(); })
+  );
+});
+
+self.addEventListener("activate", function (event) {
+  event.waitUntil(
+    caches.keys().then(function (keys) {
+      return Promise.all(keys.filter(function (k) { return k !== VERSION && k !== FONT_CACHE; }).map(function (k) { return caches.delete(k); }));
+    }).then(function () { return self.clients.claim(); })
+  );
+});
+
+// show the saved copy at once, and quietly fetch a fresh one for next time
+function staleWhileRevalidate(request, cacheName) {
+  return caches.open(cacheName).then(function (cache) {
+    return cache.match(request).then(function (cached) {
+      const network = fetch(request).then(function (res) {
+        if (res && (res.ok || res.type === "opaque")) cache.put(request, res.clone());
+        return res;
+      }).catch(function () { return cached; });
+      return cached || network;
+    });
+  });
+}
+
+self.addEventListener("fetch", function (event) {
+  const req = event.request;
+  if (req.method !== "GET") return;
+  const url = new URL(req.url);
+
+  if (url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com") {
+    event.respondWith(staleWhileRevalidate(req, FONT_CACHE));
+    return;
+  }
+  if (url.origin !== self.location.origin) return;
+
+  if (req.mode === "navigate") {
+    event.respondWith(
+      fetch(req).then(function (res) {
+        const copy = res.clone();
+        caches.open(VERSION).then(function (c) { c.put("./index.html", copy); });
+        return res;
+      }).catch(function () { return caches.match("./index.html"); })
+    );
+    return;
+  }
+  event.respondWith(staleWhileRevalidate(req, VERSION));
+});
