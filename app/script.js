@@ -1663,8 +1663,9 @@
     if (!installEvent) return;
     const ev = installEvent; installEvent = null;
     closeLangMenu();
+    track("install-click");
     ev.prompt();
-    if (ev.userChoice) ev.userChoice.then(function () { renderLangMenu(); });
+    if (ev.userChoice) ev.userChoice.then(function (r) { if (r && r.outcome) track("install-" + r.outcome); renderLangMenu(); });
   }
 
   function bindEvents() {

@@ -382,10 +382,16 @@ const sheet=$('sheet');
 function openSheet(){sheet.classList.add('open');$('shX').focus()}
 function closeSheet(){sheet.classList.remove('open')}
 if(isAndroid){$('shNote').hidden=false;$('shApk').hidden=false;$('shWeb').classList.replace('solid','line')}
-function getApk(){const a=document.createElement('a');a.href='genio.apk';a.download='genio.apk';document.body.appendChild(a);a.click();a.remove()}
+/* GoatCounter visitor counting (free, no cookies). Dashboard: https://genioquote.goatcounter.com */
+const GC='genioquote';
+if(location.protocol.indexOf('http')===0){const g=document.createElement('script');g.async=true;g.src='https://gc.zgo.at/count.js';g.setAttribute('data-goatcounter','https://'+GC+'.goatcounter.com/count');document.head.appendChild(g)}
+function track(p){try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:p,title:p,event:true})}catch(e){}}
+document.querySelectorAll('a[data-apk]').forEach(a=>a.addEventListener('click',()=>track('apk-download')));
+addEventListener('appinstalled',()=>track('installed'));
+function getApk(){track('apk-download');const a=document.createElement('a');a.href='genio.apk';a.download='genio.apk';document.body.appendChild(a);a.click();a.remove()}
 document.querySelectorAll('[data-install]').forEach(b=>b.addEventListener('click',async()=>{
   if(isAndroid){getApk();openSheet();return}   /* Android: real app file; PWA stays for iPhone and computers */
-  if(promptEv){try{promptEv.prompt();await promptEv.userChoice}catch(e){}promptEv=null;return}
+  if(promptEv){track('install-click');try{promptEv.prompt();const r=await promptEv.userChoice;if(r&&r.outcome)track('install-'+r.outcome)}catch(e){}promptEv=null;return}
   openSheet();
 }));
 $('shX').addEventListener('click',closeSheet);
