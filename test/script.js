@@ -135,6 +135,38 @@
       si_text: "Use your Google account. Your name will be shown next to your comments. Your email stays private: nobody else can see it.",
       si_btn: "Continue with Google",
       si_menu: "Sign in",
+      pf_menu: "My profile",
+      fr_menu: "Friends",
+      pf_title: "My profile",
+      pf_name: "Name",
+      pf_user: "Username",
+      pf_user_hint: "3–20 small English letters, numbers or _",
+      pf_bio: "About you (optional)",
+      pf_pic: "Picture",
+      pf_color: "Colour",
+      pf_save: "Save",
+      pf_saved: "Profile saved.",
+      pf_edit: "Edit profile",
+      pf_err_name: "Please write your name.",
+      pf_err_handle: "Username: 3–20 small English letters, numbers or _ only.",
+      pf_err_taken: "This username is taken. Try another.",
+      fr_title: "Friends",
+      fr_search: "Search by name or @username",
+      fr_none_found: "Nobody found.",
+      fr_incoming: "Friend requests",
+      fr_outgoing: "Requests you sent",
+      fr_list: "Your friends",
+      fr_empty: "No friends yet. Search above to add someone.",
+      fr_add: "Add friend",
+      fr_sent: "Request sent",
+      fr_cancel: "Cancel",
+      fr_accept: "Accept",
+      fr_decline: "Reject",
+      fr_is: "Friends ✓",
+      fr_unfriend: "Unfriend",
+      fr_sure_unfriend: "Sure? Tap again",
+      fr_now: "You are now friends!",
+      fr_profile_none: "This person has no profile yet.",
       so_menu: "Sign out",
       si_hello: "Signed in as {name}",
       si_bye: "Signed out.",
@@ -273,6 +305,38 @@
       si_text: "আপনার Google অ্যাকাউন্ট দিয়ে লগইন হবে। মন্তব্যের পাশে আপনার নাম দেখা যাবে। আপনার ইমেইল গোপন থাকবে, আর কেউ দেখতে পাবে না।",
       si_btn: "Google দিয়ে চালিয়ে যান",
       si_menu: "লগইন",
+      pf_menu: "আমার প্রোফাইল",
+      fr_menu: "বন্ধুরা",
+      pf_title: "আমার প্রোফাইল",
+      pf_name: "নাম",
+      pf_user: "ইউজারনেম",
+      pf_user_hint: "৩–২০টা ছোট হাতের ইংরেজি অক্ষর, সংখ্যা বা _",
+      pf_bio: "আপনার সম্পর্কে (ইচ্ছা হলে)",
+      pf_pic: "ছবি",
+      pf_color: "রং",
+      pf_save: "সেভ করুন",
+      pf_saved: "প্রোফাইল সেভ হয়েছে।",
+      pf_edit: "প্রোফাইল বদলান",
+      pf_err_name: "আপনার নাম লিখুন।",
+      pf_err_handle: "ইউজারনেমে শুধু ৩–২০টা ছোট হাতের ইংরেজি অক্ষর, সংখ্যা বা _ চলবে।",
+      pf_err_taken: "এই ইউজারনেম আরেকজন নিয়েছে। অন্যটা দিন।",
+      fr_title: "বন্ধুরা",
+      fr_search: "নাম বা @ইউজারনেম দিয়ে খুঁজুন",
+      fr_none_found: "কাউকে পাওয়া যায়নি।",
+      fr_incoming: "বন্ধুত্বের রিকোয়েস্ট",
+      fr_outgoing: "আপনার পাঠানো রিকোয়েস্ট",
+      fr_list: "আপনার বন্ধুরা",
+      fr_empty: "এখনও কোনো বন্ধু নেই। উপরে খুঁজে কাউকে যোগ করুন।",
+      fr_add: "বন্ধু যোগ করুন",
+      fr_sent: "রিকোয়েস্ট পাঠানো হয়েছে",
+      fr_cancel: "বাতিল",
+      fr_accept: "Accept",
+      fr_decline: "Reject",
+      fr_is: "বন্ধু ✓",
+      fr_unfriend: "বন্ধু থেকে সরান",
+      fr_sure_unfriend: "নিশ্চিত? আবার চাপুন",
+      fr_now: "এখন আপনারা বন্ধু!",
+      fr_profile_none: "এই ব্যক্তির এখনও প্রোফাইল নেই।",
       so_menu: "লগআউট",
       si_hello: "{name} হিসেবে লগইন হয়েছে",
       si_bye: "লগআউট হয়েছে।",
@@ -1782,6 +1846,7 @@
       }).observe(els.feed, { childList: true });
     }
     SOCIAL.onChange(function () {
+      friendCache = null;
       renderLangMenu();
       hydrateAll(true);
       if (commentsOpenFor && sheetEl) renderCommentForm();
@@ -1797,7 +1862,9 @@
     if (!SOCIAL) return "";
     const u = SOCIAL.user();
     return u
-      ? '<button class="lang-option acct-option" data-signout="1"><span>' + esc(t("so_menu")) + '</span><span class="acct-name">' + esc(u.name) + "</span></button>"
+      ? '<button class="lang-option acct-option" data-myprofile="1">' + avatarBubble(SOCIAL.profile(), "sm") + "<span>" + esc(t("pf_menu")) + "</span></button>" +
+        '<button class="lang-option" data-friends="1"><span>' + esc(t("fr_menu")) + "</span></button>" +
+        '<button class="lang-option" data-signout="1"><span>' + esc(t("so_menu")) + '</span><span class="acct-name">' + esc(u.name) + "</span></button>"
       : '<button class="lang-option acct-option" data-signin="1">' + ICONS.google + "<span>" + esc(t("si_menu")) + "</span></button>";
   }
 
@@ -1900,8 +1967,8 @@
       const tools = (mine || isAdmin ? '<button class="cm-tool" data-del="' + esc(c.id) + '">' + esc(t("cm_delete")) + "</button>" : "") +
         (isAdmin && !mine ? '<button class="cm-tool cm-block" data-block="' + esc(c.uid) + '" data-name="' + esc(c.name) + '">' + esc(t("cm_block")) + "</button>" : "");
       return '<li class="cm-item' + (mine ? " is-mine" : "") + '">' +
-        '<span class="cm-av" aria-hidden="true">' + esc((c.name || "?").trim().charAt(0).toUpperCase()) + "</span>" +
-        '<div class="cm-body"><p class="cm-head"><b>' + esc(mine ? t("cm_you") : c.name) + '</b><span class="cm-time">' + esc(timeAgo(c.t)) + "</span></p>" +
+        '<button class="cm-av" data-user="' + esc(c.uid) + '" aria-label="' + esc(c.name) + '">' + esc((c.name || "?").trim().charAt(0).toUpperCase()) + "</button>" +
+        '<div class="cm-body"><p class="cm-head"><button class="cm-name" data-user="' + esc(c.uid) + '">' + esc(mine ? t("cm_you") : c.name) + '</button><span class="cm-time">' + esc(timeAgo(c.t)) + "</span></p>" +
         '<p class="cm-text">' + esc(c.text) + "</p>" + (tools ? '<p class="cm-tools">' + tools + "</p>" : "") + "</div></li>";
     }).join("");
   }
@@ -1922,6 +1989,169 @@
     renderCommentList();
     bindCommentSheet();
   }
+  /* ---------- Profiles + friends (social.js; rules in firestore.rules) ---------- */
+  const AV_COLORS = ["#6C151E", "#175A56", "#8A4B12", "#3C3F8F", "#7A2F6B", "#1F6F3F", "#9C2F2F", "#2B5C8A", "#5E5A12", "#4B2E83", "#0F6E6E", "#7D3C1F"];
+  let friendCache = null;
+  function avatarBubble(p, size) {
+    const e = p && p.emoji ? p.emoji : "🙂";
+    const c = AV_COLORS[(p && p.color) || 0] || AV_COLORS[0];
+    return '<span class="pf-av' + (size ? " pf-av-" + size : "") + '" style="background:' + c + '" aria-hidden="true">' + esc(e) + "</span>";
+  }
+  function profErr(e) {
+    const c = (e && e.code) || "";
+    if (c === "bad-name") return t("pf_err_name");
+    if (c === "bad-handle") return t("pf_err_handle");
+    if (c === "taken") return t("pf_err_taken");
+    return socialErr(e);
+  }
+  function sheetShell(cls, inner) {
+    return '<div class="sheet-backdrop" data-close="1"></div>' +
+      '<section class="sheet ' + cls + '" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">' +
+        '<div class="sheet-grip" aria-hidden="true"></div>' +
+        '<button class="sheet-close" data-close="1" aria-label="' + esc(t("close")) + '">' + closeSvg + "</button>" + inner + "</section>";
+  }
+  function loadFriends(fresh) {
+    if (friendCache && !fresh) return Promise.resolve(friendCache);
+    return SOCIAL.friendsData().then(function (d) { friendCache = d; return d; });
+  }
+  function relationTo(uid) {
+    if (!friendCache) return "none";
+    const has = function (list) { return list.some(function (p) { return p.uid === uid; }); };
+    if (has(friendCache.friends)) return "friend";
+    if (has(friendCache.incoming)) return "received";
+    if (has(friendCache.outgoing)) return "sent";
+    return "none";
+  }
+  function relationButtons(uid) {
+    const r = relationTo(uid);
+    if (r === "friend") return '<span class="fr-badge">' + esc(t("fr_is")) + '</span><button class="cm-tool" data-fr="unfriend" data-uid="' + esc(uid) + '">' + esc(t("fr_unfriend")) + "</button>";
+    if (r === "received") return '<button class="cm-send" data-fr="accept" data-uid="' + esc(uid) + '">' + esc(t("fr_accept")) + '</button><button class="cm-tool" data-fr="decline" data-uid="' + esc(uid) + '">' + esc(t("fr_decline")) + "</button>";
+    if (r === "sent") return '<span class="fr-badge">' + esc(t("fr_sent")) + '</span><button class="cm-tool" data-fr="cancel" data-uid="' + esc(uid) + '">' + esc(t("fr_cancel")) + "</button>";
+    return '<button class="cm-send" data-fr="add" data-uid="' + esc(uid) + '">' + esc(t("fr_add")) + "</button>";
+  }
+  function personRow(p, buttons) {
+    return '<li class="fr-row"><button class="fr-who" data-user="' + esc(p.uid) + '">' + avatarBubble(p) +
+      '<span class="fr-txt"><b>' + esc(p.name) + "</b>" + (p.username ? '<span class="fr-handle">@' + esc(p.username) + "</span>" : "") + "</span></button>" +
+      '<span class="fr-btns">' + (buttons || "") + "</span></li>";
+  }
+  // one handler for all friend buttons in any sheet
+  function doFriendAction(btn, after) {
+    const act = btn.getAttribute("data-fr"), uid = btn.getAttribute("data-uid");
+    if (act === "unfriend" && !askTwice(btn, t("fr_sure_unfriend"))) return;
+    btn.disabled = true;
+    const map = { add: SOCIAL.sendRequest, cancel: SOCIAL.cancelRequest, accept: SOCIAL.accept, decline: SOCIAL.decline, unfriend: SOCIAL.unfriend };
+    map[act].call(SOCIAL, uid).then(function () {
+      if (act === "accept") toast(t("fr_now"));
+      if (act === "add") track("friends/request");
+      return loadFriends(true);
+    }).then(after, function (e) { btn.disabled = false; toast(socialErr(e)); });
+  }
+
+  function openUser(uid) {
+    const me = SOCIAL.user();
+    if (me && uid === me.uid) { openMyProfile(); return; }
+    closePerson(true);
+    mountSheet(sheetShell("sheet-pf", '<div class="pf-view"><p class="cm-empty">' + esc(t("cm_loading")) + "</p></div>"));
+    const wrap = sheetEl;
+    Promise.all([SOCIAL.getProfile(uid), me ? loadFriends(true).catch(function () { return null; }) : Promise.resolve(null)]).then(function (r) {
+      if (sheetEl !== wrap) return;
+      const p = r[0], box = wrap.querySelector(".pf-view");
+      if (!p) { box.innerHTML = '<p class="cm-empty">' + esc(t("fr_profile_none")) + "</p>"; return; }
+      const paint = function () {
+        box.innerHTML = '<div class="pf-head">' + avatarBubble(p, "lg") + '<div><h2 id="sheetTitle" class="sheet-name">' + esc(p.name) + "</h2>" +
+          '<p class="fr-handle">@' + esc(p.username) + "</p></div></div>" +
+          (p.bio ? '<p class="sheet-bio">' + esc(p.bio) + "</p>" : "") +
+          '<div class="fr-actions">' + (me ? relationButtons(uid) : '<button type="button" class="google-btn" data-pf-signin="1">' + ICONS.google + "<span>" + esc(t("si_btn")) + "</span></button>") + "</div>";
+      };
+      paint();
+      wrap.addEventListener("click", function (e) {
+        const b = e.target.closest("[data-fr]");
+        if (b) { doFriendAction(b, function () { if (sheetEl === wrap) paint(); }); return; }
+        if (e.target.closest("[data-pf-signin]")) openSignIn(null, function () { openUser(uid); });
+      });
+    }, function () { const box = wrap.querySelector(".pf-view"); if (box) box.innerHTML = '<p class="cm-empty">' + esc(t("cm_err_net")) + "</p>"; });
+  }
+
+  function openMyProfile(from) {
+    if (!SOCIAL.user()) { openSignIn(from, function () { openMyProfile(); }); return; }
+    closePerson(true);
+    sheetReturn = from || null;
+    const p = Object.assign({ name: SOCIAL.user().name, username: "", bio: "", emoji: "🙂", color: 0 }, SOCIAL.profile() || {});
+    const html = sheetShell("sheet-fb sheet-pf",
+      '<form class="fb-form pf-form" novalidate>' +
+        '<div class="pf-head"><span class="pf-preview">' + avatarBubble(p, "lg") + '</span><h2 id="sheetTitle" class="sheet-name fb-title">' + esc(t("pf_title")) + "</h2></div>" +
+        '<fieldset class="pf-pick"><legend>' + esc(t("pf_pic")) + "</legend>" + SOCIAL.EMOJIS.map(function (em) {
+          return '<label class="pf-emo"><input type="radio" name="emoji" value="' + esc(em) + '"' + (em === p.emoji ? " checked" : "") + "><span>" + esc(em) + "</span></label>";
+        }).join("") + "</fieldset>" +
+        '<fieldset class="pf-pick"><legend>' + esc(t("pf_color")) + "</legend>" + AV_COLORS.map(function (c, i) {
+          return '<label class="pf-col"><input type="radio" name="color" value="' + i + '"' + (i === p.color ? " checked" : "") + ' aria-label="' + (i + 1) + '"><span style="background:' + c + '"></span></label>';
+        }).join("") + "</fieldset>" +
+        '<label class="fb-field"><span>' + esc(t("pf_name")) + '</span><input id="pfName" name="name" maxlength="40" autocomplete="name" value="' + esc(p.name) + '"></label>' +
+        '<label class="fb-field"><span>' + esc(t("pf_user")) + ' <small class="pf-hint">' + esc(t("pf_user_hint")) + '</small></span><span class="pf-at"><b>@</b><input id="pfUser" name="username" maxlength="20" autocapitalize="off" autocomplete="off" spellcheck="false" value="' + esc(p.username) + '"></span></label>' +
+        '<label class="fb-field"><span>' + esc(t("pf_bio")) + '</span><textarea id="pfBio" name="bio" rows="2" maxlength="160">' + esc(p.bio) + "</textarea></label>" +
+        '<p class="fb-status" role="status" aria-live="polite"></p>' +
+        '<button type="submit" class="sheet-wiki fb-send">' + esc(t("pf_save")) + "</button>" +
+      "</form>");
+    mountSheet(html);
+    const form = sheetEl.querySelector(".pf-form");
+    const preview = function () {
+      const d = new FormData(form);
+      form.querySelector(".pf-preview").innerHTML = avatarBubble({ emoji: d.get("emoji"), color: Number(d.get("color")) }, "lg");
+    };
+    form.addEventListener("change", preview);
+    form.addEventListener("input", function () { const st = form.querySelector(".fb-status"); if (st.classList.contains("is-error")) { st.textContent = ""; st.className = "fb-status"; } });
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      const d = new FormData(form), st = form.querySelector(".fb-status"), btn = form.querySelector(".fb-send");
+      st.className = "fb-status"; st.textContent = ""; btn.disabled = true;
+      SOCIAL.saveProfile({ name: d.get("name"), username: d.get("username"), bio: d.get("bio"), emoji: d.get("emoji"), color: Number(d.get("color")) })
+        .then(function () { btn.disabled = false; toast(t("pf_saved")); closePerson(); renderLangMenu(); },
+          function (er) { btn.disabled = false; st.textContent = profErr(er); st.classList.add("is-error"); });
+    });
+  }
+
+  function openFriends(from) {
+    if (!SOCIAL.user()) { openSignIn(from, function () { openFriends(); }); return; }
+    closePerson(true);
+    sheetReturn = from || null;
+    mountSheet(sheetShell("sheet-cm sheet-fr",
+      '<h2 id="sheetTitle" class="sheet-name cm-title">' + esc(t("fr_title")) + "</h2>" +
+      '<label class="fr-search"><input id="frSearch" type="search" autocomplete="off" autocapitalize="off" placeholder="' + esc(t("fr_search")) + '" aria-label="' + esc(t("fr_search")) + '"></label>' +
+      '<div class="fr-body"><ul class="fr-results"></ul><div class="fr-lists"><p class="cm-empty">' + esc(t("cm_loading")) + "</p></div></div>"));
+    const wrap = sheetEl, input = wrap.querySelector("#frSearch"), results = wrap.querySelector(".fr-results"), lists = wrap.querySelector(".fr-lists");
+    const section = function (title, rows) { return rows ? '<h3 class="fr-h">' + esc(title) + '</h3><ul class="fr-ul">' + rows + "</ul>" : ""; };
+    const paintLists = function () {
+      const d = friendCache || { friends: [], incoming: [], outgoing: [] };
+      lists.innerHTML =
+        section(t("fr_incoming"), d.incoming.map(function (p) { return personRow(p, relationButtons(p.uid)); }).join("")) +
+        '<h3 class="fr-h">' + esc(t("fr_list")) + (d.friends.length ? " (" + toLocalDigits(d.friends.length) + ")" : "") + "</h3>" +
+        (d.friends.length ? '<ul class="fr-ul">' + d.friends.map(function (p) { return personRow(p, ""); }).join("") + "</ul>" : '<p class="cm-empty">' + esc(t("fr_empty")) + "</p>") +
+        section(t("fr_outgoing"), d.outgoing.map(function (p) { return personRow(p, relationButtons(p.uid)); }).join(""));
+    };
+    let lastResults = [];
+    const paintResults = function () {
+      results.innerHTML = lastResults === null ? '<li class="cm-empty">' + esc(t("fr_none_found")) + "</li>"
+        : lastResults.map(function (p) { return personRow(p, relationButtons(p.uid)); }).join("");
+    };
+    loadFriends(true).then(function () { if (sheetEl === wrap) paintLists(); }, function () { lists.innerHTML = '<p class="cm-empty">' + esc(t("cm_err_net")) + "</p>"; });
+    let timer = 0, seq = 0;
+    input.addEventListener("input", function () {
+      clearTimeout(timer);
+      const q = input.value.trim();
+      if (q.replace(/^@/, "").length < 2) { lastResults = []; paintResults(); return; }
+      timer = setTimeout(function () {
+        const my = ++seq;
+        SOCIAL.search(q).then(function (list) { if (my !== seq || sheetEl !== wrap) return; lastResults = list.length ? list : null; paintResults(); }, function () { /* offline */ });
+      }, 350);
+    });
+    wrap.addEventListener("click", function (e) {
+      const b = e.target.closest("[data-fr]");
+      if (b) { doFriendAction(b, function () { if (sheetEl === wrap) { paintLists(); paintResults(); } }); return; }
+      const who = e.target.closest("[data-user]");
+      if (who) openUser(who.getAttribute("data-user"));
+    });
+  }
+
   // first tap asks "sure?" on the button itself, second tap does it (confirm() is blocked in some app views)
   function askTwice(btn, question) {
     if (btn.getAttribute("data-armed")) return true;
@@ -1936,6 +2166,8 @@
     const wrap = sheetEl;
     wrap.addEventListener("click", function (e) {
       const qid = commentsOpenFor;
+      const who = e.target.closest("[data-user]");
+      if (who) { openUser(who.getAttribute("data-user")); return; }
       if (e.target.closest("[data-cm-signin]")) {
         openSignIn(null, function () { openComments(qid); });
         return;
@@ -2076,6 +2308,8 @@
       if (e.target.closest("[data-feedback]")) { closeLangMenu(); openFeedback(els.langBtn); return; }
       if (e.target.closest("[data-signin]")) { closeLangMenu(); openSignIn(els.langBtn); return; }
       if (e.target.closest("[data-signout]")) { closeLangMenu(); doSignOut(); return; }
+      if (e.target.closest("[data-myprofile]")) { closeLangMenu(); openMyProfile(els.langBtn); return; }
+      if (e.target.closest("[data-friends]")) { closeLangMenu(); openFriends(els.langBtn); return; }
       const o = e.target.closest("[data-lang]");
       if (o) setLang(o.getAttribute("data-lang"));
     });
