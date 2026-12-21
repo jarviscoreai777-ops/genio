@@ -104,6 +104,43 @@
       field: "Known for",
       wiki: "Read more on Wikipedia",
       close: "Close",
+      comments: "Comments",
+      commentBtn: "Comments",
+      cm_title: "Comments",
+      cm_empty: "No comments yet. Be the first!",
+      cm_loading: "Loading…",
+      cm_place: "Write a comment…",
+      cm_send: "Send",
+      cm_delete: "Delete",
+      cm_block: "Block",
+      cm_deleted: "Comment deleted.",
+      cm_blocked: "This person can no longer like or comment.",
+      cm_confirmDel: "Delete this comment?",
+      cm_confirmBlock: "Block {name}? They will not be able to like or comment any more.",
+      cm_you: "You",
+      cm_owner: "Owner mode: you can delete any comment.",
+      cm_demo: "Demo: only on this phone, nobody else sees it.",
+      cm_err_empty: "Please write something first.",
+      cm_err_long: "Too long. Max 300 letters.",
+      cm_err_links: "Links are not allowed in comments.",
+      cm_err_fast: "Please wait 30 seconds before the next comment.",
+      cm_err_denied: "Not allowed. You may be blocked.",
+      cm_err_net: "Could not connect. Check your internet and try again.",
+      cm_err_load: "Could not load comments.",
+      ago_now: "just now",
+      ago_m: "{n} min ago",
+      ago_h: "{n} h ago",
+      ago_d: "{n} d ago",
+      si_title: "Sign in to like and comment",
+      si_text: "Use your Google account. Your name will be shown next to your comments. Your email stays private: nobody else can see it.",
+      si_btn: "Continue with Google",
+      si_menu: "Sign in",
+      so_menu: "Sign out",
+      si_hello: "Signed in as {name}",
+      si_bye: "Signed out.",
+      si_err: "Sign-in failed. Please try again.",
+      si_err_domain: "Sign-in is not allowed on this web address yet. (Site owner: add it in Firebase > Authentication > Settings > Authorized domains.)",
+      si_err_app: "Sign-in does not work inside the app yet. Please open genioquotes.netlify.app in Chrome.",
       tapName: "Tap to learn about {name}",
       install: "Install app",
       iosInstall: "iPhone: tap Share, then “Add to Home Screen”",
@@ -204,6 +241,43 @@
       field: "পরিচিতি",
       wiki: "উইকিপিডিয়ায় আরও পড়ুন",
       close: "বন্ধ করুন",
+      comments: "মন্তব্য",
+      commentBtn: "মন্তব্য",
+      cm_title: "মন্তব্য",
+      cm_empty: "এখনও কোনো মন্তব্য নেই। প্রথম মন্তব্যটা আপনিই করুন!",
+      cm_loading: "লোড হচ্ছে…",
+      cm_place: "মন্তব্য লিখুন…",
+      cm_send: "পাঠান",
+      cm_delete: "মুছুন",
+      cm_block: "ব্লক",
+      cm_deleted: "মন্তব্য মুছে ফেলা হয়েছে।",
+      cm_blocked: "এই ব্যক্তি আর লাইক বা মন্তব্য করতে পারবে না।",
+      cm_confirmDel: "এই মন্তব্যটা মুছবেন?",
+      cm_confirmBlock: "{name}-কে ব্লক করবেন? সে আর লাইক বা মন্তব্য করতে পারবে না।",
+      cm_you: "আপনি",
+      cm_owner: "মালিক মোড: আপনি যেকোনো মন্তব্য মুছতে পারবেন।",
+      cm_demo: "ডেমো: শুধু এই ফোনে থাকে, আর কেউ দেখে না।",
+      cm_err_empty: "আগে কিছু লিখুন।",
+      cm_err_long: "অনেক বড়। সর্বোচ্চ ৩০০ অক্ষর।",
+      cm_err_links: "মন্তব্যে লিংক দেওয়া যাবে না।",
+      cm_err_fast: "পরের মন্তব্যের আগে ৩০ সেকেন্ড অপেক্ষা করুন।",
+      cm_err_denied: "অনুমতি নেই। হয়তো আপনাকে ব্লক করা হয়েছে।",
+      cm_err_net: "সংযোগ হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।",
+      cm_err_load: "মন্তব্য লোড করা যায়নি।",
+      ago_now: "এইমাত্র",
+      ago_m: "{n} মিনিট আগে",
+      ago_h: "{n} ঘণ্টা আগে",
+      ago_d: "{n} দিন আগে",
+      si_title: "লাইক আর মন্তব্য করতে লগইন করুন",
+      si_text: "আপনার Google অ্যাকাউন্ট দিয়ে লগইন হবে। মন্তব্যের পাশে আপনার নাম দেখা যাবে। আপনার ইমেইল গোপন থাকবে, আর কেউ দেখতে পাবে না।",
+      si_btn: "Google দিয়ে চালিয়ে যান",
+      si_menu: "লগইন",
+      so_menu: "লগআউট",
+      si_hello: "{name} হিসেবে লগইন হয়েছে",
+      si_bye: "লগআউট হয়েছে।",
+      si_err: "লগইন হয়নি। আবার চেষ্টা করুন।",
+      si_err_domain: "এই ঠিকানায় এখনও লগইন চালু হয়নি। (মালিক: Firebase > Authentication > Settings > Authorized domains-এ ঠিকানাটা যোগ করুন।)",
+      si_err_app: "অ্যাপের ভেতরে এখনও লগইন হয় না। Chrome-এ genioquotes.netlify.app খুলুন।",
       tapName: "{name} সম্পর্কে জানতে চাপুন",
       install: "অ্যাপ হিসেবে ইনস্টল করুন",
       iosInstall: "আইফোনে: Share চাপুন, তারপর “Add to Home Screen”",
@@ -293,6 +367,9 @@
       setLang: function (lang) { memory.lang = lang; persist(); }
     };
   })();
+
+  /* Online likes + comments (social.js). null = off, the site works as before. */
+  const SOCIAL = window.GenioSocial && window.GenioSocial.enabled ? window.GenioSocial : null;
 
   /* ---------------------------------------------------------
      3. APP STATE
@@ -427,6 +504,8 @@
   };
 
   const ICONS = {
+    comment: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" d="M4.5 5.5h15a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4.6 3.4c-.4.3-.9 0-.9-.5V17.5h0A1.5 1.5 0 0 1 3 16V7a1.5 1.5 0 0 1 1.5-1.5z"/></svg>',
+    google: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.5a5.6 5.6 0 0 1-2.4 3.7v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 7.9-2.9l-3.9-3c-1.1.7-2.4 1.2-4 1.2-3.1 0-5.7-2.1-6.7-4.9H1.3v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.3 14.4a7.2 7.2 0 0 1 0-4.7V6.6H1.3a12 12 0 0 0 0 10.8l4-3z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1C6.3 6.9 8.9 4.8 12 4.8z"/></svg>',
     quote: '<svg class="quote-mark reveal" style="--i:0" viewBox="0 0 34 26" aria-hidden="true"><path fill="currentColor" d="M0 26V15.6C0 6.9 4.6 1.7 13.1 0l1.5 3.6C9.7 5 7.5 8 7.3 12h6.3v14H0zm19.4 0V15.6C19.4 6.9 24 1.7 32.5 0L34 3.6c-4.9 1.4-7.1 4.4-7.3 8.4H33v14H19.4z"/></svg>',
     heart: '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="heart-fill" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" d="M12 20.3s-7.6-4.6-9.3-9.4C1.6 7.6 3.7 4.3 7 4.1c2-.1 3.6 1 5 2.8 1.4-1.8 3-2.9 5-2.8 3.3.2 5.4 3.5 4.3 6.8-1.7 4.8-9.3 9.4-9.3 9.4z"/></svg>',
     bookmark: '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="bm-fill" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" d="M6.5 3.5h11a1 1 0 0 1 1 1v16l-6.5-4.3-6.5 4.3v-16a1 1 0 0 1 1-1z"/></svg>',
@@ -611,7 +690,9 @@
   }
 
   function quoteCard(q, index, n, total, s, qotd) {
-    const liked = s.likes.indexOf(q.id) !== -1;
+    const online = SOCIAL && SOCIAL.cached(q.id);
+    const liked = SOCIAL ? !!(online && online.liked) : s.likes.indexOf(q.id) !== -1;
+    const likeNum = SOCIAL ? (online ? toLocalDigits(online.likes) : "") : toLocalDigits(liked ? 1 : 0);
     const isSaved = s.saves.indexOf(q.id) !== -1;
     const text = pick(q.text);
     const long = text.length > (state.lang === "bn" ? 120 : 130);
@@ -649,7 +730,9 @@
         '<div class="card-bar">' +
           '<div class="actions">' +
             '<button class="act act-like" data-action="like" aria-pressed="' + liked + '" aria-label="' + esc(liked ? t("unlike") : t("like")) + '">' +
-              ICONS.heart + '<span class="num">' + toLocalDigits(liked ? 1 : 0) + "</span></button>" +
+              ICONS.heart + '<span class="num">' + likeNum + "</span></button>" +
+            (SOCIAL ? '<button class="act act-comment" data-action="comment" aria-label="' + esc(t("commentBtn")) + '">' + ICONS.comment +
+              '<span class="num">' + (online ? toLocalDigits(online.comments) : "") + "</span></button>" : "") +
             '<button class="act act-save" data-action="save" aria-pressed="' + isSaved + '" aria-label="' + esc(isSaved ? t("unsave") : t("save")) + '">' +
               ICONS.bookmark + "</button>" +
             '<button class="act act-copy" data-action="copy" aria-label="' + esc(t("copy")) + '">' + ICONS.copy + "</button>" +
@@ -1037,7 +1120,7 @@
     els.langMenu.innerHTML = Object.keys(LANGS).map(function (code) {
       return '<button class="lang-option" role="menuitemradio" lang="' + code + '" data-lang="' + code + '" aria-checked="' + (state.lang === code) + '">' +
         "<span>" + esc(LANGS[code].label) + '</span><span class="tick" aria-hidden="true">✓</span></button>';
-    }).join("") + '<button class="lang-option fb-option" data-feedback="1"><span>' + esc(t("fb_menu")) + "</span></button>" + installHtml();
+    }).join("") + accountHtml() + '<button class="lang-option fb-option" data-feedback="1"><span>' + esc(t("fb_menu")) + "</span></button>" + installHtml();
     els.langCode.textContent = LANGS[state.lang].short;
     els.langBtn.setAttribute("aria-label", t("language") + ": " + LANGS[state.lang].label);
   }
@@ -1420,6 +1503,7 @@
 
   function onLike(card, btn) {
     const id = card.getAttribute("data-id");
+    if (SOCIAL) { onLikeOnline(id, btn); return; }
     const on = Store.toggleLike(id);
     sameCards(id).forEach(function (c) {
       const b = c.querySelector(".act-like");
@@ -1634,9 +1718,250 @@
       })
       .catch(function () { status.textContent = t("fb_error"); status.classList.add("is-error"); btn.disabled = false; btn.textContent = t("fb_send"); });
   }
+  /* ---------- Online likes + comments (see social.js and firestore.rules) ---------- */
+  const closeSvg = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+  let commentsOpenFor = null;
+
+  function socialErr(e) {
+    const c = (e && e.code) || "";
+    if (c === "empty") return t("cm_err_empty");
+    if (c === "too-long") return t("cm_err_long");
+    if (c === "no-links") return t("cm_err_links");
+    if (c === "too-fast") return t("cm_err_fast");
+    if (c === "denied") return t("cm_err_denied");
+    if (c === "domain") return t("si_err_domain");
+    if (c === "app") return t("si_err_app");
+    return t("cm_err_net");
+  }
+  function timeAgo(ms) {
+    const m = Math.max(0, Math.round((Date.now() - ms) / 60000));
+    if (m < 1) return t("ago_now");
+    if (m < 60) return t("ago_m").replace("{n}", toLocalDigits(m));
+    const h = Math.round(m / 60);
+    if (h < 24) return t("ago_h").replace("{n}", toLocalDigits(h));
+    return t("ago_d").replace("{n}", toLocalDigits(Math.round(h / 24)));
+  }
+  function paintStats(id, st) {
+    if (!st) return;
+    sameCards(id).forEach(function (c) {
+      const b = c.querySelector(".act-like");
+      if (b) {
+        b.setAttribute("aria-pressed", st.liked);
+        b.setAttribute("aria-label", st.liked ? t("unlike") : t("like"));
+        b.querySelector(".num").textContent = toLocalDigits(st.likes);
+      }
+      const cm = c.querySelector(".act-comment .num");
+      if (cm) cm.textContent = toLocalDigits(st.comments);
+    });
+  }
+  function hydrateCard(card, fresh) {
+    const id = card.getAttribute("data-id");
+    if (!id) return;
+    SOCIAL.stats(id, fresh).then(function (st) { paintStats(id, st); }, function () { /* offline: keep blanks */ });
+  }
+  function hydrateAll(fresh) {
+    const seen = {};
+    $$(".card[data-id]", els.feed).forEach(function (c) {
+      const id = c.getAttribute("data-id");
+      if (seen[id]) return; seen[id] = true;
+      hydrateCard(c, fresh);
+    });
+  }
+  function startSocial() {
+    if (!SOCIAL) return;
+    if ("MutationObserver" in window) {
+      new MutationObserver(function (list) {
+        list.forEach(function (m) {
+          Array.prototype.forEach.call(m.addedNodes, function (n) {
+            if (n.nodeType === 1 && n.classList.contains("card") && n.hasAttribute("data-id")) hydrateCard(n);
+          });
+        });
+      }).observe(els.feed, { childList: true });
+    }
+    SOCIAL.onChange(function () {
+      renderLangMenu();
+      hydrateAll(true);
+      if (commentsOpenFor && sheetEl) renderCommentForm();
+    });
+    SOCIAL.init().then(function () { hydrateAll(); }, function () { /* could not load: likes stay blank */ });
+  }
+
+  function accountHtml() {
+    if (!SOCIAL) return "";
+    const u = SOCIAL.user();
+    return u
+      ? '<button class="lang-option acct-option" data-signout="1"><span>' + esc(t("so_menu")) + '</span><span class="acct-name">' + esc(u.name) + "</span></button>"
+      : '<button class="lang-option acct-option" data-signin="1">' + ICONS.google + "<span>" + esc(t("si_menu")) + "</span></button>";
+  }
+
+  function onLikeOnline(id, btn) {
+    if (!SOCIAL.user()) { openSignIn(btn, function () { onLikeOnline(id, btn); }); return; }
+    const p = SOCIAL.toggleLike(id);
+    const st = SOCIAL.cached(id);
+    paintStats(id, st);
+    popAnim(btn);
+    if (st && st.liked) heartBurst(btn);
+    p.then(function (now) { paintStats(id, now); }, function (e) { paintStats(id, SOCIAL.cached(id)); toast(socialErr(e)); });
+  }
+
+  function openSignIn(from, after) {
+    closePerson(true);
+    commentsOpenFor = null;
+    sheetReturn = from || null;
+    const html =
+      '<div class="sheet-backdrop" data-close="1"></div>' +
+      '<section class="sheet sheet-signin" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">' +
+        '<div class="sheet-grip" aria-hidden="true"></div>' +
+        '<button class="sheet-close" data-close="1" aria-label="' + esc(t("close")) + '">' + closeSvg + "</button>" +
+        '<h2 id="sheetTitle" class="sheet-name fb-title">' + esc(t("si_title")) + "</h2>" +
+        '<p class="fb-sub">' + esc(t("si_text")) + "</p>" +
+        (SOCIAL.isDemo ? '<p class="cm-note">' + esc(t("cm_demo")) + "</p>" : "") +
+        '<p class="fb-status" role="status" aria-live="polite"></p>' +
+        '<button type="button" class="google-btn" data-google="1">' + ICONS.google + "<span>" + esc(t("si_btn")) + "</span></button>" +
+      "</section>";
+    mountSheet(html);
+    const btn = sheetEl.querySelector("[data-google]");
+    btn.addEventListener("click", function () {
+      const status = sheetEl && sheetEl.querySelector(".fb-status");
+      btn.disabled = true;
+      SOCIAL.signIn().then(function () {
+        const u = SOCIAL.user();
+        closePerson();
+        if (u) { toast(t("si_hello").replace("{name}", u.name)); track("social/signin"); if (after) after(); }
+      }, function (e) {
+        btn.disabled = false;
+        if (e && e.code === "cancelled") return;
+        if (status) { status.textContent = e && (e.code === "domain" || e.code === "app") ? socialErr(e) : t("si_err"); status.className = "fb-status is-error"; }
+      });
+    });
+  }
+  function doSignOut() {
+    SOCIAL.signOut().then(function () { toast(t("si_bye")); }, function () { toast(t("cm_err_net")); });
+  }
+
+  function openComments(qid, from) {
+    const q = quoteById(qid);
+    if (!q) return;
+    closePerson(true);
+    sheetReturn = from || null;
+    commentsOpenFor = qid;
+    const html =
+      '<div class="sheet-backdrop" data-close="1"></div>' +
+      '<section class="sheet sheet-cm" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">' +
+        '<div class="sheet-grip" aria-hidden="true"></div>' +
+        '<button class="sheet-close" data-close="1" aria-label="' + esc(t("close")) + '">' + closeSvg + "</button>" +
+        '<h2 id="sheetTitle" class="sheet-name cm-title">' + esc(t("cm_title")) + ' <span class="cm-count"></span></h2>' +
+        '<p class="cm-quote">“' + esc(pick(q.text).slice(0, 90)) + (pick(q.text).length > 90 ? "…" : "") + "” — " + esc(pick(q.author)) + "</p>" +
+        (SOCIAL.isDemo ? '<p class="cm-note">' + esc(t("cm_demo")) + "</p>" : "") +
+        '<p class="cm-note cm-owner" hidden>' + esc(t("cm_owner")) + "</p>" +
+        '<ul class="cm-list" aria-live="polite"><li class="cm-empty">' + esc(t("cm_loading")) + "</li></ul>" +
+        '<div class="cm-foot"></div>' +
+      "</section>";
+    mountSheet(html);
+    renderCommentForm();
+    loadComments(qid);
+    track("comments/open");
+  }
+  let commentRows = [];
+  function loadComments(qid) {
+    SOCIAL.comments(qid).then(function (rows) {
+      if (commentsOpenFor !== qid || !sheetEl) return;
+      commentRows = rows;
+      renderCommentList();
+    }, function () {
+      const list = sheetEl && sheetEl.querySelector(".cm-list");
+      if (list && commentsOpenFor === qid) list.innerHTML = '<li class="cm-empty">' + esc(t("cm_err_load")) + "</li>";
+    });
+  }
+  function renderCommentList() {
+    if (!sheetEl) return;
+    const list = sheetEl.querySelector(".cm-list");
+    if (!list) return;
+    const me = SOCIAL.user(), isAdmin = SOCIAL.isAdmin();
+    const st = SOCIAL.cached(commentsOpenFor);
+    const n = st ? Math.max(st.comments, commentRows.length) : commentRows.length;
+    sheetEl.querySelector(".cm-count").textContent = n ? "(" + toLocalDigits(n) + ")" : "";
+    const owner = sheetEl.querySelector(".cm-owner");
+    if (owner) owner.hidden = !isAdmin || SOCIAL.isDemo;
+    if (!commentRows.length) { list.innerHTML = '<li class="cm-empty">' + esc(t("cm_empty")) + "</li>"; return; }
+    list.innerHTML = commentRows.map(function (c) {
+      const mine = me && c.uid === me.uid;
+      const tools = (mine || isAdmin ? '<button class="cm-tool" data-del="' + esc(c.id) + '">' + esc(t("cm_delete")) + "</button>" : "") +
+        (isAdmin && !mine ? '<button class="cm-tool cm-block" data-block="' + esc(c.uid) + '" data-name="' + esc(c.name) + '">' + esc(t("cm_block")) + "</button>" : "");
+      return '<li class="cm-item' + (mine ? " is-mine" : "") + '">' +
+        '<span class="cm-av" aria-hidden="true">' + esc((c.name || "?").trim().charAt(0).toUpperCase()) + "</span>" +
+        '<div class="cm-body"><p class="cm-head"><b>' + esc(mine ? t("cm_you") : c.name) + '</b><span class="cm-time">' + esc(timeAgo(c.t)) + "</span></p>" +
+        '<p class="cm-text">' + esc(c.text) + "</p>" + (tools ? '<p class="cm-tools">' + tools + "</p>" : "") + "</div></li>";
+    }).join("");
+  }
+  function renderCommentForm() {
+    if (!sheetEl) return;
+    const foot = sheetEl.querySelector(".cm-foot");
+    if (!foot) return;
+    const u = SOCIAL.user();
+    if (!u) {
+      foot.innerHTML = '<p class="cm-signin-text">' + esc(t("si_title")) + "</p>" +
+        '<button type="button" class="google-btn" data-cm-signin="1">' + ICONS.google + "<span>" + esc(t("si_btn")) + "</span></button>";
+    } else {
+      foot.innerHTML = '<form class="cm-form" novalidate>' +
+        '<textarea name="text" rows="2" maxlength="' + SOCIAL.MAX_TEXT + '" placeholder="' + esc(t("cm_place")) + '" aria-label="' + esc(t("cm_place")) + '"></textarea>' +
+        '<button type="submit" class="cm-send">' + esc(t("cm_send")) + "</button>" +
+        '<p class="fb-status cm-status" role="status" aria-live="polite"></p></form>';
+    }
+    renderCommentList();
+    bindCommentSheet();
+  }
+  function bindCommentSheet() {
+    if (!sheetEl || sheetEl.getAttribute("data-cm-bound")) return;
+    sheetEl.setAttribute("data-cm-bound", "1");
+    const wrap = sheetEl;
+    wrap.addEventListener("click", function (e) {
+      const qid = commentsOpenFor;
+      if (e.target.closest("[data-cm-signin]")) {
+        openSignIn(null, function () { openComments(qid); });
+        return;
+      }
+      const del = e.target.closest("[data-del]");
+      if (del) {
+        if (!window.confirm(t("cm_confirmDel"))) return;
+        const cid = del.getAttribute("data-del");
+        del.disabled = true;
+        SOCIAL.removeComment(qid, cid).then(function () {
+          commentRows = commentRows.filter(function (c) { return c.id !== cid; });
+          renderCommentList(); paintStats(qid, SOCIAL.cached(qid)); toast(t("cm_deleted"));
+        }, function (er) { del.disabled = false; toast(socialErr(er)); });
+        return;
+      }
+      const blk = e.target.closest("[data-block]");
+      if (blk) {
+        if (!window.confirm(t("cm_confirmBlock").replace("{name}", blk.getAttribute("data-name") || ""))) return;
+        SOCIAL.ban(blk.getAttribute("data-block")).then(function () { toast(t("cm_blocked")); }, function (er) { toast(socialErr(er)); });
+      }
+    });
+    wrap.addEventListener("submit", function (e) {
+      const form = e.target.closest(".cm-form");
+      if (!form) return;
+      e.preventDefault();
+      const qid = commentsOpenFor;
+      const box = form.querySelector("textarea"), send = form.querySelector(".cm-send"), status = form.querySelector(".cm-status");
+      status.textContent = ""; status.className = "fb-status cm-status";
+      send.disabled = true;
+      SOCIAL.addComment(qid, box.value).then(function (c) {
+        send.disabled = false;
+        box.value = "";
+        commentRows.unshift(c);
+        renderCommentList(); paintStats(qid, SOCIAL.cached(qid));
+        track("comments/sent");
+      }, function (er) {
+        send.disabled = false;
+        status.textContent = socialErr(er); status.classList.add("is-error");
+      });
+    });
+  }
+
   function closePerson(now) {
     if (!sheetEl) return;
-    const el = sheetEl; sheetEl = null;
+    const el = sheetEl; sheetEl = null; commentsOpenFor = null;
     if (now || reduceMotion) el.remove();
     else { el.classList.remove("is-open"); setTimeout(function () { el.remove(); }, 380); }
     if (sheetReturn && !now) { try { sheetReturn.focus({ preventScroll: true }); } catch (e) {} }
@@ -1679,6 +2004,7 @@
       const card = btn.closest(".card");
       els.feed.classList.add("has-scrolled"); hasScrolled = true;
       if (action === "like") onLike(card, btn);
+      else if (action === "comment") openComments(card.getAttribute("data-id"), btn);
       else if (action === "save") onSave(card, btn);
       else if (action === "copy") onCopy(card, btn);
       else if (action === "share") onShare(card, btn);
@@ -1729,6 +2055,8 @@
     els.langMenu.addEventListener("click", function (e) {
       if (e.target.closest("[data-install]")) { doInstall(); return; }
       if (e.target.closest("[data-feedback]")) { closeLangMenu(); openFeedback(els.langBtn); return; }
+      if (e.target.closest("[data-signin]")) { closeLangMenu(); openSignIn(els.langBtn); return; }
+      if (e.target.closest("[data-signout]")) { closeLangMenu(); doSignOut(); return; }
       const o = e.target.closest("[data-lang]");
       if (o) setLang(o.getAttribute("data-lang"));
     });
@@ -1775,5 +2103,6 @@
   bindEvents();
   renderAll();
   startAnalytics();
+  startSocial();
   if (!Store.isAvailable()) setTimeout(function () { toast(t("toastStorage")); }, 800);
 })();

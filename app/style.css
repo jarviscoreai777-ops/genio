@@ -1332,3 +1332,48 @@ html[lang="bn"] .sheet-kicker { letter-spacing: .02em; }
 .chip[aria-pressed="true"] span { background: var(--bordo); border-color: rgba(245, 218, 191, .55); color: var(--cream); }
 .pal-6  { --c2: #0F4F4A; --c3: #1A6A62; }
 .pal-11 { --c2: #0B4A45; --c3: #135C56; }
+
+/* ===== v17: online likes + comments ===== */
+.act-comment .num:empty, .act-like .num:empty { display: none; }
+.actions:has(.act-comment) { gap: 7px; }
+.actions:has(.act-comment) .act { padding: 0 11px; }
+@media (max-width: 400px) {
+  .actions:has(.act-comment) { gap: 5px; }
+  .actions:has(.act-comment) .act { padding: 0 8px; min-width: 44px; gap: 4px; }
+  .actions:has(.act-comment) .act svg { width: 22px; height: 22px; }
+}
+.acct-option { border-top: 1px solid var(--line); margin-top: 4px; gap: 8px; justify-content: flex-start; }
+.acct-option svg { flex: none; background: #fff; border-radius: 50%; padding: 2px; width: 20px; height: 20px; box-sizing: border-box; }
+.acct-name { margin-left: auto; padding-left: 10px; font-size: .78rem; color: var(--text-dim); max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.google-btn { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 50px; margin-top: 6px; border: 0; border-radius: 999px; background: #fff; color: #1f1f1f; font: inherit; font-weight: 600; font-size: 1rem; cursor: pointer; }
+.google-btn[disabled] { opacity: .65; cursor: default; }
+.google-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.sheet-signin { display: grid; gap: 14px; }
+.cm-note { margin: 0; padding: 8px 12px; border-radius: 12px; background: rgba(245, 218, 191, .1); border: 1px dashed rgba(245, 218, 191, .35); color: var(--gold); font-size: .8rem; line-height: 1.45; }
+
+.sheet-cm { display: flex; flex-direction: column; gap: 10px; max-height: min(88dvh, 720px); overflow: hidden; }
+.cm-title { margin-right: 52px; }
+.cm-count { color: var(--text-dim); font-size: .95rem; font-weight: 500; }
+.cm-quote { margin: -4px 0 0; color: var(--text-dim); font-size: .85rem; line-height: 1.45; font-style: italic; }
+.cm-list { list-style: none; margin: 0; padding: 0; flex: 1 1 auto; min-height: 90px; overflow-y: auto; overscroll-behavior: contain; display: grid; align-content: start; gap: 10px; }
+.cm-empty { padding: 22px 6px; text-align: center; color: var(--text-dim); font-size: .92rem; }
+.cm-item { display: flex; gap: 10px; padding: 10px 12px; border-radius: 16px; background: rgba(252, 243, 234, .05); border: 1px solid var(--line); }
+.cm-item.is-mine { border-color: rgba(245, 218, 191, .35); }
+.cm-av { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--bordo, #6C151E); color: var(--gold); font-weight: 700; font-size: .95rem; }
+.cm-body { min-width: 0; flex: 1; }
+.cm-head { margin: 0 0 2px; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; font-size: .86rem; color: var(--white); }
+.cm-time { color: var(--text-dim); font-size: .74rem; }
+.cm-text { margin: 0; font-size: .95rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.cm-tools { margin: 6px 0 0; display: flex; gap: 8px; }
+.cm-tool { min-height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--text-dim); font: inherit; font-size: .78rem; cursor: pointer; }
+.cm-tool.cm-block { color: #FFB4A8; border-color: rgba(255, 180, 168, .4); }
+.cm-foot { flex: none; padding-top: 6px; border-top: 1px solid var(--line); }
+.cm-signin-text { margin: 4px 0 6px; text-align: center; font-size: .9rem; color: var(--white); }
+.cm-form { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: end; }
+.cm-form textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 1rem; color: var(--white); background: rgba(252, 243, 234, .06); border: 1px solid var(--line); border-radius: 16px; padding: 11px 14px; resize: none; max-height: 120px; }
+.cm-form textarea:focus { outline: none; border-color: var(--gold); }
+.cm-send { min-height: 46px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--gold); color: var(--navy); font: inherit; font-weight: 700; cursor: pointer; }
+.cm-send[disabled] { opacity: .6; cursor: default; }
+.cm-status { grid-column: 1 / -1; }
+.cm-status:empty { display: none; }

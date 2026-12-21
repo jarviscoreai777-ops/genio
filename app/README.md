@@ -175,3 +175,23 @@ ID খালি থাকলে ফর্ম খোলে, কিন্তু �
 
 স্ক্রল করার প্রথম কয়েক সেকেন্ডে সাইট নিজে গতি মাপে। আটকে আটকে চললে এক ধাপ নিচে নেমে যায় আর পরের বারও সেটা মনে রাখে।
 পরীক্ষার জন্য ঠিকানার শেষে `?q=high`, `?q=mid` বা `?q=low` লিখে যেকোনো লেভেল জোর করে দেখা যায়।
+
+## Likes and comments (online, free Firebase)
+
+Files: `social.js` (online likes/comments), `vendor/firebase.js` (Firebase SDK 12, bundled so no outside script is needed),
+`../firestore.rules` (security rules). Off by default: until `GENIO_CONFIG.firebase.apiKey` in `index.html` is filled,
+likes stay on each phone like before and no comment button shows. `?social=demo` shows a phone-only demo.
+
+Owner setup (once):
+1. https://console.firebase.google.com > Create project (Analytics not needed).
+2. Build > Authentication > Get started > Google > Enable > Save.
+3. Authentication > Settings > Authorized domains > Add the site address (e.g. genioquotes.netlify.app).
+4. Build > Firestore Database > Create database > Production mode (the location cannot be changed later).
+5. Firestore > Rules: paste `firestore.rules`, put your own Gmail in place of OWNER_GMAIL@gmail.com, Publish.
+6. Project settings > Your apps > Web (</>) > Register, then copy apiKey, authDomain, projectId, appId into `index.html`.
+
+Owner powers: sign in with that Gmail; every comment then shows Delete, and other people's comments show Block.
+Limits: 300 letters, no links, one comment per 30 seconds per person, one like per person per quote.
+Emails are never stored in the database; only the Google display name is shown with a comment.
+Sign-in does not work inside the Android APK (Google blocks sign-in in app WebViews); counts still show there.
+Free Spark plan: 50,000 reads and 20,000 writes per day. Each quote card costs about 3 reads.

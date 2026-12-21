@@ -1,0 +1,83 @@
+rules_version = '2';
+
+// Genio — Cloud Firestore security rules.
+// Paste this whole text in Firebase console > Firestore Database > Rules, then press Publish.
+// IMPORTANT: replace OWNER_GMAIL@gmail.com below with the site owner's own Gmail address
+// (only in the console; the owner's address is never shown to visitors).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isAdmin() {
+      return signedIn()
+        && request.auth.token.email == "OWNER_GMAIL@gmail.com"
+        && request.auth.token.email_verified == true;
+    }
+    function notBanned() { return !exists(/databases/$(database)/documents/banned/$(request.auth.uid)); }
+    function canWrite() { return signedIn() && notBanned(); }
+
+    match /quotes/{qid} {
+
+      // One like per person per quote. The document id is the person's user id.
+      match /likes/{uid} {
+        allow read: if true;
+        allow create: if canWrite()
+          && uid == request.auth.uid
+          && request.resource.data.keys().hasOnly(['t'])
+          && request.resource.data.t == request.time;
+        allow delete: if signedIn() && uid == request.auth.uid;
+        allow update: if false;
+      }
+
+      match /comments/{cid} {
+        allow read: if true;
+        allow create: if canWrite()
+          && request.resource.data.keys().hasOnly(['uid', 'name', 'text', 't'])
+          && request.resource.data.keys().hasAll(['uid', 'name', 'text', 't'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.name is string
+          && request.resource.data.name.size() >= 1
+          && request.resource.data.name.size() <= 40
+          && request.resource.data.text is string
+          && request.resource.data.text.size() >= 1
+          && request.resource.data.text.size() <= 300
+          && !request.resource.data.text.lower().matches('(?s).*(https?:|www[.]|[.]com|[.]net|[.]org|t[.]me|bit[.]ly|wa[.]me).*')
+          && request.resource.data.t == request.time
+          // anti-spam: the same write must also stamp limits/{uid} (see below)
+          && getAfter(/databases/$(database)/documents/limits/$(request.auth.uid)).data.last == request.time;
+        allow delete: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+        allow update: if false;
+      }
+    }
+
+    // Anti-spam: one comment every 30 seconds per person.
+    match /limits/{uid} {
+      allow read: if signedIn() && uid == request.auth.uid;
+      allow create: if signedIn() && uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['last'])
+        && request.resource.data.last == request.time;
+      allow update: if signedIn() && uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['last'])
+        && request.resource.data.last == request.time
+        && request.time > resource.data.last + duration.value(30, 's');
+      allow delete: if false;
+    }
+
+    // Blocked people. Only the owner can block or unblock.
+    match /banned/{uid} {
+      allow read: if isAdmin() || (signedIn() && uid == request.auth.uid);
+      allow write: if isAdmin();
+    }
+
+    // The site reads admin/check to know if the owner is signed in (shows delete/block buttons).
+    match /admin/{doc} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    // Everything else is closed.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -86,12 +86,25 @@
       goatcounter: "genioquote",
       /* Feedback form (free): make a form at https://formspree.io and copy the
          form ID (the letters after /f/ in its address, e.g. "xyzabcd"). */
-      formspree: ""
+      formspree: "",
+      /* Online likes + comments (free Firebase project, see README "Likes and comments").
+         Paste the values from Firebase console > Project settings > Your apps > Web app.
+         These values are safe to show publicly; the security rules protect the data.
+         Leave apiKey empty ("") to keep likes only on each phone, like before. */
+      firebase: {
+        apiKey: "",
+        authDomain: "",
+        projectId: "",
+        appId: ""
+      },
+      /* true = show likes/comments as a demo that stays on this phone (for previews only) */
+      socialDemo: false
     };
   </script>
   <script src="quotes.js"></script>
   <script src="photos.js"></script>
   <script src="people.js"></script>
+  <script src="social.js"></script>
   <script src="script.js"></script>
   <script>
     // Home-screen install and offline mode only work on a real website (http/https),
