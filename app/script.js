@@ -115,8 +115,8 @@
       cm_block: "Block",
       cm_deleted: "Comment deleted.",
       cm_blocked: "This person can no longer like or comment.",
-      cm_confirmDel: "Delete this comment?",
-      cm_confirmBlock: "Block {name}? They will not be able to like or comment any more.",
+      cm_sure: "Sure? Tap again to delete",
+      cm_sureBlock: "Block {name}? Tap again",
       cm_you: "You",
       cm_owner: "Owner mode: you can delete any comment.",
       cm_demo: "Demo: only on this phone, nobody else sees it.",
@@ -252,8 +252,8 @@
       cm_block: "ব্লক",
       cm_deleted: "মন্তব্য মুছে ফেলা হয়েছে।",
       cm_blocked: "এই ব্যক্তি আর লাইক বা মন্তব্য করতে পারবে না।",
-      cm_confirmDel: "এই মন্তব্যটা মুছবেন?",
-      cm_confirmBlock: "{name}-কে ব্লক করবেন? সে আর লাইক বা মন্তব্য করতে পারবে না।",
+      cm_sure: "নিশ্চিত? মুছতে আবার চাপুন",
+      cm_sureBlock: "{name}-কে ব্লক? আবার চাপুন",
       cm_you: "আপনি",
       cm_owner: "মালিক মোড: আপনি যেকোনো মন্তব্য মুছতে পারবেন।",
       cm_demo: "ডেমো: শুধু এই ফোনে থাকে, আর কেউ দেখে না।",
@@ -1911,6 +1911,14 @@
     renderCommentList();
     bindCommentSheet();
   }
+  // first tap asks "sure?" on the button itself, second tap does it (confirm() is blocked in some app views)
+  function askTwice(btn, question) {
+    if (btn.getAttribute("data-armed")) return true;
+    const old = btn.textContent;
+    btn.setAttribute("data-armed", "1"); btn.textContent = question; btn.classList.add("is-armed");
+    setTimeout(function () { if (btn.isConnected) { btn.removeAttribute("data-armed"); btn.textContent = old; btn.classList.remove("is-armed"); } }, 4000);
+    return false;
+  }
   function bindCommentSheet() {
     if (!sheetEl || sheetEl.getAttribute("data-cm-bound")) return;
     sheetEl.setAttribute("data-cm-bound", "1");
@@ -1923,7 +1931,7 @@
       }
       const del = e.target.closest("[data-del]");
       if (del) {
-        if (!window.confirm(t("cm_confirmDel"))) return;
+        if (!askTwice(del, t("cm_sure"))) return;
         const cid = del.getAttribute("data-del");
         del.disabled = true;
         SOCIAL.removeComment(qid, cid).then(function () {
@@ -1934,7 +1942,7 @@
       }
       const blk = e.target.closest("[data-block]");
       if (blk) {
-        if (!window.confirm(t("cm_confirmBlock").replace("{name}", blk.getAttribute("data-name") || ""))) return;
+        if (!askTwice(blk, t("cm_sureBlock").replace("{name}", blk.getAttribute("data-name") || ""))) return;
         SOCIAL.ban(blk.getAttribute("data-block")).then(function () { toast(t("cm_blocked")); }, function (er) { toast(socialErr(er)); });
       }
     });

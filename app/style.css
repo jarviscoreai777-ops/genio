@@ -1377,3 +1377,4 @@ html[lang="bn"] .sheet-kicker { letter-spacing: .02em; }
 .cm-send[disabled] { opacity: .6; cursor: default; }
 .cm-status { grid-column: 1 / -1; }
 .cm-status:empty { display: none; }
+.cm-tool.is-armed { color: var(--navy); background: #FFB4A8; border-color: #FFB4A8; font-weight: 700; }
