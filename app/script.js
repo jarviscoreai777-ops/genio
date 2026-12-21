@@ -1839,7 +1839,10 @@
         btn.disabled = false;
         if (e && e.code === "cancelled") return;
         if (e && e.code === "browser") { if (status) { status.textContent = t("si_browser"); status.className = "fb-status"; } return; }
-        if (status) { status.textContent = e && (e.code === "domain" || e.code === "app") ? socialErr(e) : t("si_err"); status.className = "fb-status is-error"; }
+        if (status) {
+          status.textContent = e && (e.code === "domain" || e.code === "app") ? socialErr(e) : t("si_err") + (e && e.code ? " (" + String(e.code).replace("auth/", "") + ")" : "");
+          status.className = "fb-status is-error";
+        }
       });
     });
   }

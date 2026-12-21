@@ -173,7 +173,8 @@
           provider.setCustomParameters({ prompt: "select_account" });
           return F.signInWithPopup(auth, provider).catch(function (e) {
             const code = e && e.code || "";
-            if (code === "auth/popup-blocked" || code === "auth/operation-not-supported-in-this-environment") {
+            if (window.console) console.warn("Genio sign-in:", code, e && e.message);
+            if (code === "auth/popup-blocked" || code === "auth/operation-not-supported-in-this-environment" || code === "auth/web-storage-unsupported") {
               return F.signInWithRedirect(auth, provider);
             }
             if (code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request") throw err("cancelled");
