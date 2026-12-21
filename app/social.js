@@ -43,6 +43,15 @@
     return Array.prototype.map.call(a, function (b) { return ("0" + b.toString(16)).slice(-2); }).join("");
   }
   let currentUser = null;            // { uid, name }
+  let myProfile = null;              // { uid, name, username, bio, emoji, color }
+  const EMOJIS = ["🙂", "😎", "🦁", "🦉", "🌙", "⭐", "🔥", "🌸", "📚", "🎯", "🧠", "🕊️"];
+  const HANDLE_RE = /^[a-z0-9_]{3,20}$/;
+  function autoHandle(name) {
+    let base = String(name || "").toLowerCase().replace(/[^a-z0-9]+/g, "").slice(0, 12);
+    if (base.length < 3) base = "reader";
+    return base + Math.floor(1000 + Math.random() * 9000);
+  }
+  function cleanBio(b) { return String(b || "").replace(/\s+/g, " ").trim().slice(0, 160); }
   let admin = false;
   const statCache = {};              // qid -> { at, likes, comments, liked }
   const inflight = {};
@@ -66,7 +75,12 @@
      ========================================================= */
   function demoBackend() {
     const KEY = "genio.socialdemo.v1";
-    let db = { user: null, likes: {}, comments: {}, last: 0 };
+    let db = { user: null, likes: {}, comments: {}, last: 0, profile: null, friends: [], incoming: ["demo-1"], outgoing: [] };
+    const DEMO_PEOPLE = [
+      { uid: "demo-0", name: "Rahim (demo)", username: "rahim_demo", bio: "বই আর চা ভালোবাসি।", emoji: "📚", color: 2 },
+      { uid: "demo-1", name: "Nadia (demo)", username: "nadia_demo", bio: "Quotes keep me going.", emoji: "🌸", color: 5 },
+      { uid: "demo-2", name: "Tanvir (demo)", username: "tanvir_demo", bio: "", emoji: "🦁", color: 8 }
+    ];
     try { const raw = localStorage.getItem(KEY); if (raw) db = Object.assign(db, JSON.parse(raw)); } catch (e) { /* private mode */ }
     function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { /* ignore */ } }
     // stable fake numbers per quote, so the demo looks alive
@@ -91,12 +105,14 @@
     const wait = function (v) { return new Promise(function (r) { setTimeout(function () { r(v); }, 180); }); };
 
     return {
-      init: function () { currentUser = db.user; admin = !!db.user; return Promise.resolve(); },
+      init: function () { currentUser = db.user; admin = !!db.user; myProfile = db.profile; return Promise.resolve(); },
       signIn: function () {
-        db.user = { uid: "me", name: "You (demo)" }; save();
+        db.user = { uid: "me", name: "You (demo)" };
+        if (!db.profile) db.profile = { uid: "me", name: "You (demo)", username: "you_demo", bio: "", emoji: "😎", color: 1 };
+        myProfile = db.profile; save();
         currentUser = db.user; admin = true; return wait(currentUser);
       },
-      signOut: function () { db.user = null; save(); currentUser = null; admin = false; return wait(); },
+      signOut: function () { db.user = null; save(); currentUser = null; myProfile = null; admin = false; return wait(); },
       stats: function (qid) {
         const s = seed(qid), liked = !!(currentUser && db.likes[qid]);
         return wait({ likes: (s % 140) + (liked ? 1 : 0), comments: list(qid).length, liked: liked });
@@ -109,6 +125,25 @@
         list(qid).push(c); db.last = c.t; save(); return wait(c);
       },
       removeComment: function (qid, cid) { db.comments[qid] = list(qid).filter(function (c) { return c.id !== cid; }); save(); return wait(); },
+      getProfile: function (uid) {
+        if (currentUser && uid === currentUser.uid) return wait(myProfile);
+        const p = DEMO_PEOPLE.filter(function (x) { return x.uid === uid; })[0];
+        return wait(p || null);
+      },
+      saveProfile: function (p) { p.uid = currentUser.uid; db.profile = p; myProfile = p; currentUser.name = p.name; save(); return wait(); },
+      search: function (text) {
+        const q = text.toLowerCase().replace(/^@/, "");
+        return wait(DEMO_PEOPLE.filter(function (x) { return x.name.toLowerCase().indexOf(q) === 0 || x.username.indexOf(q) === 0; }));
+      },
+      friendsData: function () {
+        const pick = function (ids) { return DEMO_PEOPLE.filter(function (x) { return ids.indexOf(x.uid) !== -1; }); };
+        return wait({ friends: pick(db.friends), incoming: pick(db.incoming), outgoing: pick(db.outgoing) });
+      },
+      sendRequest: function (uid) { db.outgoing.push(uid); save(); return wait(); },
+      cancelRequest: function (uid) { db.outgoing = db.outgoing.filter(function (x) { return x !== uid; }); save(); return wait(); },
+      decline: function (uid) { db.incoming = db.incoming.filter(function (x) { return x !== uid; }); save(); return wait(); },
+      accept: function (uid) { db.incoming = db.incoming.filter(function (x) { return x !== uid; }); db.friends.push(uid); save(); return wait(); },
+      unfriend: function (uid) { db.friends = db.friends.filter(function (x) { return x !== uid; }); save(); return wait(); },
       ban: function () { return wait(); }
     };
   }
@@ -142,16 +177,60 @@
             admin = false;
             Object.keys(statCache).forEach(function (k) { delete statCache[k]; });
             const done = function () { emit(); if (first) { first = false; resolve(); } };
+            myProfile = null;
             if (!u) { done(); return; }
             // the admin check: only the owner's account may read admin/check (see firestore.rules)
             F.getDoc(F.doc(fs, "admin", "check"))
               .then(function () { admin = true; }, function () { admin = false; })
+              .then(function () { return ensureProfile(u).catch(function () { /* offline */ }); })
               .then(done);
           });
           F.getRedirectResult(auth).catch(function () { /* nothing to finish */ });
         });
       });
       return loading;
+    }
+
+    function profFrom(snap) {
+      if (!snap.exists()) return null;
+      const x = snap.data();
+      return { uid: snap.id, name: x.name, username: x.username, bio: x.bio || "", emoji: x.emoji || "🙂", color: x.color || 0 };
+    }
+    function writeProfile(p, oldHandle) {
+      const batch = F.writeBatch(fs);
+      batch.set(F.doc(fs, "profiles", currentUser.uid), {
+        name: p.name, nameLower: p.name.toLowerCase(), username: p.username, bio: p.bio,
+        emoji: p.emoji, color: p.color, t: F.serverTimestamp()
+      });
+      if (p.username !== oldHandle) {
+        batch.set(F.doc(fs, "usernames", p.username), { uid: currentUser.uid });
+        if (oldHandle) batch.delete(F.doc(fs, "usernames", oldHandle));
+      }
+      return batch.commit();
+    }
+    // first sign-in: make a profile with a free username, so friends can find this person
+    function ensureProfile(u) {
+      return F.getDoc(F.doc(fs, "profiles", u.uid)).then(function (snap) {
+        const have = profFrom(snap);
+        if (have) { myProfile = have; currentUser.name = have.name; return; }
+        const p = { name: cleanName(u.displayName), username: "", bio: "", emoji: EMOJIS[Math.floor(Math.random() * EMOJIS.length)], color: Math.floor(Math.random() * 12) };
+        let tries = 0;
+        const attempt = function () {
+          p.username = autoHandle(p.name);
+          return writeProfile(p, null).then(function () { p.uid = u.uid; myProfile = p; }, function (e) {
+            if (++tries < 3) return attempt();
+            throw e;
+          });
+        };
+        return attempt();
+      });
+    }
+    function prefixQuery(field, text) {
+      return F.query(F.collection(fs, "profiles"), F.where(field, ">=", text), F.where(field, "<=", text + "\uf8ff"), F.orderBy(field), F.limit(10));
+    }
+    function profilesOf(uids) {
+      return Promise.all(uids.map(function (id) { return F.getDoc(F.doc(fs, "profiles", id)).then(profFrom, function () { return null; }); }))
+        .then(function (list) { return list.map(function (p, i) { return p || { uid: uids[i], name: "Genio reader", username: "", bio: "", emoji: "🙂", color: 0 }; }); });
     }
 
     function likeRef(qid, uid) { return F.doc(fs, "quotes", qid, "likes", uid); }
@@ -235,6 +314,65 @@
         });
       },
       removeComment: function (qid, cid) { return load().then(function () { return F.deleteDoc(F.doc(commentsCol(qid), cid)); }); },
+      getProfile: function (uid) { return load().then(function () { return F.getDoc(F.doc(fs, "profiles", uid)); }).then(profFrom); },
+      saveProfile: function (p) {
+        return load().then(function () {
+          const old = myProfile ? myProfile.username : null;
+          const go = function () { return writeProfile(p, old).then(function () { p.uid = currentUser.uid; myProfile = p; currentUser.name = p.name; }); };
+          if (p.username === old) return go();
+          return F.getDoc(F.doc(fs, "usernames", p.username)).then(function (snap) {
+            if (snap.exists() && snap.data().uid !== currentUser.uid) throw err("taken");
+            return go();
+          });
+        });
+      },
+      search: function (text) {
+        return load().then(function () {
+          const q = text.toLowerCase();
+          const byHandle = F.getDocs(prefixQuery("username", q.replace(/^@/, "")));
+          const byName = q.charAt(0) === "@" ? Promise.resolve({ docs: [] }) : F.getDocs(prefixQuery("nameLower", q));
+          return Promise.all([byHandle, byName]);
+        }).then(function (r) {
+          const seen = {}, out = [];
+          r[0].docs.concat(r[1].docs).forEach(function (d) { if (!seen[d.id]) { seen[d.id] = 1; out.push(profFrom(d)); } });
+          return out;
+        });
+      },
+      friendsData: function () {
+        return load().then(function () {
+          const me = currentUser.uid;
+          return Promise.all([
+            F.getDocs(F.collection(fs, "friends", me, "list")),
+            F.getDocs(F.query(F.collection(fs, "requests"), F.where("to", "==", me))),
+            F.getDocs(F.query(F.collection(fs, "requests"), F.where("from", "==", me)))
+          ]);
+        }).then(function (r) {
+          const fr = r[0].docs.map(function (d) { return d.id; });
+          const inc = r[1].docs.map(function (d) { return d.data().from; });
+          const out = r[2].docs.map(function (d) { return d.data().to; });
+          return Promise.all([profilesOf(fr), profilesOf(inc), profilesOf(out)]);
+        }).then(function (r) { return { friends: r[0], incoming: r[1], outgoing: r[2] }; });
+      },
+      sendRequest: function (uid) { return load().then(function () { const me = currentUser.uid; return F.setDoc(F.doc(fs, "requests", me + "_" + uid), { from: me, to: uid, t: F.serverTimestamp() }); }); },
+      cancelRequest: function (uid) { return load().then(function () { return F.deleteDoc(F.doc(fs, "requests", currentUser.uid + "_" + uid)); }); },
+      decline: function (uid) { return load().then(function () { return F.deleteDoc(F.doc(fs, "requests", uid + "_" + currentUser.uid)); }); },
+      accept: function (uid) {
+        return load().then(function () {
+          const me = currentUser.uid, b = F.writeBatch(fs);
+          b.set(F.doc(fs, "friends", me, "list", uid), { t: F.serverTimestamp() });
+          b.set(F.doc(fs, "friends", uid, "list", me), { t: F.serverTimestamp() });
+          b.delete(F.doc(fs, "requests", uid + "_" + me));
+          return b.commit();
+        });
+      },
+      unfriend: function (uid) {
+        return load().then(function () {
+          const me = currentUser.uid, b = F.writeBatch(fs);
+          b.delete(F.doc(fs, "friends", me, "list", uid));
+          b.delete(F.doc(fs, "friends", uid, "list", me));
+          return b.commit();
+        });
+      },
       ban: function (uid) { return load().then(function () { return F.setDoc(F.doc(fs, "banned", uid), { t: F.serverTimestamp() }); }); }
     };
   }
@@ -310,6 +448,33 @@
         const s = statCache[qid]; if (s) s.comments = Math.max(0, s.comments - 1);
       }, friendly);
     },
+    EMOJIS: EMOJIS,
+    profile: function () { return myProfile; },
+    getProfile: function (uid) { return backend.getProfile(uid).catch(friendly); },
+    /** Save my profile. Throws codes: bad-name, bad-handle, taken, no-links. */
+    saveProfile: function (p) {
+      if (!currentUser) return Promise.reject(err("signin"));
+      const clean = {
+        name: cleanName(p.name), username: String(p.username || "").toLowerCase().trim().replace(/^@/, ""),
+        bio: cleanBio(p.bio), emoji: EMOJIS.indexOf(p.emoji) !== -1 ? p.emoji : "🙂", color: Math.max(0, Math.min(11, p.color | 0))
+      };
+      if (!String(p.name || "").trim()) return Promise.reject(err("bad-name"));
+      if (!HANDLE_RE.test(clean.username)) return Promise.reject(err("bad-handle"));
+      if (LINK_RE.test(clean.bio)) return Promise.reject(err("no-links"));
+      return backend.saveProfile(clean).then(function () { emit(); return myProfile; }, function (e) { return e && e.code === "taken" ? Promise.reject(e) : friendly(e); });
+    },
+    search: function (text) {
+      text = String(text || "").trim();
+      if (text.replace(/^@/, "").length < 2) return Promise.resolve([]);
+      const me = currentUser && currentUser.uid;
+      return backend.search(text).then(function (list) { return list.filter(function (p) { return p.uid !== me; }); }, friendly);
+    },
+    friendsData: function () { return currentUser ? backend.friendsData().catch(friendly) : Promise.reject(err("signin")); },
+    sendRequest: function (uid) { return backend.sendRequest(uid).catch(friendly); },
+    cancelRequest: function (uid) { return backend.cancelRequest(uid).catch(friendly); },
+    accept: function (uid) { return backend.accept(uid).catch(friendly); },
+    decline: function (uid) { return backend.decline(uid).catch(friendly); },
+    unfriend: function (uid) { return backend.unfriend(uid).catch(friendly); },
     /** Called by the Android app when genio://auth#... opens it. */
     nativeAuth: function (url) {
       if (!backend || !backend.nativeAuth) return Promise.reject(err("off"));
