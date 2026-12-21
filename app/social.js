@@ -35,6 +35,13 @@
   const PAGE = 40;                   // comments shown per quote
 
   const listeners = [];
+  // Genio Android app v2+ can open the phone browser for sign-in
+  const nativeApp = !!(window.GenioAndroid && typeof window.GenioAndroid.openExternal === "function");
+  const STATE_KEY = "genio.authstate.v1";
+  function randomState() {
+    const a = new Uint8Array(16); crypto.getRandomValues(a);
+    return Array.prototype.map.call(a, function (b) { return ("0" + b.toString(16)).slice(-2); }).join("");
+  }
   let currentUser = null;            // { uid, name }
   let admin = false;
   const statCache = {};              // qid -> { at, likes, comments, liked }
@@ -153,6 +160,14 @@
     return {
       init: load,
       signIn: function () {
+        if (nativeApp) {
+          // Android app: Google blocks sign-in inside the app, so sign in in the phone's
+          // browser (auth.html), which sends the Google token back with a genio://auth link.
+          const st = randomState();
+          try { localStorage.setItem(STATE_KEY, st); } catch (e) { /* ignore */ }
+          window.GenioAndroid.openExternal(new URL("auth.html#s=" + st, document.baseURI).href);
+          return Promise.reject(err("browser"));
+        }
         return load().then(function () {
           const provider = new F.GoogleAuthProvider();
           provider.setCustomParameters({ prompt: "select_account" });
@@ -165,6 +180,17 @@
             if (code === "auth/unauthorized-domain") throw err("domain");
             throw e;
           });
+        });
+      },
+      nativeAuth: function (url) {
+        const h = String(url || "").split("#")[1] || "";
+        const p = new URLSearchParams(h);
+        let want = "";
+        try { want = localStorage.getItem(STATE_KEY) || ""; localStorage.removeItem(STATE_KEY); } catch (e) { /* ignore */ }
+        // only accept the answer to a sign-in that this app started
+        if (!want || p.get("s") !== want || !p.get("id_token")) return Promise.reject(err("state"));
+        return load().then(function () {
+          return F.signInWithCredential(auth, F.GoogleAuthProvider.credential(p.get("id_token")));
         });
       },
       signOut: function () { return load().then(function () { return F.signOut(auth); }); },
@@ -233,7 +259,7 @@
     isDemo: mode === "demo",
     MAX_TEXT: MAX_TEXT,
     /** In the Android app (WebView) Google does not allow sign-in. */
-    canSignIn: !window.GenioAndroid,
+    canSignIn: !window.GenioAndroid || nativeApp,
     init: function () { return backend ? backend.init().then(emit) : Promise.resolve(); },
     user: function () { return currentUser; },
     isAdmin: function () { return admin; },
@@ -283,6 +309,20 @@
         const s = statCache[qid]; if (s) s.comments = Math.max(0, s.comments - 1);
       }, friendly);
     },
+    /** Called by the Android app when genio://auth#... opens it. */
+    nativeAuth: function (url) {
+      if (!backend || !backend.nativeAuth) return Promise.reject(err("off"));
+      return backend.nativeAuth(url).then(function () { emit(); return currentUser; });
+    },
     ban: function (uid) { return admin ? backend.ban(uid).catch(friendly) : Promise.reject(err("denied")); }
+  };
+
+  // hook for the Android app (see genio-apk): genio://auth#s=...&id_token=...
+  window.genioNativeAuth = function (url) {
+    window.GenioSocial.nativeAuth(url).then(function (u) {
+      if (u && window.GenioSocial.onNativeSignIn) window.GenioSocial.onNativeSignIn(u);
+    }, function () {
+      if (window.GenioSocial.onNativeSignIn) window.GenioSocial.onNativeSignIn(null);
+    });
   };
 })();

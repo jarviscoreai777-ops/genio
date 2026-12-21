@@ -140,7 +140,8 @@
       si_bye: "Signed out.",
       si_err: "Sign-in failed. Please try again.",
       si_err_domain: "Sign-in is not allowed on this web address yet. (Site owner: add it in Firebase > Authentication > Settings > Authorized domains.)",
-      si_err_app: "Sign-in does not work inside the app yet. Please open genioquotes.netlify.app in Chrome.",
+      si_err_app: "Sign-in does not work in this old app version. Please update the app, or open genioquotes.netlify.app in Chrome.",
+      si_browser: "Your browser opened. Sign in there, then tap \"Back to the app\".",
       tapName: "Tap to learn about {name}",
       install: "Install app",
       iosInstall: "iPhone: tap Share, then “Add to Home Screen”",
@@ -277,7 +278,8 @@
       si_bye: "লগআউট হয়েছে।",
       si_err: "লগইন হয়নি। আবার চেষ্টা করুন।",
       si_err_domain: "এই ঠিকানায় এখনও লগইন চালু হয়নি। (মালিক: Firebase > Authentication > Settings > Authorized domains-এ ঠিকানাটা যোগ করুন।)",
-      si_err_app: "অ্যাপের ভেতরে এখনও লগইন হয় না। Chrome-এ genioquotes.netlify.app খুলুন।",
+      si_err_app: "অ্যাপের এই পুরোনো সংস্করণে লগইন হয় না। অ্যাপ আপডেট করুন, বা Chrome-এ genioquotes.netlify.app খুলুন।",
+      si_browser: "ব্রাউজার খুলেছে। সেখানে লগইন করে \"অ্যাপে ফিরে যান\" চাপুন।",
       tapName: "{name} সম্পর্কে জানতে চাপুন",
       install: "অ্যাপ হিসেবে ইনস্টল করুন",
       iosInstall: "আইফোনে: Share চাপুন, তারপর “Add to Home Screen”",
@@ -1731,6 +1733,7 @@
     if (c === "denied") return t("cm_err_denied");
     if (c === "domain") return t("si_err_domain");
     if (c === "app") return t("si_err_app");
+    if (c === "browser") return t("si_browser");
     return t("cm_err_net");
   }
   function timeAgo(ms) {
@@ -1783,6 +1786,10 @@
       hydrateAll(true);
       if (commentsOpenFor && sheetEl) renderCommentForm();
     });
+    SOCIAL.onNativeSignIn = function (u) {
+      closePerson();
+      toast(u ? t("si_hello").replace("{name}", u.name) : t("si_err"));
+    };
     SOCIAL.init().then(function () { hydrateAll(); }, function () { /* could not load: likes stay blank */ });
   }
 
@@ -1831,6 +1838,7 @@
       }, function (e) {
         btn.disabled = false;
         if (e && e.code === "cancelled") return;
+        if (e && e.code === "browser") { if (status) { status.textContent = t("si_browser"); status.className = "fb-status"; } return; }
         if (status) { status.textContent = e && (e.code === "domain" || e.code === "app") ? socialErr(e) : t("si_err"); status.className = "fb-status is-error"; }
       });
     });
