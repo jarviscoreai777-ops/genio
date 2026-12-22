@@ -203,6 +203,10 @@ ID খালি থাকলে ফর্ম খোলে, কিন্তু �
 - কোন উক্তি আসবে, তা লাইক আর সেভ দেখে ফোনের ভেতরেই ঠিক হয়। এই তথ্য ফোনের বাইরে যায় না।
 - ওয়েবসাইটের কাজ দুটো: মেনুতে "সকালের উক্তি" চালু/বন্ধ লাইন, আর নোটিফিকেশনে চাপ দিলে ওই উক্তিটা দেখানো (`script.js`-এ `genioShowQuote`)। সাধারণ ব্রাউজারে এই লাইন দেখা যায় না।
 
+## ১৮. ফোনের Back বোতাম (Android অ্যাপ v5 থেকে)
+
+কমেন্ট, সার্চ, মেনু বা পরিচিতি খোলা থাকলে Back চাপলে আগে সেটা বন্ধ হয়, অ্যাপ বন্ধ হয় না (`script.js`-এ `genioBack`)। নতুন কোনো পাতা বা মেনু যোগ করলে সেটাও ওখানে লিখুন।
+
 ## Likes and comments (online, free Firebase)
 
 Files: `social.js` (online likes/comments), `vendor/firebase.js` (Firebase SDK 12, bundled so no outside script is needed),
