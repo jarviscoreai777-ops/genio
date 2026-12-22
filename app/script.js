@@ -76,6 +76,16 @@
       or_african: "Africa",
       or_levant: "Middle East",
       or_japanese: "Japan",
+      listen: "Listen",
+      listenStop: "Stop listening",
+      listenTitle: "Choose a voice",
+      listenEnglish: "English voice",
+      listenReadsEn: "Reads the English text",
+      listenReadsBn: "Reads the Bangla text",
+      listenReadsOriginal: "Reads the original line",
+      listenMissing: "This phone does not have this voice",
+      listenNote: "This is a computer voice, not the real voice of {name}.",
+      listenFail: "This voice could not play. Try the other one.",
       share: "Share",
       copy: "Copy",
       copied: "Quote copied",
@@ -176,6 +186,16 @@
       or_african: "আফ্রিকা",
       or_levant: "মধ্যপ্রাচ্য",
       or_japanese: "জাপান",
+      listen: "শুনুন",
+      listenStop: "শোনা বন্ধ করুন",
+      listenTitle: "কণ্ঠ বেছে নিন",
+      listenEnglish: "ইংরেজি কণ্ঠ",
+      listenReadsEn: "ইংরেজি লেখাটা পড়বে",
+      listenReadsBn: "বাংলা লেখাটা পড়বে",
+      listenReadsOriginal: "মূল ভাষার লাইনটা পড়বে",
+      listenMissing: "এই ফোনে এই কণ্ঠ নেই",
+      listenNote: "এটা কম্পিউটারের কণ্ঠ, {name}-এর আসল কণ্ঠ নয়।",
+      listenFail: "এই কণ্ঠ চালানো গেল না। অন্যটা চেষ্টা করুন।",
       share: "শেয়ার",
       copy: "কপি",
       copied: "উক্তি কপি হয়েছে",
@@ -434,6 +454,7 @@
     spark: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 0c0 6.6 5.4 12 12 12-6.6 0-12 5.4-12 12 0-6.6-5.4-12-12-12C6.6 12 12 6.6 12 0z"/></svg>',
     chevron: '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M6 14l6-6 6 6"/></svg>',
     bookmarkBig: '<svg width="32" height="32" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" d="M6.5 3.5h11a1 1 0 0 1 1 1v16l-6.5-4.3-6.5 4.3v-16a1 1 0 0 1 1-1z"/></svg>',
+    listen: '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" d="M4 9.5v5h3.5L12.5 19V5L7.5 9.5z"/><path class="wave" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" d="M15.8 9a4.2 4.2 0 0 1 0 6M18.4 6.5a7.8 7.8 0 0 1 0 11"/></svg>',
     share: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M12 15V3.5M7.5 8 12 3.5 16.5 8M5 12.5v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>',
     copy: '<svg viewBox="0 0 24 24" aria-hidden="true"><g class="ic-copy" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6.5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/></g><path class="ic-check" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
     search: '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
@@ -652,6 +673,7 @@
               ICONS.heart + '<span class="num">' + toLocalDigits(liked ? 1 : 0) + "</span></button>" +
             '<button class="act act-save" data-action="save" aria-pressed="' + isSaved + '" aria-label="' + esc(isSaved ? t("unsave") : t("save")) + '">' +
               ICONS.bookmark + "</button>" +
+            (Speech.supported ? '<button class="act act-listen" data-action="listen" aria-pressed="' + (speakingId === q.id) + '" aria-label="' + esc(t(speakingId === q.id ? "listenStop" : "listen")) + '">' + ICONS.listen + "</button>" : "") +
             '<button class="act act-copy" data-action="copy" aria-label="' + esc(t("copy")) + '">' + ICONS.copy + "</button>" +
             '<button class="act act-share" data-action="share" aria-label="' + esc(t("share")) + '">' + ICONS.share + "</button>" +
           "</div>" +
@@ -870,6 +892,7 @@
   }
 
   function renderFeed() {
+    Speech.stop();
     const s = Store.getState();
     feed.base = currentList(s);
     feed.seq = [];
@@ -1155,6 +1178,141 @@
       setTimeout(function () { btn.classList.remove("done"); }, 1600);
       toast(t("copied"));
     }, function () { toast(t("copyFail")); });
+  }
+
+  /* ---------- Listen (the phone's own text-to-speech, free) ----------
+     Two choices: the voice of the author's country, or English.
+     In a browser: speechSynthesis. In the Android app: GenioAndroid.tts*
+     (Android's in-app browser has no speechSynthesis). voices.js says who gets which voice. */
+  const VOICES = window.GENIO_VOICES || { byAuthor: {}, names: {} };
+  const Speech = (function () {
+    const A = window.GenioAndroid;
+    const native = !!(A && A.ttsSpeak);
+    const synth = !native && "SpeechSynthesisUtterance" in window ? window.speechSynthesis : null;
+    let job = 0, ended = null, utter = null;       // utter is kept so the browser does not drop it mid-sentence
+
+    function norm(tag) {
+      return String(tag || "").replace(/_/g, "-").toLowerCase().replace(/^cmn\b/, "zh").replace(/^yue\b/, "zh").replace(/^no\b/, "nb");
+    }
+    function list() {
+      if (native) { try { return JSON.parse(A.ttsLangs()).map(function (l) { return { lang: l }; }); } catch (e) { return []; } }
+      return synth ? Array.prototype.slice.call(synth.getVoices() || []) : [];
+    }
+    // English must match the country (that is the accent); other languages may use a sister country's voice
+    function find(code) {
+      const want = norm(code), base = want.split("-")[0], all = list();
+      const exact = all.filter(function (v) { return norm(v.lang) === want; });
+      if (exact.length) return exact.filter(function (v) { return v.default; })[0] || exact[0];
+      if (base === "en" && want !== "en-us") return null;
+      return all.filter(function (v) { return norm(v.lang).split("-")[0] === base; })[0] || null;
+    }
+    function finish(id, ok) {
+      if (id !== job || !ended) return;
+      const cb = ended; ended = null; utter = null; cb(ok);
+    }
+    window.genioTtsEvent = function (id, ok) { finish(Number(id), !!ok); };   // called by the Android app
+    if (synth) { synth.getVoices(); if (synth.addEventListener) synth.addEventListener("voiceschanged", function () {}); }
+
+    return {
+      supported: native || !!synth,
+      /** true / false, or null while the phone has not told us its voices yet */
+      has: function (code) { return list().length ? !!find(code) : null; },
+      stop: function () {
+        const cb = ended; ended = null; utter = null; job++;
+        if (native) A.ttsStop(); else if (synth && (synth.speaking || synth.pending)) synth.cancel();
+        if (cb) cb(true);
+      },
+      speak: function (text, code, done) {
+        this.stop();
+        const id = ++job, v = find(code);
+        ended = done;
+        if (native) { A.ttsSpeak(text, v ? v.lang : code, id); return; }
+        utter = new SpeechSynthesisUtterance(text);
+        if (v) utter.voice = v;
+        utter.lang = v ? v.lang.replace(/_/g, "-") : code;
+        utter.rate = 0.92;
+        utter.onend = function () { finish(id, true); };
+        utter.onerror = function () { finish(id, false); };
+        synth.speak(utter);
+      }
+    };
+  })();
+
+  // what the country voice reads: the original line if it is in that language, Bangla for Bengali authors, else English
+  function countryVoice(q) {
+    const code = VOICES.byAuthor[q.author.en];
+    if (!code) return null;
+    const base = code.split("-")[0], ol = q.original && q.original.lang;
+    let text = q.text.en, note = "listenReadsEn";
+    if (ol && (ol === base || (ol === "la" && base === "it"))) { text = q.original.text; note = "listenReadsOriginal"; }
+    else if (base === "bn") { text = q.text.bn; note = "listenReadsBn"; }
+    return { code: code, name: pick(VOICES.names[code] || VOICES.names[base]), text: text, note: note };
+  }
+  function speakable(text) { return text.replace(/[\[\]]/g, "").replace(/\s*ﷺ/g, ", peace be upon him,"); }
+
+  let speakingId = "";
+  function markSpeaking(id) {
+    speakingId = id;
+    $$(".act-listen", els.feed).forEach(function (b) {
+      const on = !!id && b.closest(".card").getAttribute("data-id") === id;
+      b.setAttribute("aria-pressed", on);
+      b.setAttribute("aria-label", t(on ? "listenStop" : "listen"));
+    });
+  }
+  function startSpeaking(q, text, code) {
+    Speech.speak(speakable(text), code, function (ok) {
+      markSpeaking("");
+      if (!ok) toast(t("listenFail"));
+    });
+    markSpeaking(q.id);
+    track("listen/" + code + "/" + q.id);
+  }
+  function onListen(card, btn) {
+    const q = quoteById(card.getAttribute("data-id"));
+    if (!q) return;
+    popAnim(btn);
+    if (speakingId === q.id) { Speech.stop(); return; }
+    Speech.stop();
+    openVoices(q, btn);
+  }
+  function openVoices(q, from) {
+    closePerson(true);
+    sheetReturn = from || null;
+    const cv = countryVoice(q);
+    const opts = [];
+    if (cv) opts.push({ code: cv.code, name: cv.name, text: cv.text, note: cv.note });
+    if (!cv || cv.code !== "en-US" || cv.note !== "listenReadsEn") opts.push({ code: "en-US", name: t("listenEnglish"), text: q.text.en, note: "listenReadsEn" });
+    const html =
+      '<div class="sheet-backdrop" data-close="1"></div>' +
+      '<section class="sheet sheet-voice" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">' +
+        '<div class="sheet-grip" aria-hidden="true"></div>' +
+        '<button class="sheet-close" data-close="1" aria-label="' + esc(t("close")) + '"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>' +
+        '<h2 id="sheetTitle" class="sheet-name voice-title">' + esc(t("listenTitle")) + "</h2>" +
+        opts.map(function (o, i) {
+          const missing = Speech.has(o.code) === false;
+          return '<button class="voice-opt" data-voice="' + i + '"' + (missing ? " disabled" : "") + ">" + ICONS.listen +
+            "<span><b>" + esc(o.name) + "</b><small>" + esc(t(missing ? "listenMissing" : o.note)) + "</small></span></button>";
+        }).join("") +
+        '<p class="voice-note">' + esc(t("listenNote").replace("{name}", pick(q.author))) + "</p>" +
+      "</section>";
+    mountSheet(html);
+    sheetEl.addEventListener("click", function (e) {
+      const b = e.target.closest("[data-voice]");
+      if (!b || b.disabled) return;
+      const o = opts[Number(b.getAttribute("data-voice"))];
+      startSpeaking(q, o.text, o.code);
+      closePerson();
+    });
+  }
+  // stop when the reader moves to another card or leaves the page
+  function stopIfAway() {
+    if (!speakingId) return;
+    const f = els.feed.getBoundingClientRect();
+    const here = sameCards(speakingId).some(function (c) {
+      const r = c.getBoundingClientRect();
+      return Math.min(r.bottom, f.bottom) - Math.max(r.top, f.top) > f.height * 0.4;
+    });
+    if (!here) Speech.stop();
   }
 
   /* ---------- Share as image (canvas, no libraries) ---------- */
@@ -1680,6 +1838,7 @@
       els.feed.classList.add("has-scrolled"); hasScrolled = true;
       if (action === "like") onLike(card, btn);
       else if (action === "save") onSave(card, btn);
+      else if (action === "listen") onListen(card, btn);
       else if (action === "copy") onCopy(card, btn);
       else if (action === "share") onShare(card, btn);
       else if (action === "browse") {
@@ -1688,6 +1847,9 @@
     });
 
     els.feed.addEventListener("scroll", onFeedScroll, { passive: true });
+    els.feed.addEventListener("scroll", stopIfAway, { passive: true });
+    document.addEventListener("visibilitychange", function () { if (document.hidden) Speech.stop(); });
+    window.addEventListener("pagehide", function () { Speech.stop(); });
     if (HAS_SCROLLEND) els.feed.addEventListener("scrollend", updateWindow, { passive: true });
 
     // if a photo fails to load, show the initials instead
