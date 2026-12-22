@@ -253,19 +253,6 @@ html[lang="bn"] .tagline { font-family: var(--font-bn); letter-spacing: 0.04em; 
 }
 
 /* Category chips */
-.chips {
-  display: flex;
-  gap: 2px;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scrollbar-width: none;
-  margin: 2px -10px 0;
-  padding: 0 10px;
-  scroll-padding: 0 10px;
-  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000000 10px, #000000 calc(100% - 18px), transparent 100%);
-          mask-image: linear-gradient(90deg, transparent 0, #000000 10px, #000000 calc(100% - 18px), transparent 100%);
-}
-.chips::-webkit-scrollbar { display: none; }
 .chip {
   flex: 0 0 auto;
   min-height: 48px;
@@ -889,7 +876,6 @@ html[lang="bn"] .origin-chip { font-size: 0.78rem; }
 .tab { background: transparent; }
 
 /* search chip + bar */
-.chip-search span { padding: 0; width: 42px; justify-content: center; color: var(--gold); border-color: rgba(245, 218, 191, .45); }
 .search-bar {
   display: flex;
   align-items: center;
@@ -1161,7 +1147,6 @@ html[lang="bn"] .qotd-badge { font-size: .8rem; }
 @media (prefers-reduced-motion: reduce) { .q-emoji { transform: none; opacity: 1; animation: none !important; } }
 
 /* ---------- v8: moods, "about a person", install ---------- */
-.chip-sep { flex: 0 0 auto; width: 1px; height: 24px; margin: 0 6px; background: var(--line); align-self: center; }
 .chip-mood span { border-style: dashed; }
 .chip-mood[aria-pressed="true"] span { border-style: solid; background: rgba(252, 243, 234, 0.14); border-color: rgba(252, 243, 234, .75); color: var(--white); }
 
