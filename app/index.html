@@ -43,6 +43,10 @@
           </button>
         </div>
 
+        <button class="find-btn" id="findBtn" aria-expanded="false" aria-controls="searchPanel">
+          <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+
         <div class="lang">
           <button class="lang-btn" id="langBtn" aria-haspopup="true" aria-expanded="false" aria-controls="langMenu">
             <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 12h18M12 3c2.6 2.5 4 5.6 4 9s-1.4 6.5-4 9c-2.6-2.5-4-5.6-4-9s1.4-6.5 4-9z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
@@ -51,8 +55,6 @@
           <div class="lang-menu" id="langMenu" role="menu" hidden></div>
         </div>
       </div>
-
-      <nav class="chips" id="chips" aria-label="Categories"></nav>
 
       <div class="search-bar" id="searchBar" role="search" hidden>
         <label class="search-field">
@@ -64,6 +66,12 @@
           <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
         </button>
       </div>
+
+      <!-- Categories and moods: shown under the search box -->
+      <nav class="find-panel" id="searchPanel" aria-label="Categories" hidden></nav>
+
+      <!-- What is filtered right now (tap to clear) -->
+      <button class="filter-pill" id="filterPill" hidden></button>
     </header>
 
     <!-- Feed -->

@@ -86,6 +86,9 @@
       listenMissing: "This phone does not have this voice",
       listenNote: "This is a computer voice, not the real voice of {name}.",
       listenFail: "This voice could not play. Try the other one.",
+      findOpen: "Search and categories",
+      categories: "Categories",
+      filterClear: "Show all quotes",
       more: "More options",
       share: "Share",
       copy: "Copy",
@@ -197,6 +200,9 @@
       listenMissing: "এই ফোনে এই কণ্ঠ নেই",
       listenNote: "এটা কম্পিউটারের কণ্ঠ, {name}-এর আসল কণ্ঠ নয়।",
       listenFail: "এই কণ্ঠ চালানো গেল না। অন্যটা চেষ্টা করুন।",
+      findOpen: "সার্চ ও ক্যাটাগরি",
+      categories: "ক্যাটাগরি",
+      filterClear: "সব উক্তি দেখান",
       more: "আরও অপশন",
       share: "শেয়ার",
       copy: "কপি",
@@ -436,7 +442,9 @@
     app: $("#app"),
     header: $("#header"),
     feed: $("#feed"),
-    chips: $("#chips"),
+    chips: $("#searchPanel"),
+    findBtn: $("#findBtn"),
+    filterPill: $("#filterPill"),
     langBtn: $("#langBtn"),
     langMenu: $("#langMenu"),
     langCode: $("#langCode"),
@@ -1051,11 +1059,24 @@
   }
 
   function renderChips() {
-    els.chips.innerHTML = '<button class="chip chip-search" data-search="open" aria-label="' + esc(t("search")) + '"><span>' + ICONS.search + "</span></button>" + CATEGORIES.map(function (c) {
+    els.chips.innerHTML = '<p class="find-label">' + esc(t("categories")) + '</p><div class="find-chips">' + CATEGORIES.map(function (c) {
       return '<button class="chip" data-cat="' + c + '" aria-pressed="' + (state.category === c) + '"><span>' + esc(catLabel(c)) + "</span></button>";
-    }).join("") + '<span class="chip-sep" role="separator" aria-label="' + esc(t("moods")) + '"></span>' + MOODS.map(function (m) {
+    }).join("") + '</div><p class="find-label">' + esc(t("moods")) + '</p><div class="find-chips">' + MOODS.map(function (m) {
       return '<button class="chip chip-mood" data-mood="' + m + '" aria-pressed="' + (state.mood === m) + '"><span>' + esc(t("mood_" + m)) + "</span></button>";
-    }).join("");
+    }).join("") + "</div>";
+    els.findBtn.setAttribute("aria-label", t("findOpen"));
+    renderFilterPill();
+  }
+  // the chosen category stays visible after the panel closes
+  function renderFilterPill() {
+    const names = [];
+    if (state.category !== "all") names.push(catLabel(state.category));
+    if (state.mood) names.push(t("mood_" + state.mood));
+    els.filterPill.hidden = !names.length || !els.searchBar.hidden;
+    els.filterPill.innerHTML = "<span>" + esc(names.join(" · ")) + ' <b aria-hidden="true">✕</b></span>';
+    els.filterPill.setAttribute("aria-label", t("filterClear") + ": " + names.join(", "));
+    els.findBtn.classList.toggle("has-filter", names.length > 0);
+    requestAnimationFrame(measureHeader);
   }
 
   function renderLangMenu() {
@@ -1538,25 +1559,27 @@
   /* ---------- Search ---------- */
   let searchTimer = null;
   function openSearch() {
-    els.header.classList.add("is-searching");
     els.searchBar.hidden = false;
+    els.chips.hidden = !!state.query;
+    els.findBtn.setAttribute("aria-expanded", "true");
     els.searchInput.placeholder = t("searchPlaceholder");
-    requestAnimationFrame(function () { els.searchInput.focus(); });
-    requestAnimationFrame(measureHeader);
+    renderFilterPill();      // the keyboard is not opened here: it would cover the categories
   }
   function closeSearch() {
-    els.header.classList.remove("is-searching");
     els.searchBar.hidden = true;
+    els.chips.hidden = true;
+    els.findBtn.setAttribute("aria-expanded", "false");
     els.searchInput.value = "";
     if (state.query) { state.query = ""; transition(renderFeed); }
-    requestAnimationFrame(measureHeader);
+    renderFilterPill();
   }
   function onSearchInput() {
     clearTimeout(searchTimer);
     searchTimer = setTimeout(function () {
       const v = els.searchInput.value.trim();
-      if (v === state.query) return;
+      if (v === state.query || els.searchBar.hidden) return;
       state.query = v;
+      els.chips.hidden = !!v;      // typing: make room for the results
       renderFeed();
     }, 220);
   }
@@ -1641,6 +1664,7 @@
   function markChips() {
     $$("[data-cat]", els.chips).forEach(function (c) { c.setAttribute("aria-pressed", c.getAttribute("data-cat") === state.category); });
     $$("[data-mood]", els.chips).forEach(function (c) { c.setAttribute("aria-pressed", c.getAttribute("data-mood") === state.mood); });
+    renderFilterPill();
   }
   function setMood(m) {
     state.mood = state.mood === m ? "" : m;   // tap again = off
@@ -1653,8 +1677,6 @@
     state.category = cat;
     if (cat === "all") state.mood = "";
     markChips();
-    const active = els.chips.querySelector('[data-cat="' + cat + '"]');
-    if (active && active.scrollIntoView) active.scrollIntoView({ inline: "center", block: "nearest", behavior: reduceMotion ? "auto" : "smooth" });
     transition(renderFeed);
   }
   function setLang(lang) {
@@ -1894,13 +1916,17 @@
       b.addEventListener("click", function () { setTab(b.getAttribute("data-tab")); });
     });
 
-    // chips
+    // categories and moods (inside the search panel)
+    els.findBtn.addEventListener("click", function () { if (els.searchBar.hidden) openSearch(); else closeSearch(); });
     els.chips.addEventListener("click", function (e) {
-      if (e.target.closest("[data-search]")) { openSearch(); return; }
-      const md = e.target.closest("[data-mood]");
-      if (md) { setMood(md.getAttribute("data-mood")); return; }
-      const c = e.target.closest("[data-cat]");
-      if (c) setCategory(c.getAttribute("data-cat"));
+      const md = e.target.closest("[data-mood]"), c = e.target.closest("[data-cat]");
+      if (!md && !c) return;
+      closeSearch();
+      if (md) setMood(md.getAttribute("data-mood")); else setCategory(c.getAttribute("data-cat"));
+    });
+    els.filterPill.addEventListener("click", function () { setCategory("all"); });
+    document.addEventListener("click", function (e) {
+      if (!els.chips.hidden && !e.target.closest(".header")) closeSearch();
     });
 
     // search
