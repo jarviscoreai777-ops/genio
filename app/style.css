@@ -1497,3 +1497,4 @@ button.cm-av { border: 0; padding: 0; cursor: pointer; font: inherit; font-weigh
 @media (max-width: 430px) { .has-me .tagline { display: none; } }
 @media (max-width: 370px) { .me-btn { width: 40px; height: 40px; } .me-btn .pf-av-md { width: 34px; height: 34px; } }
 @media (max-width: 430px) { .has-me .wordmark, .has-me .lang-code { display: none; } .has-me .lang-btn { min-width: 44px; padding: 0 4px; } }
+@media (max-width: 340px) { .has-me .tab { padding: 0 2px; font-size: .7rem; } .has-me .find-btn { width: 40px; } }
