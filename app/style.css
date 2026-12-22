@@ -1352,3 +1352,25 @@ html[lang="bn"] .sheet-kicker { letter-spacing: .02em; }
 .voice-note { margin: 6px 0 0; font-size: .85rem; opacity: .8; }
 @media (max-width: 360px) { .actions { gap: 5px; } .act { min-width: 48px; padding: 0 7px; } }
 @media (prefers-reduced-motion: reduce) { .act-listen .wave { animation: none !important; } }
+
+/* ---------- Three-dot menu on the card (Share, Copy) ---------- */
+.card-more {
+  position: absolute; z-index: 3; top: calc(var(--header-h) + 6px); right: calc(var(--safe-right) + 12px);
+  width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%;
+  color: var(--white, #FFF7EE); background: rgba(9, 38, 36, .6); border: 1px solid rgba(245, 218, 191, .2);
+}
+.card-more svg { width: 24px; height: 24px; }
+.card-more:focus-visible, .more-item:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.card-more.done { color: #6EE7A8; border-color: rgba(110, 231, 168, .6); }
+.card-more.busy svg { animation: lift .8s ease-in-out infinite; }
+.more-menu {
+  position: absolute; z-index: 4; top: calc(var(--header-h) + 60px); right: calc(var(--safe-right) + 12px);
+  min-width: 170px; padding: 6px; border-radius: 16px; background: #134A46;
+  border: 1px solid rgba(245, 218, 191, .25); box-shadow: 0 18px 40px rgba(0, 0, 0, .45); animation: menuIn .18s var(--ease);
+}
+.more-item { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 0 14px; border-radius: 12px; font-size: 1rem; text-align: left; }
+.more-item:active { background: rgba(252, 243, 234, .1); }
+.more-item svg { width: 22px; height: 22px; flex: none; }
+.more-item .ic-check { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .more-menu, .card-more.busy svg { animation: none; } }
+@media (max-height: 760px) { .card-meta { padding-right: 44px; } }   /* keep the labels clear of the dots on short screens */

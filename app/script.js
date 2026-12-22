@@ -86,6 +86,7 @@
       listenMissing: "This phone does not have this voice",
       listenNote: "This is a computer voice, not the real voice of {name}.",
       listenFail: "This voice could not play. Try the other one.",
+      more: "More options",
       share: "Share",
       copy: "Copy",
       copied: "Quote copied",
@@ -196,6 +197,7 @@
       listenMissing: "এই ফোনে এই কণ্ঠ নেই",
       listenNote: "এটা কম্পিউটারের কণ্ঠ, {name}-এর আসল কণ্ঠ নয়।",
       listenFail: "এই কণ্ঠ চালানো গেল না। অন্যটা চেষ্টা করুন।",
+      more: "আরও অপশন",
       share: "শেয়ার",
       copy: "কপি",
       copied: "উক্তি কপি হয়েছে",
@@ -454,6 +456,7 @@
     spark: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 0c0 6.6 5.4 12 12 12-6.6 0-12 5.4-12 12 0-6.6-5.4-12-12-12C6.6 12 12 6.6 12 0z"/></svg>',
     chevron: '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M6 14l6-6 6 6"/></svg>',
     bookmarkBig: '<svg width="32" height="32" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" d="M6.5 3.5h11a1 1 0 0 1 1 1v16l-6.5-4.3-6.5 4.3v-16a1 1 0 0 1 1-1z"/></svg>',
+    more: '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></g></svg>',
     listen: '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" d="M4 9.5v5h3.5L12.5 19V5L7.5 9.5z"/><path class="wave" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" d="M15.8 9a4.2 4.2 0 0 1 0 6M18.4 6.5a7.8 7.8 0 0 1 0 11"/></svg>',
     share: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M12 15V3.5M7.5 8 12 3.5 16.5 8M5 12.5v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>',
     copy: '<svg viewBox="0 0 24 24" aria-hidden="true"><g class="ic-copy" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6.5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/></g><path class="ic-check" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
@@ -667,6 +670,7 @@
           '<p class="source reveal" style="--i:5">' + ICONS.source + "<span>" + esc(pick(q.sourceNote)) + "</span></p>" +
           photoCredit(q) +
         "</div></div>" +
+        '<button class="card-more" data-action="more" aria-haspopup="true" aria-expanded="false" aria-label="' + esc(t("more")) + '">' + ICONS.more + "</button>" +
         '<div class="card-bar">' +
           '<div class="actions">' +
             '<button class="act act-like" data-action="like" aria-pressed="' + liked + '" aria-label="' + esc(liked ? t("unlike") : t("like")) + '">' +
@@ -674,8 +678,6 @@
             '<button class="act act-save" data-action="save" aria-pressed="' + isSaved + '" aria-label="' + esc(isSaved ? t("unsave") : t("save")) + '">' +
               ICONS.bookmark + "</button>" +
             (Speech.supported ? '<button class="act act-listen" data-action="listen" aria-pressed="' + (speakingId === q.id) + '" aria-label="' + esc(t(speakingId === q.id ? "listenStop" : "listen")) + '">' + ICONS.listen + "</button>" : "") +
-            '<button class="act act-copy" data-action="copy" aria-label="' + esc(t("copy")) + '">' + ICONS.copy + "</button>" +
-            '<button class="act act-share" data-action="share" aria-label="' + esc(t("share")) + '">' + ICONS.share + "</button>" +
           "</div>" +
         "</div>" +
         (index === 0 && total > 1 ? '<div class="swipe-hint" aria-hidden="true">' + ICONS.chevron + "<span>" + esc(t("swipe")) + "</span></div>" : "") +
@@ -1178,6 +1180,25 @@
       setTimeout(function () { btn.classList.remove("done"); }, 1600);
       toast(t("copied"));
     }, function () { toast(t("copyFail")); });
+  }
+
+  /* ---------- Three-dot menu on the card (Share, Copy) ---------- */
+  function closeMore(refocus) {
+    const m = $(".more-menu", els.feed);
+    if (!m) return;
+    const b = m.parentNode.querySelector(".card-more");
+    m.remove();
+    b.setAttribute("aria-expanded", "false");
+    if (refocus) b.focus({ preventScroll: true });
+  }
+  function onMore(card, btn) {
+    const wasOpen = btn.getAttribute("aria-expanded") === "true";
+    closeMore();
+    if (wasOpen) return;
+    const item = function (a) { return '<button class="more-item" data-action="' + a + '">' + ICONS[a] + "<span>" + esc(t(a)) + "</span></button>"; };
+    btn.insertAdjacentHTML("afterend", '<div class="more-menu">' + item("share") + item("copy") + "</div>");
+    btn.setAttribute("aria-expanded", "true");
+    card.querySelector(".more-item").focus({ preventScroll: true });
   }
 
   /* ---------- Listen (the phone's own text-to-speech, free) ----------
@@ -1836,11 +1857,15 @@
       const action = btn.getAttribute("data-action");
       const card = btn.closest(".card");
       els.feed.classList.add("has-scrolled"); hasScrolled = true;
+      if (action === "more") { onMore(card, btn); return; }
+      const inMenu = !!btn.closest(".more-menu");
+      const target = inMenu ? card.querySelector(".card-more") : btn;   // the menu goes away, so feedback shows on the dots
+      if (inMenu) closeMore(true);
       if (action === "like") onLike(card, btn);
       else if (action === "save") onSave(card, btn);
       else if (action === "listen") onListen(card, btn);
-      else if (action === "copy") onCopy(card, btn);
-      else if (action === "share") onShare(card, btn);
+      else if (action === "copy") onCopy(card, target);
+      else if (action === "share") onShare(card, target);
       else if (action === "browse") {
         transition(function () { state.tab = "all"; state.category = "all"; state.mood = ""; renderStaticText(); renderChips(); renderFeed(); });
       } else if (action === "top") smoothTop();
@@ -1848,6 +1873,8 @@
 
     els.feed.addEventListener("scroll", onFeedScroll, { passive: true });
     els.feed.addEventListener("scroll", stopIfAway, { passive: true });
+    els.feed.addEventListener("scroll", function () { closeMore(); }, { passive: true });
+    document.addEventListener("click", function (e) { if (!e.target.closest(".more-menu, .card-more")) closeMore(); });
     document.addEventListener("visibilitychange", function () { if (document.hidden) Speech.stop(); });
     window.addEventListener("pagehide", function () { Speech.stop(); });
     if (HAS_SCROLLEND) els.feed.addEventListener("scrollend", updateWindow, { passive: true });
@@ -1910,6 +1937,7 @@
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape") {
         if (sheetEl) { closePerson(); return; }
+        if ($(".more-menu", els.feed)) { closeMore(true); return; }
         if (!els.searchBar.hidden) { closeSearch(); return; }
         closeLangMenu(); els.langBtn.focus(); return;
       }

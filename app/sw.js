@@ -5,7 +5,7 @@
    After you change any file, raise VERSION (v1 -> v2) so
    visitors get the new files.
    ========================================================= */
-const VERSION = "genio-v18";
+const VERSION = "genio-v19";
 const FONT_CACHE = "genio-fonts-v1";
 const SHELL = [
   "./",
