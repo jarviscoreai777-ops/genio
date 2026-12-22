@@ -186,6 +186,28 @@ ID খালি থাকলে ফর্ম খোলে, কিন্তু �
 - ধর্মগ্রন্থ, নবী ও সাহাবিদের জন্য শুধু ইংরেজি অর্থ পড়া হয়। মেশিন দিয়ে কুরআন তিলাওয়াত করানো হয় না।
 - Android অ্যাপে কণ্ঠের জন্য অ্যাপের ৩ নম্বর সংস্করণ (v3) লাগে।
 
-## ১৬. তিন ডট (⋮) মেনু
+## ১৬. তিন ডট (⋮) মেনু আর সার্চ
 
 কার্ডের উপরে ডান দিকে ⋮ বোতাম আছে। চাপলে **শেয়ার** আর **কপি** আসে।
+
+ক্যাটাগরি আর মুড এখন উপরের 🔍 বোতামের ভেতরে। কোনোটা বাছলে উপরে তার নাম দেখায়, ✕ চাপলে আবার সব উক্তি আসে।
+
+## Likes and comments (online, free Firebase)
+
+Files: `social.js` (online likes/comments), `vendor/firebase.js` (Firebase SDK 12, bundled so no outside script is needed),
+`../firestore.rules` (security rules). Off by default: until `GENIO_CONFIG.firebase.apiKey` in `index.html` is filled,
+likes stay on each phone like before and no comment button shows. `?social=demo` shows a phone-only demo.
+
+Owner setup (once):
+1. https://console.firebase.google.com > Create project (Analytics not needed).
+2. Build > Authentication > Get started > Google > Enable > Save.
+3. Authentication > Settings > Authorized domains > Add the site address (e.g. genioquotes.netlify.app).
+4. Build > Firestore Database > Create database > Production mode (the location cannot be changed later).
+5. Firestore > Rules: paste `firestore.rules`, put your own Gmail in place of OWNER_GMAIL@gmail.com, Publish.
+6. Project settings > Your apps > Web (</>) > Register, then copy apiKey, authDomain, projectId, appId into `index.html`.
+
+Owner powers: sign in with that Gmail; every comment then shows Delete, and other people's comments show Block.
+Limits: 300 letters, no links, one comment per 30 seconds per person, one like per person per quote.
+Emails are never stored in the database; only the Google display name is shown with a comment.
+Android APK v2+: sign-in opens the phone browser at `auth.html`, which returns the Google ID token with a `genio://auth#s=STATE&id_token=...` link; the app calls `window.genioNativeAuth(url)` and `social.js` checks STATE before signing in. APK v1 cannot sign in (counts only).
+Free Spark plan: 50,000 reads and 20,000 writes per day. Each quote card costs about 3 reads.

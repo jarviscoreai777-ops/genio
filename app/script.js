@@ -118,6 +118,78 @@
       field: "Known for",
       wiki: "Read more on Wikipedia",
       close: "Close",
+      comments: "Comments",
+      commentBtn: "Comments",
+      cm_title: "Comments",
+      cm_empty: "No comments yet. Be the first!",
+      cm_loading: "Loading…",
+      cm_place: "Write a comment…",
+      cm_send: "Send",
+      cm_delete: "Delete",
+      cm_block: "Block",
+      cm_deleted: "Comment deleted.",
+      cm_blocked: "This person can no longer like or comment.",
+      cm_sure: "Sure? Tap again to delete",
+      cm_sureBlock: "Block {name}? Tap again",
+      cm_you: "You",
+      cm_owner: "Owner mode: you can delete any comment.",
+      cm_demo: "Demo: only on this phone, nobody else sees it.",
+      cm_err_empty: "Please write something first.",
+      cm_err_long: "Too long. Max 300 letters.",
+      cm_err_links: "Links are not allowed in comments.",
+      cm_err_fast: "Please wait 30 seconds before the next comment.",
+      cm_err_denied: "Not allowed. You may be blocked.",
+      cm_err_net: "Could not connect. Check your internet and try again.",
+      cm_err_load: "Could not load comments.",
+      ago_now: "just now",
+      ago_m: "{n} min ago",
+      ago_h: "{n} h ago",
+      ago_d: "{n} d ago",
+      si_title: "Sign in to like and comment",
+      si_text: "Use your Google account. Your name will be shown next to your comments. Your email stays private: nobody else can see it.",
+      si_btn: "Continue with Google",
+      si_menu: "Sign in",
+      pf_menu: "My profile",
+      fr_menu: "Friends",
+      pf_title: "My profile",
+      pf_name: "Name",
+      pf_user: "Username",
+      pf_user_hint: "3–20 small English letters, numbers or _",
+      pf_bio: "About you (optional)",
+      pf_pic: "Picture",
+      pf_color: "Colour",
+      pf_save: "Save",
+      pf_saved: "Profile saved.",
+      pf_edit: "Edit profile",
+      pf_err_name: "Please write your name.",
+      pf_err_handle: "Username: 3–20 small English letters, numbers or _ only.",
+      pf_err_taken: "This username is taken. Try another.",
+      fr_title: "Friends",
+      fr_search: "Search by name or @username",
+      fr_none_found: "Nobody found.",
+      fr_incoming: "Friend requests",
+      fr_outgoing: "Requests you sent",
+      fr_list: "Your friends",
+      fr_empty: "No friends yet. Search above to add someone.",
+      fr_add: "Add friend",
+      fr_sent: "Request sent",
+      fr_cancel: "Cancel",
+      fr_accept: "Accept",
+      fr_decline: "Reject",
+      fr_is: "Friends ✓",
+      fr_unfriend: "Unfriend",
+      fr_sure_unfriend: "Sure? Tap again",
+      fr_now: "You are now friends!",
+      fr_profile_none: "This person has no profile yet.",
+      me_btn: "My account",
+      me_requests: "{n} new friend request(s)",
+      so_menu: "Sign out",
+      si_hello: "Signed in as {name}",
+      si_bye: "Signed out.",
+      si_err: "Sign-in failed. Please try again.",
+      si_err_domain: "Sign-in is not allowed on this web address yet. (Site owner: add it in Firebase > Authentication > Settings > Authorized domains.)",
+      si_err_app: "Sign-in does not work in this old app version. Please update the app, or open genioquotes.netlify.app in Chrome.",
+      si_browser: "Your browser opened. Sign in there, then tap \"Back to the app\".",
       tapName: "Tap to learn about {name}",
       install: "Install app",
       iosInstall: "iPhone: tap Share, then “Add to Home Screen”",
@@ -232,6 +304,78 @@
       field: "পরিচিতি",
       wiki: "উইকিপিডিয়ায় আরও পড়ুন",
       close: "বন্ধ করুন",
+      comments: "মন্তব্য",
+      commentBtn: "মন্তব্য",
+      cm_title: "মন্তব্য",
+      cm_empty: "এখনও কোনো মন্তব্য নেই। প্রথম মন্তব্যটা আপনিই করুন!",
+      cm_loading: "লোড হচ্ছে…",
+      cm_place: "মন্তব্য লিখুন…",
+      cm_send: "পাঠান",
+      cm_delete: "মুছুন",
+      cm_block: "ব্লক",
+      cm_deleted: "মন্তব্য মুছে ফেলা হয়েছে।",
+      cm_blocked: "এই ব্যক্তি আর লাইক বা মন্তব্য করতে পারবে না।",
+      cm_sure: "নিশ্চিত? মুছতে আবার চাপুন",
+      cm_sureBlock: "{name}-কে ব্লক? আবার চাপুন",
+      cm_you: "আপনি",
+      cm_owner: "মালিক মোড: আপনি যেকোনো মন্তব্য মুছতে পারবেন।",
+      cm_demo: "ডেমো: শুধু এই ফোনে থাকে, আর কেউ দেখে না।",
+      cm_err_empty: "আগে কিছু লিখুন।",
+      cm_err_long: "অনেক বড়। সর্বোচ্চ ৩০০ অক্ষর।",
+      cm_err_links: "মন্তব্যে লিংক দেওয়া যাবে না।",
+      cm_err_fast: "পরের মন্তব্যের আগে ৩০ সেকেন্ড অপেক্ষা করুন।",
+      cm_err_denied: "অনুমতি নেই। হয়তো আপনাকে ব্লক করা হয়েছে।",
+      cm_err_net: "সংযোগ হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।",
+      cm_err_load: "মন্তব্য লোড করা যায়নি।",
+      ago_now: "এইমাত্র",
+      ago_m: "{n} মিনিট আগে",
+      ago_h: "{n} ঘণ্টা আগে",
+      ago_d: "{n} দিন আগে",
+      si_title: "লাইক আর মন্তব্য করতে লগইন করুন",
+      si_text: "আপনার Google অ্যাকাউন্ট দিয়ে লগইন হবে। মন্তব্যের পাশে আপনার নাম দেখা যাবে। আপনার ইমেইল গোপন থাকবে, আর কেউ দেখতে পাবে না।",
+      si_btn: "Google দিয়ে চালিয়ে যান",
+      si_menu: "লগইন",
+      pf_menu: "আমার প্রোফাইল",
+      fr_menu: "বন্ধুরা",
+      pf_title: "আমার প্রোফাইল",
+      pf_name: "নাম",
+      pf_user: "ইউজারনেম",
+      pf_user_hint: "৩–২০টা ছোট হাতের ইংরেজি অক্ষর, সংখ্যা বা _",
+      pf_bio: "আপনার সম্পর্কে (ইচ্ছা হলে)",
+      pf_pic: "ছবি",
+      pf_color: "রং",
+      pf_save: "সেভ করুন",
+      pf_saved: "প্রোফাইল সেভ হয়েছে।",
+      pf_edit: "প্রোফাইল বদলান",
+      pf_err_name: "আপনার নাম লিখুন।",
+      pf_err_handle: "ইউজারনেমে শুধু ৩–২০টা ছোট হাতের ইংরেজি অক্ষর, সংখ্যা বা _ চলবে।",
+      pf_err_taken: "এই ইউজারনেম আরেকজন নিয়েছে। অন্যটা দিন।",
+      fr_title: "বন্ধুরা",
+      fr_search: "নাম বা @ইউজারনেম দিয়ে খুঁজুন",
+      fr_none_found: "কাউকে পাওয়া যায়নি।",
+      fr_incoming: "বন্ধুত্বের রিকোয়েস্ট",
+      fr_outgoing: "আপনার পাঠানো রিকোয়েস্ট",
+      fr_list: "আপনার বন্ধুরা",
+      fr_empty: "এখনও কোনো বন্ধু নেই। উপরে খুঁজে কাউকে যোগ করুন।",
+      fr_add: "বন্ধু যোগ করুন",
+      fr_sent: "রিকোয়েস্ট পাঠানো হয়েছে",
+      fr_cancel: "বাতিল",
+      fr_accept: "Accept",
+      fr_decline: "Reject",
+      fr_is: "বন্ধু ✓",
+      fr_unfriend: "বন্ধু থেকে সরান",
+      fr_sure_unfriend: "নিশ্চিত? আবার চাপুন",
+      fr_now: "এখন আপনারা বন্ধু!",
+      fr_profile_none: "এই ব্যক্তির এখনও প্রোফাইল নেই।",
+      me_btn: "আমার অ্যাকাউন্ট",
+      me_requests: "{n}টা নতুন বন্ধুত্বের রিকোয়েস্ট",
+      so_menu: "লগআউট",
+      si_hello: "{name} হিসেবে লগইন হয়েছে",
+      si_bye: "লগআউট হয়েছে।",
+      si_err: "লগইন হয়নি। আবার চেষ্টা করুন।",
+      si_err_domain: "এই ঠিকানায় এখনও লগইন চালু হয়নি। (মালিক: Firebase > Authentication > Settings > Authorized domains-এ ঠিকানাটা যোগ করুন।)",
+      si_err_app: "অ্যাপের এই পুরোনো সংস্করণে লগইন হয় না। অ্যাপ আপডেট করুন, বা Chrome-এ genioquotes.netlify.app খুলুন।",
+      si_browser: "ব্রাউজার খুলেছে। সেখানে লগইন করে \"অ্যাপে ফিরে যান\" চাপুন।",
       tapName: "{name} সম্পর্কে জানতে চাপুন",
       install: "অ্যাপ হিসেবে ইনস্টল করুন",
       iosInstall: "আইফোনে: Share চাপুন, তারপর “Add to Home Screen”",
@@ -321,6 +465,9 @@
       setLang: function (lang) { memory.lang = lang; persist(); }
     };
   })();
+
+  /* Online likes + comments (social.js). null = off, the site works as before. */
+  const SOCIAL = window.GenioSocial && window.GenioSocial.enabled ? window.GenioSocial : null;
 
   /* ---------------------------------------------------------
      3. APP STATE
@@ -457,6 +604,9 @@
   };
 
   const ICONS = {
+    person: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M4.5 20c1.2-3.6 4-5.4 7.5-5.4s6.3 1.8 7.5 5.4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>',
+    comment: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" d="M4.5 5.5h15a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4.6 3.4c-.4.3-.9 0-.9-.5V17.5h0A1.5 1.5 0 0 1 3 16V7a1.5 1.5 0 0 1 1.5-1.5z"/></svg>',
+    google: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.5a5.6 5.6 0 0 1-2.4 3.7v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 7.9-2.9l-3.9-3c-1.1.7-2.4 1.2-4 1.2-3.1 0-5.7-2.1-6.7-4.9H1.3v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.3 14.4a7.2 7.2 0 0 1 0-4.7V6.6H1.3a12 12 0 0 0 0 10.8l4-3z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1C6.3 6.9 8.9 4.8 12 4.8z"/></svg>',
     quote: '<svg class="quote-mark reveal" style="--i:0" viewBox="0 0 34 26" aria-hidden="true"><path fill="currentColor" d="M0 26V15.6C0 6.9 4.6 1.7 13.1 0l1.5 3.6C9.7 5 7.5 8 7.3 12h6.3v14H0zm19.4 0V15.6C19.4 6.9 24 1.7 32.5 0L34 3.6c-4.9 1.4-7.1 4.4-7.3 8.4H33v14H19.4z"/></svg>',
     heart: '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="heart-fill" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" d="M12 20.3s-7.6-4.6-9.3-9.4C1.6 7.6 3.7 4.3 7 4.1c2-.1 3.6 1 5 2.8 1.4-1.8 3-2.9 5-2.8 3.3.2 5.4 3.5 4.3 6.8-1.7 4.8-9.3 9.4-9.3 9.4z"/></svg>',
     bookmark: '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="bm-fill" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" d="M6.5 3.5h11a1 1 0 0 1 1 1v16l-6.5-4.3-6.5 4.3v-16a1 1 0 0 1 1-1z"/></svg>',
@@ -643,7 +793,9 @@
   }
 
   function quoteCard(q, index, n, total, s, qotd) {
-    const liked = s.likes.indexOf(q.id) !== -1;
+    const online = SOCIAL && SOCIAL.cached(q.id);
+    const liked = SOCIAL ? !!(online && online.liked) : s.likes.indexOf(q.id) !== -1;
+    const likeNum = SOCIAL ? (online ? toLocalDigits(online.likes) : "") : toLocalDigits(liked ? 1 : 0);
     const isSaved = s.saves.indexOf(q.id) !== -1;
     const text = pick(q.text);
     const long = text.length > (state.lang === "bn" ? 120 : 130);
@@ -682,7 +834,9 @@
         '<div class="card-bar">' +
           '<div class="actions">' +
             '<button class="act act-like" data-action="like" aria-pressed="' + liked + '" aria-label="' + esc(liked ? t("unlike") : t("like")) + '">' +
-              ICONS.heart + '<span class="num">' + toLocalDigits(liked ? 1 : 0) + "</span></button>" +
+              ICONS.heart + '<span class="num">' + likeNum + "</span></button>" +
+            (SOCIAL ? '<button class="act act-comment" data-action="comment" aria-label="' + esc(t("commentBtn")) + '">' + ICONS.comment +
+              '<span class="num">' + (online ? toLocalDigits(online.comments) : "") + "</span></button>" : "") +
             '<button class="act act-save" data-action="save" aria-pressed="' + isSaved + '" aria-label="' + esc(isSaved ? t("unsave") : t("save")) + '">' +
               ICONS.bookmark + "</button>" +
             (Speech.supported ? '<button class="act act-listen" data-action="listen" aria-pressed="' + (speakingId === q.id) + '" aria-label="' + esc(t(speakingId === q.id ? "listenStop" : "listen")) + '">' + ICONS.listen + "</button>" : "") +
@@ -1083,7 +1237,7 @@
     els.langMenu.innerHTML = Object.keys(LANGS).map(function (code) {
       return '<button class="lang-option" role="menuitemradio" lang="' + code + '" data-lang="' + code + '" aria-checked="' + (state.lang === code) + '">' +
         "<span>" + esc(LANGS[code].label) + '</span><span class="tick" aria-hidden="true">✓</span></button>';
-    }).join("") + '<button class="lang-option fb-option" data-feedback="1"><span>' + esc(t("fb_menu")) + "</span></button>" + installHtml();
+    }).join("") + accountHtml() + '<button class="lang-option fb-option" data-feedback="1"><span>' + esc(t("fb_menu")) + "</span></button>" + installHtml();
     els.langCode.textContent = LANGS[state.lang].short;
     els.langBtn.setAttribute("aria-label", t("language") + ": " + LANGS[state.lang].label);
   }
@@ -1622,6 +1776,7 @@
 
   function onLike(card, btn) {
     const id = card.getAttribute("data-id");
+    if (SOCIAL) { onLikeOnline(id, btn); return; }
     const on = Store.toggleLike(id);
     sameCards(id).forEach(function (c) {
       const b = c.querySelector(".act-like");
@@ -1835,9 +1990,486 @@
       })
       .catch(function () { status.textContent = t("fb_error"); status.classList.add("is-error"); btn.disabled = false; btn.textContent = t("fb_send"); });
   }
+  /* ---------- Online likes + comments (see social.js and firestore.rules) ---------- */
+  const closeSvg = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+  let commentsOpenFor = null;
+
+  function socialErr(e) {
+    const c = (e && e.code) || "";
+    if (c === "empty") return t("cm_err_empty");
+    if (c === "too-long") return t("cm_err_long");
+    if (c === "no-links") return t("cm_err_links");
+    if (c === "too-fast") return t("cm_err_fast");
+    if (c === "denied") return t("cm_err_denied");
+    if (c === "domain") return t("si_err_domain");
+    if (c === "app") return t("si_err_app");
+    if (c === "browser") return t("si_browser");
+    return t("cm_err_net");
+  }
+  function timeAgo(ms) {
+    const m = Math.max(0, Math.round((Date.now() - ms) / 60000));
+    if (m < 1) return t("ago_now");
+    if (m < 60) return t("ago_m").replace("{n}", toLocalDigits(m));
+    const h = Math.round(m / 60);
+    if (h < 24) return t("ago_h").replace("{n}", toLocalDigits(h));
+    return t("ago_d").replace("{n}", toLocalDigits(Math.round(h / 24)));
+  }
+  function paintStats(id, st) {
+    if (!st) return;
+    sameCards(id).forEach(function (c) {
+      const b = c.querySelector(".act-like");
+      if (b) {
+        b.setAttribute("aria-pressed", st.liked);
+        b.setAttribute("aria-label", st.liked ? t("unlike") : t("like"));
+        b.querySelector(".num").textContent = toLocalDigits(st.likes);
+      }
+      const cm = c.querySelector(".act-comment .num");
+      if (cm) cm.textContent = toLocalDigits(st.comments);
+    });
+  }
+  function hydrateCard(card, fresh) {
+    const id = card.getAttribute("data-id");
+    if (!id) return;
+    SOCIAL.stats(id, fresh).then(function (st) { paintStats(id, st); }, function () { /* offline: keep blanks */ });
+  }
+  function hydrateAll(fresh) {
+    const seen = {};
+    $$(".card[data-id]", els.feed).forEach(function (c) {
+      const id = c.getAttribute("data-id");
+      if (seen[id]) return; seen[id] = true;
+      hydrateCard(c, fresh);
+    });
+  }
+  /* round account button in the header (picture = my emoji, red dot = friend requests) */
+  let meBtn = null;
+  function paintMeBtn() {
+    if (!meBtn) return;
+    const u = SOCIAL.user();
+    const n = friendCache && u ? friendCache.incoming.length : 0;
+    meBtn.innerHTML = (u ? avatarBubble(SOCIAL.profile() || { emoji: "🙂", color: 0 }, "md") : ICONS.person) + (n ? '<span class="me-dot">' + toLocalDigits(n) + "</span>" : "");
+    meBtn.setAttribute("aria-label", t("me_btn") + (n ? ", " + t("me_requests").replace("{n}", toLocalDigits(n)) : ""));
+  }
+  function openAccount() {
+    const u = SOCIAL.user();
+    if (!u) { openSignIn(meBtn, openAccount); return; }
+    closePerson(true);
+    sheetReturn = meBtn;
+    const p = SOCIAL.profile() || { name: u.name, username: "", emoji: "🙂", color: 0 };
+    const n = friendCache ? friendCache.incoming.length : 0;
+    mountSheet(sheetShell("sheet-pf",
+      '<div class="pf-head">' + avatarBubble(p, "lg") + '<div><h2 id="sheetTitle" class="sheet-name">' + esc(p.name) + "</h2>" +
+        (p.username ? '<p class="fr-handle">@' + esc(p.username) + "</p>" : "") + "</div></div>" +
+      '<div class="me-list">' +
+        '<button class="me-item" data-go="profile"><span>✏️</span>' + esc(t("pf_edit")) + "</button>" +
+        '<button class="me-item" data-go="friends"><span>👥</span>' + esc(t("fr_menu")) + (n ? '<b class="me-dot">' + toLocalDigits(n) + "</b>" : "") + "</button>" +
+        '<button class="me-item" data-go="out"><span>🚪</span>' + esc(t("so_menu")) + "</button>" +
+      "</div>"));
+    const wrapA = sheetEl;
+    loadFriends().then(function (d) {
+      const fb = wrapA.querySelector('[data-go="friends"]');
+      if (sheetEl !== wrapA || !fb || fb.querySelector(".me-dot") || !d.incoming.length) return;
+      fb.insertAdjacentHTML("beforeend", '<b class="me-dot">' + toLocalDigits(d.incoming.length) + "</b>");
+    }, function () { /* offline */ });
+    sheetEl.addEventListener("click", function (e) {
+      const g = e.target.closest("[data-go]");
+      if (!g) return;
+      const go = g.getAttribute("data-go");
+      if (go === "profile") openMyProfile(meBtn);
+      else if (go === "friends") openFriends(meBtn);
+      else { closePerson(); doSignOut(); }
+    });
+  }
+
+  function startSocial() {
+    if (!SOCIAL) return;
+    meBtn = document.createElement("button");
+    meBtn.className = "me-btn"; meBtn.id = "meBtn"; meBtn.type = "button";
+    const lang = $(".lang");
+    lang.parentNode.insertBefore(meBtn, lang);
+    document.documentElement.classList.add("has-me");
+    meBtn.addEventListener("click", openAccount);
+    paintMeBtn();
+    if ("MutationObserver" in window) {
+      new MutationObserver(function (list) {
+        list.forEach(function (m) {
+          Array.prototype.forEach.call(m.addedNodes, function (n) {
+            if (n.nodeType === 1 && n.classList.contains("card") && n.hasAttribute("data-id")) hydrateCard(n);
+          });
+        });
+      }).observe(els.feed, { childList: true });
+    }
+    SOCIAL.onChange(function () {
+      friendCache = null;
+      renderLangMenu();
+      paintMeBtn();
+      if (SOCIAL.user()) loadFriends(true).then(paintMeBtn, function () { /* offline */ });
+      hydrateAll(true);
+      if (commentsOpenFor && sheetEl) renderCommentForm();
+    });
+    SOCIAL.onNativeSignIn = function (u) {
+      closePerson();
+      toast(u ? t("si_hello").replace("{name}", u.name) : t("si_err"));
+    };
+    SOCIAL.init().then(function () { hydrateAll(); }, function () { /* could not load: likes stay blank */ });
+  }
+
+  function accountHtml() {
+    if (!SOCIAL) return "";
+    const u = SOCIAL.user();
+    return u
+      ? '<button class="lang-option acct-option" data-myprofile="1">' + avatarBubble(SOCIAL.profile(), "sm") + "<span>" + esc(t("pf_menu")) + "</span></button>" +
+        '<button class="lang-option" data-friends="1"><span>' + esc(t("fr_menu")) + "</span></button>" +
+        '<button class="lang-option" data-signout="1"><span>' + esc(t("so_menu")) + '</span><span class="acct-name">' + esc(u.name) + "</span></button>"
+      : '<button class="lang-option acct-option" data-signin="1">' + ICONS.google + "<span>" + esc(t("si_menu")) + "</span></button>" +
+        '<button class="lang-option" data-myprofile="1"><span>' + esc(t("pf_menu")) + "</span></button>" +
+        '<button class="lang-option" data-friends="1"><span>' + esc(t("fr_menu")) + "</span></button>";
+  }
+
+  function onLikeOnline(id, btn) {
+    if (!SOCIAL.user()) { openSignIn(btn, function () { onLikeOnline(id, btn); }); return; }
+    const p = SOCIAL.toggleLike(id);
+    const st = SOCIAL.cached(id);
+    paintStats(id, st);
+    popAnim(btn);
+    if (st && st.liked) heartBurst(btn);
+    p.then(function (now) { paintStats(id, now); }, function (e) { paintStats(id, SOCIAL.cached(id)); toast(socialErr(e)); });
+  }
+
+  function openSignIn(from, after) {
+    closePerson(true);
+    commentsOpenFor = null;
+    sheetReturn = from || null;
+    const html =
+      '<div class="sheet-backdrop" data-close="1"></div>' +
+      '<section class="sheet sheet-signin" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">' +
+        '<div class="sheet-grip" aria-hidden="true"></div>' +
+        '<button class="sheet-close" data-close="1" aria-label="' + esc(t("close")) + '">' + closeSvg + "</button>" +
+        '<h2 id="sheetTitle" class="sheet-name fb-title">' + esc(t("si_title")) + "</h2>" +
+        '<p class="fb-sub">' + esc(t("si_text")) + "</p>" +
+        (SOCIAL.isDemo ? '<p class="cm-note">' + esc(t("cm_demo")) + "</p>" : "") +
+        '<p class="fb-status" role="status" aria-live="polite"></p>' +
+        '<button type="button" class="google-btn" data-google="1">' + ICONS.google + "<span>" + esc(t("si_btn")) + "</span></button>" +
+      "</section>";
+    mountSheet(html);
+    const btn = sheetEl.querySelector("[data-google]");
+    btn.addEventListener("click", function () {
+      const status = sheetEl && sheetEl.querySelector(".fb-status");
+      btn.disabled = true;
+      SOCIAL.signIn().then(function () {
+        const u = SOCIAL.user();
+        closePerson();
+        if (u) { toast(t("si_hello").replace("{name}", u.name)); track("social/signin"); if (after) after(); }
+      }, function (e) {
+        btn.disabled = false;
+        if (e && e.code === "cancelled") return;
+        if (e && e.code === "browser") { if (status) { status.textContent = t("si_browser"); status.className = "fb-status"; } return; }
+        if (status) {
+          status.textContent = e && (e.code === "domain" || e.code === "app") ? socialErr(e) : t("si_err") + (e && e.code ? " (" + String(e.code).replace("auth/", "") + ")" : "");
+          status.className = "fb-status is-error";
+        }
+      });
+    });
+  }
+  function doSignOut() {
+    SOCIAL.signOut().then(function () { toast(t("si_bye")); }, function () { toast(t("cm_err_net")); });
+  }
+
+  function openComments(qid, from) {
+    const q = quoteById(qid);
+    if (!q) return;
+    closePerson(true);
+    sheetReturn = from || null;
+    commentsOpenFor = qid;
+    const html =
+      '<div class="sheet-backdrop" data-close="1"></div>' +
+      '<section class="sheet sheet-cm" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">' +
+        '<div class="sheet-grip" aria-hidden="true"></div>' +
+        '<button class="sheet-close" data-close="1" aria-label="' + esc(t("close")) + '">' + closeSvg + "</button>" +
+        '<h2 id="sheetTitle" class="sheet-name cm-title">' + esc(t("cm_title")) + ' <span class="cm-count"></span></h2>' +
+        '<p class="cm-quote">“' + esc(pick(q.text).slice(0, 90)) + (pick(q.text).length > 90 ? "…" : "") + "” — " + esc(pick(q.author)) + "</p>" +
+        (SOCIAL.isDemo ? '<p class="cm-note">' + esc(t("cm_demo")) + "</p>" : "") +
+        '<p class="cm-note cm-owner" hidden>' + esc(t("cm_owner")) + "</p>" +
+        '<ul class="cm-list" aria-live="polite"><li class="cm-empty">' + esc(t("cm_loading")) + "</li></ul>" +
+        '<div class="cm-foot"></div>' +
+      "</section>";
+    mountSheet(html);
+    renderCommentForm();
+    loadComments(qid);
+    track("comments/open");
+  }
+  let commentRows = [];
+  function loadComments(qid) {
+    SOCIAL.comments(qid).then(function (rows) {
+      if (commentsOpenFor !== qid || !sheetEl) return;
+      commentRows = rows;
+      renderCommentList();
+    }, function () {
+      const list = sheetEl && sheetEl.querySelector(".cm-list");
+      if (list && commentsOpenFor === qid) list.innerHTML = '<li class="cm-empty">' + esc(t("cm_err_load")) + "</li>";
+    });
+  }
+  function renderCommentList() {
+    if (!sheetEl) return;
+    const list = sheetEl.querySelector(".cm-list");
+    if (!list) return;
+    const me = SOCIAL.user(), isAdmin = SOCIAL.isAdmin();
+    const st = SOCIAL.cached(commentsOpenFor);
+    const n = st ? Math.max(st.comments, commentRows.length) : commentRows.length;
+    sheetEl.querySelector(".cm-count").textContent = n ? "(" + toLocalDigits(n) + ")" : "";
+    const owner = sheetEl.querySelector(".cm-owner");
+    if (owner) owner.hidden = !isAdmin || SOCIAL.isDemo;
+    if (!commentRows.length) { list.innerHTML = '<li class="cm-empty">' + esc(t("cm_empty")) + "</li>"; return; }
+    list.innerHTML = commentRows.map(function (c) {
+      const mine = me && c.uid === me.uid;
+      const tools = (mine || isAdmin ? '<button class="cm-tool" data-del="' + esc(c.id) + '">' + esc(t("cm_delete")) + "</button>" : "") +
+        (isAdmin && !mine ? '<button class="cm-tool cm-block" data-block="' + esc(c.uid) + '" data-name="' + esc(c.name) + '">' + esc(t("cm_block")) + "</button>" : "");
+      return '<li class="cm-item' + (mine ? " is-mine" : "") + '">' +
+        '<button class="cm-av" data-user="' + esc(c.uid) + '" aria-label="' + esc(c.name) + '">' + esc((c.name || "?").trim().charAt(0).toUpperCase()) + "</button>" +
+        '<div class="cm-body"><p class="cm-head"><button class="cm-name" data-user="' + esc(c.uid) + '">' + esc(mine ? t("cm_you") : c.name) + '</button><span class="cm-time">' + esc(timeAgo(c.t)) + "</span></p>" +
+        '<p class="cm-text">' + esc(c.text) + "</p>" + (tools ? '<p class="cm-tools">' + tools + "</p>" : "") + "</div></li>";
+    }).join("");
+  }
+  function renderCommentForm() {
+    if (!sheetEl) return;
+    const foot = sheetEl.querySelector(".cm-foot");
+    if (!foot) return;
+    const u = SOCIAL.user();
+    if (!u) {
+      foot.innerHTML = '<p class="cm-signin-text">' + esc(t("si_title")) + "</p>" +
+        '<button type="button" class="google-btn" data-cm-signin="1">' + ICONS.google + "<span>" + esc(t("si_btn")) + "</span></button>";
+    } else {
+      foot.innerHTML = '<form class="cm-form" novalidate>' +
+        '<textarea name="text" rows="2" maxlength="' + SOCIAL.MAX_TEXT + '" placeholder="' + esc(t("cm_place")) + '" aria-label="' + esc(t("cm_place")) + '"></textarea>' +
+        '<button type="submit" class="cm-send">' + esc(t("cm_send")) + "</button>" +
+        '<p class="fb-status cm-status" role="status" aria-live="polite"></p></form>';
+    }
+    renderCommentList();
+    bindCommentSheet();
+  }
+  /* ---------- Profiles + friends (social.js; rules in firestore.rules) ---------- */
+  const AV_COLORS = ["#6C151E", "#175A56", "#8A4B12", "#3C3F8F", "#7A2F6B", "#1F6F3F", "#9C2F2F", "#2B5C8A", "#5E5A12", "#4B2E83", "#0F6E6E", "#7D3C1F"];
+  let friendCache = null;
+  function avatarBubble(p, size) {
+    const e = p && p.emoji ? p.emoji : "🙂";
+    const c = AV_COLORS[(p && p.color) || 0] || AV_COLORS[0];
+    return '<span class="pf-av' + (size ? " pf-av-" + size : "") + '" style="background:' + c + '" aria-hidden="true">' + esc(e) + "</span>";
+  }
+  function profErr(e) {
+    const c = (e && e.code) || "";
+    if (c === "bad-name") return t("pf_err_name");
+    if (c === "bad-handle") return t("pf_err_handle");
+    if (c === "taken") return t("pf_err_taken");
+    return socialErr(e);
+  }
+  function sheetShell(cls, inner) {
+    return '<div class="sheet-backdrop" data-close="1"></div>' +
+      '<section class="sheet ' + cls + '" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">' +
+        '<div class="sheet-grip" aria-hidden="true"></div>' +
+        '<button class="sheet-close" data-close="1" aria-label="' + esc(t("close")) + '">' + closeSvg + "</button>" + inner + "</section>";
+  }
+  function loadFriends(fresh) {
+    if (friendCache && !fresh) return Promise.resolve(friendCache);
+    return SOCIAL.friendsData().then(function (d) { friendCache = d; paintMeBtn(); return d; });
+  }
+  function relationTo(uid) {
+    if (!friendCache) return "none";
+    const has = function (list) { return list.some(function (p) { return p.uid === uid; }); };
+    if (has(friendCache.friends)) return "friend";
+    if (has(friendCache.incoming)) return "received";
+    if (has(friendCache.outgoing)) return "sent";
+    return "none";
+  }
+  function relationButtons(uid) {
+    const r = relationTo(uid);
+    if (r === "friend") return '<span class="fr-badge">' + esc(t("fr_is")) + '</span><button class="cm-tool" data-fr="unfriend" data-uid="' + esc(uid) + '">' + esc(t("fr_unfriend")) + "</button>";
+    if (r === "received") return '<button class="cm-send" data-fr="accept" data-uid="' + esc(uid) + '">' + esc(t("fr_accept")) + '</button><button class="cm-tool" data-fr="decline" data-uid="' + esc(uid) + '">' + esc(t("fr_decline")) + "</button>";
+    if (r === "sent") return '<span class="fr-badge">' + esc(t("fr_sent")) + '</span><button class="cm-tool" data-fr="cancel" data-uid="' + esc(uid) + '">' + esc(t("fr_cancel")) + "</button>";
+    return '<button class="cm-send" data-fr="add" data-uid="' + esc(uid) + '">' + esc(t("fr_add")) + "</button>";
+  }
+  function personRow(p, buttons) {
+    return '<li class="fr-row"><button class="fr-who" data-user="' + esc(p.uid) + '">' + avatarBubble(p) +
+      '<span class="fr-txt"><b>' + esc(p.name) + "</b>" + (p.username ? '<span class="fr-handle">@' + esc(p.username) + "</span>" : "") + "</span></button>" +
+      '<span class="fr-btns">' + (buttons || "") + "</span></li>";
+  }
+  // one handler for all friend buttons in any sheet
+  function doFriendAction(btn, after) {
+    const act = btn.getAttribute("data-fr"), uid = btn.getAttribute("data-uid");
+    if (act === "unfriend" && !askTwice(btn, t("fr_sure_unfriend"))) return;
+    btn.disabled = true;
+    const map = { add: SOCIAL.sendRequest, cancel: SOCIAL.cancelRequest, accept: SOCIAL.accept, decline: SOCIAL.decline, unfriend: SOCIAL.unfriend };
+    map[act].call(SOCIAL, uid).then(function () {
+      if (act === "accept") toast(t("fr_now"));
+      if (act === "add") track("friends/request");
+      return loadFriends(true);
+    }).then(after, function (e) { btn.disabled = false; toast(socialErr(e)); });
+  }
+
+  function openUser(uid) {
+    const me = SOCIAL.user();
+    if (me && uid === me.uid) { openMyProfile(); return; }
+    closePerson(true);
+    mountSheet(sheetShell("sheet-pf", '<div class="pf-view"><p class="cm-empty">' + esc(t("cm_loading")) + "</p></div>"));
+    const wrap = sheetEl;
+    Promise.all([SOCIAL.getProfile(uid), me ? loadFriends(true).catch(function () { return null; }) : Promise.resolve(null)]).then(function (r) {
+      if (sheetEl !== wrap) return;
+      const p = r[0], box = wrap.querySelector(".pf-view");
+      if (!p) { box.innerHTML = '<p class="cm-empty">' + esc(t("fr_profile_none")) + "</p>"; return; }
+      const paint = function () {
+        box.innerHTML = '<div class="pf-head">' + avatarBubble(p, "lg") + '<div><h2 id="sheetTitle" class="sheet-name">' + esc(p.name) + "</h2>" +
+          '<p class="fr-handle">@' + esc(p.username) + "</p></div></div>" +
+          (p.bio ? '<p class="sheet-bio">' + esc(p.bio) + "</p>" : "") +
+          '<div class="fr-actions">' + (me ? relationButtons(uid) : '<button type="button" class="google-btn" data-pf-signin="1">' + ICONS.google + "<span>" + esc(t("si_btn")) + "</span></button>") + "</div>";
+      };
+      paint();
+      wrap.addEventListener("click", function (e) {
+        const b = e.target.closest("[data-fr]");
+        if (b) { doFriendAction(b, function () { if (sheetEl === wrap) paint(); }); return; }
+        if (e.target.closest("[data-pf-signin]")) openSignIn(null, function () { openUser(uid); });
+      });
+    }, function () { const box = wrap.querySelector(".pf-view"); if (box) box.innerHTML = '<p class="cm-empty">' + esc(t("cm_err_net")) + "</p>"; });
+  }
+
+  function openMyProfile(from) {
+    if (!SOCIAL.user()) { openSignIn(from, function () { openMyProfile(); }); return; }
+    closePerson(true);
+    sheetReturn = from || null;
+    const p = Object.assign({ name: SOCIAL.user().name, username: "", bio: "", emoji: "🙂", color: 0 }, SOCIAL.profile() || {});
+    const html = sheetShell("sheet-fb sheet-pf",
+      '<form class="fb-form pf-form" novalidate>' +
+        '<div class="pf-head"><span class="pf-preview">' + avatarBubble(p, "lg") + '</span><h2 id="sheetTitle" class="sheet-name fb-title">' + esc(t("pf_title")) + "</h2></div>" +
+        '<fieldset class="pf-pick"><legend>' + esc(t("pf_pic")) + "</legend>" + SOCIAL.EMOJIS.map(function (em) {
+          return '<label class="pf-emo"><input type="radio" name="emoji" value="' + esc(em) + '"' + (em === p.emoji ? " checked" : "") + "><span>" + esc(em) + "</span></label>";
+        }).join("") + "</fieldset>" +
+        '<fieldset class="pf-pick"><legend>' + esc(t("pf_color")) + "</legend>" + AV_COLORS.map(function (c, i) {
+          return '<label class="pf-col"><input type="radio" name="color" value="' + i + '"' + (i === p.color ? " checked" : "") + ' aria-label="' + (i + 1) + '"><span style="background:' + c + '"></span></label>';
+        }).join("") + "</fieldset>" +
+        '<label class="fb-field"><span>' + esc(t("pf_name")) + '</span><input id="pfName" name="name" maxlength="40" autocomplete="name" value="' + esc(p.name) + '"></label>' +
+        '<label class="fb-field"><span>' + esc(t("pf_user")) + ' <small class="pf-hint">' + esc(t("pf_user_hint")) + '</small></span><span class="pf-at"><b>@</b><input id="pfUser" name="username" maxlength="20" autocapitalize="off" autocomplete="off" spellcheck="false" value="' + esc(p.username) + '"></span></label>' +
+        '<label class="fb-field"><span>' + esc(t("pf_bio")) + '</span><textarea id="pfBio" name="bio" rows="2" maxlength="160">' + esc(p.bio) + "</textarea></label>" +
+        '<p class="fb-status" role="status" aria-live="polite"></p>' +
+        '<button type="submit" class="sheet-wiki fb-send">' + esc(t("pf_save")) + "</button>" +
+      "</form>");
+    mountSheet(html);
+    const form = sheetEl.querySelector(".pf-form");
+    const preview = function () {
+      const d = new FormData(form);
+      form.querySelector(".pf-preview").innerHTML = avatarBubble({ emoji: d.get("emoji"), color: Number(d.get("color")) }, "lg");
+    };
+    form.addEventListener("change", preview);
+    form.addEventListener("input", function () { const st = form.querySelector(".fb-status"); if (st.classList.contains("is-error")) { st.textContent = ""; st.className = "fb-status"; } });
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      const d = new FormData(form), st = form.querySelector(".fb-status"), btn = form.querySelector(".fb-send");
+      st.className = "fb-status"; st.textContent = ""; btn.disabled = true;
+      SOCIAL.saveProfile({ name: d.get("name"), username: d.get("username"), bio: d.get("bio"), emoji: d.get("emoji"), color: Number(d.get("color")) })
+        .then(function () { btn.disabled = false; toast(t("pf_saved")); closePerson(); renderLangMenu(); paintMeBtn(); },
+          function (er) { btn.disabled = false; st.textContent = profErr(er); st.classList.add("is-error"); });
+    });
+  }
+
+  function openFriends(from) {
+    if (!SOCIAL.user()) { openSignIn(from, function () { openFriends(); }); return; }
+    closePerson(true);
+    sheetReturn = from || null;
+    mountSheet(sheetShell("sheet-cm sheet-fr",
+      '<h2 id="sheetTitle" class="sheet-name cm-title">' + esc(t("fr_title")) + "</h2>" +
+      '<label class="fr-search"><input id="frSearch" type="search" autocomplete="off" autocapitalize="off" placeholder="' + esc(t("fr_search")) + '" aria-label="' + esc(t("fr_search")) + '"></label>' +
+      '<div class="fr-body"><ul class="fr-results"></ul><div class="fr-lists"><p class="cm-empty">' + esc(t("cm_loading")) + "</p></div></div>"));
+    const wrap = sheetEl, input = wrap.querySelector("#frSearch"), results = wrap.querySelector(".fr-results"), lists = wrap.querySelector(".fr-lists");
+    const section = function (title, rows) { return rows ? '<h3 class="fr-h">' + esc(title) + '</h3><ul class="fr-ul">' + rows + "</ul>" : ""; };
+    const paintLists = function () {
+      const d = friendCache || { friends: [], incoming: [], outgoing: [] };
+      lists.innerHTML =
+        section(t("fr_incoming"), d.incoming.map(function (p) { return personRow(p, relationButtons(p.uid)); }).join("")) +
+        '<h3 class="fr-h">' + esc(t("fr_list")) + (d.friends.length ? " (" + toLocalDigits(d.friends.length) + ")" : "") + "</h3>" +
+        (d.friends.length ? '<ul class="fr-ul">' + d.friends.map(function (p) { return personRow(p, ""); }).join("") + "</ul>" : '<p class="cm-empty">' + esc(t("fr_empty")) + "</p>") +
+        section(t("fr_outgoing"), d.outgoing.map(function (p) { return personRow(p, relationButtons(p.uid)); }).join(""));
+    };
+    let lastResults = [];
+    const paintResults = function () {
+      results.innerHTML = lastResults === null ? '<li class="cm-empty">' + esc(t("fr_none_found")) + "</li>"
+        : lastResults.map(function (p) { return personRow(p, relationButtons(p.uid)); }).join("");
+    };
+    loadFriends(true).then(function () { if (sheetEl === wrap) paintLists(); }, function () { lists.innerHTML = '<p class="cm-empty">' + esc(t("cm_err_net")) + "</p>"; });
+    let timer = 0, seq = 0;
+    input.addEventListener("input", function () {
+      clearTimeout(timer);
+      const q = input.value.trim();
+      if (q.replace(/^@/, "").length < 2) { lastResults = []; paintResults(); return; }
+      timer = setTimeout(function () {
+        const my = ++seq;
+        SOCIAL.search(q).then(function (list) { if (my !== seq || sheetEl !== wrap) return; lastResults = list.length ? list : null; paintResults(); }, function () { /* offline */ });
+      }, 350);
+    });
+    wrap.addEventListener("click", function (e) {
+      const b = e.target.closest("[data-fr]");
+      if (b) { doFriendAction(b, function () { if (sheetEl === wrap) { paintLists(); paintResults(); } }); return; }
+      const who = e.target.closest("[data-user]");
+      if (who) openUser(who.getAttribute("data-user"));
+    });
+  }
+
+  // first tap asks "sure?" on the button itself, second tap does it (confirm() is blocked in some app views)
+  function askTwice(btn, question) {
+    if (btn.getAttribute("data-armed")) return true;
+    const old = btn.textContent;
+    btn.setAttribute("data-armed", "1"); btn.textContent = question; btn.classList.add("is-armed");
+    setTimeout(function () { if (btn.isConnected) { btn.removeAttribute("data-armed"); btn.textContent = old; btn.classList.remove("is-armed"); } }, 4000);
+    return false;
+  }
+  function bindCommentSheet() {
+    if (!sheetEl || sheetEl.getAttribute("data-cm-bound")) return;
+    sheetEl.setAttribute("data-cm-bound", "1");
+    const wrap = sheetEl;
+    wrap.addEventListener("click", function (e) {
+      const qid = commentsOpenFor;
+      const who = e.target.closest("[data-user]");
+      if (who) { openUser(who.getAttribute("data-user")); return; }
+      if (e.target.closest("[data-cm-signin]")) {
+        openSignIn(null, function () { openComments(qid); });
+        return;
+      }
+      const del = e.target.closest("[data-del]");
+      if (del) {
+        if (!askTwice(del, t("cm_sure"))) return;
+        const cid = del.getAttribute("data-del");
+        del.disabled = true;
+        SOCIAL.removeComment(qid, cid).then(function () {
+          commentRows = commentRows.filter(function (c) { return c.id !== cid; });
+          renderCommentList(); paintStats(qid, SOCIAL.cached(qid)); toast(t("cm_deleted"));
+        }, function (er) { del.disabled = false; toast(socialErr(er)); });
+        return;
+      }
+      const blk = e.target.closest("[data-block]");
+      if (blk) {
+        if (!askTwice(blk, t("cm_sureBlock").replace("{name}", blk.getAttribute("data-name") || ""))) return;
+        SOCIAL.ban(blk.getAttribute("data-block")).then(function () { toast(t("cm_blocked")); }, function (er) { toast(socialErr(er)); });
+      }
+    });
+    wrap.addEventListener("submit", function (e) {
+      const form = e.target.closest(".cm-form");
+      if (!form) return;
+      e.preventDefault();
+      const qid = commentsOpenFor;
+      const box = form.querySelector("textarea"), send = form.querySelector(".cm-send"), status = form.querySelector(".cm-status");
+      status.textContent = ""; status.className = "fb-status cm-status";
+      send.disabled = true;
+      SOCIAL.addComment(qid, box.value).then(function (c) {
+        send.disabled = false;
+        box.value = "";
+        commentRows.unshift(c);
+        renderCommentList(); paintStats(qid, SOCIAL.cached(qid));
+        track("comments/sent");
+      }, function (er) {
+        send.disabled = false;
+        status.textContent = socialErr(er); status.classList.add("is-error");
+      });
+    });
+  }
+
   function closePerson(now) {
     if (!sheetEl) return;
-    const el = sheetEl; sheetEl = null;
+    const el = sheetEl; sheetEl = null; commentsOpenFor = null;
     if (now || reduceMotion) el.remove();
     else { el.classList.remove("is-open"); setTimeout(function () { el.remove(); }, 380); }
     if (sheetReturn && !now) { try { sheetReturn.focus({ preventScroll: true }); } catch (e) {} }
@@ -1884,6 +2516,7 @@
       const target = inMenu ? card.querySelector(".card-more") : btn;   // the menu goes away, so feedback shows on the dots
       if (inMenu) closeMore(true);
       if (action === "like") onLike(card, btn);
+      else if (action === "comment") openComments(card.getAttribute("data-id"), btn);
       else if (action === "save") onSave(card, btn);
       else if (action === "listen") onListen(card, btn);
       else if (action === "copy") onCopy(card, target);
@@ -1944,6 +2577,10 @@
     els.langMenu.addEventListener("click", function (e) {
       if (e.target.closest("[data-install]")) { doInstall(); return; }
       if (e.target.closest("[data-feedback]")) { closeLangMenu(); openFeedback(els.langBtn); return; }
+      if (e.target.closest("[data-signin]")) { closeLangMenu(); openSignIn(els.langBtn); return; }
+      if (e.target.closest("[data-signout]")) { closeLangMenu(); doSignOut(); return; }
+      if (e.target.closest("[data-myprofile]")) { closeLangMenu(); openMyProfile(els.langBtn); return; }
+      if (e.target.closest("[data-friends]")) { closeLangMenu(); openFriends(els.langBtn); return; }
       const o = e.target.closest("[data-lang]");
       if (o) setLang(o.getAttribute("data-lang"));
     });
@@ -1991,5 +2628,6 @@
   bindEvents();
   renderAll();
   startAnalytics();
+  startSocial();
   if (!Store.isAvailable()) setTimeout(function () { toast(t("toastStorage")); }, 800);
 })();
