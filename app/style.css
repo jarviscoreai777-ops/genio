@@ -1498,3 +1498,14 @@ button.cm-av { border: 0; padding: 0; cursor: pointer; font: inherit; font-weigh
 @media (max-width: 370px) { .me-btn { width: 40px; height: 40px; } .me-btn .pf-av-md { width: 34px; height: 34px; } }
 @media (max-width: 430px) { .has-me .wordmark, .has-me .lang-code { display: none; } .has-me .lang-btn { min-width: 44px; padding: 0 4px; } }
 @media (max-width: 340px) { .has-me .tab { padding: 0 2px; font-size: .7rem; } .has-me .find-btn { width: 40px; } }
+
+/* ===== v25: the original line on every card ===== */
+.original { overflow-wrap: anywhere; }
+.original[dir="ltr"] { font-family: var(--font-en), "Segoe UI", "Noto Sans", system-ui, sans-serif; line-height: 1.5; font-size: clamp(1.2rem, 0.95rem + 2vw, 1.7rem); }
+.original[lang="la"] { font-family: Georgia, "Times New Roman", serif; }
+.original[lang="bn"] { font-family: var(--font-bn); line-height: 1.62; }
+.original[lang="sa"], .original[lang="hi"] { font-family: "Noto Sans Devanagari", "Nirmala UI", "Mangal", system-ui, sans-serif; line-height: 1.7; }
+.original[lang="zh"], .original[lang="ja"], .original[lang="ko"] { font-family: system-ui, "Noto Sans CJK SC", "PingFang SC", "Hiragino Sans", "Malgun Gothic", sans-serif; word-break: normal; }
+.original[lang="grc"] { font-family: system-ui, "Segoe UI", "Noto Sans", sans-serif; }
+.original.is-long { font-size: clamp(1.08rem, 0.86rem + 1.6vw, 1.45rem); }
+.original[dir="rtl"].is-long { font-size: clamp(1.2rem, 0.95rem + 1.9vw, 1.6rem); line-height: 1.8; }

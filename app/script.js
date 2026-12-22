@@ -802,6 +802,13 @@
     return out;
   }
 
+  // The original line stays the same in every language. It is hidden only when the
+  // text under it is already in that language (an English quote on the English site).
+  function originalOf(q) {
+    const o = q.original;
+    return o && o.text && o.lang !== state.lang ? o : null;
+  }
+
   function quoteCard(q, index, n, total, s, qotd) {
     const online = SOCIAL && SOCIAL.cached(q.id);
     const liked = SOCIAL ? !!(online && online.liked) : s.likes.indexOf(q.id) !== -1;
@@ -814,16 +821,15 @@
     const look = themed ? "th-" + q.origin + (index % 2 ? " alt" : "") : "pal-" + pal;
     const num = parseInt(String(q.id).replace(/\D/g, ""), 10) || index;
 
-    let original = "";
-    if (q.original && q.original.text) {
-      original = '<p class="original reveal" style="--i:1" lang="' + esc(q.original.lang || "") + '" dir="' + esc(q.original.dir || "ltr") + '">' +
-        esc(q.original.text) + "</p>";
-    }
+    const orig = originalOf(q);
+    const original = orig
+      ? '<p class="original reveal' + (orig.text.length > 80 ? " is-long" : "") + '" style="--i:1" lang="' + esc(orig.lang || "") + '" dir="' + esc(orig.dir || "ltr") + '">' + esc(orig.text) + "</p>"
+      : "";
     const attributed = q.confidence === "attributed"
       ? '<span class="attr-badge">' + esc(t("attributed")) + "</span>" : "";
 
     return (
-      '<article class="card ' + look + (q.original ? " has-original" : "") + (qotd ? " is-qotd" : "") + '" data-id="' + esc(q.id) + '" aria-roledescription="quote" aria-label="' + esc(pick(q.author)) + '">' +
+      '<article class="card ' + look + (orig ? " has-original" : "") + (qotd ? " is-qotd" : "") + '" data-id="' + esc(q.id) + '" aria-roledescription="quote" aria-label="' + esc(pick(q.author)) + '">' +
         background(pal, num, themed) + portraitHtml(q) +
         '<div class="card-scroll"><div class="card-inner">' +
           '<div class="card-meta reveal" style="--i:0">' +
@@ -1332,7 +1338,8 @@
   /* ---------- Copy ---------- */
   function quotePlainText(q) {
     let str = "\u201C" + pick(q.text) + "\u201D\n\u2014 " + pick(q.author);
-    if (q.original && q.original.text) str = q.original.text + "\n" + str;
+    const orig = originalOf(q);
+    if (orig) str = orig.text + "\n" + str;
     if (q.confidence === "attributed") str += " (" + t("attributed") + ")";
     str += "\n" + pick(q.sourceNote) + "\n\nGenio \u00B7 " + t("tagline");
     if (location.protocol.indexOf("http") === 0) str += "\n" + location.origin + location.pathname;
@@ -1451,11 +1458,18 @@
   function countryVoice(q) {
     const code = VOICES.byAuthor[q.author.en];
     if (!code) return null;
-    const base = code.split("-")[0], ol = q.original && q.original.lang;
+    const base = code.split("-")[0];
+    let ol = q.original && q.original.lang;
+    if (ol === "en" || ol === "bn") ol = "";   // same words as q.text, handled below
     let text = q.text.en, note = "listenReadsEn";
-    if (ol && (ol === base || (ol === "la" && base === "it"))) { text = q.original.text; note = "listenReadsOriginal"; }
+    if (ol === "grc" && base === "el") { text = modernGreek(q.original.text); note = "listenReadsOriginal"; }
+    else if (ol && (ol === base || (ol === "la" && base === "it"))) { text = q.original.text; note = "listenReadsOriginal"; }
     else if (base === "bn") { text = q.text.bn; note = "listenReadsBn"; }
     return { code: code, name: pick(VOICES.names[code] || VOICES.names[base]), text: text, note: note };
+  }
+  // Greek phones know only today's accent mark, not the ancient ones
+  function modernGreek(text) {
+    return text.normalize("NFD").replace(/[\u0313\u0314\u0345]/g, "").replace(/[\u0300\u0342]/g, "\u0301").normalize("NFC");
   }
   function speakable(text) { return text.replace(/[\[\]]/g, "").replace(/\s*ﷺ/g, ", peace be upon him,"); }
 
@@ -1545,10 +1559,11 @@
     return j === -1 ? null : bg.slice(i + 5, j);
   }
   function wrapLines(ctx, text, maxW) {
-    const words = text.split(/\s+/), lines = [];
+    const cjk = /[\u3040-\u30FF\u4E00-\u9FFF]/.test(text);   // Chinese and Japanese have no spaces between words
+    const words = cjk ? text.match(/[^\s，。、；：？！][，。、；：？！]*/g) : text.split(/\s+/), lines = [], gap = cjk ? "" : " ";
     let line = "";
     words.forEach(function (w) {
-      const test = line ? line + " " + w : w;
+      const test = line ? line + gap + w : w;
       if (ctx.measureText(test).width > maxW && line) { lines.push(line); line = w; } else line = test;
     });
     if (line) lines.push(line);
@@ -1623,15 +1638,24 @@
       y += 100;
 
       const maxW = W - PAD * 2;
-      if (q.original && q.original.text) {
-        const rtl = q.original.dir === "rtl";
-        ctx.font = (rtl ? '500 52px "Noto Sans Arabic", sans-serif' : 'italic 500 46px Georgia, serif');
+      const orig = originalOf(q);
+      if (orig) {
+        const rtl = orig.dir === "rtl";
+        const face0 = orig.lang === "en" ? '"Space Grotesk", sans-serif' : orig.lang === "bn" ? '"Hind Siliguri", sans-serif'
+          : orig.lang === "la" ? "Georgia, serif" : rtl ? '"Noto Sans Arabic", sans-serif' : "sans-serif";
+        // shrink a long original so the translation still has room
+        let osize = rtl ? 52 : 46, olh, olines;
+        do {
+          ctx.font = (orig.lang === "la" ? "italic " : "") + "500 " + osize + "px " + face0;
+          olh = Math.round(osize * (rtl ? 1.55 : 1.4));
+          olines = [];
+          orig.text.split("\n").forEach(function (part) { olines = olines.concat(wrapLines(ctx, part, maxW)); });
+          osize -= 3;
+        } while (olines.length * olh > 300 && osize > 28);
         ctx.fillStyle = "#FFF7EE";
         ctx.save();
         if (rtl) { ctx.direction = "rtl"; ctx.textAlign = "right"; }
-        q.original.text.split("\n").forEach(function (part) {
-          wrapLines(ctx, part, maxW).forEach(function (ln) { ctx.fillText(ln, rtl ? W - PAD : PAD, y); y += rtl ? 80 : 64; });
-        });
+        olines.forEach(function (ln) { ctx.fillText(ln, rtl ? W - PAD : PAD, y); y += olh; });
         ctx.restore();
         y += 18;
       }
