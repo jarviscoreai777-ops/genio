@@ -47,6 +47,7 @@
       saved: "Saved",
       attributed: "Commonly attributed",
       original: "Original",
+      translated: "Translated into {lang}",
       swipe: "Swipe up",
       toastSaved: "Saved to your list",
       toastUnsaved: "Removed from saved",
@@ -83,6 +84,7 @@
       listenReadsEn: "Reads the English text",
       listenReadsBn: "Reads the Bangla text",
       listenReadsOriginal: "Reads the original line",
+      listenReadsTranslated: "Reads the translated line",
       listenMissing: "This phone does not have this voice",
       listenNote: "This is a computer voice, not the real voice of {name}.",
       listenFail: "This voice could not play. Try the other one.",
@@ -237,6 +239,7 @@
       saved: "সেভ করা",
       attributed: "প্রচলিত উক্তি",
       original: "মূল",
+      translated: "{lang} ভাষায় অনুবাদ",
       swipe: "উপরে সোয়াইপ করুন",
       toastSaved: "আপনার তালিকায় সেভ হয়েছে",
       toastUnsaved: "সেভ থেকে সরানো হয়েছে",
@@ -273,6 +276,7 @@
       listenReadsEn: "ইংরেজি লেখাটা পড়বে",
       listenReadsBn: "বাংলা লেখাটা পড়বে",
       listenReadsOriginal: "মূল ভাষার লাইনটা পড়বে",
+      listenReadsTranslated: "অনুবাদ করা লাইনটা পড়বে",
       listenMissing: "এই ফোনে এই কণ্ঠ নেই",
       listenNote: "এটা কম্পিউটারের কণ্ঠ, {name}-এর আসল কণ্ঠ নয়।",
       listenFail: "এই কণ্ঠ চালানো গেল না। অন্যটা চেষ্টা করুন।",
@@ -809,6 +813,25 @@
     return o && o.text && o.lang !== state.lang ? o : null;
   }
 
+  // label for a top line that is our translation, not the person's own words
+  const LINE_LANGS = {
+    ar: ["Arabic", "আরবি"], bn: ["Bangla", "বাংলা"], de: ["German", "জার্মান"], es: ["Spanish", "স্প্যানিশ"], fa: ["Persian", "ফারসি"],
+    fr: ["French", "ফরাসি"], grc: ["Ancient Greek", "প্রাচীন গ্রিক"], gu: ["Gujarati", "গুজরাটি"], it: ["Italian", "ইতালীয়"],
+    ja: ["Japanese", "জাপানি"], la: ["Latin", "লাতিন"], mr: ["Marathi", "মারাঠি"], nb: ["Norwegian", "নরওয়েজীয়"], nl: ["Dutch", "ডাচ"],
+    pl: ["Polish", "পোলিশ"], pt: ["Portuguese", "পর্তুগিজ"], ru: ["Russian", "রুশ"], ur: ["Urdu", "উর্দু"], zh: ["Chinese", "চীনা"]
+  };
+  function translatedLabel(o) {
+    return t("translated").replace("{lang}", LINE_LANGS[o.lang][state.lang === "bn" ? 1 : 0]);
+  }
+
+  // the person's country (people.js), or the broad region when a person has no entry there
+  function placeOf(q) {
+    const name = q.author.en, info = window.GENIO_PEOPLE && window.GENIO_PEOPLE[name];
+    const place = (window.GENIO_PLACES && window.GENIO_PLACES[name]) || (info && info.country);
+    if (place) return pick(place);
+    return THEMES.indexOf(q.origin) !== -1 ? t("or_" + q.origin) : "";
+  }
+
   function quoteCard(q, index, n, total, s, qotd) {
     const online = SOCIAL && SOCIAL.cached(q.id);
     const liked = SOCIAL ? !!(online && online.liked) : s.likes.indexOf(q.id) !== -1;
@@ -821,9 +844,11 @@
     const look = themed ? "th-" + q.origin + (index % 2 ? " alt" : "") : "pal-" + pal;
     const num = parseInt(String(q.id).replace(/\D/g, ""), 10) || index;
 
+    const place = placeOf(q);
     const orig = originalOf(q);
     const original = orig
-      ? '<p class="original reveal' + (orig.text.length > 80 ? " is-long" : "") + '" style="--i:1" lang="' + esc(orig.lang || "") + '" dir="' + esc(orig.dir || "ltr") + '">' + esc(orig.text) + "</p>"
+      ? '<p class="original reveal' + (orig.text.length > 80 ? " is-long" : "") + (orig.text.length > 200 ? " is-verylong" : "") + '" style="--i:1" lang="' + esc(orig.lang || "") + '" dir="' + esc(orig.dir || "ltr") + '">' + esc(orig.text) + "</p>" +
+        (orig.translated ? '<p class="tr-note reveal" style="--i:1">' + esc(translatedLabel(orig)) + "</p>" : "")
       : "";
     const attributed = q.confidence === "attributed"
       ? '<span class="attr-badge">' + esc(t("attributed")) + "</span>" : "";
@@ -835,7 +860,7 @@
           '<div class="card-meta reveal" style="--i:0">' +
             (qotd ? '<span class="qotd-badge">' + ICONS.sun + esc(t("qotd")) + " · " + esc(todayLabel()) + "</span>" : "") +
             '<span class="cat-chip">' + esc(catLabel(q.category)) + "</span>" + attributed +
-            (themed ? '<span class="origin-chip">' + esc(t("or_" + q.origin)) + "</span>" : "") + "</div>" +
+            (place ? '<span class="origin-chip">' + esc(place) + "</span>" : "") + "</div>" +
           ICONS.quote +
           original +
           '<blockquote class="q-text' + (long ? " is-long" : "") + '">' + wordsHtml(text) + quoteEmoji(q) + "</blockquote>" +
@@ -1339,7 +1364,7 @@
   function quotePlainText(q) {
     let str = "\u201C" + pick(q.text) + "\u201D\n\u2014 " + pick(q.author);
     const orig = originalOf(q);
-    if (orig) str = orig.text + "\n" + str;
+    if (orig) str = orig.text + (orig.translated ? " (" + translatedLabel(orig) + ")" : "") + "\n" + str;
     if (q.confidence === "attributed") str += " (" + t("attributed") + ")";
     str += "\n" + pick(q.sourceNote) + "\n\nGenio \u00B7 " + t("tagline");
     if (location.protocol.indexOf("http") === 0) str += "\n" + location.origin + location.pathname;
@@ -1465,6 +1490,7 @@
     if (ol === "grc" && base === "el") { text = modernGreek(q.original.text); note = "listenReadsOriginal"; }
     else if (ol && (ol === base || (ol === "la" && base === "it"))) { text = q.original.text; note = "listenReadsOriginal"; }
     else if (base === "bn") { text = q.text.bn; note = "listenReadsBn"; }
+    if (note === "listenReadsOriginal" && q.original.translated) note = "listenReadsTranslated";
     return { code: code, name: pick(VOICES.names[code] || VOICES.names[base]), text: text, note: note };
   }
   // Greek phones know only today's accent mark, not the ancient ones
@@ -1625,7 +1651,7 @@
       let y = PAD + 190;
       ctx.font = "600 30px " + fontMain; ctx.fillStyle = "#F5DABF";
       let meta = t("cat_" + q.category);
-      if (q.origin && THEMES.indexOf(q.origin) !== -1) meta += "  \u00B7  " + t("or_" + q.origin);
+      if (placeOf(q)) meta += "  \u00B7  " + placeOf(q);
       ctx.fillText(meta, PAD, y);
       if (q.confidence === "attributed") {
         ctx.font = "500 26px " + fontMain; ctx.fillStyle = "rgba(252, 243, 234,0.85)";
@@ -1657,6 +1683,10 @@
         if (rtl) { ctx.direction = "rtl"; ctx.textAlign = "right"; }
         olines.forEach(function (ln) { ctx.fillText(ln, rtl ? W - PAD : PAD, y); y += olh; });
         ctx.restore();
+        if (orig.translated) {
+          ctx.font = "500 24px " + fontMain; ctx.fillStyle = "rgba(252, 243, 234,0.75)";
+          ctx.fillText(translatedLabel(orig), PAD, y - 10); y += 24;
+        }
         y += 18;
       }
 

@@ -5,8 +5,10 @@
    translation under it follows the language button.
 
    RULE: only add a line copied from a reliable source text.
-   Never translate a quote back into the old language. If no
-   source is found, leave the quote out of this file.
+   Never pass a translation off as the original. If no
+   original can be found, put a translation in TRANSLATED: the card
+   then shows a "Translation" label. Never do that for scripture or
+   religious sayings; leave those without a line instead.
    ========================================================= */
 (function () {
   "use strict";
@@ -27,7 +29,11 @@
     q18: ["he","אִם אֵין אֲנִי לִי, מִי לִי? וּכְשֶׁאֲנִי לְעַצְמִי, מָה אֲנִי? וְאִם לֹא עַכְשָׁיו, אֵימָתַי?"],
     q19: ["ae","Humata, Hukhta, Hvarshta"],
     q21: ["de","Beim Menschen ist es wie beim Velo. Nur wenn er fährt, kann er bequem die Balance halten."],
+    q25: ["it","Sì come il ferro s'arrugginisce sanza esercizio, e l'acqua si putrefà o nel freddo s'addiaccia, così lo 'ngegno sanza esercizio si guasta."],
+    q27: ["ar","فطالب الحق ليس هو الناظر في كتب المتقدمين المسترسل مع طبعه في حسن الظن بهم، بل طالب الحق هو المتهم لظنه فيهم"],
+    q39: ["ar","لقد شهدت كذا وكذا … وها أنا أموت على فراشي فلا نامت أعين الجبناء"],
     q40: ["zh","不戰而屈人之兵，善之善者也。"],
+    q41: ["pra","योहि कोचि आत्पपासंडे पुजयति परपासंड वा गरहति सवं आत्पपासंडभतिया … सो च पुन तथ करोता आत्पपासंडा बाढतर अपहनाति"],
     q44: ["grc","ὁ δὲ ἀνεξέταστος βίος οὐ βιωτὸς ἀνθρώπῳ"],
     q45: ["grc","ἀρχὴ παντὸς ἔργου μέγιστον"],
     q46: ["grc","μία γὰρ χελιδὼν ἔαρ οὐ ποιεῖ, οὐδὲ μία ἡμέρα"],
@@ -44,6 +50,7 @@
     q73: ["ar","حَاسِبُوا أَنْفُسَكُمْ قَبْلَ أَنْ تُحَاسَبُوا"],
     q74: ["ar","قيمة كل امرئ ما يحسنه"],
     q75: ["fa","هر که علم خواند و عمل نکرد بدان ماند که گاو راند و تخم نیفشاند."],
+    q76: ["fa","بر لوح نشان بودنی‌ها بوده است\nپیوسته قلم ز نیک و بد فرسوده است"],
     q77: ["la","Dum differtur, vita transcurrit."],
     q78: ["la","saepius opinione quam re laboramus."],
     q79: ["grc","βάπτεται γὰρ ὑπὸ τῶν φαντασιῶν ἡ ψυχή."],
@@ -51,6 +58,7 @@
     q84: ["grc","ταράσσει τοὺς ἀνθρώπους οὐ τὰ πράγματα, ἀλλὰ τὰ περὶ τῶν πραγμάτων δόγματα"],
     q85: ["grc","δῶς μοι πᾶ στῶ καὶ τὰν γᾶν κινάσω"],
     q86: ["grc","ὁ βίος βραχὺς, ἡ δὲ τέχνη μακρὴ"],
+    q87: ["grc","οὐ δεῖ λυμαίνεσθαι τὰ παρόντα τῶν ἀπόντων ἐπιθυμίᾳ"],
     q88: ["grc","δὶς ἐς τὸν αὐτὸν ποταμὸν οὐκ ἂν ἐμβαίης."],
     q89: ["zh","学而不思则罔，思而不学则殆。"],
     q90: ["zh","知之为知之，不知为不知，是知也。"],
@@ -59,7 +67,10 @@
     q95: ["pi","Manopubbaṅgamā dhammā,\nmanoseṭṭhā manomayā"],
     q96: ["pi","Akkodhena jine kodhaṁ,\nasādhuṁ sādhunā jine;\nJine kadariyaṁ dānena,\nsaccenālikavādinaṁ."],
     q111: ["fr","Dans les champs de l'observation, le hasard ne favorise que les esprits préparés."],
+    q112: ["de","Es ist nicht genug, zu wissen, man muß auch anwenden; es ist nicht genug, zu wollen, man muß auch tun."],
     q114: ["de","Hat man sein warum? des Lebens, so verträgt man sich fast mit jedem wie?"],
+    q121: ["nl","Hoe heerlijk is het, dat niemand een minuut hoeft te wachten met te beginnen de wereld langzaam te doen veranderen!"],
+    q135: ["pt","Quando você quer alguma coisa, todo o Universo conspira para que você realize seu desejo."],
     q141: ["he","יְהוָה רֹעִי לֹא אֶחְסָר"],
     q142: ["grc","Αἰτεῖτε, καὶ δοθήσεται ὑμῖν· ζητεῖτε, καὶ εὑρήσετε· κρούετε, καὶ ἀνοιγήσεται ὑμῖν."],
     q143: ["grc","Πάντα ἰσχύω ἐν τῷ ἐνδυναμοῦντί με"],
@@ -67,16 +78,25 @@
     q147: ["ja","古人の跡を求めず、古人の求めしところを求めよ。"],
     q169: ["ko","1인치 정도 되는 장벽을 뛰어넘으면 여러분들이 훨씬 더 많은 영화를 만날 수 있습니다."],
     q181: ["it","Eppur si muove."],
+    q184: ["zh","今天很残酷，明天更残酷，后天很美好。"],
     q197: ["fr","on ne voit bien qu'avec le cœur. L'essentiel est invisible pour les yeux."],
+    q198: ["ru","Главное, самому себе не лгите."],
     q199: ["de","Ein Buch muß die Axt sein für das gefrorene Meer in uns."],
     q202: ["fr","Au milieu de l'hiver, j'apprenais enfin qu'il y avait en moi un été invincible."],
+    q203: ["de","… daß man dem Menschen im Konzentrationslager alles nehmen kann, nur nicht: die letzte menschliche Freiheit, sich zu den gegebenen Verhältnissen so oder so einzustellen."],
     q207: ["tr","Yurtta Sulh, Cihanda Sulh."],
     q209: ["hi","तुम मुझे खून दो और मैं तुम्हें आज़ादी दूँगा."],
     q225: ["it","La filosofia è scritta in questo grandissimo libro che continuamente ci sta aperto innanzi a gli occhi (io dico l'universo)"],
+    q226: ["de","Eine neue wissenschaftliche Wahrheit pflegt sich nicht in der Weise durchzusetzen, daß ihre Gegner überzeugt werden und sich als belehrt erklären, sondern vielmehr dadurch, daß ihre Gegner allmählich aussterben und daß die heranwachsende Generation von vornherein mit der Wahrheit vertraut gemacht ist."],
     q240: ["ru","Все счастливые семьи похожи друг на друга, каждая несчастливая семья несчастлива по-своему."],
+    q241: ["ja","他人と同じものを読んでいれば他人と同じ考え方しかできなくなる。"],
     q242: ["zh","其实地上本没有路，走的人多了，也便成了路。"],
+    q256: ["da","Det er svært at spå, især om fremtiden."],
     q262: ["de","Ich habe keine besondere Begabung, sondern bin nur leidenschaftlich neugierig."],
+    q291: ["ru","Нет сильнее тех двух воинов, терпение и время."],
     q292: ["ru","Через детей душа лечится."],
+    q297: ["fr","Toutes les grandes personnes ont d'abord été des enfants. (Mais peu d'entre elles s'en souviennent.)"],
+    q310: ["nl","… wie gelukkig is, zal ook anderen gelukkig maken."],
     q317: ["ar","لاَ تَغْضَبْ"],
     q318: ["ar","إِنَّ اللَّهَ رَفِيقٌ يُحِبُّ الرِّفْقَ فِي الأَمْرِ كُلِّهِ"],
     q319: ["ar","إِنَّ مِنْ خِيَارِكُمْ أَحْسَنَكُمْ أَخْلاَقًا"],
@@ -113,8 +133,11 @@
     q350: ["zh","上善若水。"],
     q351: ["zh","天下難事，必作于易，天下大事，必作于細。"],
     q352: ["zh","信言不美，美言不信。"],
+    q353: ["grc","Οὐδεὶς ἐλεύθερος ἑαυτοῦ μὴ κρατῶν."],
     q354: ["grc","εἰ προκόψαι θέλεις, ὑπόμεινον ἕνεκα τῶν ἐκτὸς ἀνόητος δόξας καὶ ἠλίθιος"],
+    q355: ["grc","ἃ μὴ οἶδα οὐδὲ οἴομαι εἰδέναι."],
     q356: ["grc","ὁ ἄνθρωπος φύσει πολιτικὸν ζῷον"],
+    q357: ["grc","πάντα χωρεῖ καὶ οὐδὲν μένει"],
     q375: ["ru","И нет величия там, где нет простоты, добра и правды."],
     q376: ["de","wenn wir sie behandeln als wären sie, was sie sein sollten, so bringen wir sie dahin, wohin sie zu bringen sind."],
     q377: ["de","Was mich nicht umbringt, macht mich stärker."],
@@ -313,11 +336,21 @@
     q799: ["zh","勝兵先勝，而後求戰"],
     q800: ["zh","難知如陰，動如雷震。"],
     q801: ["zh","水因地而制流"],
+    q810: ["fa","ای دل همه اسباب جهان خواسته گیر\nباغ طربت به سبزه آراسته گیر\nو آنگاه بر آن سبزه شبی چون شبنم\nبنشسته و بامداد برخاسته گیر"],
+    q813: ["fa","یک چند به کودکی به استاد شدیم\nیک چند به استادی خود شاد شدیم\nپایان سخن شنو که ما را چه رسید\nاز خاک در آمدیم و بر باد شدیم"],
+    q814: ["de","Jedenfalls bin ich überzeugt, daß der nicht würfelt."],
+    q816: ["de","Das Schönste und Tiefste, was der Mensch erleben kann, ist das Gefühl des Geheimnisvollen."],
+    q868: ["fr","Je suis de ceux qui pensent que la science a une grande beauté."],
     q870: ["de","Alles Gescheite ist schon gedacht worden. … Man muss nur versuchen, es noch einmal zu denken."],
+    q871: ["de","Blasen ist nicht flöten, ihr müßt die Finger bewegen."],
+    q872: ["de","Ein großer Fehler: daß man sich mehr dünkt, als man ist, und sich weniger schätzt, als man wert ist."],
     q873: ["de","Was man nicht versteht, besitzt man nicht."],
+    q874: ["de","Es bleibt einem jeden immer noch soviel Kraft, das auszuführen, wovon er überzeugt ist."],
+    q875: ["de","Es gibt Menschen, die gar nicht irren, weil sie sich nichts Vernünftiges vorsetzen."],
     q876: ["de","Eigentlich weiß man nur, wenn man wenig weiß; mit dem Wissen wächst der Zweifel."],
     q877: ["de","Hoffnung ist die zweite Seele der Unglücklichen."],
     q878: ["de","Es ist nichts schrecklicher als eine tätige Unwissenheit."],
+    q879: ["de","Das Betragen ist ein Spiegel, in welchem jeder sein Bild zeigt."],
     q880: ["de","Welche Regierung die beste sei? Diejenige, die uns lehrt, uns selbst zu regieren."],
     q881: ["de","Die Schwierigkeiten wachsen, je näher man dem Ziele kommt."],
     q882: ["de","Auch der Muthigste von uns hat nur selten den Muth zu dem, was er eigentlich weiss."],
@@ -327,7 +360,9 @@
     q886: ["de","Man muss wissen, was man will und dass man will."],
     q887: ["de","Ich misstraue allen Systematikern und gehe ihnen aus dem Weg. Der Wille zum System ist ein Mangel an Rechtschaffenheit."],
     q888: ["de","man muss noch Chaos in sich haben, um einen tanzenden Stern gebären zu können."],
+    q905: ["ru","Знать мы можем только то, что ничего не знаем. И это высшая степень человеческой премудрости."],
     q906: ["ru","Всё приходит вовремя для того, кто умеет ждать."],
+    q907: ["ru","… чистая, полная печаль так же невозможна, как чистая и полная радость."],
     q908: ["la","Cui cum paupertate bene convenit, dives est."],
     q909: ["la","Qui amicus esse coepit, quia expedit, et desinet, quia expedit."],
     q910: ["la","Est sine dubio stultum, quia quandoque sis futurus miser, esse iam miserum."],
@@ -343,59 +378,133 @@
     q927: ["grc","ἄριστον ἄρα καὶ κάλλιστον καὶ ἥδιστον ἡ εὐδαιμονία"],
     q928: ["it","La pittura è una poesia che si vede e non si sente, e la poesia è una pittura che si sente e non si vede."],
     q929: ["it","Chi disputa allegando l'autorità, non adopra lo 'ngegno, ma più tosto la memoria."],
+    q930: ["it","Cosa bella mortal passa, e non d'arte."],
+    q931: ["it","I nomi e gli attributi si devono accomodare all'essenza delle cose, e non l'essenza a i nomi; perché prima furon le cose, e poi i nomi."],
+    q932: ["la","… profecto summopere gratulor, tantum me in indaganda veritate socium habere."],
+    q951: ["nl","… ondanks alles, omdat ik nog steeds aan de innerlijke goedheid van den mens geloof."],
     q952: ["nl","je leert de mensen pas goed kennen, als je een keer echte ruzie met ze gemaakt hebt."],
     q953: ["nl","Een mens kan eenzaam zijn ondanks de liefde van velen, want voor niemand is hij toch \"de liefste\"."],
+    q955: ["nl","Luiheid mag aantrekkelijk schijnen, werken geeft bevrediging."],
     q967: ["fr","Du sublime au ridicule, il n'y a qu'un pas."],
+    q969: ["fr","Le travail est la faux du temps."],
+    q973: ["ru","Коли ты хочешь, чтобы тебя уважали, во-первых и главное — уважай сам себя."],
+    q974: ["ru","Нет ничего в мире труднее прямодушия, и нет ничего легче лести."],
+    q975: ["fr","Il faut du temps pour vivre. Comme toute œuvre d'art, la vie exige qu'on y pense."],
+    q976: ["fr","Un deuxième printemps, où toutes les feuilles sont comme des fleurs."],
+    q977: ["fr","… une prise de conscience naît du mouvement de révolte."],
     q978: ["de","Die Logik ist zwar unerschütterlich, aber einem Menschen, der leben will, widersteht sie nicht."],
+    q979: ["de","Die Menschengeschichte ist die Sekunde zwischen zwei Schritten eines Wanderers."],
     q984: ["ar","القناعة مال لا ينفد"],
     q985: ["ar","قد أضاء الصبح لذي عينين"],
     q986: ["ar","الصبر صبران: صبر على ما تكره، وصبر عما تحب"],
     q987: ["ar","إذا تم العقل نقص الكلام"],
     q988: ["ar","التودد نصف العقل"],
     q989: ["ar","ترك الذنب أهون من طلب التوبة"],
+    q990: ["fa","استعداد بی تربیت دریغ است و تربیت نامستعد ضایع."],
+    q991: ["fa","دانا چو طبلهٔ عطار است خاموش و هنرنمای"],
+    q992: ["fa","نیکبختان به حکایت و امثال پیشینیان پند گیرند، زآن پیشتر که پسینیان به واقعه او مثل زنند."],
+    q993: ["fa","غمی کز پیش شادمانی بری\nبه از شادیی کز پسش غم خوری"],
     q994: ["fa","زمین را ز آسمان نثار است و آسمان را از زمین غبار."],
     q995: ["fa","باری چو عسل نمی‌دهی نیش مزن"]
   };
 
+  // no original could be found: OUR translation into the person's language, labelled on the card
+  const TRANSLATED = {
+    q20: ["de","Phantasie ist wichtiger als Wissen."],
+    q24: ["fr","Rien dans la vie n'est à craindre, tout est à comprendre."],
+    q32: ["pt","Talento sem trabalho não é nada."],
+    q38: ["grc","Οὐδὲν ἀδύνατον τῷ πειρωμένῳ."],
+    q50: ["fa","دیروز زیرک بودم و می‌خواستم جهان را دگرگون کنم. امروز خردمندم و خودم را دگرگون می‌کنم."],
+    q113: ["ru","Все думают о том, как изменить человечество, и никто не думает о том, как изменить самого себя."],
+    q117: ["fr","On ne fait jamais attention à ce qui a été fait ; on ne voit que ce qui reste à faire."],
+    q145: ["ja","役に立たないことはするな。"],
+    q152: ["pt","O sucesso não é um acidente. É trabalho duro, perseverança, aprendizado, estudo, sacrifício e, acima de tudo, amor pelo que você faz."],
+    q158: ["es","Tienes que luchar para alcanzar tu sueño. Tienes que sacrificarte y trabajar duro por ello."],
+    q160: ["mr","लोक तुमच्यावर दगड फेकतात आणि तुम्ही त्यांचे मैलाचे दगड बनवता."],
+    q163: ["nb","Noen synes det er greit å tape hvis motstanderen spiller et vakkert parti. Det synes ikke jeg. Du må være nådeløs."],
+    q171: ["ja","芸術家であるとは、決して目をそらさないことだ。"],
+    q179: ["de","Zwei Dinge sind unendlich: das Universum und die menschliche Dummheit; aber beim Universum bin ich mir nicht ganz sicher."],
+    q206: ["fr","Impossible est un mot qu'on ne trouve que dans le dictionnaire des sots."],
+    q208: ["ur","بھیڑ کی طرح ہزار سال جینے سے شیر کی طرح ایک دن جینا بہتر ہے۔"],
+    q230: ["ar","السفر يتركك بلا كلام، ثم يحوّلك إلى راوٍ للحكايات."],
+    q231: ["fa","سخنت را بالا ببر، نه صدایت را؛ باران است که گل می‌رویاند، نه رعد."],
+    q243: ["zh","走得多慢都没关系，只要你不停下来。"],
+    q246: ["la","Aut viam inveniam aut faciam."],
+    q249: ["ru","Нужно завести соперника в тёмный дремучий лес, где 2+2=5, а тропинка, ведущая оттуда, достаточно широка лишь для одного."],
+    q252: ["fr","Pour être irremplaçable, il faut toujours être différente."],
+    q253: ["ja","成功とは、99パーセントの失敗である。"],
+    q257: ["pl","Wszystkie błędy już tam są i czekają, żeby je popełnić."],
+    q260: ["de","Inmitten der Schwierigkeit liegt die Gelegenheit."],
+    q261: ["de","Nur ein für andere gelebtes Leben ist lebenswert."],
+    q264: ["fr","Soyez moins curieux des gens et plus curieux des idées."],
+    q265: ["it","Imparare non stanca mai la mente."],
+    q298: ["de","Man beginne mit dem Richtigen und nicht mit dem Annehmbaren."],
+    q300: ["de","Wenn wir eine Situation nicht mehr ändern können, sind wir herausgefordert, uns selbst zu ändern."],
+    q474: ["de","Frieden kann nicht mit Gewalt erhalten werden; er kann nur durch Verständnis erreicht werden."],
+    q475: ["de","Die Welt ist mehr bedroht durch die, welche das Übel dulden oder ihm Vorschub leisten, als durch die Übeltäter selbst."],
+    q811: ["fa","از آنچه هنوز برایمان مانده بهره ببریم، پیش از آنکه ما نیز به خاک فرو رویم."],
+    q812: ["fa","جانم را به جهان نادیده فرستادم تا حرفی از آن سرای بخواند؛ سرانجام بازگشت و پاسخ داد: «من خود بهشت و دوزخم.»"],
+    q815: ["de","Naturwissenschaft ohne Religion ist lahm, Religion ohne Naturwissenschaft ist blind."],
+    q818: ["de","Große Geister sind stets auf heftigen Widerstand mittelmäßiger Köpfe gestoßen."],
+    q819: ["de","Der Wert einer Hochschulbildung liegt nicht im Erlernen vieler Fakten, sondern in der Schulung des Geistes zum Denken."],
+    q820: ["de","Wenn A der Erfolg im Leben ist, dann gilt: A = x + y + z. Arbeit ist x, Spiel ist y, und z heißt, den Mund zu halten."],
+    q821: ["de","Nationalismus ist eine Kinderkrankheit. Er ist die Masern der Menschheit."],
+    q822: ["de","Schwäche der Haltung wird zur Schwäche des Charakters."],
+    q823: ["de","Alle Religionen, Künste und Wissenschaften sind Zweige desselben Baumes."],
+    q824: ["de","Künftige Generationen werden kaum glauben können, dass ein Mensch wie dieser je in Fleisch und Blut auf dieser Erde gewandelt ist."],
+    q825: ["gu","હિંસાથી મેળવેલી જીત હાર સમાન છે, કારણ કે તે ક્ષણિક છે."],
+    q827: ["gu","માણસ પોતાના વિચારોનું જ સર્જન છે. તે જેવું વિચારે છે, તેવો બને છે."],
+    q832: ["gu","પૃથ્વી દરેક માણસની જરૂરિયાત સંતોષવા પૂરતું આપે છે, પણ દરેક માણસના લોભ માટે નહીં."],
+    q833: ["gu","સત્ય જ ટકી રહેશે, બાકી બધું કાળના પ્રવાહમાં તણાઈ જશે."],
+    q834: ["gu","મારું જીવન એ જ મારો સંદેશ છે."],
+    q867: ["fr","Toute ma vie, les spectacles nouveaux de la nature m'ont réjouie comme un enfant."],
+    q954: ["nl","Voor wie bang, eenzaam of ongelukkig is, is het beste middel naar buiten te gaan, ergens waar hij rustig alleen is met de hemel, de natuur en God."],
+    q956: ["nl","Van geven is nog nooit iemand arm geworden."],
+    q968: ["fr","Qu'est donc, en général, la vérité de l'histoire ? Une fable convenue."]
+  };
+  // same, for Bengali authors: the Bangla text of the quote is itself a translation
+  const TRANSLATED_BANGLA = ["q232"];
+
   // first said or written in English: the English text is the original
   const ENGLISH = (
-    "q22 q26 q28 q29 q30 q31 q33 q34 q35 q36 q42 q43 q53 q56 q57 q93 q97 q98 q101 q106 q107 q110 q115" + " " +
+    "q22 q23 q26 q28 q29 q30 q31 q33 q34 q35 q36 q42 q43 q53 q56 q57 q93 q97 q98 q101 q106 q107 q110 q115" + " " +
     "q116 q119 q120 q122 q123 q124 q125 q126 q127 q128 q129 q130 q131 q132 q133 q134 q136 q137 q138 q139" + " " +
-    "q140 q148 q149 q150 q151 q153 q154 q155 q156 q157 q159 q161 q162 q164 q165 q166 q167 q168 q172 q173" + " " +
-    "q174 q175 q176 q177 q178 q180 q182 q183 q185 q186 q187 q188 q189 q190 q191 q192 q193 q194 q195 q196" + " " +
-    "q200 q201 q204 q205 q210 q211 q212 q213 q214 q215 q216 q217 q218 q219 q220 q221 q222 q223 q224 q227" + " " +
-    "q228 q229 q233 q234 q235 q236 q237 q238 q239 q244 q245 q247 q248 q250 q251 q254 q255 q258 q259 q263" + " " +
-    "q266 q267 q268 q269 q270 q271 q272 q273 q274 q275 q276 q277 q278 q279 q280 q281 q282 q283 q284 q285" + " " +
-    "q286 q287 q288 q289 q290 q293 q294 q295 q296 q299 q301 q303 q304 q305 q306 q307 q308 q309 q311 q358" + " " +
-    "q359 q360 q361 q362 q363 q364 q365 q366 q367 q368 q369 q370 q371 q372 q373 q374 q379 q380 q381 q382" + " " +
-    "q383 q437 q438 q439 q440 q441 q442 q443 q444 q445 q446 q447 q448 q449 q450 q451 q452 q453 q454 q455" + " " +
-    "q456 q457 q458 q459 q460 q461 q462 q463 q464 q465 q466 q467 q468 q472 q473 q479 q480 q481 q482 q483" + " " +
-    "q484 q485 q486 q487 q488 q489 q490 q491 q512 q513 q514 q515 q516 q517 q518 q519 q520 q521 q522 q523" + " " +
-    "q524 q525 q526 q527 q528 q529 q530 q531 q532 q533 q534 q535 q536 q537 q538 q539 q540 q541 q542 q543" + " " +
-    "q544 q545 q546 q547 q548 q549 q550 q551 q552 q553 q554 q555 q556 q557 q558 q559 q560 q561 q562 q563" + " " +
-    "q564 q565 q566 q567 q568 q569 q570 q571 q572 q573 q574 q575 q576 q577 q578 q579 q580 q581 q582 q583" + " " +
-    "q584 q585 q586 q587 q588 q589 q590 q591 q592 q593 q594 q595 q596 q597 q598 q599 q600 q601 q602 q603" + " " +
-    "q604 q605 q606 q607 q608 q609 q610 q611 q612 q613 q614 q615 q617 q618 q619 q620 q621 q622 q623 q624" + " " +
-    "q625 q626 q627 q628 q629 q745 q746 q747 q748 q749 q750 q751 q752 q753 q754 q755 q756 q757 q758 q759" + " " +
-    "q760 q761 q762 q763 q764 q765 q766 q767 q768 q769 q770 q771 q772 q773 q774 q775 q776 q777 q778 q779" + " " +
-    "q780 q781 q782 q783 q784 q785 q802 q803 q804 q805 q806 q807 q808 q809 q817 q826 q828 q829 q830 q831" + " " +
-    "q835 q836 q837 q838 q839 q840 q841 q842 q843 q844 q845 q846 q847 q848 q849 q850 q851 q852 q853 q854" + " " +
-    "q855 q856 q857 q858 q859 q861 q862 q863 q864 q865 q866 q869 q889 q890 q891 q892 q893 q894 q895 q896" + " " +
-    "q897 q898 q899 q900 q901 q902 q903 q904 q918 q919 q920 q921 q922 q923 q924 q933 q934 q935 q936 q937" + " " +
-    "q938 q939 q940 q941 q942 q943 q944 q945 q946 q947 q948 q949 q950 q957 q958 q959 q960 q961 q962 q963" + " " +
-    "q964 q965 q966 q970 q971 q972 q980 q981 q982 q983 q996 q997 q998 q999 q1000 q1001"
+    "q140 q148 q149 q150 q151 q153 q154 q155 q156 q157 q159 q161 q162 q164 q165 q166 q167 q168 q170 q172" + " " +
+    "q173 q174 q175 q176 q177 q178 q180 q182 q183 q185 q186 q187 q188 q189 q190 q191 q192 q193 q194 q195" + " " +
+    "q196 q200 q201 q204 q205 q210 q211 q212 q213 q214 q215 q216 q217 q218 q219 q220 q221 q222 q223 q224" + " " +
+    "q227 q228 q229 q233 q234 q235 q236 q237 q238 q239 q244 q245 q247 q248 q250 q251 q254 q255 q258 q259" + " " +
+    "q263 q266 q267 q268 q269 q270 q271 q272 q273 q274 q275 q276 q277 q278 q279 q280 q281 q282 q283 q284" + " " +
+    "q285 q286 q287 q288 q289 q290 q293 q294 q295 q296 q299 q301 q302 q303 q304 q305 q306 q307 q308 q309" + " " +
+    "q311 q358 q359 q360 q361 q362 q363 q364 q365 q366 q367 q368 q369 q370 q371 q372 q373 q374 q379 q380" + " " +
+    "q381 q382 q383 q437 q438 q439 q440 q441 q442 q443 q444 q445 q446 q447 q448 q449 q450 q451 q452 q453" + " " +
+    "q454 q455 q456 q457 q458 q459 q460 q461 q462 q463 q464 q465 q466 q467 q468 q472 q473 q479 q480 q481" + " " +
+    "q482 q483 q484 q485 q486 q487 q488 q489 q490 q491 q512 q513 q514 q515 q516 q517 q518 q519 q520 q521" + " " +
+    "q522 q523 q524 q525 q526 q527 q528 q529 q530 q531 q532 q533 q534 q535 q536 q537 q538 q539 q540 q541" + " " +
+    "q542 q543 q544 q545 q546 q547 q548 q549 q550 q551 q552 q553 q554 q555 q556 q557 q558 q559 q560 q561" + " " +
+    "q562 q563 q564 q565 q566 q567 q568 q569 q570 q571 q572 q573 q574 q575 q576 q577 q578 q579 q580 q581" + " " +
+    "q582 q583 q584 q585 q586 q587 q588 q589 q590 q591 q592 q593 q594 q595 q596 q597 q598 q599 q600 q601" + " " +
+    "q602 q603 q604 q605 q606 q607 q608 q609 q610 q611 q612 q613 q614 q615 q617 q618 q619 q620 q621 q622" + " " +
+    "q623 q624 q625 q626 q627 q628 q629 q745 q746 q747 q748 q749 q750 q751 q752 q753 q754 q755 q756 q757" + " " +
+    "q758 q759 q760 q761 q762 q763 q764 q765 q766 q767 q768 q769 q770 q771 q772 q773 q774 q775 q776 q777" + " " +
+    "q778 q779 q780 q781 q782 q783 q784 q785 q802 q803 q804 q805 q806 q807 q808 q809 q817 q826 q828 q829" + " " +
+    "q830 q831 q835 q836 q837 q838 q839 q840 q841 q842 q843 q844 q845 q846 q847 q848 q849 q850 q851 q852" + " " +
+    "q853 q854 q855 q856 q857 q858 q859 q861 q862 q863 q864 q865 q866 q869 q889 q890 q891 q892 q893 q894" + " " +
+    "q895 q896 q897 q898 q899 q900 q901 q902 q903 q904 q918 q919 q920 q921 q922 q923 q924 q933 q934 q935" + " " +
+    "q936 q937 q938 q939 q940 q941 q942 q943 q944 q945 q946 q947 q948 q949 q950 q957 q958 q959 q960 q961" + " " +
+    "q962 q963 q964 q965 q966 q970 q971 q972 q980 q981 q982 q983 q996 q997 q998 q999 q1000 q1001"
   ).split(" ");
 
   // first said or written in Bangla: the Bangla text is the original
   const BANGLA = (
-    "q52 q54 q55 q100 q102 q103 q104 q105"
+    "q616 q52 q54 q55 q100 q102 q103 q104 q105"
   ).split(" ");
 
-  const RTL = { ar: 1, fa: 1, he: 1 };
+  const RTL = { ar: 1, fa: 1, he: 1, ur: 1 };
   (window.GENIO_QUOTES || []).forEach(function (q) {
     if (q.original) return;   // already written in quotes.js
-    const line = LINES[q.id];
-    if (line) q.original = { text: line[1], lang: line[0], dir: RTL[line[0]] ? "rtl" : "ltr" };
+    const line = LINES[q.id] || TRANSLATED[q.id];
+    if (line) q.original = { text: line[1], lang: line[0], dir: RTL[line[0]] ? "rtl" : "ltr", translated: !LINES[q.id] };
+    else if (TRANSLATED_BANGLA.indexOf(q.id) !== -1) q.original = { text: q.text.bn, lang: "bn", dir: "ltr", translated: true };
     else if (ENGLISH.indexOf(q.id) !== -1) q.original = { text: q.text.en, lang: "en", dir: "ltr" };
     else if (BANGLA.indexOf(q.id) !== -1) q.original = { text: q.text.bn, lang: "bn", dir: "ltr" };
   });

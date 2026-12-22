@@ -185,3 +185,26 @@ window.GENIO_PEOPLE = {
  "Niels Bohr": {"years":"1885–1962","country":{"en":"Denmark","bn":"ডেনমার্ক"},"field":{"en":"Physicist","bn":"পদার্থবিদ"},"bio":{"en":"Explained the structure of the atom and won the 1922 Nobel Prize in Physics.","bn":"পরমাণুর গঠন ব্যাখ্যা করেন; ১৯২২ সালে পদার্থবিজ্ঞানে নোবেল পান।"},"wiki":"https://en.wikipedia.org/wiki/Niels_Bohr"},
  "Savielly Tartakower": {"years":"1887–1956","country":{"en":"Born in Russia, lived in France and Poland","bn":"রাশিয়ায় জন্ম, থেকেছেন ফ্রান্স ও পোল্যান্ডে"},"field":{"en":"Chess grandmaster","bn":"দাবা গ্র্যান্ডমাস্টার"},"bio":{"en":"A leading player of the 1920s, remembered for his witty sayings about chess.","bn":"১৯২০-এর দশকের শীর্ষ দাবাড়ু; দাবা নিয়ে রসিক কথার জন্য স্মরণীয়।"},"wiki":"https://en.wikipedia.org/wiki/Savielly_Tartakower"}
 };
+
+/* Shorter country names for the quote card, where "country" above is too long.
+   People not listed here show their "country" from the list above. */
+window.GENIO_PLACES = {
+ "Albert Einstein": {"en":"Germany","bn":"জার্মানি"},
+ "Nikola Tesla": {"en":"USA (born in today's Croatia)","bn":"যুক্তরাষ্ট্র (জন্ম আজকের ক্রোয়েশিয়ায়)"},
+ "Marie Curie": {"en":"France (born in Poland)","bn":"ফ্রান্স (জন্ম পোল্যান্ডে)"},
+ "Ibn al-Haytham": {"en":"Iraq","bn":"ইরাক"},
+ "Elon Musk": {"en":"USA (born in South Africa)","bn":"যুক্তরাষ্ট্র (জন্ম দক্ষিণ আফ্রিকায়)"},
+ "Rumi": {"en":"Konya (today's Turkey)","bn":"কোনিয়া (আজকের তুরস্ক)"},
+ "Archimedes": {"en":"Syracuse (ancient Greek Sicily)","bn":"সিরাকিউস (প্রাচীন গ্রিক সিসিলি)"},
+ "Bruce Lee": {"en":"Hong Kong (born in the USA)","bn":"হংকং (জন্ম যুক্তরাষ্ট্রে)"},
+ "Anne Frank": {"en":"Netherlands (born in Germany)","bn":"নেদারল্যান্ডস (জন্ম জার্মানিতে)"},
+ "Charlie Chaplin": {"en":"England","bn":"ইংল্যান্ড"},
+ "Arnold Schwarzenegger": {"en":"Austria","bn":"অস্ট্রিয়া"},
+ "Isaac Asimov": {"en":"USA (born in Russia)","bn":"যুক্তরাষ্ট্র (জন্ম রাশিয়ায়)"},
+ "Franz Kafka": {"en":"Prague (today's Czech Republic)","bn":"প্রাগ (আজকের চেক প্রজাতন্ত্র)"},
+ "Kahlil Gibran": {"en":"Lebanon","bn":"লেবানন"},
+ "Jim Carrey": {"en":"Canada","bn":"কানাডা"},
+ "Satya Nadella": {"en":"India","bn":"ভারত"},
+ "Jensen Huang": {"en":"Taiwan","bn":"তাইওয়ান"},
+ "Savielly Tartakower": {"en":"Poland and France","bn":"পোল্যান্ড ও ফ্রান্স"}
+};
