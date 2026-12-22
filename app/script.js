@@ -2565,6 +2565,15 @@
     track(on ? "daily/on" : "daily/off");
   }
   // called by the app
+  // the Android app (v5+) asks this first when the phone's Back button is pressed:
+  // closes the open panel and answers true, or answers false when nothing is open
+  window.genioBack = function () {
+    if (sheetEl) { closePerson(); return true; }
+    if ($(".more-menu", els.feed)) { closeMore(true); return true; }
+    if (!els.langMenu.hidden) { closeLangMenu(); return true; }
+    if (!els.searchBar.hidden) { closeSearch(); return true; }
+    return false;
+  };
   window.genioDailyChanged = function () { if (els.langMenu.hidden) renderLangMenu(); };
   window.genioShowQuote = function (id) {
     const q = ALL_QUOTES.filter(function (x) { return x.id === id; })[0];

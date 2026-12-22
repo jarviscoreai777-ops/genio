@@ -5,7 +5,7 @@
    After you change any file, raise VERSION (v1 -> v2) so
    visitors get the new files.
    ========================================================= */
-const VERSION = "genio-v31";
+const VERSION = "genio-v32";
 const FONT_CACHE = "genio-fonts-v1";
 const SHELL = [
   "./",
@@ -26,10 +26,10 @@ const SHELL = [
 
 self.addEventListener("install", function (event) {
   event.waitUntil(
-    caches.open(VERSION).then(function (cache) { 
+    caches.open(VERSION).then(function (cache) {
       // "reload" skips the browser's own store, so an old copy can never be saved as the new version
       return cache.addAll(SHELL.map(function (u) { return new Request(u, { cache: "reload" }); }));
-     }).then(function () { return self.skipWaiting(); })
+    }).then(function () { return self.skipWaiting(); })
   );
 });
 
