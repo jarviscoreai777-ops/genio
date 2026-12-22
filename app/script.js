@@ -1654,6 +1654,8 @@
       ctx.font = "600 30px " + fontMain; ctx.fillStyle = "#F5DABF";
       let meta = t("cat_" + q.category);
       if (placeOf(q)) meta += "  \u00B7  " + placeOf(q);
+      // a long place name gets smaller letters so it never runs off the picture
+      for (let size = 29; size >= 20 && ctx.measureText(meta).width > W - PAD * 2; size--) ctx.font = "600 " + size + "px " + fontMain;
       ctx.fillText(meta, PAD, y);
       if (q.confidence === "attributed") {
         ctx.font = "500 26px " + fontMain; ctx.fillStyle = "rgba(252, 243, 234,0.85)";
