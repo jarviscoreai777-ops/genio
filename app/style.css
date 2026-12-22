@@ -1210,6 +1210,8 @@ html[lang="bn"] .sheet-kicker { letter-spacing: .02em; }
 @media (prefers-reduced-motion: reduce) { .sheet, .sheet-backdrop { transition: none; } }
 
 /* ===== v9: feedback sheet ===== */
+.daily-option { border-top: 1px solid var(--line); margin-top: 4px; }
+.daily-state { color: var(--gold); font-weight: 600; }
 .fb-option { border-top: 1px solid var(--line); margin-top: 4px; }
 .fb-form { display: grid; gap: 14px; }
 .fb-title { margin-right: 52px; }

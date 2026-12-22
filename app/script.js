@@ -119,6 +119,10 @@
       install: "Install app",
       iosInstall: "iPhone: tap Share, then “Add to Home Screen”",
       installed: "Genio is installed",
+      daily: "Morning quote",
+      daily_on: "On",
+      daily_off: "Off",
+      dailyStopped: "Morning quote is off",
       fb_menu: "Give feedback",
       fb_title: "Your feedback",
       fb_sub: "Tell us what is good and what needs fixing. It helps make Genio better.",
@@ -230,6 +234,10 @@
       install: "অ্যাপ হিসেবে ইনস্টল করুন",
       iosInstall: "আইফোনে: Share চাপুন, তারপর “Add to Home Screen”",
       installed: "Genio ইনস্টল হয়েছে",
+      daily: "সকালের উক্তি",
+      daily_on: "চালু",
+      daily_off: "বন্ধ",
+      dailyStopped: "সকালের উক্তি বন্ধ হয়েছে",
       fb_menu: "মতামত দিন",
       fb_title: "আপনার মতামত",
       fb_sub: "কী ভালো লাগল আর কী ঠিক করা দরকার, জানান। এতে Genio আরও ভালো হবে।",
@@ -893,6 +901,7 @@
     return html;
   }
 
+  let openFirst = null;   // a quote to put on top of the next feed (tapped morning quote)
   function renderFeed() {
     Speech.stop();
     const s = Store.getState();
@@ -907,8 +916,10 @@
       feed.seq.push({ type: "end" });
     } else {
       const qd = state.tab === "all" && state.category === "all" && !state.mood && !state.query && !Seen.qotdShown() ? quoteOfTheDay() : null;
-      if (qd) feed.seq.push({ type: "q", q: qd, n: 0, qotd: true });
+      if (openFirst) feed.seq.push({ type: "q", q: openFirst, n: 0 });
+      if (qd && qd !== openFirst) feed.seq.push({ type: "q", q: qd, n: 0, qotd: true });
       let first = feed.infinite ? freshOrder(feed.base) : feed.base;
+      if (openFirst) { const top = openFirst; first = first.filter(function (q) { return q !== top; }); openFirst = null; }
       if (qd && first.length > 1 && first[0].id === qd.id) first = first.slice(1).concat(first[0]);
       addRound(first);
     }
@@ -1062,7 +1073,7 @@
     els.langMenu.innerHTML = Object.keys(LANGS).map(function (code) {
       return '<button class="lang-option" role="menuitemradio" lang="' + code + '" data-lang="' + code + '" aria-checked="' + (state.lang === code) + '">' +
         "<span>" + esc(LANGS[code].label) + '</span><span class="tick" aria-hidden="true">✓</span></button>';
-    }).join("") + '<button class="lang-option fb-option" data-feedback="1"><span>' + esc(t("fb_menu")) + "</span></button>" + installHtml();
+    }).join("") + dailyHtml() + '<button class="lang-option fb-option" data-feedback="1"><span>' + esc(t("fb_menu")) + "</span></button>" + installHtml();
     els.langCode.textContent = LANGS[state.lang].short;
     els.langBtn.setAttribute("aria-label", t("language") + ": " + LANGS[state.lang].label);
   }
@@ -1822,6 +1833,37 @@
     sheetReturn = null;
   }
 
+  /* ---------- Morning quote (Android app v4 and later) ----------
+     The app itself sends the notification. The site only shows the
+     On/Off line in the menu and opens the quote that was tapped.    */
+  const DailyApp = window.GenioAndroid && window.GenioAndroid.dailySet ? window.GenioAndroid : null;
+  function dailyHtml() {
+    if (!DailyApp) return "";
+    const on = DailyApp.dailyOn();
+    return '<button class="lang-option daily-option" role="menuitemcheckbox" data-daily="1" aria-checked="' + on + '"><span>' + esc(t("daily")) +
+      '</span><span class="daily-state">' + esc(t(on ? "daily_on" : "daily_off")) + "</span></button>";
+  }
+  function toggleDaily() {
+    const on = !DailyApp.dailyOn();
+    closeLangMenu();
+    DailyApp.dailySet(on);          // turning on: the app asks for permission and confirms by itself
+    if (!on) toast(t("dailyStopped"));
+    track(on ? "daily/on" : "daily/off");
+  }
+  // called by the app
+  window.genioDailyChanged = function () { if (els.langMenu.hidden) renderLangMenu(); };
+  window.genioShowQuote = function (id) {
+    const q = ALL_QUOTES.filter(function (x) { return x.id === id; })[0];
+    if (!q) return;
+    if (sheetEl) closePerson(true);
+    closeLangMenu();
+    state.query = "";
+    closeSearch();
+    state.tab = "all"; state.category = "all"; state.mood = "";
+    openFirst = q;
+    renderStaticText(); renderChips(); renderFeed();
+  };
+
   /* ---------- Install as a phone app ---------- */
   let installEvent = null;
   const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
@@ -1917,6 +1959,7 @@
     });
     els.langMenu.addEventListener("click", function (e) {
       if (e.target.closest("[data-install]")) { doInstall(); return; }
+      if (e.target.closest("[data-daily]")) { toggleDaily(); return; }
       if (e.target.closest("[data-feedback]")) { closeLangMenu(); openFeedback(els.langBtn); return; }
       const o = e.target.closest("[data-lang]");
       if (o) setLang(o.getAttribute("data-lang"));
