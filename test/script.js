@@ -167,6 +167,8 @@
       fr_sure_unfriend: "Sure? Tap again",
       fr_now: "You are now friends!",
       fr_profile_none: "This person has no profile yet.",
+      me_btn: "My account",
+      me_requests: "{n} new friend request(s)",
       so_menu: "Sign out",
       si_hello: "Signed in as {name}",
       si_bye: "Signed out.",
@@ -337,6 +339,8 @@
       fr_sure_unfriend: "নিশ্চিত? আবার চাপুন",
       fr_now: "এখন আপনারা বন্ধু!",
       fr_profile_none: "এই ব্যক্তির এখনও প্রোফাইল নেই।",
+      me_btn: "আমার অ্যাকাউন্ট",
+      me_requests: "{n}টা নতুন বন্ধুত্বের রিকোয়েস্ট",
       so_menu: "লগআউট",
       si_hello: "{name} হিসেবে লগইন হয়েছে",
       si_bye: "লগআউট হয়েছে।",
@@ -570,6 +574,7 @@
   };
 
   const ICONS = {
+    person: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M4.5 20c1.2-3.6 4-5.4 7.5-5.4s6.3 1.8 7.5 5.4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>',
     comment: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" d="M4.5 5.5h15a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4.6 3.4c-.4.3-.9 0-.9-.5V17.5h0A1.5 1.5 0 0 1 3 16V7a1.5 1.5 0 0 1 1.5-1.5z"/></svg>',
     google: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.5a5.6 5.6 0 0 1-2.4 3.7v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 7.9-2.9l-3.9-3c-1.1.7-2.4 1.2-4 1.2-3.1 0-5.7-2.1-6.7-4.9H1.3v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.3 14.4a7.2 7.2 0 0 1 0-4.7V6.6H1.3a12 12 0 0 0 0 10.8l4-3z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1C6.3 6.9 8.9 4.8 12 4.8z"/></svg>',
     quote: '<svg class="quote-mark reveal" style="--i:0" viewBox="0 0 34 26" aria-hidden="true"><path fill="currentColor" d="M0 26V15.6C0 6.9 4.6 1.7 13.1 0l1.5 3.6C9.7 5 7.5 8 7.3 12h6.3v14H0zm19.4 0V15.6C19.4 6.9 24 1.7 32.5 0L34 3.6c-4.9 1.4-7.1 4.4-7.3 8.4H33v14H19.4z"/></svg>',
@@ -1834,8 +1839,55 @@
       hydrateCard(c, fresh);
     });
   }
+  /* round account button in the header (picture = my emoji, red dot = friend requests) */
+  let meBtn = null;
+  function paintMeBtn() {
+    if (!meBtn) return;
+    const u = SOCIAL.user();
+    const n = friendCache && u ? friendCache.incoming.length : 0;
+    meBtn.innerHTML = (u ? avatarBubble(SOCIAL.profile() || { emoji: "🙂", color: 0 }, "md") : ICONS.person) + (n ? '<span class="me-dot">' + toLocalDigits(n) + "</span>" : "");
+    meBtn.setAttribute("aria-label", t("me_btn") + (n ? ", " + t("me_requests").replace("{n}", toLocalDigits(n)) : ""));
+  }
+  function openAccount() {
+    const u = SOCIAL.user();
+    if (!u) { openSignIn(meBtn, openAccount); return; }
+    closePerson(true);
+    sheetReturn = meBtn;
+    const p = SOCIAL.profile() || { name: u.name, username: "", emoji: "🙂", color: 0 };
+    const n = friendCache ? friendCache.incoming.length : 0;
+    mountSheet(sheetShell("sheet-pf",
+      '<div class="pf-head">' + avatarBubble(p, "lg") + '<div><h2 id="sheetTitle" class="sheet-name">' + esc(p.name) + "</h2>" +
+        (p.username ? '<p class="fr-handle">@' + esc(p.username) + "</p>" : "") + "</div></div>" +
+      '<div class="me-list">' +
+        '<button class="me-item" data-go="profile"><span>✏️</span>' + esc(t("pf_edit")) + "</button>" +
+        '<button class="me-item" data-go="friends"><span>👥</span>' + esc(t("fr_menu")) + (n ? '<b class="me-dot">' + toLocalDigits(n) + "</b>" : "") + "</button>" +
+        '<button class="me-item" data-go="out"><span>🚪</span>' + esc(t("so_menu")) + "</button>" +
+      "</div>"));
+    const wrapA = sheetEl;
+    loadFriends().then(function (d) {
+      const fb = wrapA.querySelector('[data-go="friends"]');
+      if (sheetEl !== wrapA || !fb || fb.querySelector(".me-dot") || !d.incoming.length) return;
+      fb.insertAdjacentHTML("beforeend", '<b class="me-dot">' + toLocalDigits(d.incoming.length) + "</b>");
+    }, function () { /* offline */ });
+    sheetEl.addEventListener("click", function (e) {
+      const g = e.target.closest("[data-go]");
+      if (!g) return;
+      const go = g.getAttribute("data-go");
+      if (go === "profile") openMyProfile(meBtn);
+      else if (go === "friends") openFriends(meBtn);
+      else { closePerson(); doSignOut(); }
+    });
+  }
+
   function startSocial() {
     if (!SOCIAL) return;
+    meBtn = document.createElement("button");
+    meBtn.className = "me-btn"; meBtn.id = "meBtn"; meBtn.type = "button";
+    const lang = $(".lang");
+    lang.parentNode.insertBefore(meBtn, lang);
+    document.documentElement.classList.add("has-me");
+    meBtn.addEventListener("click", openAccount);
+    paintMeBtn();
     if ("MutationObserver" in window) {
       new MutationObserver(function (list) {
         list.forEach(function (m) {
@@ -1848,6 +1900,8 @@
     SOCIAL.onChange(function () {
       friendCache = null;
       renderLangMenu();
+      paintMeBtn();
+      if (SOCIAL.user()) loadFriends(true).then(paintMeBtn, function () { /* offline */ });
       hydrateAll(true);
       if (commentsOpenFor && sheetEl) renderCommentForm();
     });
@@ -1865,7 +1919,9 @@
       ? '<button class="lang-option acct-option" data-myprofile="1">' + avatarBubble(SOCIAL.profile(), "sm") + "<span>" + esc(t("pf_menu")) + "</span></button>" +
         '<button class="lang-option" data-friends="1"><span>' + esc(t("fr_menu")) + "</span></button>" +
         '<button class="lang-option" data-signout="1"><span>' + esc(t("so_menu")) + '</span><span class="acct-name">' + esc(u.name) + "</span></button>"
-      : '<button class="lang-option acct-option" data-signin="1">' + ICONS.google + "<span>" + esc(t("si_menu")) + "</span></button>";
+      : '<button class="lang-option acct-option" data-signin="1">' + ICONS.google + "<span>" + esc(t("si_menu")) + "</span></button>" +
+        '<button class="lang-option" data-myprofile="1"><span>' + esc(t("pf_menu")) + "</span></button>" +
+        '<button class="lang-option" data-friends="1"><span>' + esc(t("fr_menu")) + "</span></button>";
   }
 
   function onLikeOnline(id, btn) {
@@ -2012,7 +2068,7 @@
   }
   function loadFriends(fresh) {
     if (friendCache && !fresh) return Promise.resolve(friendCache);
-    return SOCIAL.friendsData().then(function (d) { friendCache = d; return d; });
+    return SOCIAL.friendsData().then(function (d) { friendCache = d; paintMeBtn(); return d; });
   }
   function relationTo(uid) {
     if (!friendCache) return "none";
@@ -2105,7 +2161,7 @@
       const d = new FormData(form), st = form.querySelector(".fb-status"), btn = form.querySelector(".fb-send");
       st.className = "fb-status"; st.textContent = ""; btn.disabled = true;
       SOCIAL.saveProfile({ name: d.get("name"), username: d.get("username"), bio: d.get("bio"), emoji: d.get("emoji"), color: Number(d.get("color")) })
-        .then(function () { btn.disabled = false; toast(t("pf_saved")); closePerson(); renderLangMenu(); },
+        .then(function () { btn.disabled = false; toast(t("pf_saved")); closePerson(); renderLangMenu(); paintMeBtn(); },
           function (er) { btn.disabled = false; st.textContent = profErr(er); st.classList.add("is-error"); });
     });
   }

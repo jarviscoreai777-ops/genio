@@ -26,7 +26,9 @@
   const params = new URLSearchParams(location.search);
   const hasFirebase = !!(FB.apiKey && FB.projectId && FB.appId);
   const demoAsked = params.get("social") === "demo" || CONFIG.socialDemo === true;
-  const mode = params.get("social") === "off" ? "off" : (hasFirebase ? "firebase" : (demoAsked ? "demo" : "off"));
+  const mode = params.get("social") === "off" ? "off"
+    : params.get("social") === "demo" ? "demo"
+    : (hasFirebase ? "firebase" : (demoAsked ? "demo" : "off"));
 
   const MAX_TEXT = 300;
   const MAX_NAME = 40;
