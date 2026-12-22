@@ -122,8 +122,23 @@
     if (location.protocol.indexOf("http") === 0) {
       var m = document.createElement("link"); m.rel = "manifest"; m.href = "manifest.webmanifest"; document.head.appendChild(m);
       if ("serviceWorker" in navigator) {
+        // A new version took over while an old one was on screen: load it once, but never while
+        // the person is typing or has a panel open.
+        var sw = navigator.serviceWorker, hadOld = !!sw.controller, reloading = false;
+        sw.addEventListener("controllerchange", function () {
+          if (!hadOld) { hadOld = true; return; }
+          if (reloading) return;
+          reloading = true;
+          (function tryReload() {
+            var a = document.activeElement, busy = document.hidden || (a && /^(INPUT|TEXTAREA)$/.test(a.tagName)) || document.querySelector(".sheet:not([hidden])");
+            if (busy) setTimeout(tryReload, 3000); else location.reload();
+          })();
+        });
         window.addEventListener("load", function () {
-          navigator.serviceWorker.register("sw.js").catch(function () { /* not allowed here: the site still works online */ });
+          sw.register("sw.js", { updateViaCache: "none" }).then(function (reg) {
+            // a tab left open for hours also gets the new version when the person comes back to it
+            document.addEventListener("visibilitychange", function () { if (!document.hidden) reg.update().catch(function () {}); });
+          }).catch(function () { /* not allowed here: the site still works online */ });
         });
       }
     }

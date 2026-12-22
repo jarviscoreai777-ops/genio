@@ -35,7 +35,7 @@
       cat_science: "Scientists & Thinkers",
       cat_athletes: "Athletes",
       cat_business: "Business",
-      cat_rulers: "Rulers & Commanders",
+      cat_rulers: "Leaders & Rulers",
       cat_writers: "Writers & Poets",
       cat_philosophy: "Philosophy",
       cat_film: "Film & Creators",
@@ -227,7 +227,7 @@
       cat_science: "বিজ্ঞানী ও চিন্তাবিদ",
       cat_athletes: "খেলোয়াড়",
       cat_business: "ব্যবসা",
-      cat_rulers: "শাসক ও সেনাপতি",
+      cat_rulers: "নেতা ও শাসক",
       cat_writers: "লেখক ও কবি",
       cat_philosophy: "দর্শন",
       cat_film: "সিনেমা ও ক্রিয়েটর",
@@ -818,7 +818,9 @@
     ar: ["Arabic", "আরবি"], bn: ["Bangla", "বাংলা"], de: ["German", "জার্মান"], es: ["Spanish", "স্প্যানিশ"], fa: ["Persian", "ফারসি"],
     fr: ["French", "ফরাসি"], grc: ["Ancient Greek", "প্রাচীন গ্রিক"], gu: ["Gujarati", "গুজরাটি"], it: ["Italian", "ইতালীয়"],
     ja: ["Japanese", "জাপানি"], la: ["Latin", "লাতিন"], mr: ["Marathi", "মারাঠি"], nb: ["Norwegian", "নরওয়েজীয়"], nl: ["Dutch", "ডাচ"],
-    pl: ["Polish", "পোলিশ"], pt: ["Portuguese", "পর্তুগিজ"], ru: ["Russian", "রুশ"], ur: ["Urdu", "উর্দু"], zh: ["Chinese", "চীনা"]
+    pl: ["Polish", "পোলিশ"], pt: ["Portuguese", "পর্তুগিজ"], ru: ["Russian", "রুশ"], ur: ["Urdu", "উর্দু"], zh: ["Chinese", "চীনা"],
+    ak: ["Akan (Twi)", "আকান (টুই)"], ig: ["Igbo", "ইগবো"], ps: ["Pashto", "পশতু"], sr: ["Serbian", "সার্বীয়"], sw: ["Swahili", "সোয়াহিলি"],
+    ta: ["Tamil", "তামিল"], te: ["Telugu", "তেলুগু"], xh: ["Xhosa", "খোসা"]
   };
   function translatedLabel(o) {
     return t("translated").replace("{lang}", LINE_LANGS[o.lang][state.lang === "bn" ? 1 : 0]);

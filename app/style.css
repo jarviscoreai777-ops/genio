@@ -1495,6 +1495,8 @@ button.cm-av { border: 0; padding: 0; cursor: pointer; font: inherit; font-weigh
 .original.is-long { font-size: clamp(1.08rem, 0.86rem + 1.6vw, 1.45rem); }
 .original[dir="rtl"].is-long { font-size: clamp(1.2rem, 0.95rem + 1.9vw, 1.6rem); line-height: 1.8; }
 .original[lang="pra"], .original[lang="mr"] { font-family: "Noto Sans Devanagari", "Nirmala UI", "Mangal", system-ui, sans-serif; line-height: 1.7; }
+.original[lang="ta"] { font-family: "Noto Sans Tamil", "Nirmala UI", "Latha", system-ui, sans-serif; line-height: 1.7; }
+.original[lang="te"] { font-family: "Noto Sans Telugu", "Nirmala UI", "Gautami", system-ui, sans-serif; line-height: 1.7; }
 .original[lang="gu"] { font-family: "Noto Sans Gujarati", "Nirmala UI", "Shruti", system-ui, sans-serif; line-height: 1.7; }
 .original.is-verylong { font-size: clamp(1rem, 0.84rem + 1vw, 1.25rem); }
 /* under a line that is our translation, not the person's own words */
