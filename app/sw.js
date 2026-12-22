@@ -5,7 +5,7 @@
    After you change any file, raise VERSION (v1 -> v2) so
    visitors get the new files.
    ========================================================= */
-const VERSION = "genio-v29";
+const VERSION = "genio-v30";
 const FONT_CACHE = "genio-fonts-v1";
 const SHELL = [
   "./",
@@ -77,6 +77,9 @@ self.addEventListener("fetch", function (event) {
     return;
   }
   if (url.origin !== self.location.origin) return;
+
+  // the sign-in page only works online, and must never be saved in place of the main page
+  if (/\/auth\.html$/.test(url.pathname)) return;
 
   if (req.mode === "navigate") {
     event.respondWith(networkFirst(req, "./index.html"));
