@@ -1419,3 +1419,15 @@ button.cm-av { border: 0; padding: 0; cursor: pointer; font: inherit; font-weigh
 .fr-btns .cm-send { min-height: 36px; padding: 0 14px; font-size: .85rem; }
 .fr-badge { font-size: .8rem; color: #6EE7A8; font-weight: 600; }
 .sheet-fr .cm-empty { padding: 12px 6px; }
+
+/* ===== v18b: account button in the header ===== */
+.me-btn { position: relative; flex: 0 0 auto; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: var(--mist); background: rgba(252, 243, 234, .06); border: 1px solid var(--line); cursor: pointer; padding: 0; }
+.me-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.me-btn .pf-av-md { width: 38px; height: 38px; font-size: 1.15rem; border-width: 1px; }
+.me-dot { position: absolute; top: -3px; right: -3px; min-width: 18px; height: 18px; padding: 0 4px; box-sizing: border-box; border-radius: 9px; background: #E85C6C; color: #fff; font: 700 11px/18px var(--font-ui); text-align: center; }
+.me-list { display: grid; gap: 8px; margin-top: 8px; }
+.me-item { position: relative; display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 16px; border-radius: 16px; border: 1px solid var(--line); background: rgba(252, 243, 234, .05); color: var(--white); font: inherit; font-size: 1rem; font-weight: 600; text-align: start; cursor: pointer; }
+.me-item span { font-size: 1.2rem; }
+.me-item .me-dot { position: static; margin-left: auto; }
+@media (max-width: 430px) { .has-me .tagline { display: none; } }
+@media (max-width: 370px) { .me-btn { width: 40px; height: 40px; } .me-btn .pf-av-md { width: 34px; height: 34px; } }
