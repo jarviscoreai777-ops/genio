@@ -1865,7 +1865,9 @@
       ? '<button class="lang-option acct-option" data-myprofile="1">' + avatarBubble(SOCIAL.profile(), "sm") + "<span>" + esc(t("pf_menu")) + "</span></button>" +
         '<button class="lang-option" data-friends="1"><span>' + esc(t("fr_menu")) + "</span></button>" +
         '<button class="lang-option" data-signout="1"><span>' + esc(t("so_menu")) + '</span><span class="acct-name">' + esc(u.name) + "</span></button>"
-      : '<button class="lang-option acct-option" data-signin="1">' + ICONS.google + "<span>" + esc(t("si_menu")) + "</span></button>";
+      : '<button class="lang-option acct-option" data-signin="1">' + ICONS.google + "<span>" + esc(t("si_menu")) + "</span></button>" +
+        '<button class="lang-option" data-myprofile="1"><span>' + esc(t("pf_menu")) + "</span></button>" +
+        '<button class="lang-option" data-friends="1"><span>' + esc(t("fr_menu")) + "</span></button>";
   }
 
   function onLikeOnline(id, btn) {
