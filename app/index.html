@@ -43,6 +43,10 @@
           </button>
         </div>
 
+        <button class="find-btn" id="findBtn" aria-expanded="false" aria-controls="searchPanel">
+          <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+
         <div class="lang">
           <button class="lang-btn" id="langBtn" aria-haspopup="true" aria-expanded="false" aria-controls="langMenu">
             <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 12h18M12 3c2.6 2.5 4 5.6 4 9s-1.4 6.5-4 9c-2.6-2.5-4-5.6-4-9s1.4-6.5 4-9z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
@@ -51,8 +55,6 @@
           <div class="lang-menu" id="langMenu" role="menu" hidden></div>
         </div>
       </div>
-
-      <nav class="chips" id="chips" aria-label="Categories"></nav>
 
       <div class="search-bar" id="searchBar" role="search" hidden>
         <label class="search-field">
@@ -64,6 +66,12 @@
           <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
         </button>
       </div>
+
+      <!-- Categories and moods: shown under the search box -->
+      <nav class="find-panel" id="searchPanel" aria-label="Categories" hidden></nav>
+
+      <!-- What is filtered right now (tap to clear) -->
+      <button class="filter-pill" id="filterPill" hidden></button>
     </header>
 
     <!-- Feed -->
@@ -86,12 +94,27 @@
       goatcounter: "genioquote",
       /* Feedback form (free): make a form at https://formspree.io and copy the
          form ID (the letters after /f/ in its address, e.g. "xyzabcd"). */
-      formspree: ""
+      formspree: "",
+      /* Online likes + comments (free Firebase project, see README "Likes and comments").
+         Paste the values from Firebase console > Project settings > Your apps > Web app.
+         These values are safe to show publicly; the security rules protect the data.
+         Leave apiKey empty ("") to keep likes only on each phone, like before. */
+      firebase: {
+        apiKey: "AIzaSyD1eQMOjouKSXPidRDUWlazle9Xyi2b44Q",
+        authDomain: "genio-5f721.firebaseapp.com",
+        projectId: "genio-5f721",
+        appId: "1:248471873560:web:e740f44b32383857c47b6d"
+      },
+      /* true = show likes/comments as a demo that stays on this phone (for previews only) */
+      socialDemo: false
     };
   </script>
   <script src="quotes.js"></script>
+  <script src="originals.js"></script>
   <script src="photos.js"></script>
   <script src="people.js"></script>
+  <script src="voices.js"></script>
+  <script src="social.js"></script>
   <script src="script.js"></script>
   <script>
     // Home-screen install and offline mode only work on a real website (http/https),
@@ -99,8 +122,23 @@
     if (location.protocol.indexOf("http") === 0) {
       var m = document.createElement("link"); m.rel = "manifest"; m.href = "manifest.webmanifest"; document.head.appendChild(m);
       if ("serviceWorker" in navigator) {
+        // A new version took over while an old one was on screen: load it once, but never while
+        // the person is typing or has a panel open.
+        var sw = navigator.serviceWorker, hadOld = !!sw.controller, reloading = false;
+        sw.addEventListener("controllerchange", function () {
+          if (!hadOld) { hadOld = true; return; }
+          if (reloading) return;
+          reloading = true;
+          (function tryReload() {
+            var a = document.activeElement, busy = document.hidden || (a && /^(INPUT|TEXTAREA)$/.test(a.tagName)) || document.querySelector(".sheet:not([hidden])");
+            if (busy) setTimeout(tryReload, 3000); else location.reload();
+          })();
+        });
         window.addEventListener("load", function () {
-          navigator.serviceWorker.register("sw.js").catch(function () { /* not allowed here: the site still works online */ });
+          sw.register("sw.js", { updateViaCache: "none" }).then(function (reg) {
+            // a tab left open for hours also gets the new version when the person comes back to it
+            document.addEventListener("visibilitychange", function () { if (!document.hidden) reg.update().catch(function () {}); });
+          }).catch(function () { /* not allowed here: the site still works online */ });
         });
       }
     }

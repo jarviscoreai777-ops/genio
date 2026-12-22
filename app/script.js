@@ -35,7 +35,7 @@
       cat_science: "Scientists & Thinkers",
       cat_athletes: "Athletes",
       cat_business: "Business",
-      cat_rulers: "Rulers & Commanders",
+      cat_rulers: "Leaders & Rulers",
       cat_writers: "Writers & Poets",
       cat_philosophy: "Philosophy",
       cat_film: "Film & Creators",
@@ -47,6 +47,7 @@
       saved: "Saved",
       attributed: "Commonly attributed",
       original: "Original",
+      translated: "Translated into {lang}",
       swipe: "Swipe up",
       toastSaved: "Saved to your list",
       toastUnsaved: "Removed from saved",
@@ -76,6 +77,21 @@
       or_african: "Africa",
       or_levant: "Middle East",
       or_japanese: "Japan",
+      listen: "Listen",
+      listenStop: "Stop listening",
+      listenTitle: "Choose a voice",
+      listenEnglish: "English voice",
+      listenReadsEn: "Reads the English text",
+      listenReadsBn: "Reads the Bangla text",
+      listenReadsOriginal: "Reads the original line",
+      listenReadsTranslated: "Reads the translated line",
+      listenMissing: "This phone does not have this voice",
+      listenNote: "This is a computer voice, not the real voice of {name}.",
+      listenFail: "This voice could not play. Try the other one.",
+      findOpen: "Search and categories",
+      categories: "Categories",
+      filterClear: "Show all quotes",
+      more: "More options",
       share: "Share",
       copy: "Copy",
       copied: "Quote copied",
@@ -104,10 +120,86 @@
       field: "Known for",
       wiki: "Read more on Wikipedia",
       close: "Close",
+      comments: "Comments",
+      commentBtn: "Comments",
+      cm_title: "Comments",
+      cm_empty: "No comments yet. Be the first!",
+      cm_loading: "Loading…",
+      cm_place: "Write a comment…",
+      cm_send: "Send",
+      cm_delete: "Delete",
+      cm_block: "Block",
+      cm_deleted: "Comment deleted.",
+      cm_blocked: "This person can no longer like or comment.",
+      cm_sure: "Sure? Tap again to delete",
+      cm_sureBlock: "Block {name}? Tap again",
+      cm_you: "You",
+      cm_owner: "Owner mode: you can delete any comment.",
+      cm_demo: "Demo: only on this phone, nobody else sees it.",
+      cm_err_empty: "Please write something first.",
+      cm_err_long: "Too long. Max 300 letters.",
+      cm_err_links: "Links are not allowed in comments.",
+      cm_err_fast: "Please wait 30 seconds before the next comment.",
+      cm_err_denied: "Not allowed. You may be blocked.",
+      cm_err_net: "Could not connect. Check your internet and try again.",
+      cm_err_load: "Could not load comments.",
+      ago_now: "just now",
+      ago_m: "{n} min ago",
+      ago_h: "{n} h ago",
+      ago_d: "{n} d ago",
+      si_title: "Sign in to like and comment",
+      si_text: "Use your Google account. Your name will be shown next to your comments. Your email stays private: nobody else can see it.",
+      si_btn: "Continue with Google",
+      si_menu: "Sign in",
+      pf_menu: "My profile",
+      fr_menu: "Friends",
+      pf_title: "My profile",
+      pf_name: "Name",
+      pf_user: "Username",
+      pf_user_hint: "3–20 small English letters, numbers or _",
+      pf_bio: "About you (optional)",
+      pf_pic: "Picture",
+      pf_color: "Colour",
+      pf_save: "Save",
+      pf_saved: "Profile saved.",
+      pf_edit: "Edit profile",
+      pf_err_name: "Please write your name.",
+      pf_err_handle: "Username: 3–20 small English letters, numbers or _ only.",
+      pf_err_taken: "This username is taken. Try another.",
+      fr_title: "Friends",
+      fr_search: "Search by name or @username",
+      fr_none_found: "Nobody found.",
+      fr_incoming: "Friend requests",
+      fr_outgoing: "Requests you sent",
+      fr_list: "Your friends",
+      fr_empty: "No friends yet. Search above to add someone.",
+      fr_add: "Add friend",
+      fr_sent: "Request sent",
+      fr_cancel: "Cancel",
+      fr_accept: "Accept",
+      fr_decline: "Reject",
+      fr_is: "Friends ✓",
+      fr_unfriend: "Unfriend",
+      fr_sure_unfriend: "Sure? Tap again",
+      fr_now: "You are now friends!",
+      fr_profile_none: "This person has no profile yet.",
+      me_btn: "My account",
+      me_requests: "{n} new friend request(s)",
+      so_menu: "Sign out",
+      si_hello: "Signed in as {name}",
+      si_bye: "Signed out.",
+      si_err: "Sign-in failed. Please try again.",
+      si_err_domain: "Sign-in is not allowed on this web address yet. (Site owner: add it in Firebase > Authentication > Settings > Authorized domains.)",
+      si_err_app: "Sign-in does not work in this old app version. Please update the app, or open genioquotes.netlify.app in Chrome.",
+      si_browser: "Your browser opened. Sign in there, then tap \"Back to the app\".",
       tapName: "Tap to learn about {name}",
       install: "Install app",
       iosInstall: "iPhone: tap Share, then “Add to Home Screen”",
       installed: "Genio is installed",
+      daily: "Morning quote",
+      daily_on: "On",
+      daily_off: "Off",
+      dailyStopped: "Morning quote is off",
       fb_menu: "Give feedback",
       fb_title: "Your feedback",
       fb_sub: "Tell us what is good and what needs fixing. It helps make Genio better.",
@@ -135,7 +227,7 @@
       cat_science: "বিজ্ঞানী ও চিন্তাবিদ",
       cat_athletes: "খেলোয়াড়",
       cat_business: "ব্যবসা",
-      cat_rulers: "শাসক ও সেনাপতি",
+      cat_rulers: "নেতা ও শাসক",
       cat_writers: "লেখক ও কবি",
       cat_philosophy: "দর্শন",
       cat_film: "সিনেমা ও ক্রিয়েটর",
@@ -147,6 +239,7 @@
       saved: "সেভ করা",
       attributed: "প্রচলিত উক্তি",
       original: "মূল",
+      translated: "{lang} ভাষায় অনুবাদ",
       swipe: "উপরে সোয়াইপ করুন",
       toastSaved: "আপনার তালিকায় সেভ হয়েছে",
       toastUnsaved: "সেভ থেকে সরানো হয়েছে",
@@ -176,6 +269,21 @@
       or_african: "আফ্রিকা",
       or_levant: "মধ্যপ্রাচ্য",
       or_japanese: "জাপান",
+      listen: "শুনুন",
+      listenStop: "শোনা বন্ধ করুন",
+      listenTitle: "কণ্ঠ বেছে নিন",
+      listenEnglish: "ইংরেজি কণ্ঠ",
+      listenReadsEn: "ইংরেজি লেখাটা পড়বে",
+      listenReadsBn: "বাংলা লেখাটা পড়বে",
+      listenReadsOriginal: "মূল ভাষার লাইনটা পড়বে",
+      listenReadsTranslated: "অনুবাদ করা লাইনটা পড়বে",
+      listenMissing: "এই ফোনে এই কণ্ঠ নেই",
+      listenNote: "এটা কম্পিউটারের কণ্ঠ, {name}-এর আসল কণ্ঠ নয়।",
+      listenFail: "এই কণ্ঠ চালানো গেল না। অন্যটা চেষ্টা করুন।",
+      findOpen: "সার্চ ও ক্যাটাগরি",
+      categories: "ক্যাটাগরি",
+      filterClear: "সব উক্তি দেখান",
+      more: "আরও অপশন",
       share: "শেয়ার",
       copy: "কপি",
       copied: "উক্তি কপি হয়েছে",
@@ -204,10 +312,86 @@
       field: "পরিচিতি",
       wiki: "উইকিপিডিয়ায় আরও পড়ুন",
       close: "বন্ধ করুন",
+      comments: "মন্তব্য",
+      commentBtn: "মন্তব্য",
+      cm_title: "মন্তব্য",
+      cm_empty: "এখনও কোনো মন্তব্য নেই। প্রথম মন্তব্যটা আপনিই করুন!",
+      cm_loading: "লোড হচ্ছে…",
+      cm_place: "মন্তব্য লিখুন…",
+      cm_send: "পাঠান",
+      cm_delete: "মুছুন",
+      cm_block: "ব্লক",
+      cm_deleted: "মন্তব্য মুছে ফেলা হয়েছে।",
+      cm_blocked: "এই ব্যক্তি আর লাইক বা মন্তব্য করতে পারবে না।",
+      cm_sure: "নিশ্চিত? মুছতে আবার চাপুন",
+      cm_sureBlock: "{name}-কে ব্লক? আবার চাপুন",
+      cm_you: "আপনি",
+      cm_owner: "মালিক মোড: আপনি যেকোনো মন্তব্য মুছতে পারবেন।",
+      cm_demo: "ডেমো: শুধু এই ফোনে থাকে, আর কেউ দেখে না।",
+      cm_err_empty: "আগে কিছু লিখুন।",
+      cm_err_long: "অনেক বড়। সর্বোচ্চ ৩০০ অক্ষর।",
+      cm_err_links: "মন্তব্যে লিংক দেওয়া যাবে না।",
+      cm_err_fast: "পরের মন্তব্যের আগে ৩০ সেকেন্ড অপেক্ষা করুন।",
+      cm_err_denied: "অনুমতি নেই। হয়তো আপনাকে ব্লক করা হয়েছে।",
+      cm_err_net: "সংযোগ হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।",
+      cm_err_load: "মন্তব্য লোড করা যায়নি।",
+      ago_now: "এইমাত্র",
+      ago_m: "{n} মিনিট আগে",
+      ago_h: "{n} ঘণ্টা আগে",
+      ago_d: "{n} দিন আগে",
+      si_title: "লাইক আর মন্তব্য করতে লগইন করুন",
+      si_text: "আপনার Google অ্যাকাউন্ট দিয়ে লগইন হবে। মন্তব্যের পাশে আপনার নাম দেখা যাবে। আপনার ইমেইল গোপন থাকবে, আর কেউ দেখতে পাবে না।",
+      si_btn: "Google দিয়ে চালিয়ে যান",
+      si_menu: "লগইন",
+      pf_menu: "আমার প্রোফাইল",
+      fr_menu: "বন্ধুরা",
+      pf_title: "আমার প্রোফাইল",
+      pf_name: "নাম",
+      pf_user: "ইউজারনেম",
+      pf_user_hint: "৩–২০টা ছোট হাতের ইংরেজি অক্ষর, সংখ্যা বা _",
+      pf_bio: "আপনার সম্পর্কে (ইচ্ছা হলে)",
+      pf_pic: "ছবি",
+      pf_color: "রং",
+      pf_save: "সেভ করুন",
+      pf_saved: "প্রোফাইল সেভ হয়েছে।",
+      pf_edit: "প্রোফাইল বদলান",
+      pf_err_name: "আপনার নাম লিখুন।",
+      pf_err_handle: "ইউজারনেমে শুধু ৩–২০টা ছোট হাতের ইংরেজি অক্ষর, সংখ্যা বা _ চলবে।",
+      pf_err_taken: "এই ইউজারনেম আরেকজন নিয়েছে। অন্যটা দিন।",
+      fr_title: "বন্ধুরা",
+      fr_search: "নাম বা @ইউজারনেম দিয়ে খুঁজুন",
+      fr_none_found: "কাউকে পাওয়া যায়নি।",
+      fr_incoming: "বন্ধুত্বের রিকোয়েস্ট",
+      fr_outgoing: "আপনার পাঠানো রিকোয়েস্ট",
+      fr_list: "আপনার বন্ধুরা",
+      fr_empty: "এখনও কোনো বন্ধু নেই। উপরে খুঁজে কাউকে যোগ করুন।",
+      fr_add: "বন্ধু যোগ করুন",
+      fr_sent: "রিকোয়েস্ট পাঠানো হয়েছে",
+      fr_cancel: "বাতিল",
+      fr_accept: "Accept",
+      fr_decline: "Reject",
+      fr_is: "বন্ধু ✓",
+      fr_unfriend: "বন্ধু থেকে সরান",
+      fr_sure_unfriend: "নিশ্চিত? আবার চাপুন",
+      fr_now: "এখন আপনারা বন্ধু!",
+      fr_profile_none: "এই ব্যক্তির এখনও প্রোফাইল নেই।",
+      me_btn: "আমার অ্যাকাউন্ট",
+      me_requests: "{n}টা নতুন বন্ধুত্বের রিকোয়েস্ট",
+      so_menu: "লগআউট",
+      si_hello: "{name} হিসেবে লগইন হয়েছে",
+      si_bye: "লগআউট হয়েছে।",
+      si_err: "লগইন হয়নি। আবার চেষ্টা করুন।",
+      si_err_domain: "এই ঠিকানায় এখনও লগইন চালু হয়নি। (মালিক: Firebase > Authentication > Settings > Authorized domains-এ ঠিকানাটা যোগ করুন।)",
+      si_err_app: "অ্যাপের এই পুরোনো সংস্করণে লগইন হয় না। অ্যাপ আপডেট করুন, বা Chrome-এ genioquotes.netlify.app খুলুন।",
+      si_browser: "ব্রাউজার খুলেছে। সেখানে লগইন করে \"অ্যাপে ফিরে যান\" চাপুন।",
       tapName: "{name} সম্পর্কে জানতে চাপুন",
       install: "অ্যাপ হিসেবে ইনস্টল করুন",
       iosInstall: "আইফোনে: Share চাপুন, তারপর “Add to Home Screen”",
       installed: "Genio ইনস্টল হয়েছে",
+      daily: "সকালের উক্তি",
+      daily_on: "চালু",
+      daily_off: "বন্ধ",
+      dailyStopped: "সকালের উক্তি বন্ধ হয়েছে",
       fb_menu: "মতামত দিন",
       fb_title: "আপনার মতামত",
       fb_sub: "কী ভালো লাগল আর কী ঠিক করা দরকার, জানান। এতে Genio আরও ভালো হবে।",
@@ -287,12 +471,17 @@
       },
       /** Like or unlike a quote. Returns true if it is now liked. */
       toggleLike: function (id) { const on = toggleIn(memory.likes, id); persist(); return on; },
+      /** Online likes: keep a copy on this phone, used to pick the morning quotes. */
+      setLike: function (id, on) { if (on !== (memory.likes.indexOf(id) !== -1)) { toggleIn(memory.likes, id); persist(); } },
       /** Save or unsave a quote. Returns true if it is now saved. */
       toggleSave: function (id) { const on = toggleIn(memory.saves, id); persist(); return on; },
       /** Remember the chosen language. */
       setLang: function (lang) { memory.lang = lang; persist(); }
     };
   })();
+
+  /* Online likes + comments (social.js). null = off, the site works as before. */
+  const SOCIAL = window.GenioSocial && window.GenioSocial.enabled ? window.GenioSocial : null;
 
   /* ---------------------------------------------------------
      3. APP STATE
@@ -414,7 +603,9 @@
     app: $("#app"),
     header: $("#header"),
     feed: $("#feed"),
-    chips: $("#chips"),
+    chips: $("#searchPanel"),
+    findBtn: $("#findBtn"),
+    filterPill: $("#filterPill"),
     langBtn: $("#langBtn"),
     langMenu: $("#langMenu"),
     langCode: $("#langCode"),
@@ -427,6 +618,9 @@
   };
 
   const ICONS = {
+    person: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M4.5 20c1.2-3.6 4-5.4 7.5-5.4s6.3 1.8 7.5 5.4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>',
+    comment: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" d="M4.5 5.5h15a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4.6 3.4c-.4.3-.9 0-.9-.5V17.5h0A1.5 1.5 0 0 1 3 16V7a1.5 1.5 0 0 1 1.5-1.5z"/></svg>',
+    google: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.5a5.6 5.6 0 0 1-2.4 3.7v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 7.9-2.9l-3.9-3c-1.1.7-2.4 1.2-4 1.2-3.1 0-5.7-2.1-6.7-4.9H1.3v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.3 14.4a7.2 7.2 0 0 1 0-4.7V6.6H1.3a12 12 0 0 0 0 10.8l4-3z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1C6.3 6.9 8.9 4.8 12 4.8z"/></svg>',
     quote: '<svg class="quote-mark reveal" style="--i:0" viewBox="0 0 34 26" aria-hidden="true"><path fill="currentColor" d="M0 26V15.6C0 6.9 4.6 1.7 13.1 0l1.5 3.6C9.7 5 7.5 8 7.3 12h6.3v14H0zm19.4 0V15.6C19.4 6.9 24 1.7 32.5 0L34 3.6c-4.9 1.4-7.1 4.4-7.3 8.4H33v14H19.4z"/></svg>',
     heart: '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="heart-fill" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" d="M12 20.3s-7.6-4.6-9.3-9.4C1.6 7.6 3.7 4.3 7 4.1c2-.1 3.6 1 5 2.8 1.4-1.8 3-2.9 5-2.8 3.3.2 5.4 3.5 4.3 6.8-1.7 4.8-9.3 9.4-9.3 9.4z"/></svg>',
     bookmark: '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="bm-fill" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" d="M6.5 3.5h11a1 1 0 0 1 1 1v16l-6.5-4.3-6.5 4.3v-16a1 1 0 0 1 1-1z"/></svg>',
@@ -434,6 +628,8 @@
     spark: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 0c0 6.6 5.4 12 12 12-6.6 0-12 5.4-12 12 0-6.6-5.4-12-12-12C6.6 12 12 6.6 12 0z"/></svg>',
     chevron: '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M6 14l6-6 6 6"/></svg>',
     bookmarkBig: '<svg width="32" height="32" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" d="M6.5 3.5h11a1 1 0 0 1 1 1v16l-6.5-4.3-6.5 4.3v-16a1 1 0 0 1 1-1z"/></svg>',
+    more: '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></g></svg>',
+    listen: '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" d="M4 9.5v5h3.5L12.5 19V5L7.5 9.5z"/><path class="wave" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" d="M15.8 9a4.2 4.2 0 0 1 0 6M18.4 6.5a7.8 7.8 0 0 1 0 11"/></svg>',
     share: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M12 15V3.5M7.5 8 12 3.5 16.5 8M5 12.5v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>',
     copy: '<svg viewBox="0 0 24 24" aria-hidden="true"><g class="ic-copy" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6.5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/></g><path class="ic-check" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
     search: '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
@@ -610,8 +806,38 @@
     return out;
   }
 
+  // The original line stays the same in every language. It is hidden only when the
+  // text under it is already in that language (an English quote on the English site).
+  function originalOf(q) {
+    const o = q.original;
+    return o && o.text && o.lang !== state.lang ? o : null;
+  }
+
+  // label for a top line that is our translation, not the person's own words
+  const LINE_LANGS = {
+    ar: ["Arabic", "আরবি"], bn: ["Bangla", "বাংলা"], de: ["German", "জার্মান"], es: ["Spanish", "স্প্যানিশ"], fa: ["Persian", "ফারসি"],
+    fr: ["French", "ফরাসি"], grc: ["Ancient Greek", "প্রাচীন গ্রিক"], gu: ["Gujarati", "গুজরাটি"], it: ["Italian", "ইতালীয়"],
+    ja: ["Japanese", "জাপানি"], la: ["Latin", "লাতিন"], mr: ["Marathi", "মারাঠি"], nb: ["Norwegian", "নরওয়েজীয়"], nl: ["Dutch", "ডাচ"],
+    pl: ["Polish", "পোলিশ"], pt: ["Portuguese", "পর্তুগিজ"], ru: ["Russian", "রুশ"], ur: ["Urdu", "উর্দু"], zh: ["Chinese", "চীনা"],
+    ak: ["Akan (Twi)", "আকান (টুই)"], ig: ["Igbo", "ইগবো"], ps: ["Pashto", "পশতু"], sr: ["Serbian", "সার্বীয়"], sw: ["Swahili", "সোয়াহিলি"],
+    ta: ["Tamil", "তামিল"], te: ["Telugu", "তেলুগু"], xh: ["Xhosa", "খোসা"]
+  };
+  function translatedLabel(o) {
+    return t("translated").replace("{lang}", LINE_LANGS[o.lang][state.lang === "bn" ? 1 : 0]);
+  }
+
+  // the person's country (people.js), or the broad region when a person has no entry there
+  function placeOf(q) {
+    const name = q.author.en, info = window.GENIO_PEOPLE && window.GENIO_PEOPLE[name];
+    const place = (window.GENIO_PLACES && window.GENIO_PLACES[name]) || (info && info.country);
+    if (place) return pick(place);
+    return THEMES.indexOf(q.origin) !== -1 ? t("or_" + q.origin) : "";
+  }
+
   function quoteCard(q, index, n, total, s, qotd) {
-    const liked = s.likes.indexOf(q.id) !== -1;
+    const online = SOCIAL && SOCIAL.cached(q.id);
+    const liked = SOCIAL ? !!(online && online.liked) : s.likes.indexOf(q.id) !== -1;
+    const likeNum = SOCIAL ? (online ? toLocalDigits(online.likes) : "") : toLocalDigits(liked ? 1 : 0);
     const isSaved = s.saves.indexOf(q.id) !== -1;
     const text = pick(q.text);
     const long = text.length > (state.lang === "bn" ? 120 : 130);
@@ -620,22 +846,23 @@
     const look = themed ? "th-" + q.origin + (index % 2 ? " alt" : "") : "pal-" + pal;
     const num = parseInt(String(q.id).replace(/\D/g, ""), 10) || index;
 
-    let original = "";
-    if (q.original && q.original.text) {
-      original = '<p class="original reveal" style="--i:1" lang="' + esc(q.original.lang || "") + '" dir="' + esc(q.original.dir || "ltr") + '">' +
-        esc(q.original.text) + "</p>";
-    }
+    const place = placeOf(q);
+    const orig = originalOf(q);
+    const original = orig
+      ? '<p class="original reveal' + (orig.text.length > 80 ? " is-long" : "") + (orig.text.length > 200 ? " is-verylong" : "") + '" style="--i:1" lang="' + esc(orig.lang || "") + '" dir="' + esc(orig.dir || "ltr") + '">' + esc(orig.text) + "</p>" +
+        (orig.translated ? '<p class="tr-note reveal" style="--i:1">' + esc(translatedLabel(orig)) + "</p>" : "")
+      : "";
     const attributed = q.confidence === "attributed"
       ? '<span class="attr-badge">' + esc(t("attributed")) + "</span>" : "";
 
     return (
-      '<article class="card ' + look + (q.original ? " has-original" : "") + (qotd ? " is-qotd" : "") + '" data-id="' + esc(q.id) + '" aria-roledescription="quote" aria-label="' + esc(pick(q.author)) + '">' +
+      '<article class="card ' + look + (orig ? " has-original" : "") + (qotd ? " is-qotd" : "") + '" data-id="' + esc(q.id) + '" aria-roledescription="quote" aria-label="' + esc(pick(q.author)) + '">' +
         background(pal, num, themed) + portraitHtml(q) +
         '<div class="card-scroll"><div class="card-inner">' +
           '<div class="card-meta reveal" style="--i:0">' +
             (qotd ? '<span class="qotd-badge">' + ICONS.sun + esc(t("qotd")) + " · " + esc(todayLabel()) + "</span>" : "") +
             '<span class="cat-chip">' + esc(catLabel(q.category)) + "</span>" + attributed +
-            (themed ? '<span class="origin-chip">' + esc(t("or_" + q.origin)) + "</span>" : "") + "</div>" +
+            (place ? '<span class="origin-chip">' + esc(place) + "</span>" : "") + "</div>" +
           ICONS.quote +
           original +
           '<blockquote class="q-text' + (long ? " is-long" : "") + '">' + wordsHtml(text) + quoteEmoji(q) + "</blockquote>" +
@@ -646,14 +873,16 @@
           '<p class="source reveal" style="--i:5">' + ICONS.source + "<span>" + esc(pick(q.sourceNote)) + "</span></p>" +
           photoCredit(q) +
         "</div></div>" +
+        '<button class="card-more" data-action="more" aria-haspopup="true" aria-expanded="false" aria-label="' + esc(t("more")) + '">' + ICONS.more + "</button>" +
         '<div class="card-bar">' +
           '<div class="actions">' +
             '<button class="act act-like" data-action="like" aria-pressed="' + liked + '" aria-label="' + esc(liked ? t("unlike") : t("like")) + '">' +
-              ICONS.heart + '<span class="num">' + toLocalDigits(liked ? 1 : 0) + "</span></button>" +
+              ICONS.heart + '<span class="num">' + likeNum + "</span></button>" +
+            (SOCIAL ? '<button class="act act-comment" data-action="comment" aria-label="' + esc(t("commentBtn")) + '">' + ICONS.comment +
+              '<span class="num">' + (online ? toLocalDigits(online.comments) : "") + "</span></button>" : "") +
             '<button class="act act-save" data-action="save" aria-pressed="' + isSaved + '" aria-label="' + esc(isSaved ? t("unsave") : t("save")) + '">' +
               ICONS.bookmark + "</button>" +
-            '<button class="act act-copy" data-action="copy" aria-label="' + esc(t("copy")) + '">' + ICONS.copy + "</button>" +
-            '<button class="act act-share" data-action="share" aria-label="' + esc(t("share")) + '">' + ICONS.share + "</button>" +
+            (Speech.supported ? '<button class="act act-listen" data-action="listen" aria-pressed="' + (speakingId === q.id) + '" aria-label="' + esc(t(speakingId === q.id ? "listenStop" : "listen")) + '">' + ICONS.listen + "</button>" : "") +
           "</div>" +
         "</div>" +
         (index === 0 && total > 1 ? '<div class="swipe-hint" aria-hidden="true">' + ICONS.chevron + "<span>" + esc(t("swipe")) + "</span></div>" : "") +
@@ -869,7 +1098,9 @@
     return html;
   }
 
+  let openFirst = null;   // a quote to put on top of the next feed (tapped morning quote)
   function renderFeed() {
+    Speech.stop();
     const s = Store.getState();
     feed.base = currentList(s);
     feed.seq = [];
@@ -882,8 +1113,10 @@
       feed.seq.push({ type: "end" });
     } else {
       const qd = state.tab === "all" && state.category === "all" && !state.mood && !state.query && !Seen.qotdShown() ? quoteOfTheDay() : null;
-      if (qd) feed.seq.push({ type: "q", q: qd, n: 0, qotd: true });
+      if (openFirst) feed.seq.push({ type: "q", q: openFirst, n: 0 });
+      if (qd && qd !== openFirst) feed.seq.push({ type: "q", q: qd, n: 0, qotd: true });
       let first = feed.infinite ? freshOrder(feed.base) : feed.base;
+      if (openFirst) { const top = openFirst; first = first.filter(function (q) { return q !== top; }); openFirst = null; }
       if (qd && first.length > 1 && first[0].id === qd.id) first = first.slice(1).concat(first[0]);
       addRound(first);
     }
@@ -1026,18 +1259,31 @@
   }
 
   function renderChips() {
-    els.chips.innerHTML = '<button class="chip chip-search" data-search="open" aria-label="' + esc(t("search")) + '"><span>' + ICONS.search + "</span></button>" + CATEGORIES.map(function (c) {
+    els.chips.innerHTML = '<p class="find-label">' + esc(t("categories")) + '</p><div class="find-chips">' + CATEGORIES.map(function (c) {
       return '<button class="chip" data-cat="' + c + '" aria-pressed="' + (state.category === c) + '"><span>' + esc(catLabel(c)) + "</span></button>";
-    }).join("") + '<span class="chip-sep" role="separator" aria-label="' + esc(t("moods")) + '"></span>' + MOODS.map(function (m) {
+    }).join("") + '</div><p class="find-label">' + esc(t("moods")) + '</p><div class="find-chips">' + MOODS.map(function (m) {
       return '<button class="chip chip-mood" data-mood="' + m + '" aria-pressed="' + (state.mood === m) + '"><span>' + esc(t("mood_" + m)) + "</span></button>";
-    }).join("");
+    }).join("") + "</div>";
+    els.findBtn.setAttribute("aria-label", t("findOpen"));
+    renderFilterPill();
+  }
+  // the chosen category stays visible after the panel closes
+  function renderFilterPill() {
+    const names = [];
+    if (state.category !== "all") names.push(catLabel(state.category));
+    if (state.mood) names.push(t("mood_" + state.mood));
+    els.filterPill.hidden = !names.length || !els.searchBar.hidden;
+    els.filterPill.innerHTML = "<span>" + esc(names.join(" · ")) + ' <b aria-hidden="true">✕</b></span>';
+    els.filterPill.setAttribute("aria-label", t("filterClear") + ": " + names.join(", "));
+    els.findBtn.classList.toggle("has-filter", names.length > 0);
+    requestAnimationFrame(measureHeader);
   }
 
   function renderLangMenu() {
     els.langMenu.innerHTML = Object.keys(LANGS).map(function (code) {
       return '<button class="lang-option" role="menuitemradio" lang="' + code + '" data-lang="' + code + '" aria-checked="' + (state.lang === code) + '">' +
         "<span>" + esc(LANGS[code].label) + '</span><span class="tick" aria-hidden="true">✓</span></button>';
-    }).join("") + '<button class="lang-option fb-option" data-feedback="1"><span>' + esc(t("fb_menu")) + "</span></button>" + installHtml();
+    }).join("") + accountHtml() + dailyHtml() + '<button class="lang-option fb-option" data-feedback="1"><span>' + esc(t("fb_menu")) + "</span></button>" + installHtml();
     els.langCode.textContent = LANGS[state.lang].short;
     els.langBtn.setAttribute("aria-label", t("language") + ": " + LANGS[state.lang].label);
   }
@@ -1119,7 +1365,8 @@
   /* ---------- Copy ---------- */
   function quotePlainText(q) {
     let str = "\u201C" + pick(q.text) + "\u201D\n\u2014 " + pick(q.author);
-    if (q.original && q.original.text) str = q.original.text + "\n" + str;
+    const orig = originalOf(q);
+    if (orig) str = orig.text + (orig.translated ? " (" + translatedLabel(orig) + ")" : "") + "\n" + str;
     if (q.confidence === "attributed") str += " (" + t("attributed") + ")";
     str += "\n" + pick(q.sourceNote) + "\n\nGenio \u00B7 " + t("tagline");
     if (location.protocol.indexOf("http") === 0) str += "\n" + location.origin + location.pathname;
@@ -1157,6 +1404,168 @@
     }, function () { toast(t("copyFail")); });
   }
 
+  /* ---------- Three-dot menu on the card (Share, Copy) ---------- */
+  function closeMore(refocus) {
+    const m = $(".more-menu", els.feed);
+    if (!m) return;
+    const b = m.parentNode.querySelector(".card-more");
+    m.remove();
+    b.setAttribute("aria-expanded", "false");
+    if (refocus) b.focus({ preventScroll: true });
+  }
+  function onMore(card, btn) {
+    const wasOpen = btn.getAttribute("aria-expanded") === "true";
+    closeMore();
+    if (wasOpen) return;
+    const item = function (a) { return '<button class="more-item" data-action="' + a + '">' + ICONS[a] + "<span>" + esc(t(a)) + "</span></button>"; };
+    btn.insertAdjacentHTML("afterend", '<div class="more-menu">' + item("share") + item("copy") + "</div>");
+    btn.setAttribute("aria-expanded", "true");
+    card.querySelector(".more-item").focus({ preventScroll: true });
+  }
+
+  /* ---------- Listen (the phone's own text-to-speech, free) ----------
+     Two choices: the voice of the author's country, or English.
+     In a browser: speechSynthesis. In the Android app: GenioAndroid.tts*
+     (Android's in-app browser has no speechSynthesis). voices.js says who gets which voice. */
+  const VOICES = window.GENIO_VOICES || { byAuthor: {}, names: {} };
+  const Speech = (function () {
+    const A = window.GenioAndroid;
+    const native = !!(A && A.ttsSpeak);
+    const synth = !native && "SpeechSynthesisUtterance" in window ? window.speechSynthesis : null;
+    let job = 0, ended = null, utter = null;       // utter is kept so the browser does not drop it mid-sentence
+
+    function norm(tag) {
+      return String(tag || "").replace(/_/g, "-").toLowerCase().replace(/^cmn\b/, "zh").replace(/^yue\b/, "zh").replace(/^no\b/, "nb");
+    }
+    function list() {
+      if (native) { try { return JSON.parse(A.ttsLangs()).map(function (l) { return { lang: l }; }); } catch (e) { return []; } }
+      return synth ? Array.prototype.slice.call(synth.getVoices() || []) : [];
+    }
+    // English must match the country (that is the accent); other languages may use a sister country's voice
+    function find(code) {
+      const want = norm(code), base = want.split("-")[0], all = list();
+      const exact = all.filter(function (v) { return norm(v.lang) === want; });
+      if (exact.length) return exact.filter(function (v) { return v.default; })[0] || exact[0];
+      if (base === "en" && want !== "en-us") return null;
+      return all.filter(function (v) { return norm(v.lang).split("-")[0] === base; })[0] || null;
+    }
+    function finish(id, ok) {
+      if (id !== job || !ended) return;
+      const cb = ended; ended = null; utter = null; cb(ok);
+    }
+    window.genioTtsEvent = function (id, ok) { finish(Number(id), !!ok); };   // called by the Android app
+    if (synth) { synth.getVoices(); if (synth.addEventListener) synth.addEventListener("voiceschanged", function () {}); }
+
+    return {
+      supported: native || !!synth,
+      /** true / false, or null while the phone has not told us its voices yet */
+      has: function (code) { return list().length ? !!find(code) : null; },
+      stop: function () {
+        const cb = ended; ended = null; utter = null; job++;
+        if (native) A.ttsStop(); else if (synth && (synth.speaking || synth.pending)) synth.cancel();
+        if (cb) cb(true);
+      },
+      speak: function (text, code, done) {
+        this.stop();
+        const id = ++job, v = find(code);
+        ended = done;
+        if (native) { A.ttsSpeak(text, v ? v.lang : code, id); return; }
+        utter = new SpeechSynthesisUtterance(text);
+        if (v) utter.voice = v;
+        utter.lang = v ? v.lang.replace(/_/g, "-") : code;
+        utter.rate = 0.92;
+        utter.onend = function () { finish(id, true); };
+        utter.onerror = function () { finish(id, false); };
+        synth.speak(utter);
+      }
+    };
+  })();
+
+  // what the country voice reads: the original line if it is in that language, Bangla for Bengali authors, else English
+  function countryVoice(q) {
+    const code = VOICES.byAuthor[q.author.en];
+    if (!code) return null;
+    const base = code.split("-")[0];
+    let ol = q.original && q.original.lang;
+    if (ol === "en" || ol === "bn") ol = "";   // same words as q.text, handled below
+    let text = q.text.en, note = "listenReadsEn";
+    if (ol === "grc" && base === "el") { text = modernGreek(q.original.text); note = "listenReadsOriginal"; }
+    else if (ol && (ol === base || (ol === "la" && base === "it"))) { text = q.original.text; note = "listenReadsOriginal"; }
+    else if (base === "bn") { text = q.text.bn; note = "listenReadsBn"; }
+    if (note === "listenReadsOriginal" && q.original.translated) note = "listenReadsTranslated";
+    return { code: code, name: pick(VOICES.names[code] || VOICES.names[base]), text: text, note: note };
+  }
+  // Greek phones know only today's accent mark, not the ancient ones
+  function modernGreek(text) {
+    return text.normalize("NFD").replace(/[\u0313\u0314\u0345]/g, "").replace(/[\u0300\u0342]/g, "\u0301").normalize("NFC");
+  }
+  function speakable(text) { return text.replace(/[\[\]]/g, "").replace(/\s*ﷺ/g, ", peace be upon him,"); }
+
+  let speakingId = "";
+  function markSpeaking(id) {
+    speakingId = id;
+    $$(".act-listen", els.feed).forEach(function (b) {
+      const on = !!id && b.closest(".card").getAttribute("data-id") === id;
+      b.setAttribute("aria-pressed", on);
+      b.setAttribute("aria-label", t(on ? "listenStop" : "listen"));
+    });
+  }
+  function startSpeaking(q, text, code) {
+    Speech.speak(speakable(text), code, function (ok) {
+      markSpeaking("");
+      if (!ok) toast(t("listenFail"));
+    });
+    markSpeaking(q.id);
+    track("listen/" + code + "/" + q.id);
+  }
+  function onListen(card, btn) {
+    const q = quoteById(card.getAttribute("data-id"));
+    if (!q) return;
+    popAnim(btn);
+    if (speakingId === q.id) { Speech.stop(); return; }
+    Speech.stop();
+    openVoices(q, btn);
+  }
+  function openVoices(q, from) {
+    closePerson(true);
+    sheetReturn = from || null;
+    const cv = countryVoice(q);
+    const opts = [];
+    if (cv) opts.push({ code: cv.code, name: cv.name, text: cv.text, note: cv.note });
+    if (!cv || cv.code !== "en-US" || cv.note !== "listenReadsEn") opts.push({ code: "en-US", name: t("listenEnglish"), text: q.text.en, note: "listenReadsEn" });
+    const html =
+      '<div class="sheet-backdrop" data-close="1"></div>' +
+      '<section class="sheet sheet-voice" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">' +
+        '<div class="sheet-grip" aria-hidden="true"></div>' +
+        '<button class="sheet-close" data-close="1" aria-label="' + esc(t("close")) + '"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>' +
+        '<h2 id="sheetTitle" class="sheet-name voice-title">' + esc(t("listenTitle")) + "</h2>" +
+        opts.map(function (o, i) {
+          const missing = Speech.has(o.code) === false;
+          return '<button class="voice-opt" data-voice="' + i + '"' + (missing ? " disabled" : "") + ">" + ICONS.listen +
+            "<span><b>" + esc(o.name) + "</b><small>" + esc(t(missing ? "listenMissing" : o.note)) + "</small></span></button>";
+        }).join("") +
+        '<p class="voice-note">' + esc(t("listenNote").replace("{name}", pick(q.author))) + "</p>" +
+      "</section>";
+    mountSheet(html);
+    sheetEl.addEventListener("click", function (e) {
+      const b = e.target.closest("[data-voice]");
+      if (!b || b.disabled) return;
+      const o = opts[Number(b.getAttribute("data-voice"))];
+      startSpeaking(q, o.text, o.code);
+      closePerson();
+    });
+  }
+  // stop when the reader moves to another card or leaves the page
+  function stopIfAway() {
+    if (!speakingId) return;
+    const f = els.feed.getBoundingClientRect();
+    const here = sameCards(speakingId).some(function (c) {
+      const r = c.getBoundingClientRect();
+      return Math.min(r.bottom, f.bottom) - Math.max(r.top, f.top) > f.height * 0.4;
+    });
+    if (!here) Speech.stop();
+  }
+
   /* ---------- Share as image (canvas, no libraries) ---------- */
   const LOGO_URI = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><rect width="120" height="120" rx="28" fill="#0F3D3A"/><path d="M84.6 42.8 A30 30 0 1 0 90 60 L62 60" fill="none" stroke="#FFF7EE" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M93 20 Q93 31 104 31 Q93 31 93 42 Q93 31 82 31 Q93 31 93 20Z" fill="#F5DABF" stroke="#F5DABF" stroke-width="3" stroke-linejoin="round"/></svg>');
 
@@ -1178,10 +1587,11 @@
     return j === -1 ? null : bg.slice(i + 5, j);
   }
   function wrapLines(ctx, text, maxW) {
-    const words = text.split(/\s+/), lines = [];
+    const cjk = /[\u3040-\u30FF\u4E00-\u9FFF]/.test(text);   // Chinese and Japanese have no spaces between words
+    const words = cjk ? text.match(/[^\s，。、；：？！][，。、；：？！]*/g) : text.split(/\s+/), lines = [], gap = cjk ? "" : " ";
     let line = "";
     words.forEach(function (w) {
-      const test = line ? line + " " + w : w;
+      const test = line ? line + gap + w : w;
       if (ctx.measureText(test).width > maxW && line) { lines.push(line); line = w; } else line = test;
     });
     if (line) lines.push(line);
@@ -1243,7 +1653,9 @@
       let y = PAD + 190;
       ctx.font = "600 30px " + fontMain; ctx.fillStyle = "#F5DABF";
       let meta = t("cat_" + q.category);
-      if (q.origin && THEMES.indexOf(q.origin) !== -1) meta += "  \u00B7  " + t("or_" + q.origin);
+      if (placeOf(q)) meta += "  \u00B7  " + placeOf(q);
+      // a long place name gets smaller letters so it never runs off the picture
+      for (let size = 29; size >= 20 && ctx.measureText(meta).width > W - PAD * 2; size--) ctx.font = "600 " + size + "px " + fontMain;
       ctx.fillText(meta, PAD, y);
       if (q.confidence === "attributed") {
         ctx.font = "500 26px " + fontMain; ctx.fillStyle = "rgba(252, 243, 234,0.85)";
@@ -1256,16 +1668,29 @@
       y += 100;
 
       const maxW = W - PAD * 2;
-      if (q.original && q.original.text) {
-        const rtl = q.original.dir === "rtl";
-        ctx.font = (rtl ? '500 52px "Noto Sans Arabic", sans-serif' : 'italic 500 46px Georgia, serif');
+      const orig = originalOf(q);
+      if (orig) {
+        const rtl = orig.dir === "rtl";
+        const face0 = orig.lang === "en" ? '"Space Grotesk", sans-serif' : orig.lang === "bn" ? '"Hind Siliguri", sans-serif'
+          : orig.lang === "la" ? "Georgia, serif" : rtl ? '"Noto Sans Arabic", sans-serif' : "sans-serif";
+        // shrink a long original so the translation still has room
+        let osize = rtl ? 52 : 46, olh, olines;
+        do {
+          ctx.font = (orig.lang === "la" ? "italic " : "") + "500 " + osize + "px " + face0;
+          olh = Math.round(osize * (rtl ? 1.55 : 1.4));
+          olines = [];
+          orig.text.split("\n").forEach(function (part) { olines = olines.concat(wrapLines(ctx, part, maxW)); });
+          osize -= 3;
+        } while (olines.length * olh > 300 && osize > 28);
         ctx.fillStyle = "#FFF7EE";
         ctx.save();
         if (rtl) { ctx.direction = "rtl"; ctx.textAlign = "right"; }
-        q.original.text.split("\n").forEach(function (part) {
-          wrapLines(ctx, part, maxW).forEach(function (ln) { ctx.fillText(ln, rtl ? W - PAD : PAD, y); y += rtl ? 80 : 64; });
-        });
+        olines.forEach(function (ln) { ctx.fillText(ln, rtl ? W - PAD : PAD, y); y += olh; });
         ctx.restore();
+        if (orig.translated) {
+          ctx.font = "500 24px " + fontMain; ctx.fillStyle = "rgba(252, 243, 234,0.75)";
+          ctx.fillText(translatedLabel(orig), PAD, y - 10); y += 24;
+        }
         y += 18;
       }
 
@@ -1359,25 +1784,27 @@
   /* ---------- Search ---------- */
   let searchTimer = null;
   function openSearch() {
-    els.header.classList.add("is-searching");
     els.searchBar.hidden = false;
+    els.chips.hidden = !!state.query;
+    els.findBtn.setAttribute("aria-expanded", "true");
     els.searchInput.placeholder = t("searchPlaceholder");
-    requestAnimationFrame(function () { els.searchInput.focus(); });
-    requestAnimationFrame(measureHeader);
+    renderFilterPill();      // the keyboard is not opened here: it would cover the categories
   }
   function closeSearch() {
-    els.header.classList.remove("is-searching");
     els.searchBar.hidden = true;
+    els.chips.hidden = true;
+    els.findBtn.setAttribute("aria-expanded", "false");
     els.searchInput.value = "";
     if (state.query) { state.query = ""; transition(renderFeed); }
-    requestAnimationFrame(measureHeader);
+    renderFilterPill();
   }
   function onSearchInput() {
     clearTimeout(searchTimer);
     searchTimer = setTimeout(function () {
       const v = els.searchInput.value.trim();
-      if (v === state.query) return;
+      if (v === state.query || els.searchBar.hidden) return;
       state.query = v;
+      els.chips.hidden = !!v;      // typing: make room for the results
       renderFeed();
     }, 220);
   }
@@ -1420,6 +1847,7 @@
 
   function onLike(card, btn) {
     const id = card.getAttribute("data-id");
+    if (SOCIAL) { onLikeOnline(id, btn); return; }
     const on = Store.toggleLike(id);
     sameCards(id).forEach(function (c) {
       const b = c.querySelector(".act-like");
@@ -1462,6 +1890,7 @@
   function markChips() {
     $$("[data-cat]", els.chips).forEach(function (c) { c.setAttribute("aria-pressed", c.getAttribute("data-cat") === state.category); });
     $$("[data-mood]", els.chips).forEach(function (c) { c.setAttribute("aria-pressed", c.getAttribute("data-mood") === state.mood); });
+    renderFilterPill();
   }
   function setMood(m) {
     state.mood = state.mood === m ? "" : m;   // tap again = off
@@ -1474,8 +1903,6 @@
     state.category = cat;
     if (cat === "all") state.mood = "";
     markChips();
-    const active = els.chips.querySelector('[data-cat="' + cat + '"]');
-    if (active && active.scrollIntoView) active.scrollIntoView({ inline: "center", block: "nearest", behavior: reduceMotion ? "auto" : "smooth" });
     transition(renderFeed);
   }
   function setLang(lang) {
@@ -1634,14 +2061,530 @@
       })
       .catch(function () { status.textContent = t("fb_error"); status.classList.add("is-error"); btn.disabled = false; btn.textContent = t("fb_send"); });
   }
+  /* ---------- Online likes + comments (see social.js and firestore.rules) ---------- */
+  const closeSvg = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+  let commentsOpenFor = null;
+
+  function socialErr(e) {
+    const c = (e && e.code) || "";
+    if (c === "empty") return t("cm_err_empty");
+    if (c === "too-long") return t("cm_err_long");
+    if (c === "no-links") return t("cm_err_links");
+    if (c === "too-fast") return t("cm_err_fast");
+    if (c === "denied") return t("cm_err_denied");
+    if (c === "domain") return t("si_err_domain");
+    if (c === "app") return t("si_err_app");
+    if (c === "browser") return t("si_browser");
+    return t("cm_err_net");
+  }
+  function timeAgo(ms) {
+    const m = Math.max(0, Math.round((Date.now() - ms) / 60000));
+    if (m < 1) return t("ago_now");
+    if (m < 60) return t("ago_m").replace("{n}", toLocalDigits(m));
+    const h = Math.round(m / 60);
+    if (h < 24) return t("ago_h").replace("{n}", toLocalDigits(h));
+    return t("ago_d").replace("{n}", toLocalDigits(Math.round(h / 24)));
+  }
+  function paintStats(id, st) {
+    if (!st) return;
+    sameCards(id).forEach(function (c) {
+      const b = c.querySelector(".act-like");
+      if (b) {
+        b.setAttribute("aria-pressed", st.liked);
+        b.setAttribute("aria-label", st.liked ? t("unlike") : t("like"));
+        b.querySelector(".num").textContent = toLocalDigits(st.likes);
+      }
+      const cm = c.querySelector(".act-comment .num");
+      if (cm) cm.textContent = toLocalDigits(st.comments);
+    });
+  }
+  function hydrateCard(card, fresh) {
+    const id = card.getAttribute("data-id");
+    if (!id) return;
+    SOCIAL.stats(id, fresh).then(function (st) { paintStats(id, st); }, function () { /* offline: keep blanks */ });
+  }
+  function hydrateAll(fresh) {
+    const seen = {};
+    $$(".card[data-id]", els.feed).forEach(function (c) {
+      const id = c.getAttribute("data-id");
+      if (seen[id]) return; seen[id] = true;
+      hydrateCard(c, fresh);
+    });
+  }
+  /* round account button in the header (picture = my emoji, red dot = friend requests) */
+  let meBtn = null;
+  function paintMeBtn() {
+    if (!meBtn) return;
+    const u = SOCIAL.user();
+    const n = friendCache && u ? friendCache.incoming.length : 0;
+    meBtn.innerHTML = (u ? avatarBubble(SOCIAL.profile() || { emoji: "🙂", color: 0 }, "md") : ICONS.person) + (n ? '<span class="me-dot">' + toLocalDigits(n) + "</span>" : "");
+    meBtn.setAttribute("aria-label", t("me_btn") + (n ? ", " + t("me_requests").replace("{n}", toLocalDigits(n)) : ""));
+  }
+  function openAccount() {
+    const u = SOCIAL.user();
+    if (!u) { openSignIn(meBtn, openAccount); return; }
+    closePerson(true);
+    sheetReturn = meBtn;
+    const p = SOCIAL.profile() || { name: u.name, username: "", emoji: "🙂", color: 0 };
+    const n = friendCache ? friendCache.incoming.length : 0;
+    mountSheet(sheetShell("sheet-pf",
+      '<div class="pf-head">' + avatarBubble(p, "lg") + '<div><h2 id="sheetTitle" class="sheet-name">' + esc(p.name) + "</h2>" +
+        (p.username ? '<p class="fr-handle">@' + esc(p.username) + "</p>" : "") + "</div></div>" +
+      '<div class="me-list">' +
+        '<button class="me-item" data-go="profile"><span>✏️</span>' + esc(t("pf_edit")) + "</button>" +
+        '<button class="me-item" data-go="friends"><span>👥</span>' + esc(t("fr_menu")) + (n ? '<b class="me-dot">' + toLocalDigits(n) + "</b>" : "") + "</button>" +
+        '<button class="me-item" data-go="out"><span>🚪</span>' + esc(t("so_menu")) + "</button>" +
+      "</div>"));
+    const wrapA = sheetEl;
+    loadFriends().then(function (d) {
+      const fb = wrapA.querySelector('[data-go="friends"]');
+      if (sheetEl !== wrapA || !fb || fb.querySelector(".me-dot") || !d.incoming.length) return;
+      fb.insertAdjacentHTML("beforeend", '<b class="me-dot">' + toLocalDigits(d.incoming.length) + "</b>");
+    }, function () { /* offline */ });
+    sheetEl.addEventListener("click", function (e) {
+      const g = e.target.closest("[data-go]");
+      if (!g) return;
+      const go = g.getAttribute("data-go");
+      if (go === "profile") openMyProfile(meBtn);
+      else if (go === "friends") openFriends(meBtn);
+      else { closePerson(); doSignOut(); }
+    });
+  }
+
+  function startSocial() {
+    if (!SOCIAL) return;
+    meBtn = document.createElement("button");
+    meBtn.className = "me-btn"; meBtn.id = "meBtn"; meBtn.type = "button";
+    const lang = $(".lang");
+    lang.parentNode.insertBefore(meBtn, lang);
+    document.documentElement.classList.add("has-me");
+    meBtn.addEventListener("click", openAccount);
+    paintMeBtn();
+    if ("MutationObserver" in window) {
+      new MutationObserver(function (list) {
+        list.forEach(function (m) {
+          Array.prototype.forEach.call(m.addedNodes, function (n) {
+            if (n.nodeType === 1 && n.classList.contains("card") && n.hasAttribute("data-id")) hydrateCard(n);
+          });
+        });
+      }).observe(els.feed, { childList: true });
+    }
+    SOCIAL.onChange(function () {
+      friendCache = null;
+      renderLangMenu();
+      paintMeBtn();
+      if (SOCIAL.user()) loadFriends(true).then(paintMeBtn, function () { /* offline */ });
+      hydrateAll(true);
+      if (commentsOpenFor && sheetEl) renderCommentForm();
+    });
+    SOCIAL.onNativeSignIn = function (u) {
+      closePerson();
+      toast(u ? t("si_hello").replace("{name}", u.name) : t("si_err"));
+    };
+    SOCIAL.init().then(function () { hydrateAll(); }, function () { /* could not load: likes stay blank */ });
+  }
+
+  function accountHtml() {
+    if (!SOCIAL) return "";
+    const u = SOCIAL.user();
+    return u
+      ? '<button class="lang-option acct-option" data-myprofile="1">' + avatarBubble(SOCIAL.profile(), "sm") + "<span>" + esc(t("pf_menu")) + "</span></button>" +
+        '<button class="lang-option" data-friends="1"><span>' + esc(t("fr_menu")) + "</span></button>" +
+        '<button class="lang-option" data-signout="1"><span>' + esc(t("so_menu")) + '</span><span class="acct-name">' + esc(u.name) + "</span></button>"
+      : '<button class="lang-option acct-option" data-signin="1">' + ICONS.google + "<span>" + esc(t("si_menu")) + "</span></button>" +
+        '<button class="lang-option" data-myprofile="1"><span>' + esc(t("pf_menu")) + "</span></button>" +
+        '<button class="lang-option" data-friends="1"><span>' + esc(t("fr_menu")) + "</span></button>";
+  }
+
+  function onLikeOnline(id, btn) {
+    if (!SOCIAL.user()) { openSignIn(btn, function () { onLikeOnline(id, btn); }); return; }
+    const p = SOCIAL.toggleLike(id);
+    const st = SOCIAL.cached(id);
+    paintStats(id, st);
+    popAnim(btn);
+    if (st && st.liked) heartBurst(btn);
+    p.then(function (now) { paintStats(id, now); Store.setLike(id, now.liked); }, function (e) { paintStats(id, SOCIAL.cached(id)); toast(socialErr(e)); });
+  }
+
+  function openSignIn(from, after) {
+    closePerson(true);
+    commentsOpenFor = null;
+    sheetReturn = from || null;
+    const html =
+      '<div class="sheet-backdrop" data-close="1"></div>' +
+      '<section class="sheet sheet-signin" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">' +
+        '<div class="sheet-grip" aria-hidden="true"></div>' +
+        '<button class="sheet-close" data-close="1" aria-label="' + esc(t("close")) + '">' + closeSvg + "</button>" +
+        '<h2 id="sheetTitle" class="sheet-name fb-title">' + esc(t("si_title")) + "</h2>" +
+        '<p class="fb-sub">' + esc(t("si_text")) + "</p>" +
+        (SOCIAL.isDemo ? '<p class="cm-note">' + esc(t("cm_demo")) + "</p>" : "") +
+        '<p class="fb-status" role="status" aria-live="polite"></p>' +
+        '<button type="button" class="google-btn" data-google="1">' + ICONS.google + "<span>" + esc(t("si_btn")) + "</span></button>" +
+      "</section>";
+    mountSheet(html);
+    const btn = sheetEl.querySelector("[data-google]");
+    btn.addEventListener("click", function () {
+      const status = sheetEl && sheetEl.querySelector(".fb-status");
+      btn.disabled = true;
+      SOCIAL.signIn().then(function () {
+        const u = SOCIAL.user();
+        closePerson();
+        if (u) { toast(t("si_hello").replace("{name}", u.name)); track("social/signin"); if (after) after(); }
+      }, function (e) {
+        btn.disabled = false;
+        if (e && e.code === "cancelled") return;
+        if (e && e.code === "browser") { if (status) { status.textContent = t("si_browser"); status.className = "fb-status"; } return; }
+        if (status) {
+          status.textContent = e && (e.code === "domain" || e.code === "app") ? socialErr(e) : t("si_err") + (e && e.code ? " (" + String(e.code).replace("auth/", "") + ")" : "");
+          status.className = "fb-status is-error";
+        }
+      });
+    });
+  }
+  function doSignOut() {
+    SOCIAL.signOut().then(function () { toast(t("si_bye")); }, function () { toast(t("cm_err_net")); });
+  }
+
+  function openComments(qid, from) {
+    const q = quoteById(qid);
+    if (!q) return;
+    closePerson(true);
+    sheetReturn = from || null;
+    commentsOpenFor = qid;
+    const html =
+      '<div class="sheet-backdrop" data-close="1"></div>' +
+      '<section class="sheet sheet-cm" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">' +
+        '<div class="sheet-grip" aria-hidden="true"></div>' +
+        '<button class="sheet-close" data-close="1" aria-label="' + esc(t("close")) + '">' + closeSvg + "</button>" +
+        '<h2 id="sheetTitle" class="sheet-name cm-title">' + esc(t("cm_title")) + ' <span class="cm-count"></span></h2>' +
+        '<p class="cm-quote">“' + esc(pick(q.text).slice(0, 90)) + (pick(q.text).length > 90 ? "…" : "") + "” — " + esc(pick(q.author)) + "</p>" +
+        (SOCIAL.isDemo ? '<p class="cm-note">' + esc(t("cm_demo")) + "</p>" : "") +
+        '<p class="cm-note cm-owner" hidden>' + esc(t("cm_owner")) + "</p>" +
+        '<ul class="cm-list" aria-live="polite"><li class="cm-empty">' + esc(t("cm_loading")) + "</li></ul>" +
+        '<div class="cm-foot"></div>' +
+      "</section>";
+    mountSheet(html);
+    renderCommentForm();
+    loadComments(qid);
+    track("comments/open");
+  }
+  let commentRows = [];
+  function loadComments(qid) {
+    SOCIAL.comments(qid).then(function (rows) {
+      if (commentsOpenFor !== qid || !sheetEl) return;
+      commentRows = rows;
+      renderCommentList();
+    }, function () {
+      const list = sheetEl && sheetEl.querySelector(".cm-list");
+      if (list && commentsOpenFor === qid) list.innerHTML = '<li class="cm-empty">' + esc(t("cm_err_load")) + "</li>";
+    });
+  }
+  function renderCommentList() {
+    if (!sheetEl) return;
+    const list = sheetEl.querySelector(".cm-list");
+    if (!list) return;
+    const me = SOCIAL.user(), isAdmin = SOCIAL.isAdmin();
+    const st = SOCIAL.cached(commentsOpenFor);
+    const n = st ? Math.max(st.comments, commentRows.length) : commentRows.length;
+    sheetEl.querySelector(".cm-count").textContent = n ? "(" + toLocalDigits(n) + ")" : "";
+    const owner = sheetEl.querySelector(".cm-owner");
+    if (owner) owner.hidden = !isAdmin || SOCIAL.isDemo;
+    if (!commentRows.length) { list.innerHTML = '<li class="cm-empty">' + esc(t("cm_empty")) + "</li>"; return; }
+    list.innerHTML = commentRows.map(function (c) {
+      const mine = me && c.uid === me.uid;
+      const tools = (mine || isAdmin ? '<button class="cm-tool" data-del="' + esc(c.id) + '">' + esc(t("cm_delete")) + "</button>" : "") +
+        (isAdmin && !mine ? '<button class="cm-tool cm-block" data-block="' + esc(c.uid) + '" data-name="' + esc(c.name) + '">' + esc(t("cm_block")) + "</button>" : "");
+      return '<li class="cm-item' + (mine ? " is-mine" : "") + '">' +
+        '<button class="cm-av" data-user="' + esc(c.uid) + '" aria-label="' + esc(c.name) + '">' + esc((c.name || "?").trim().charAt(0).toUpperCase()) + "</button>" +
+        '<div class="cm-body"><p class="cm-head"><button class="cm-name" data-user="' + esc(c.uid) + '">' + esc(mine ? t("cm_you") : c.name) + '</button><span class="cm-time">' + esc(timeAgo(c.t)) + "</span></p>" +
+        '<p class="cm-text">' + esc(c.text) + "</p>" + (tools ? '<p class="cm-tools">' + tools + "</p>" : "") + "</div></li>";
+    }).join("");
+  }
+  function renderCommentForm() {
+    if (!sheetEl) return;
+    const foot = sheetEl.querySelector(".cm-foot");
+    if (!foot) return;
+    const u = SOCIAL.user();
+    if (!u) {
+      foot.innerHTML = '<p class="cm-signin-text">' + esc(t("si_title")) + "</p>" +
+        '<button type="button" class="google-btn" data-cm-signin="1">' + ICONS.google + "<span>" + esc(t("si_btn")) + "</span></button>";
+    } else {
+      foot.innerHTML = '<form class="cm-form" novalidate>' +
+        '<textarea name="text" rows="2" maxlength="' + SOCIAL.MAX_TEXT + '" placeholder="' + esc(t("cm_place")) + '" aria-label="' + esc(t("cm_place")) + '"></textarea>' +
+        '<button type="submit" class="cm-send">' + esc(t("cm_send")) + "</button>" +
+        '<p class="fb-status cm-status" role="status" aria-live="polite"></p></form>';
+    }
+    renderCommentList();
+    bindCommentSheet();
+  }
+  /* ---------- Profiles + friends (social.js; rules in firestore.rules) ---------- */
+  const AV_COLORS = ["#6C151E", "#175A56", "#8A4B12", "#3C3F8F", "#7A2F6B", "#1F6F3F", "#9C2F2F", "#2B5C8A", "#5E5A12", "#4B2E83", "#0F6E6E", "#7D3C1F"];
+  let friendCache = null;
+  function avatarBubble(p, size) {
+    const e = p && p.emoji ? p.emoji : "🙂";
+    const c = AV_COLORS[(p && p.color) || 0] || AV_COLORS[0];
+    return '<span class="pf-av' + (size ? " pf-av-" + size : "") + '" style="background:' + c + '" aria-hidden="true">' + esc(e) + "</span>";
+  }
+  function profErr(e) {
+    const c = (e && e.code) || "";
+    if (c === "bad-name") return t("pf_err_name");
+    if (c === "bad-handle") return t("pf_err_handle");
+    if (c === "taken") return t("pf_err_taken");
+    return socialErr(e);
+  }
+  function sheetShell(cls, inner) {
+    return '<div class="sheet-backdrop" data-close="1"></div>' +
+      '<section class="sheet ' + cls + '" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">' +
+        '<div class="sheet-grip" aria-hidden="true"></div>' +
+        '<button class="sheet-close" data-close="1" aria-label="' + esc(t("close")) + '">' + closeSvg + "</button>" + inner + "</section>";
+  }
+  function loadFriends(fresh) {
+    if (friendCache && !fresh) return Promise.resolve(friendCache);
+    return SOCIAL.friendsData().then(function (d) { friendCache = d; paintMeBtn(); return d; });
+  }
+  function relationTo(uid) {
+    if (!friendCache) return "none";
+    const has = function (list) { return list.some(function (p) { return p.uid === uid; }); };
+    if (has(friendCache.friends)) return "friend";
+    if (has(friendCache.incoming)) return "received";
+    if (has(friendCache.outgoing)) return "sent";
+    return "none";
+  }
+  function relationButtons(uid) {
+    const r = relationTo(uid);
+    if (r === "friend") return '<span class="fr-badge">' + esc(t("fr_is")) + '</span><button class="cm-tool" data-fr="unfriend" data-uid="' + esc(uid) + '">' + esc(t("fr_unfriend")) + "</button>";
+    if (r === "received") return '<button class="cm-send" data-fr="accept" data-uid="' + esc(uid) + '">' + esc(t("fr_accept")) + '</button><button class="cm-tool" data-fr="decline" data-uid="' + esc(uid) + '">' + esc(t("fr_decline")) + "</button>";
+    if (r === "sent") return '<span class="fr-badge">' + esc(t("fr_sent")) + '</span><button class="cm-tool" data-fr="cancel" data-uid="' + esc(uid) + '">' + esc(t("fr_cancel")) + "</button>";
+    return '<button class="cm-send" data-fr="add" data-uid="' + esc(uid) + '">' + esc(t("fr_add")) + "</button>";
+  }
+  function personRow(p, buttons) {
+    return '<li class="fr-row"><button class="fr-who" data-user="' + esc(p.uid) + '">' + avatarBubble(p) +
+      '<span class="fr-txt"><b>' + esc(p.name) + "</b>" + (p.username ? '<span class="fr-handle">@' + esc(p.username) + "</span>" : "") + "</span></button>" +
+      '<span class="fr-btns">' + (buttons || "") + "</span></li>";
+  }
+  // one handler for all friend buttons in any sheet
+  function doFriendAction(btn, after) {
+    const act = btn.getAttribute("data-fr"), uid = btn.getAttribute("data-uid");
+    if (act === "unfriend" && !askTwice(btn, t("fr_sure_unfriend"))) return;
+    btn.disabled = true;
+    const map = { add: SOCIAL.sendRequest, cancel: SOCIAL.cancelRequest, accept: SOCIAL.accept, decline: SOCIAL.decline, unfriend: SOCIAL.unfriend };
+    map[act].call(SOCIAL, uid).then(function () {
+      if (act === "accept") toast(t("fr_now"));
+      if (act === "add") track("friends/request");
+      return loadFriends(true);
+    }).then(after, function (e) { btn.disabled = false; toast(socialErr(e)); });
+  }
+
+  function openUser(uid) {
+    const me = SOCIAL.user();
+    if (me && uid === me.uid) { openMyProfile(); return; }
+    closePerson(true);
+    mountSheet(sheetShell("sheet-pf", '<div class="pf-view"><p class="cm-empty">' + esc(t("cm_loading")) + "</p></div>"));
+    const wrap = sheetEl;
+    Promise.all([SOCIAL.getProfile(uid), me ? loadFriends(true).catch(function () { return null; }) : Promise.resolve(null)]).then(function (r) {
+      if (sheetEl !== wrap) return;
+      const p = r[0], box = wrap.querySelector(".pf-view");
+      if (!p) { box.innerHTML = '<p class="cm-empty">' + esc(t("fr_profile_none")) + "</p>"; return; }
+      const paint = function () {
+        box.innerHTML = '<div class="pf-head">' + avatarBubble(p, "lg") + '<div><h2 id="sheetTitle" class="sheet-name">' + esc(p.name) + "</h2>" +
+          '<p class="fr-handle">@' + esc(p.username) + "</p></div></div>" +
+          (p.bio ? '<p class="sheet-bio">' + esc(p.bio) + "</p>" : "") +
+          '<div class="fr-actions">' + (me ? relationButtons(uid) : '<button type="button" class="google-btn" data-pf-signin="1">' + ICONS.google + "<span>" + esc(t("si_btn")) + "</span></button>") + "</div>";
+      };
+      paint();
+      wrap.addEventListener("click", function (e) {
+        const b = e.target.closest("[data-fr]");
+        if (b) { doFriendAction(b, function () { if (sheetEl === wrap) paint(); }); return; }
+        if (e.target.closest("[data-pf-signin]")) openSignIn(null, function () { openUser(uid); });
+      });
+    }, function () { const box = wrap.querySelector(".pf-view"); if (box) box.innerHTML = '<p class="cm-empty">' + esc(t("cm_err_net")) + "</p>"; });
+  }
+
+  function openMyProfile(from) {
+    if (!SOCIAL.user()) { openSignIn(from, function () { openMyProfile(); }); return; }
+    closePerson(true);
+    sheetReturn = from || null;
+    const p = Object.assign({ name: SOCIAL.user().name, username: "", bio: "", emoji: "🙂", color: 0 }, SOCIAL.profile() || {});
+    const html = sheetShell("sheet-fb sheet-pf",
+      '<form class="fb-form pf-form" novalidate>' +
+        '<div class="pf-head"><span class="pf-preview">' + avatarBubble(p, "lg") + '</span><h2 id="sheetTitle" class="sheet-name fb-title">' + esc(t("pf_title")) + "</h2></div>" +
+        '<fieldset class="pf-pick"><legend>' + esc(t("pf_pic")) + "</legend>" + SOCIAL.EMOJIS.map(function (em) {
+          return '<label class="pf-emo"><input type="radio" name="emoji" value="' + esc(em) + '"' + (em === p.emoji ? " checked" : "") + "><span>" + esc(em) + "</span></label>";
+        }).join("") + "</fieldset>" +
+        '<fieldset class="pf-pick"><legend>' + esc(t("pf_color")) + "</legend>" + AV_COLORS.map(function (c, i) {
+          return '<label class="pf-col"><input type="radio" name="color" value="' + i + '"' + (i === p.color ? " checked" : "") + ' aria-label="' + (i + 1) + '"><span style="background:' + c + '"></span></label>';
+        }).join("") + "</fieldset>" +
+        '<label class="fb-field"><span>' + esc(t("pf_name")) + '</span><input id="pfName" name="name" maxlength="40" autocomplete="name" value="' + esc(p.name) + '"></label>' +
+        '<label class="fb-field"><span>' + esc(t("pf_user")) + ' <small class="pf-hint">' + esc(t("pf_user_hint")) + '</small></span><span class="pf-at"><b>@</b><input id="pfUser" name="username" maxlength="20" autocapitalize="off" autocomplete="off" spellcheck="false" value="' + esc(p.username) + '"></span></label>' +
+        '<label class="fb-field"><span>' + esc(t("pf_bio")) + '</span><textarea id="pfBio" name="bio" rows="2" maxlength="160">' + esc(p.bio) + "</textarea></label>" +
+        '<p class="fb-status" role="status" aria-live="polite"></p>' +
+        '<button type="submit" class="sheet-wiki fb-send">' + esc(t("pf_save")) + "</button>" +
+      "</form>");
+    mountSheet(html);
+    const form = sheetEl.querySelector(".pf-form");
+    const preview = function () {
+      const d = new FormData(form);
+      form.querySelector(".pf-preview").innerHTML = avatarBubble({ emoji: d.get("emoji"), color: Number(d.get("color")) }, "lg");
+    };
+    form.addEventListener("change", preview);
+    form.addEventListener("input", function () { const st = form.querySelector(".fb-status"); if (st.classList.contains("is-error")) { st.textContent = ""; st.className = "fb-status"; } });
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      const d = new FormData(form), st = form.querySelector(".fb-status"), btn = form.querySelector(".fb-send");
+      st.className = "fb-status"; st.textContent = ""; btn.disabled = true;
+      SOCIAL.saveProfile({ name: d.get("name"), username: d.get("username"), bio: d.get("bio"), emoji: d.get("emoji"), color: Number(d.get("color")) })
+        .then(function () { btn.disabled = false; toast(t("pf_saved")); closePerson(); renderLangMenu(); paintMeBtn(); },
+          function (er) { btn.disabled = false; st.textContent = profErr(er); st.classList.add("is-error"); });
+    });
+  }
+
+  function openFriends(from) {
+    if (!SOCIAL.user()) { openSignIn(from, function () { openFriends(); }); return; }
+    closePerson(true);
+    sheetReturn = from || null;
+    mountSheet(sheetShell("sheet-cm sheet-fr",
+      '<h2 id="sheetTitle" class="sheet-name cm-title">' + esc(t("fr_title")) + "</h2>" +
+      '<label class="fr-search"><input id="frSearch" type="search" autocomplete="off" autocapitalize="off" placeholder="' + esc(t("fr_search")) + '" aria-label="' + esc(t("fr_search")) + '"></label>' +
+      '<div class="fr-body"><ul class="fr-results"></ul><div class="fr-lists"><p class="cm-empty">' + esc(t("cm_loading")) + "</p></div></div>"));
+    const wrap = sheetEl, input = wrap.querySelector("#frSearch"), results = wrap.querySelector(".fr-results"), lists = wrap.querySelector(".fr-lists");
+    const section = function (title, rows) { return rows ? '<h3 class="fr-h">' + esc(title) + '</h3><ul class="fr-ul">' + rows + "</ul>" : ""; };
+    const paintLists = function () {
+      const d = friendCache || { friends: [], incoming: [], outgoing: [] };
+      lists.innerHTML =
+        section(t("fr_incoming"), d.incoming.map(function (p) { return personRow(p, relationButtons(p.uid)); }).join("")) +
+        '<h3 class="fr-h">' + esc(t("fr_list")) + (d.friends.length ? " (" + toLocalDigits(d.friends.length) + ")" : "") + "</h3>" +
+        (d.friends.length ? '<ul class="fr-ul">' + d.friends.map(function (p) { return personRow(p, ""); }).join("") + "</ul>" : '<p class="cm-empty">' + esc(t("fr_empty")) + "</p>") +
+        section(t("fr_outgoing"), d.outgoing.map(function (p) { return personRow(p, relationButtons(p.uid)); }).join(""));
+    };
+    let lastResults = [];
+    const paintResults = function () {
+      results.innerHTML = lastResults === null ? '<li class="cm-empty">' + esc(t("fr_none_found")) + "</li>"
+        : lastResults.map(function (p) { return personRow(p, relationButtons(p.uid)); }).join("");
+    };
+    loadFriends(true).then(function () { if (sheetEl === wrap) paintLists(); }, function () { lists.innerHTML = '<p class="cm-empty">' + esc(t("cm_err_net")) + "</p>"; });
+    let timer = 0, seq = 0;
+    input.addEventListener("input", function () {
+      clearTimeout(timer);
+      const q = input.value.trim();
+      if (q.replace(/^@/, "").length < 2) { lastResults = []; paintResults(); return; }
+      timer = setTimeout(function () {
+        const my = ++seq;
+        SOCIAL.search(q).then(function (list) { if (my !== seq || sheetEl !== wrap) return; lastResults = list.length ? list : null; paintResults(); }, function () { /* offline */ });
+      }, 350);
+    });
+    wrap.addEventListener("click", function (e) {
+      const b = e.target.closest("[data-fr]");
+      if (b) { doFriendAction(b, function () { if (sheetEl === wrap) { paintLists(); paintResults(); } }); return; }
+      const who = e.target.closest("[data-user]");
+      if (who) openUser(who.getAttribute("data-user"));
+    });
+  }
+
+  // first tap asks "sure?" on the button itself, second tap does it (confirm() is blocked in some app views)
+  function askTwice(btn, question) {
+    if (btn.getAttribute("data-armed")) return true;
+    const old = btn.textContent;
+    btn.setAttribute("data-armed", "1"); btn.textContent = question; btn.classList.add("is-armed");
+    setTimeout(function () { if (btn.isConnected) { btn.removeAttribute("data-armed"); btn.textContent = old; btn.classList.remove("is-armed"); } }, 4000);
+    return false;
+  }
+  function bindCommentSheet() {
+    if (!sheetEl || sheetEl.getAttribute("data-cm-bound")) return;
+    sheetEl.setAttribute("data-cm-bound", "1");
+    const wrap = sheetEl;
+    wrap.addEventListener("click", function (e) {
+      const qid = commentsOpenFor;
+      const who = e.target.closest("[data-user]");
+      if (who) { openUser(who.getAttribute("data-user")); return; }
+      if (e.target.closest("[data-cm-signin]")) {
+        openSignIn(null, function () { openComments(qid); });
+        return;
+      }
+      const del = e.target.closest("[data-del]");
+      if (del) {
+        if (!askTwice(del, t("cm_sure"))) return;
+        const cid = del.getAttribute("data-del");
+        del.disabled = true;
+        SOCIAL.removeComment(qid, cid).then(function () {
+          commentRows = commentRows.filter(function (c) { return c.id !== cid; });
+          renderCommentList(); paintStats(qid, SOCIAL.cached(qid)); toast(t("cm_deleted"));
+        }, function (er) { del.disabled = false; toast(socialErr(er)); });
+        return;
+      }
+      const blk = e.target.closest("[data-block]");
+      if (blk) {
+        if (!askTwice(blk, t("cm_sureBlock").replace("{name}", blk.getAttribute("data-name") || ""))) return;
+        SOCIAL.ban(blk.getAttribute("data-block")).then(function () { toast(t("cm_blocked")); }, function (er) { toast(socialErr(er)); });
+      }
+    });
+    wrap.addEventListener("submit", function (e) {
+      const form = e.target.closest(".cm-form");
+      if (!form) return;
+      e.preventDefault();
+      const qid = commentsOpenFor;
+      const box = form.querySelector("textarea"), send = form.querySelector(".cm-send"), status = form.querySelector(".cm-status");
+      status.textContent = ""; status.className = "fb-status cm-status";
+      send.disabled = true;
+      SOCIAL.addComment(qid, box.value).then(function (c) {
+        send.disabled = false;
+        box.value = "";
+        commentRows.unshift(c);
+        renderCommentList(); paintStats(qid, SOCIAL.cached(qid));
+        track("comments/sent");
+      }, function (er) {
+        send.disabled = false;
+        status.textContent = socialErr(er); status.classList.add("is-error");
+      });
+    });
+  }
+
   function closePerson(now) {
     if (!sheetEl) return;
-    const el = sheetEl; sheetEl = null;
+    const el = sheetEl; sheetEl = null; commentsOpenFor = null;
     if (now || reduceMotion) el.remove();
     else { el.classList.remove("is-open"); setTimeout(function () { el.remove(); }, 380); }
     if (sheetReturn && !now) { try { sheetReturn.focus({ preventScroll: true }); } catch (e) {} }
     sheetReturn = null;
   }
+
+  /* ---------- Morning quote (Android app v4 and later) ----------
+     The app itself sends the notification. The site only shows the
+     On/Off line in the menu and opens the quote that was tapped.    */
+  const DailyApp = window.GenioAndroid && window.GenioAndroid.dailySet ? window.GenioAndroid : null;
+  function dailyHtml() {
+    if (!DailyApp) return "";
+    const on = DailyApp.dailyOn();
+    return '<button class="lang-option daily-option" role="menuitemcheckbox" data-daily="1" aria-checked="' + on + '"><span>' + esc(t("daily")) +
+      '</span><span class="daily-state">' + esc(t(on ? "daily_on" : "daily_off")) + "</span></button>";
+  }
+  function toggleDaily() {
+    const on = !DailyApp.dailyOn();
+    closeLangMenu();
+    DailyApp.dailySet(on);          // turning on: the app asks for permission and confirms by itself
+    if (!on) toast(t("dailyStopped"));
+    track(on ? "daily/on" : "daily/off");
+  }
+  // called by the app
+  // the Android app (v5+) asks this first when the phone's Back button is pressed:
+  // closes the open panel and answers true, or answers false when nothing is open
+  window.genioBack = function () {
+    if (sheetEl) { closePerson(); return true; }
+    if ($(".more-menu", els.feed)) { closeMore(true); return true; }
+    if (!els.langMenu.hidden) { closeLangMenu(); return true; }
+    if (!els.searchBar.hidden) { closeSearch(); return true; }
+    return false;
+  };
+  window.genioDailyChanged = function () { if (els.langMenu.hidden) renderLangMenu(); };
+  window.genioShowQuote = function (id) {
+    const q = ALL_QUOTES.filter(function (x) { return x.id === id; })[0];
+    if (!q) return;
+    if (sheetEl) closePerson(true);
+    closeLangMenu();
+    state.tab = "all"; state.category = "all"; state.mood = ""; state.query = "";
+    closeSearch();
+    openFirst = q;
+    renderStaticText(); renderChips(); renderFeed();
+  };
 
   /* ---------- Install as a phone app ---------- */
   let installEvent = null;
@@ -1678,16 +2621,27 @@
       const action = btn.getAttribute("data-action");
       const card = btn.closest(".card");
       els.feed.classList.add("has-scrolled"); hasScrolled = true;
+      if (action === "more") { onMore(card, btn); return; }
+      const inMenu = !!btn.closest(".more-menu");
+      const target = inMenu ? card.querySelector(".card-more") : btn;   // the menu goes away, so feedback shows on the dots
+      if (inMenu) closeMore(true);
       if (action === "like") onLike(card, btn);
+      else if (action === "comment") openComments(card.getAttribute("data-id"), btn);
       else if (action === "save") onSave(card, btn);
-      else if (action === "copy") onCopy(card, btn);
-      else if (action === "share") onShare(card, btn);
+      else if (action === "listen") onListen(card, btn);
+      else if (action === "copy") onCopy(card, target);
+      else if (action === "share") onShare(card, target);
       else if (action === "browse") {
         transition(function () { state.tab = "all"; state.category = "all"; state.mood = ""; renderStaticText(); renderChips(); renderFeed(); });
       } else if (action === "top") smoothTop();
     });
 
     els.feed.addEventListener("scroll", onFeedScroll, { passive: true });
+    els.feed.addEventListener("scroll", stopIfAway, { passive: true });
+    els.feed.addEventListener("scroll", function () { closeMore(); }, { passive: true });
+    document.addEventListener("click", function (e) { if (!e.target.closest(".more-menu, .card-more")) closeMore(); });
+    document.addEventListener("visibilitychange", function () { if (document.hidden) Speech.stop(); });
+    window.addEventListener("pagehide", function () { Speech.stop(); });
     if (HAS_SCROLLEND) els.feed.addEventListener("scrollend", updateWindow, { passive: true });
 
     // if a photo fails to load, show the initials instead
@@ -1705,13 +2659,17 @@
       b.addEventListener("click", function () { setTab(b.getAttribute("data-tab")); });
     });
 
-    // chips
+    // categories and moods (inside the search panel)
+    els.findBtn.addEventListener("click", function () { if (els.searchBar.hidden) openSearch(); else closeSearch(); });
     els.chips.addEventListener("click", function (e) {
-      if (e.target.closest("[data-search]")) { openSearch(); return; }
-      const md = e.target.closest("[data-mood]");
-      if (md) { setMood(md.getAttribute("data-mood")); return; }
-      const c = e.target.closest("[data-cat]");
-      if (c) setCategory(c.getAttribute("data-cat"));
+      const md = e.target.closest("[data-mood]"), c = e.target.closest("[data-cat]");
+      if (!md && !c) return;
+      closeSearch();
+      if (md) setMood(md.getAttribute("data-mood")); else setCategory(c.getAttribute("data-cat"));
+    });
+    els.filterPill.addEventListener("click", function () { setCategory("all"); });
+    document.addEventListener("click", function (e) {
+      if (!els.chips.hidden && !e.target.closest(".header")) closeSearch();
     });
 
     // search
@@ -1728,7 +2686,12 @@
     });
     els.langMenu.addEventListener("click", function (e) {
       if (e.target.closest("[data-install]")) { doInstall(); return; }
+      if (e.target.closest("[data-daily]")) { toggleDaily(); return; }
       if (e.target.closest("[data-feedback]")) { closeLangMenu(); openFeedback(els.langBtn); return; }
+      if (e.target.closest("[data-signin]")) { closeLangMenu(); openSignIn(els.langBtn); return; }
+      if (e.target.closest("[data-signout]")) { closeLangMenu(); doSignOut(); return; }
+      if (e.target.closest("[data-myprofile]")) { closeLangMenu(); openMyProfile(els.langBtn); return; }
+      if (e.target.closest("[data-friends]")) { closeLangMenu(); openFriends(els.langBtn); return; }
       const o = e.target.closest("[data-lang]");
       if (o) setLang(o.getAttribute("data-lang"));
     });
@@ -1748,6 +2711,7 @@
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape") {
         if (sheetEl) { closePerson(); return; }
+        if ($(".more-menu", els.feed)) { closeMore(true); return; }
         if (!els.searchBar.hidden) { closeSearch(); return; }
         closeLangMenu(); els.langBtn.focus(); return;
       }
@@ -1775,5 +2739,6 @@
   bindEvents();
   renderAll();
   startAnalytics();
+  startSocial();
   if (!Store.isAvailable()) setTimeout(function () { toast(t("toastStorage")); }, 800);
 })();

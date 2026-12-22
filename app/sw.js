@@ -5,7 +5,7 @@
    After you change any file, raise VERSION (v1 -> v2) so
    visitors get the new files.
    ========================================================= */
-const VERSION = "genio-v17";
+const VERSION = "genio-v32";
 const FONT_CACHE = "genio-fonts-v1";
 const SHELL = [
   "./",
@@ -13,8 +13,11 @@ const SHELL = [
   "./style.css",
   "./script.js",
   "./quotes.js",
+  "./originals.js",
   "./photos.js",
   "./people.js",
+  "./voices.js",
+  "./social.js",
   "./logo.svg",
   "./manifest.webmanifest",
   "./icons/icon-192.png",
@@ -23,7 +26,10 @@ const SHELL = [
 
 self.addEventListener("install", function (event) {
   event.waitUntil(
-    caches.open(VERSION).then(function (cache) { return cache.addAll(SHELL); }).then(function () { return self.skipWaiting(); })
+    caches.open(VERSION).then(function (cache) {
+      // "reload" skips the browser's own store, so an old copy can never be saved as the new version
+      return cache.addAll(SHELL.map(function (u) { return new Request(u, { cache: "reload" }); }));
+    }).then(function () { return self.skipWaiting(); })
   );
 });
 
@@ -48,6 +54,19 @@ function staleWhileRevalidate(request, cacheName) {
   });
 }
 
+// page, scripts and styles: always the newest from the internet; the saved copy only when offline or very slow
+function networkFirst(request, cacheKey) {
+  return caches.open(VERSION).then(function (cache) {
+    const network = fetch(request.mode === "navigate" ? request : new Request(request, { cache: "no-cache" })).then(function (res) {
+      if (res && res.ok) cache.put(cacheKey || request, res.clone());
+      return res;
+    });
+    const slow = new Promise(function (resolve) { setTimeout(resolve, 6000); }).then(function () { return cache.match(cacheKey || request); });
+    return Promise.race([network, slow.then(function (saved) { return saved || network; })])
+      .catch(function () { return cache.match(cacheKey || request).then(function (saved) { return saved || Response.error(); }); });
+  });
+}
+
 self.addEventListener("fetch", function (event) {
   const req = event.request;
   if (req.method !== "GET") return;
@@ -59,15 +78,17 @@ self.addEventListener("fetch", function (event) {
   }
   if (url.origin !== self.location.origin) return;
 
+  // the sign-in page only works online, and must never be saved in place of the main page
+  if (/\/auth\.html$/.test(url.pathname)) return;
+
   if (req.mode === "navigate") {
-    event.respondWith(
-      fetch(req).then(function (res) {
-        const copy = res.clone();
-        caches.open(VERSION).then(function (c) { c.put("./index.html", copy); });
-        return res;
-      }).catch(function () { return caches.match("./index.html"); })
-    );
+    event.respondWith(networkFirst(req, "./index.html"));
     return;
   }
+  if (/\.(js|css|webmanifest)$/.test(url.pathname)) {
+    event.respondWith(networkFirst(req));
+    return;
+  }
+  // pictures and icons: saved copy first
   event.respondWith(staleWhileRevalidate(req, VERSION));
 });

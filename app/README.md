@@ -11,11 +11,16 @@ Genio একটি উক্তির ওয়েবসাইট। এখা�
 | `index.html` | সাইটের **কাঠামো**। হেডার, ট্যাব, ভাষার বাটন কোথায় বসবে তা এখানে। |
 | `style.css` | সাইটের **সাজ**। রং, ফন্ট, অ্যানিমেশন, মোবাইলে কেমন দেখাবে। |
 | `script.js` | সাইটের **মস্তিষ্ক**। লাইক, সেভ, ফিল্টার, ভাষা বদল সব এখানে। সব ইন্টারফেস লেখা (বাটনের নাম ইত্যাদি) `I18N` নামের অংশে আছে। |
-| `quotes.js` | সব **উক্তির তালিকা** (এখন ৩৮৩টি)। নতুন উক্তি এখানে যোগ করবেন। |
+| `quotes.js` | সব **উক্তির তালিকা** (এখন ১০০১টি)। নতুন উক্তি এখানে যোগ করবেন। |
+| `originals.js` | প্রতিটা উক্তির **আসল ভাষার লাইন** (যে ভাষায় বলা হয়েছিল)। এটা কার্ডের উপরে সবসময় একই থাকে, নিচের অনুবাদ ভাষা বদলালে বদলায়। নতুন উক্তি দিলে এখানে তার id লিখুন। আসল লাইন শুধু নির্ভরযোগ্য উৎস থেকে কপি করে `LINES`-এ দিন। আসল লাইন না পেলে অনুবাদ দিন `TRANSLATED`-এ, তাহলে কার্ডে "অনুবাদ" লেখা থাকবে (ধর্মীয় উক্তিতে কখনো নয়)। |
 | `logo.svg` | Genio-র **লোগো**। হেডারে আর ব্রাউজার ট্যাবে (favicon) দেখায়। |
-| `sw.js` | **অফলাইন সাহায্যকারী** (service worker)। একবার সাইট খুললে পরে ইন্টারনেট ছাড়াও চলে। শুধু অনলাইনে প্রকাশ করা সাইটে কাজ করে, ডাবল-ক্লিকে নয়। |
+| `sw.js` | **অফলাইন সাহায্যকারী** (service worker)। একবার সাইট খুললে পরে ইন্টারনেট ছাড়াও চলে। ইন্টারনেট থাকলে পাতা, স্ক্রিপ্ট ও স্টাইল **সবসময় নতুনটা** আনে; জমা রাখা কপি শুধু অফলাইনে বা ৬ সেকেন্ডের বেশি দেরি হলে দেখায়। শুধু অনলাইনে প্রকাশ করা সাইটে কাজ করে, ডাবল-ক্লিকে নয়। |
 | `photos.js` | কার ছবি, কে তুলেছেন, কোন লাইসেন্স। |
-| `people.js` | নামে চাপ দিলে যে **পরিচিতি** খোলে (সময়কাল, দেশ, ছোট পরিচয়, উইকিপিডিয়া লিংক)। |
+| `people.js` | নামে চাপ দিলে যে **পরিচিতি** খোলে (সময়কাল, দেশ, ছোট পরিচয়, উইকিপিডিয়া লিংক)। কার্ডে দেখানো **দেশের নামও** এখান থেকে আসে; কারও জন্য কার্ডে আলাদা লেখা দরকার হলে (যেমন জন্ম এক দেশে, জীবন আরেক দেশে) সেটা নিচের `GENIO_PLACES`-এ থাকে। |
+| `voices.js` | কোন ব্যক্তির উক্তি কোন **দেশের কণ্ঠে** পড়া হবে। |
+| `social.js` | অনলাইন **লাইক, কমেন্ট, প্রোফাইল আর বন্ধু** (Firebase)। |
+| `auth.html` | Android অ্যাপ থেকে **Google লগইন**-এর পাতা। |
+| `vendor/firebase.js` | Firebase-এর তৈরি কোড। এটা বদলাবেন না। |
 | `icons/` | ফোনে ইনস্টল করলে অ্যাপের আইকন। |
 | `manifest.webmanifest` | ফোনে **"Add to Home screen"** করলে অ্যাপের মতো দেখানোর তথ্য। |
 | `README.md` | এই নির্দেশিকা। |
@@ -175,3 +180,45 @@ ID খালি থাকলে ফর্ম খোলে, কিন্তু �
 
 স্ক্রল করার প্রথম কয়েক সেকেন্ডে সাইট নিজে গতি মাপে। আটকে আটকে চললে এক ধাপ নিচে নেমে যায় আর পরের বারও সেটা মনে রাখে।
 পরীক্ষার জন্য ঠিকানার শেষে `?q=high`, `?q=mid` বা `?q=low` লিখে যেকোনো লেভেল জোর করে দেখা যায়।
+
+## ১৫. উক্তি শোনা (🔊 কণ্ঠ)
+
+প্রতিটা কার্ডে স্পিকার বোতাম আছে। চাপলে দুইটা অপশন আসে: **বক্তার দেশের কণ্ঠ** আর **ইংরেজি কণ্ঠ**।
+
+- কণ্ঠগুলো ফোনের নিজের (text-to-speech), তাই ফ্রি এবং কোনো অডিও ফাইল লাগে না। ফোনে কোনো কণ্ঠ না থাকলে সেই অপশন বন্ধ দেখায়।
+- কোন ব্যক্তির জন্য কোন দেশের কণ্ঠ, সেটা `voices.js` ফাইলে লেখা। নতুন ব্যক্তি যোগ করলে সেখানে নামটা লিখুন। না লিখলে শুধু ইংরেজি কণ্ঠ আসবে।
+- দেশের কণ্ঠ মূল ভাষার লাইন থাকলে সেটা পড়ে, বাঙালি হলে বাংলা লেখা পড়ে, বাকিদের ইংরেজি লেখা ওই দেশের টানে পড়ে।
+- ধর্মগ্রন্থ, নবী ও সাহাবিদের জন্য শুধু ইংরেজি অর্থ পড়া হয়। মেশিন দিয়ে কুরআন তিলাওয়াত করানো হয় না।
+- Android অ্যাপে কণ্ঠের জন্য অ্যাপের ৩ নম্বর সংস্করণ (v3) লাগে।
+
+## ১৬. তিন ডট (⋮) মেনু আর সার্চ
+
+কার্ডের উপরে ডান দিকে ⋮ বোতাম আছে। চাপলে **শেয়ার** আর **কপি** আসে।
+
+ক্যাটাগরি আর মুড এখন উপরের 🔍 বোতামের ভেতরে। কোনোটা বাছলে উপরে তার নাম দেখায়, ✕ চাপলে আবার সব উক্তি আসে।
+
+## ১৭. সকালের উক্তির নোটিফিকেশন (Android অ্যাপ v4 থেকে)
+
+- নোটিফিকেশন পাঠায় ফোনের অ্যাপ নিজে, কোনো সার্ভার লাগে না। সময় সকাল ৮টার দিকে (ফোনের ঘড়ি অনুযায়ী)।
+- কোন উক্তি আসবে, তা লাইক আর সেভ দেখে ফোনের ভেতরেই ঠিক হয়। এই তথ্য ফোনের বাইরে যায় না।
+- ওয়েবসাইটের কাজ দুটো: মেনুতে "সকালের উক্তি" চালু/বন্ধ লাইন, আর নোটিফিকেশনে চাপ দিলে ওই উক্তিটা দেখানো (`script.js`-এ `genioShowQuote`)। সাধারণ ব্রাউজারে এই লাইন দেখা যায় না।
+
+## Likes and comments (online, free Firebase)
+
+Files: `social.js` (online likes/comments), `vendor/firebase.js` (Firebase SDK 12, bundled so no outside script is needed),
+`../firestore.rules` (security rules). Off by default: until `GENIO_CONFIG.firebase.apiKey` in `index.html` is filled,
+likes stay on each phone like before and no comment button shows. `?social=demo` shows a phone-only demo.
+
+Owner setup (once):
+1. https://console.firebase.google.com > Create project (Analytics not needed).
+2. Build > Authentication > Get started > Google > Enable > Save.
+3. Authentication > Settings > Authorized domains > Add the site address (e.g. genioquotes.netlify.app).
+4. Build > Firestore Database > Create database > Production mode (the location cannot be changed later).
+5. Firestore > Rules: paste `firestore.rules`, put your own Gmail in place of OWNER_GMAIL@gmail.com, Publish.
+6. Project settings > Your apps > Web (</>) > Register, then copy apiKey, authDomain, projectId, appId into `index.html`.
+
+Owner powers: sign in with that Gmail; every comment then shows Delete, and other people's comments show Block.
+Limits: 300 letters, no links, one comment per 30 seconds per person, one like per person per quote.
+Emails are never stored in the database; only the Google display name is shown with a comment.
+Android APK v2+: sign-in opens the phone browser at `auth.html`, which returns the Google ID token with a `genio://auth#s=STATE&id_token=...` link; the app calls `window.genioNativeAuth(url)` and `social.js` checks STATE before signing in. APK v1 cannot sign in (counts only).
+Free Spark plan: 50,000 reads and 20,000 writes per day. Each quote card costs about 3 reads.
