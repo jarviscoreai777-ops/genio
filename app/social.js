@@ -16,6 +16,7 @@
      quotes/{quoteId}/comments/{auto}     { uid, name, text, t }
      limits/{userId}                      { last }   (anti-spam: 1 comment / 30 s)
      banned/{userId}                      (blocked users; only the admin writes)
+     userdata/{userId}                    { saves, likes, lang, t }   (private: only that person can read it)
    E-mail addresses are never written to the database.
    ========================================================= */
 (function () {
@@ -146,7 +147,9 @@
       decline: function (uid) { db.incoming = db.incoming.filter(function (x) { return x !== uid; }); save(); return wait(); },
       accept: function (uid) { db.incoming = db.incoming.filter(function (x) { return x !== uid; }); db.friends.push(uid); save(); return wait(); },
       unfriend: function (uid) { db.friends = db.friends.filter(function (x) { return x !== uid; }); save(); return wait(); },
-      ban: function () { return wait(); }
+      ban: function () { return wait(); },
+      getUserData: function () { return wait(db.userdata || null); },
+      setUserData: function (uid, d) { db.userdata = d; save(); return wait(); }
     };
   }
 
@@ -375,8 +378,78 @@
           return b.commit();
         });
       },
-      ban: function (uid) { return load().then(function () { return F.setDoc(F.doc(fs, "banned", uid), { t: F.serverTimestamp() }); }); }
+      ban: function (uid) { return load().then(function () { return F.setDoc(F.doc(fs, "banned", uid), { t: F.serverTimestamp() }); }); },
+      getUserData: function (uid) {
+        return load().then(function () { return F.getDoc(F.doc(fs, "userdata", uid)); })
+          .then(function (snap) { return snap.exists() ? snap.data() : null; });
+      },
+      setUserData: function (uid, d) {
+        return load().then(function () {
+          return F.setDoc(F.doc(fs, "userdata", uid), { saves: d.saves, likes: d.likes, lang: d.lang, t: F.serverTimestamp() });
+        });
+      }
     };
+  }
+
+  /* =========================================================
+     Account copy of saved quotes, liked quotes and language, so
+     they come back after a reinstall or on a new phone.
+     SYNC_KEY remembers what this phone and the account last agreed
+     on. Comparing with it tells "saved here since then" apart from
+     "removed on another phone", also after being offline.
+     ========================================================= */
+  const SYNC_KEY = "genio.sync.v1";
+  const MAX_SYNC = 3000;             // must match firestore.rules
+  function listOf(v) { return Array.isArray(v) ? v.filter(function (x) { return typeof x === "string"; }) : []; }
+  function minus(a, b) { return a.filter(function (x) { return b.indexOf(x) === -1; }); }
+  /** cloud list + what was added on this phone - what was removed on this phone */
+  function mergeList(base, local, cloud, keepRemoved) {
+    const removed = keepRemoved ? [] : minus(base, local);
+    const out = minus(cloud, removed);
+    return out.concat(minus(minus(local, base), out)).slice(-MAX_SYNC);
+  }
+  function sameList(a, b) { return a.length === b.length && minus(a, b).length === 0; }
+  function readSync() {
+    let d = null;
+    try { d = JSON.parse(localStorage.getItem(SYNC_KEY) || "null"); } catch (e) { /* ignore */ }
+    d = d || {};
+    return { uid: String(d.uid || ""), saves: listOf(d.saves), likes: listOf(d.likes) };
+  }
+  let syncing = null, syncAgain = false;
+
+  /** store = { get(): {saves, likes, lang}, set({saves, likes, lang}) }. Resolves with how many saves came back. */
+  function syncOnce(store) {
+    const uid = currentUser.uid, base = readSync(), before = store.get();
+    const other = !!base.uid && base.uid !== uid;     // someone else used this phone before
+    return backend.getUserData(uid).then(function (d) {
+      const cloud = { saves: listOf(d && d.saves), likes: listOf(d && d.likes), lang: d && typeof d.lang === "string" ? d.lang : "" };
+      const next = {
+        saves: mergeList(base.saves, before.saves, cloud.saves, other),
+        likes: mergeList(base.likes, before.likes, cloud.likes, other),
+        lang: before.lang || cloud.lang
+      };
+      const same = d && sameList(next.saves, cloud.saves) && sameList(next.likes, cloud.likes) && next.lang === cloud.lang;
+      return (same ? Promise.resolve() : backend.setUserData(uid, next)).then(function () {
+        if (!currentUser || currentUser.uid !== uid) return 0;    // signed out meanwhile
+        // keep anything tapped while the network was busy
+        const now = store.get();
+        const saves = mergeList(before.saves, now.saves, next.saves), likes = mergeList(before.likes, now.likes, next.likes);
+        if (!sameList(saves, next.saves) || !sameList(likes, next.likes) || (now.lang || next.lang) !== next.lang) syncAgain = true;
+        try { localStorage.setItem(SYNC_KEY, JSON.stringify({ uid: uid, saves: next.saves, likes: next.likes })); } catch (e) { /* ignore */ }
+        store.set({ saves: saves, likes: likes, lang: now.lang || next.lang });
+        return minus(saves, now.saves).length;
+      });
+    });
+  }
+  function sync(store) {
+    if (!backend || !currentUser) return Promise.resolve(0);
+    if (syncing) { syncAgain = true; return syncing; }
+    syncAgain = false;
+    syncing = syncOnce(store).then(function (n) {
+      syncing = null;
+      return syncAgain ? sync(store).then(function (m) { return n + m; }) : n;
+    }, function (e) { syncing = null; throw e; });
+    return syncing;
   }
 
   /* =========================================================
@@ -450,6 +523,8 @@
         const s = statCache[qid]; if (s) s.comments = Math.max(0, s.comments - 1);
       }, friendly);
     },
+    /** Bring this phone and the account to the same saved quotes, likes and language. */
+    sync: sync,
     EMOJIS: EMOJIS,
     profile: function () { return myProfile; },
     getProfile: function (uid) { return backend.getProfile(uid).catch(friendly); },
