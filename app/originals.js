@@ -532,7 +532,19 @@
     q1315: ["zh", "君子病无能焉，不病人之不己知也。"],
     q1316: ["zh", "人能弘道，非道弘人。"],
     q1317: ["zh", "有教无类。"],
-    q1318: ["zh", "志于道，据于德，依于仁，游于艺。"]
+    q1318: ["zh", "志于道，据于德，依于仁，游于艺。"],
+    q1319: ["pi", "Uṭṭhānenappamādena,\nsaṁyamena damena ca;\nDīpaṁ kayirātha medhāvī,\nyaṁ ogho nābhikīrati."],
+    q1320: ["pi", "Phandanaṁ capalaṁ cittaṁ,\ndūrakkhaṁ dunnivārayaṁ;\nUjuṁ karoti medhāvī,\nusukārova tejanaṁ."],
+    q1321: ["pi", "Yathāpi puppharāsimhā,\nkayirā mālāguṇe bahū;\nEvaṁ jātena maccena,\nkattabbaṁ kusalaṁ bahuṁ."],
+    q1322: ["pi", "Yāvajīvampi ce bālo,\npaṇḍitaṁ payirupāsati;\nNa so dhammaṁ vijānāti,\ndabbī sūparasaṁ yathā."],
+    q1323: ["pi", "Puññañce puriso kayirā,\nkayirā naṁ punappunaṁ;\nTamhi chandaṁ kayirātha,\nsukho puññassa uccayo."],
+    q1324: ["pi", "Jīranti ve rājarathā sucittā,\nAtho sarīrampi jaraṁ upeti;\nSatañca dhammo na jaraṁ upeti,\nSanto have sabbhi pavedayanti."],
+    q1325: ["pi", "Yathā pubbuḷakaṁ passe,\nyathā passe marīcikaṁ;\nEvaṁ lokaṁ avekkhantaṁ,\nmaccurājā na passati."],
+    q1326: ["pi", "Khantī paramaṁ tapo titikkhā,\nNibbānaṁ paramaṁ vadanti buddhā;\nNa hi pabbajito parūpaghātī,\nNa samaṇo hoti paraṁ viheṭhayanto."],
+    q1327: ["pi", "Susukhaṁ vata jīvāma,\nyesaṁ no natthi kiñcanaṁ;\nPītibhakkhā bhavissāma,\ndevā ābhassarā yathā."],
+    q1328: ["pi", "Porāṇametaṁ atula,\nnetaṁ ajjatanāmiva;\nNindanti tuṇhimāsīnaṁ,\nnindanti bahubhāṇinaṁ;\nMitabhāṇimpi nindanti,\nnatthi loke anindito."],
+    q1329: ["pi", "Mattāsukhapariccāgā,\npasse ce vipulaṁ sukhaṁ;\nCaje mattāsukhaṁ dhīro,\nsampassaṁ vipulaṁ sukhaṁ."],
+    q1330: ["pi", "Appamādaratā hotha,\nsacittamanurakkhatha;\nDuggā uddharathattānaṁ,\npaṅke sannova kuñjaro."]
   };
 
   // no original could be found: OUR translation into the person's language, labelled on the card
