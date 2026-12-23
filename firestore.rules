@@ -134,6 +134,18 @@ service cloud.firestore {
       allow update: if false;
     }
 
+    // ----- Private copy of a person's saved quotes, likes and language (comes back after a reinstall) -----
+    match /userdata/{uid} {
+      allow read, delete: if signedIn() && uid == request.auth.uid;
+      allow create, update: if signedIn() && uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['saves', 'likes', 'lang', 't'])
+        && request.resource.data.keys().hasAll(['saves', 'likes', 'lang', 't'])
+        && request.resource.data.saves is list && request.resource.data.saves.size() <= 3000
+        && request.resource.data.likes is list && request.resource.data.likes.size() <= 3000
+        && request.resource.data.lang is string && request.resource.data.lang.size() <= 10
+        && request.resource.data.t == request.time;
+    }
+
     // Everything else is closed.
     match /{document=**} {
       allow read, write: if false;

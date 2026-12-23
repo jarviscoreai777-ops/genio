@@ -137,7 +137,7 @@
       ago_h: "{n} h ago",
       ago_d: "{n} d ago",
       si_title: "Sign in to like and comment",
-      si_text: "Use your Google account. Your name will be shown next to your comments. Your email stays private: nobody else can see it.",
+      si_text: "Use your Google account. Your saved quotes stay in your account and come back if you reinstall the app or change phones. Your name will be shown next to your comments. Your email stays private: nobody else can see it.",
       si_btn: "Continue with Google",
       si_menu: "Sign in",
       pf_menu: "My profile",
@@ -176,6 +176,7 @@
       me_requests: "{n} new friend request(s)",
       so_menu: "Sign out",
       si_hello: "Signed in as {name}",
+      syncBack: "Saved quotes back from your account: {n}",
       si_bye: "Signed out.",
       si_err: "Sign-in failed. Please try again.",
       si_err_domain: "Sign-in is not allowed on this web address yet. (Site owner: add it in Firebase > Authentication > Settings > Authorized domains.)",
@@ -319,7 +320,7 @@
       ago_h: "{n} ঘণ্টা আগে",
       ago_d: "{n} দিন আগে",
       si_title: "লাইক আর মন্তব্য করতে লগইন করুন",
-      si_text: "আপনার Google অ্যাকাউন্ট দিয়ে লগইন হবে। মন্তব্যের পাশে আপনার নাম দেখা যাবে। আপনার ইমেইল গোপন থাকবে, আর কেউ দেখতে পাবে না।",
+      si_text: "আপনার Google অ্যাকাউন্ট দিয়ে লগইন হবে। সেভ করা উক্তি অ্যাকাউন্টে জমা থাকবে, তাই অ্যাপ মুছে গেলে বা ফোন বদলালে লগইন করলেই ফিরে আসবে। মন্তব্যের পাশে আপনার নাম দেখা যাবে। আপনার ইমেইল গোপন থাকবে, আর কেউ দেখতে পাবে না।",
       si_btn: "Google দিয়ে চালিয়ে যান",
       si_menu: "লগইন",
       pf_menu: "আমার প্রোফাইল",
@@ -358,6 +359,7 @@
       me_requests: "{n}টা নতুন বন্ধুত্বের রিকোয়েস্ট",
       so_menu: "লগআউট",
       si_hello: "{name} হিসেবে লগইন হয়েছে",
+      syncBack: "আপনার সেভ করা {n}টি উক্তি ফিরে এসেছে।",
       si_bye: "লগআউট হয়েছে।",
       si_err: "লগইন হয়নি। আবার চেষ্টা করুন।",
       si_err_domain: "এই ঠিকানায় এখনও লগইন চালু হয়নি। (মালিক: Firebase > Authentication > Settings > Authorized domains-এ ঠিকানাটা যোগ করুন।)",
@@ -456,7 +458,9 @@
       /** Save or unsave a quote. Returns true if it is now saved. */
       toggleSave: function (id) { const on = toggleIn(memory.saves, id); persist(); return on; },
       /** Remember the chosen language. */
-      setLang: function (lang) { memory.lang = lang; persist(); }
+      setLang: function (lang) { memory.lang = lang; persist(); },
+      /** Put in the lists that came from the visitor's account. */
+      replace: function (d) { memory.saves = d.saves.slice(); memory.likes = d.likes.slice(); memory.lang = d.lang || null; persist(); }
     };
   })();
 
@@ -1705,6 +1709,7 @@
     if (on) heartBurst(btn, "#F5DABF");
     toast(on ? t("toastSaved") : t("toastUnsaved"));
     updateSavedCount();
+    syncSoon();
   }
 
   /* fade the feed out, change things, fade back in */
@@ -1746,6 +1751,7 @@
     const apply = function () {
       state.lang = lang;
       Store.setLang(lang);
+      syncSoon();
       renderStaticText();
       renderChips();
       renderLangMenu();
@@ -1985,6 +1991,39 @@
     });
   }
 
+  /* ---------- saved quotes, likes and language follow the account ---------- */
+  let syncTimer = null;
+  function syncSoon() {
+    if (!SOCIAL || !SOCIAL.user()) return;
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(syncNow, 1500);
+  }
+  function syncNow() {
+    clearTimeout(syncTimer); syncTimer = null;
+    if (!SOCIAL || !SOCIAL.user()) return;
+    SOCIAL.sync({ get: Store.getState, set: applySynced }).then(function (n) {
+      // a moment later, so the message is already in the language that came back
+      if (n > 0) setTimeout(function () { toast(t("syncBack").replace("{n}", toLocalDigits(n))); }, 400);
+    }, function (e) {
+      // offline or refused: everything is still on this phone, and the next change or visit tries again
+      if (window.console) console.warn("Genio sync:", e && e.code || e);
+    });
+  }
+  function applySynced(d) {
+    const old = Store.getState();
+    Store.replace(d);
+    if (d.lang && d.lang !== state.lang) setLang(d.lang);
+    if (old.saves.slice().sort().join() === d.saves.slice().sort().join()) return;
+    updateSavedCount();
+    if (state.tab === "saved") { renderFeed(); return; }
+    $$(".card[data-id]", els.feed).forEach(function (c) {
+      const b = c.querySelector(".act-save"), on = d.saves.indexOf(c.getAttribute("data-id")) !== -1;
+      if (!b) return;
+      b.setAttribute("aria-pressed", on);
+      b.setAttribute("aria-label", on ? t("unsave") : t("save"));
+    });
+  }
+
   function startSocial() {
     if (!SOCIAL) return;
     meBtn = document.createElement("button");
@@ -2003,14 +2042,20 @@
         });
       }).observe(els.feed, { childList: true });
     }
+    let syncedUid = "";
     SOCIAL.onChange(function () {
       friendCache = null;
       renderLangMenu();
       paintMeBtn();
-      if (SOCIAL.user()) loadFriends(true).then(paintMeBtn, function () { /* offline */ });
+      const uid = SOCIAL.user() ? SOCIAL.user().uid : "";
+      if (uid && uid !== syncedUid) syncNow();
+      syncedUid = uid;
+      if (uid) loadFriends(true).then(paintMeBtn, function () { /* offline */ });
       hydrateAll(true);
       if (commentsOpenFor && sheetEl) renderCommentForm();
     });
+    // leaving the app: send a waiting change now; coming back: fetch changes from other phones
+    document.addEventListener("visibilitychange", function () { if (!document.hidden || syncTimer) syncNow(); });
     SOCIAL.onNativeSignIn = function (u) {
       closePerson();
       toast(u ? t("si_hello").replace("{name}", u.name) : t("si_err"));
@@ -2037,7 +2082,7 @@
     paintStats(id, st);
     popAnim(btn);
     if (st && st.liked) heartBurst(btn);
-    p.then(function (now) { paintStats(id, now); Store.setLike(id, now.liked); }, function (e) { paintStats(id, SOCIAL.cached(id)); toast(socialErr(e)); });
+    p.then(function (now) { paintStats(id, now); Store.setLike(id, now.liked); syncSoon(); }, function (e) { paintStats(id, SOCIAL.cached(id)); toast(socialErr(e)); });
   }
 
   function openSignIn(from, after) {
