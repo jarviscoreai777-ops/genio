@@ -134,7 +134,71 @@ service cloud.firestore {
       allow update: if false;
     }
 
+    // ----- Private copy of a person's saved quotes, likes and language (comes back after a reinstall) -----
+    match /userdata/{uid} {
+      allow read, delete: if signedIn() && uid == request.auth.uid;
+      allow create, update: if signedIn() && uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['saves', 'likes', 'lang', 't'])
+        && request.resource.data.keys().hasAll(['saves', 'likes', 'lang', 't'])
+        && request.resource.data.saves is list && request.resource.data.saves.size() <= 3000
+        && request.resource.data.likes is list && request.resource.data.likes.size() <= 3000
+        && request.resource.data.lang is string && request.resource.data.lang.size() <= 10
+        && request.resource.data.t == request.time;
+    }
+
     // Everything else is closed.
+    // ----- Private messages: only between friends, only the two of them can read them -----
+    // chats/{a_b} = the two user ids in alphabetical order; msgs hold the text and/or a quote id
+    match /chats/{cid} {
+      function chatWith(users) { return users[0] == request.auth.uid ? users[1] : users[0]; }
+      function okSend() {
+        let d = request.resource.data;
+        return canWrite()
+          && d.users is list && d.users.size() == 2
+          && d.users[0] is string && d.users[1] is string && d.users[0] < d.users[1]
+          && cid == d.users[0] + '_' + d.users[1]
+          && request.auth.uid in d.users
+          && d.by == request.auth.uid
+          && d.t == request.time
+          && okText(d.mid, 1, 40)
+          && getAfter(/databases/$(database)/documents/chats/$(cid)/msgs/$(d.mid)).data.t == request.time
+          && exists(/databases/$(database)/documents/friends/$(chatWith(d.users))/list/$(request.auth.uid));
+      }
+      allow get: if signedIn() && request.auth.uid in cid.split('_');
+      allow list: if signedIn() && request.auth.uid in resource.data.users;
+      allow create: if request.resource.data.keys().hasOnly(['users', 'by', 'mid', 't']) && okSend();
+      // a new message (one per second at most), or "I have read this chat"
+      allow update: if (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['by', 'mid', 't'])
+            && request.resource.data.mid != resource.data.mid
+            && (resource.data.by != request.auth.uid || request.time > resource.data.t + duration.value(1, 's'))
+            && okSend())
+        || (signedIn() && request.auth.uid in resource.data.users
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['seen'])
+            && request.resource.data.seen is map
+            && request.resource.data.seen.diff(resource.data.get('seen', {})).affectedKeys().hasOnly([request.auth.uid])
+            && request.resource.data.seen[request.auth.uid] == request.time);
+      allow delete: if false;
+
+      match /msgs/{mid} {
+        allow read: if signedIn() && request.auth.uid in cid.split('_');
+        // the friend check and the speed limit are in the chat document, which must be written together with the message
+        allow create: if canWrite() && request.auth.uid in cid.split('_')
+          && request.resource.data.keys().hasOnly(['by', 'text', 'q', 't'])
+          && request.resource.data.keys().hasAll(['by', 'text', 't'])
+          && request.resource.data.by == request.auth.uid
+          && okText(request.resource.data.text, 0, 500)
+          && (request.resource.data.text.size() > 0 || 'q' in request.resource.data)
+          && (!('q' in request.resource.data) || (request.resource.data.q is string && request.resource.data.q.matches('^q[0-9]{1,6}$')))
+          && !request.resource.data.text.lower().matches('(?s).*(https?:|www[.]|[.]com|[.]net|[.]org|t[.]me|bit[.]ly|wa[.]me).*')
+          && request.resource.data.t == request.time
+          && getAfter(/databases/$(database)/documents/chats/$(cid)).data.mid == mid
+          && getAfter(/databases/$(database)/documents/chats/$(cid)).data.by == request.auth.uid
+          && getAfter(/databases/$(database)/documents/chats/$(cid)).data.t == request.time;
+        allow delete: if signedIn() && resource.data.by == request.auth.uid;
+        allow update: if false;
+      }
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }

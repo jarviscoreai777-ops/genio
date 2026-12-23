@@ -1485,3 +1485,30 @@ button.cm-av { border: 0; padding: 0; cursor: pointer; font: inherit; font-weigh
 .original.is-verylong { font-size: clamp(1rem, 0.84rem + 1vw, 1.25rem); }
 /* under a line that is our translation, not the person's own words */
 .tr-note { width: fit-content; margin: -4px 0 14px; padding: 2px 10px; border: 1px solid var(--line); border-radius: 999px; font-size: .74rem; line-height: 1.5; color: var(--text-dim); }
+
+/* ---------- Messages between friends ---------- */
+.ms-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: #E85C6C; }
+.ms-open { position: relative; }
+.ms-open .ms-dot { position: absolute; top: -2px; right: -2px; }
+.fr-row.is-unread { border-color: rgba(245, 218, 191, .5); }
+.fr-row .fr-who .ms-dot { margin-left: auto; }
+.ms-none { display: grid; justify-items: center; }
+.sheet-chat { height: min(88dvh, 720px); }
+.ms-head { display: flex; align-items: center; gap: 4px; margin: 2px 52px 0 -10px; }
+.ms-back { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: none; color: var(--gold); cursor: pointer; }
+.ms-back:focus-visible, .ms-quote:focus-visible, .ms-foot button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.ms-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; }
+.ms-older { align-self: center; flex: none; margin-bottom: 10px; }
+.ms-older[hidden] { display: none; }
+.ms-list { list-style: none; margin: auto 0 0; padding: 0; display: grid; gap: 8px; }
+.ms-item { justify-self: start; max-width: 84%; min-width: 0; }
+.ms-item.is-mine { justify-self: end; }
+.ms-bubble { padding: 9px 13px; border-radius: 18px 18px 18px 6px; background: rgba(252, 243, 234, .1); color: var(--white); }
+.is-mine .ms-bubble { border-radius: 18px 18px 6px 18px; background: var(--bordo); }
+.ms-quote { display: grid; gap: 6px; width: 100%; padding: 2px 0 2px 11px; border: 0; border-left: 3px solid var(--gold); background: none; color: inherit; font: inherit; font-size: .95rem; line-height: 1.5; text-align: start; overflow-wrap: anywhere; cursor: pointer; }
+.ms-quote b { color: var(--gold); font-size: .85rem; }
+.ms-quote + .cm-text { margin-top: 8px; }
+.ms-foot { margin: 3px 6px 0; display: flex; gap: 12px; align-items: center; font-size: .72rem; color: var(--text-dim); }
+.is-mine .ms-foot { justify-content: flex-end; }
+.ms-foot button { border: 0; padding: 4px 0; background: none; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
+.ms-foot button.is-armed { color: #FFB4A8; font-weight: 700; }

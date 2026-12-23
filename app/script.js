@@ -81,6 +81,24 @@
       categories: "Categories",
       filterClear: "Show all quotes",
       more: "More options",
+      send: "Send to a friend",
+      ms_menu: "Messages",
+      ms_btn: "Message",
+      ms_new: "New message",
+      ms_none: "No friends yet. Add a friend first, then you can send messages and quotes.",
+      ms_find: "Find friends",
+      ms_empty: "No messages yet. Say hello!",
+      ms_place: "Write a message…",
+      ms_older: "Older messages",
+      ms_back: "All messages",
+      ms_send_title: "Send this quote to a friend",
+      ms_sent: "Sent ✓",
+      ms_open_quote: "Open this quote",
+      ms_quote_gone: "A quote (update Genio to see it)",
+      ms_err_long: "Too long. Max 500 letters.",
+      ms_err_links: "Links are not allowed in messages.",
+      ms_err_denied: "Not sent. Wait a moment and try again. You can only message people who are still your friends.",
+      me_unread: "{n} chats with new messages",
       share: "Share",
       copy: "Copy",
       copied: "Quote copied",
@@ -137,7 +155,7 @@
       ago_h: "{n} h ago",
       ago_d: "{n} d ago",
       si_title: "Sign in to like and comment",
-      si_text: "Use your Google account. Your name will be shown next to your comments. Your email stays private: nobody else can see it.",
+      si_text: "Use your Google account. Your saved quotes stay in your account and come back if you reinstall the app or change phones. Your name will be shown next to your comments. Your email stays private: nobody else can see it.",
       si_btn: "Continue with Google",
       si_menu: "Sign in",
       pf_menu: "My profile",
@@ -176,6 +194,7 @@
       me_requests: "{n} new friend request(s)",
       so_menu: "Sign out",
       si_hello: "Signed in as {name}",
+      syncBack: "Saved quotes back from your account: {n}",
       si_bye: "Signed out.",
       si_err: "Sign-in failed. Please try again.",
       si_err_domain: "Sign-in is not allowed on this web address yet. (Site owner: add it in Firebase > Authentication > Settings > Authorized domains.)",
@@ -263,6 +282,24 @@
       categories: "ক্যাটাগরি",
       filterClear: "সব উক্তি দেখান",
       more: "আরও অপশন",
+      send: "বন্ধুকে পাঠান",
+      ms_menu: "মেসেজ",
+      ms_btn: "মেসেজ",
+      ms_new: "নতুন মেসেজ",
+      ms_none: "এখনও কোনো বন্ধু নেই। আগে বন্ধু যোগ করুন, তারপর মেসেজ আর উক্তি পাঠাতে পারবেন।",
+      ms_find: "বন্ধু খুঁজুন",
+      ms_empty: "এখনও কোনো মেসেজ নেই। প্রথম মেসেজটা আপনি পাঠান!",
+      ms_place: "মেসেজ লিখুন…",
+      ms_older: "আগের মেসেজ",
+      ms_back: "সব মেসেজ",
+      ms_send_title: "এই উক্তিটা বন্ধুকে পাঠান",
+      ms_sent: "পাঠানো হয়েছে ✓",
+      ms_open_quote: "উক্তিটা খুলুন",
+      ms_quote_gone: "একটা উক্তি (দেখতে Genio আপডেট করুন)",
+      ms_err_long: "অনেক বড়। সর্বোচ্চ ৫০০ অক্ষর।",
+      ms_err_links: "মেসেজে লিংক দেওয়া যাবে না।",
+      ms_err_denied: "পাঠানো যায়নি। একটু পরে আবার চেষ্টা করুন। শুধু এখনও বন্ধু আছে এমন মানুষকেই মেসেজ পাঠানো যায়।",
+      me_unread: "{n}টা চ্যাটে নতুন মেসেজ",
       share: "শেয়ার",
       copy: "কপি",
       copied: "উক্তি কপি হয়েছে",
@@ -319,7 +356,7 @@
       ago_h: "{n} ঘণ্টা আগে",
       ago_d: "{n} দিন আগে",
       si_title: "লাইক আর মন্তব্য করতে লগইন করুন",
-      si_text: "আপনার Google অ্যাকাউন্ট দিয়ে লগইন হবে। মন্তব্যের পাশে আপনার নাম দেখা যাবে। আপনার ইমেইল গোপন থাকবে, আর কেউ দেখতে পাবে না।",
+      si_text: "আপনার Google অ্যাকাউন্ট দিয়ে লগইন হবে। সেভ করা উক্তি অ্যাকাউন্টে জমা থাকবে, তাই অ্যাপ মুছে গেলে বা ফোন বদলালে লগইন করলেই ফিরে আসবে। মন্তব্যের পাশে আপনার নাম দেখা যাবে। আপনার ইমেইল গোপন থাকবে, আর কেউ দেখতে পাবে না।",
       si_btn: "Google দিয়ে চালিয়ে যান",
       si_menu: "লগইন",
       pf_menu: "আমার প্রোফাইল",
@@ -358,6 +395,7 @@
       me_requests: "{n}টা নতুন বন্ধুত্বের রিকোয়েস্ট",
       so_menu: "লগআউট",
       si_hello: "{name} হিসেবে লগইন হয়েছে",
+      syncBack: "আপনার সেভ করা {n}টি উক্তি ফিরে এসেছে।",
       si_bye: "লগআউট হয়েছে।",
       si_err: "লগইন হয়নি। আবার চেষ্টা করুন।",
       si_err_domain: "এই ঠিকানায় এখনও লগইন চালু হয়নি। (মালিক: Firebase > Authentication > Settings > Authorized domains-এ ঠিকানাটা যোগ করুন।)",
@@ -456,7 +494,9 @@
       /** Save or unsave a quote. Returns true if it is now saved. */
       toggleSave: function (id) { const on = toggleIn(memory.saves, id); persist(); return on; },
       /** Remember the chosen language. */
-      setLang: function (lang) { memory.lang = lang; persist(); }
+      setLang: function (lang) { memory.lang = lang; persist(); },
+      /** Put in the lists that came from the visitor's account. */
+      replace: function (d) { memory.saves = d.saves.slice(); memory.likes = d.likes.slice(); memory.lang = d.lang || null; persist(); }
     };
   })();
 
@@ -609,6 +649,8 @@
     chevron: '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M6 14l6-6 6 6"/></svg>',
     bookmarkBig: '<svg width="32" height="32" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" d="M6.5 3.5h11a1 1 0 0 1 1 1v16l-6.5-4.3-6.5 4.3v-16a1 1 0 0 1 1-1z"/></svg>',
     more: '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></g></svg>',
+    send: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" d="M21 3.5 10.5 14M21 3.5 14.5 21l-4-7-7-4L21 3.5z"/></svg>',
+    back: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M15 5l-7 7 7 7"/></svg>',
     share: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M12 15V3.5M7.5 8 12 3.5 16.5 8M5 12.5v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>',
     copy: '<svg viewBox="0 0 24 24" aria-hidden="true"><g class="ic-copy" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6.5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/></g><path class="ic-check" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
     search: '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
@@ -1395,7 +1437,7 @@
     closeMore();
     if (wasOpen) return;
     const item = function (a) { return '<button class="more-item" data-action="' + a + '">' + ICONS[a] + "<span>" + esc(t(a)) + "</span></button>"; };
-    btn.insertAdjacentHTML("afterend", '<div class="more-menu">' + item("share") + item("copy") + "</div>");
+    btn.insertAdjacentHTML("afterend", '<div class="more-menu">' + (SOCIAL ? item("send") : "") + item("share") + item("copy") + "</div>");
     btn.setAttribute("aria-expanded", "true");
     card.querySelector(".more-item").focus({ preventScroll: true });
   }
@@ -1705,6 +1747,7 @@
     if (on) heartBurst(btn, "#F5DABF");
     toast(on ? t("toastSaved") : t("toastUnsaved"));
     updateSavedCount();
+    syncSoon();
   }
 
   /* fade the feed out, change things, fade back in */
@@ -1746,6 +1789,7 @@
     const apply = function () {
       state.lang = lang;
       Store.setLang(lang);
+      syncSoon();
       renderStaticText();
       renderChips();
       renderLangMenu();
@@ -1950,9 +1994,9 @@
   function paintMeBtn() {
     if (!meBtn) return;
     const u = SOCIAL.user();
-    const n = friendCache && u ? friendCache.incoming.length : 0;
+    const req = friendCache && u ? friendCache.incoming.length : 0, unread = u ? unreadCount() : 0, n = req + unread;
     meBtn.innerHTML = (u ? avatarBubble(SOCIAL.profile() || { emoji: "🙂", color: 0 }, "md") : ICONS.person) + (n ? '<span class="me-dot">' + toLocalDigits(n) + "</span>" : "");
-    meBtn.setAttribute("aria-label", t("me_btn") + (n ? ", " + t("me_requests").replace("{n}", toLocalDigits(n)) : ""));
+    meBtn.setAttribute("aria-label", t("me_btn") + (req ? ", " + t("me_requests").replace("{n}", toLocalDigits(req)) : "") + (unread ? ", " + t("me_unread").replace("{n}", toLocalDigits(unread)) : ""));
   }
   function openAccount() {
     const u = SOCIAL.user();
@@ -1966,6 +2010,7 @@
         (p.username ? '<p class="fr-handle">@' + esc(p.username) + "</p>" : "") + "</div></div>" +
       '<div class="me-list">' +
         '<button class="me-item" data-go="profile"><span>✏️</span>' + esc(t("pf_edit")) + "</button>" +
+        '<button class="me-item" data-go="chats"><span>💬</span>' + esc(t("ms_menu")) + (unreadCount() ? '<b class="me-dot">' + toLocalDigits(unreadCount()) + "</b>" : "") + "</button>" +
         '<button class="me-item" data-go="friends"><span>👥</span>' + esc(t("fr_menu")) + (n ? '<b class="me-dot">' + toLocalDigits(n) + "</b>" : "") + "</button>" +
         '<button class="me-item" data-go="out"><span>🚪</span>' + esc(t("so_menu")) + "</button>" +
       "</div>"));
@@ -1980,8 +2025,42 @@
       if (!g) return;
       const go = g.getAttribute("data-go");
       if (go === "profile") openMyProfile(meBtn);
+      else if (go === "chats") openChats(meBtn);
       else if (go === "friends") openFriends(meBtn);
       else { closePerson(); doSignOut(); }
+    });
+  }
+
+  /* ---------- saved quotes, likes and language follow the account ---------- */
+  let syncTimer = null;
+  function syncSoon() {
+    if (!SOCIAL || !SOCIAL.user()) return;
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(syncNow, 1500);
+  }
+  function syncNow() {
+    clearTimeout(syncTimer); syncTimer = null;
+    if (!SOCIAL || !SOCIAL.user()) return;
+    SOCIAL.sync({ get: Store.getState, set: applySynced }).then(function (n) {
+      // a moment later, so the message is already in the language that came back
+      if (n > 0) setTimeout(function () { toast(t("syncBack").replace("{n}", toLocalDigits(n))); }, 400);
+    }, function (e) {
+      // offline or refused: everything is still on this phone, and the next change or visit tries again
+      if (window.console) console.warn("Genio sync:", e && e.code || e);
+    });
+  }
+  function applySynced(d) {
+    const old = Store.getState();
+    Store.replace(d);
+    if (d.lang && d.lang !== state.lang) setLang(d.lang);
+    if (old.saves.slice().sort().join() === d.saves.slice().sort().join()) return;
+    updateSavedCount();
+    if (state.tab === "saved") { renderFeed(); return; }
+    $$(".card[data-id]", els.feed).forEach(function (c) {
+      const b = c.querySelector(".act-save"), on = d.saves.indexOf(c.getAttribute("data-id")) !== -1;
+      if (!b) return;
+      b.setAttribute("aria-pressed", on);
+      b.setAttribute("aria-label", on ? t("unsave") : t("save"));
     });
   }
 
@@ -2003,14 +2082,22 @@
         });
       }).observe(els.feed, { childList: true });
     }
+    let syncedUid = "";
     SOCIAL.onChange(function () {
-      friendCache = null;
+      friendCache = null; chatCache = {}; chatsAt = 0;
       renderLangMenu();
       paintMeBtn();
-      if (SOCIAL.user()) loadFriends(true).then(paintMeBtn, function () { /* offline */ });
+      const uid = SOCIAL.user() ? SOCIAL.user().uid : "";
+      if (uid && uid !== syncedUid) syncNow();
+      syncedUid = uid;
+      if (uid) chatsReady().catch(function () { /* offline */ });
       hydrateAll(true);
       if (commentsOpenFor && sheetEl) renderCommentForm();
     });
+    setInterval(function () { refreshUnread(UNREAD_EVERY - 1000); }, UNREAD_EVERY);
+    document.addEventListener("visibilitychange", function () { refreshUnread(60000); });
+    // leaving the app: send a waiting change now; coming back: fetch changes from other phones
+    document.addEventListener("visibilitychange", function () { if (!document.hidden || syncTimer) syncNow(); });
     SOCIAL.onNativeSignIn = function (u) {
       closePerson();
       toast(u ? t("si_hello").replace("{name}", u.name) : t("si_err"));
@@ -2037,7 +2124,7 @@
     paintStats(id, st);
     popAnim(btn);
     if (st && st.liked) heartBurst(btn);
-    p.then(function (now) { paintStats(id, now); Store.setLike(id, now.liked); }, function (e) { paintStats(id, SOCIAL.cached(id)); toast(socialErr(e)); });
+    p.then(function (now) { paintStats(id, now); Store.setLike(id, now.liked); syncSoon(); }, function (e) { paintStats(id, SOCIAL.cached(id)); toast(socialErr(e)); });
   }
 
   function openSignIn(from, after) {
@@ -2186,7 +2273,7 @@
   }
   function relationButtons(uid) {
     const r = relationTo(uid);
-    if (r === "friend") return '<span class="fr-badge">' + esc(t("fr_is")) + '</span><button class="cm-tool" data-fr="unfriend" data-uid="' + esc(uid) + '">' + esc(t("fr_unfriend")) + "</button>";
+    if (r === "friend") return '<button class="cm-send" data-chat="' + esc(uid) + '">' + esc(t("ms_btn")) + '</button><span class="fr-badge">' + esc(t("fr_is")) + '</span><button class="cm-tool" data-fr="unfriend" data-uid="' + esc(uid) + '">' + esc(t("fr_unfriend")) + "</button>";
     if (r === "received") return '<button class="cm-send" data-fr="accept" data-uid="' + esc(uid) + '">' + esc(t("fr_accept")) + '</button><button class="cm-tool" data-fr="decline" data-uid="' + esc(uid) + '">' + esc(t("fr_decline")) + "</button>";
     if (r === "sent") return '<span class="fr-badge">' + esc(t("fr_sent")) + '</span><button class="cm-tool" data-fr="cancel" data-uid="' + esc(uid) + '">' + esc(t("fr_cancel")) + "</button>";
     return '<button class="cm-send" data-fr="add" data-uid="' + esc(uid) + '">' + esc(t("fr_add")) + "</button>";
@@ -2229,6 +2316,7 @@
       wrap.addEventListener("click", function (e) {
         const b = e.target.closest("[data-fr]");
         if (b) { doFriendAction(b, function () { if (sheetEl === wrap) paint(); }); return; }
+        if (e.target.closest("[data-chat]")) { openChat(p); return; }
         if (e.target.closest("[data-pf-signin]")) openSignIn(null, function () { openUser(uid); });
       });
     }, function () { const box = wrap.querySelector(".pf-view"); if (box) box.innerHTML = '<p class="cm-empty">' + esc(t("cm_err_net")) + "</p>"; });
@@ -2287,7 +2375,7 @@
       lists.innerHTML =
         section(t("fr_incoming"), d.incoming.map(function (p) { return personRow(p, relationButtons(p.uid)); }).join("")) +
         '<h3 class="fr-h">' + esc(t("fr_list")) + (d.friends.length ? " (" + toLocalDigits(d.friends.length) + ")" : "") + "</h3>" +
-        (d.friends.length ? '<ul class="fr-ul">' + d.friends.map(function (p) { return personRow(p, ""); }).join("") + "</ul>" : '<p class="cm-empty">' + esc(t("fr_empty")) + "</p>") +
+        (d.friends.length ? '<ul class="fr-ul">' + d.friends.map(function (p) { return personRow(p, chatButton(p)); }).join("") + "</ul>" : '<p class="cm-empty">' + esc(t("fr_empty")) + "</p>") +
         section(t("fr_outgoing"), d.outgoing.map(function (p) { return personRow(p, relationButtons(p.uid)); }).join(""));
     };
     let lastResults = [];
@@ -2309,9 +2397,226 @@
     wrap.addEventListener("click", function (e) {
       const b = e.target.closest("[data-fr]");
       if (b) { doFriendAction(b, function () { if (sheetEl === wrap) { paintLists(); paintResults(); } }); return; }
+      const c = e.target.closest("[data-chat]");
+      if (c) { openChat(friendByUid(c.getAttribute("data-chat"))); return; }
       const who = e.target.closest("[data-user]");
       if (who) openUser(who.getAttribute("data-user"));
     });
+  }
+
+  /* ---------- Messages between friends (chats/ in firestore.rules) ----------
+     There is no live connection (the small Firebase build has none), so an open chat asks
+     for new messages every few seconds, and the header dot is refreshed now and then. */
+  const CHAT_FAST = 5000, CHAT_SLOW = 20000, CHAT_ACTIVE = 2 * 60 * 1000, UNREAD_EVERY = 3 * 60 * 1000;
+  let chatCache = {}, chatsAt = 0;        // { friendUid: { t, unread } }
+  function loadChats() {
+    chatsAt = Date.now();
+    return SOCIAL.chats().then(function (list) {
+      const next = {};
+      list.forEach(function (c) { next[c.uid] = c; });
+      chatCache = next; paintMeBtn();
+    });
+  }
+  function refreshUnread(gap) {
+    if (!SOCIAL.user() || document.hidden || Date.now() - chatsAt < gap) return;
+    loadChats().catch(function () { /* offline */ });
+  }
+  function unreadCount() {
+    return friendCache ? friendCache.friends.filter(function (p) { return chatCache[p.uid] && chatCache[p.uid].unread; }).length : 0;
+  }
+  function msgErr(e) {
+    const c = (e && e.code) || "";
+    if (c === "too-long") return t("ms_err_long");
+    if (c === "no-links") return t("ms_err_links");
+    if (c === "denied") return t("ms_err_denied");
+    return socialErr(e);
+  }
+  function chatButton(p) {
+    const c = chatCache[p.uid];
+    return '<button class="cm-send ms-open" data-chat="' + esc(p.uid) + '" aria-label="' + esc(t("ms_btn") + ": " + p.name + (c && c.unread ? ", " + t("ms_new") : "")) + '">' + esc(t("ms_btn")) + (c && c.unread ? '<i class="ms-dot"></i>' : "") + "</button>";
+  }
+  function friendByUid(uid) {
+    return (friendCache ? friendCache.friends : []).filter(function (p) { return p.uid === uid; })[0] || null;
+  }
+  // newest chat first, then friends without a chat
+  function friendsByChat() {
+    const at = function (p) { return chatCache[p.uid] ? chatCache[p.uid].t : 0; };
+    return friendCache.friends.slice().sort(function (a, b) { return at(b) - at(a); });
+  }
+  const noFriendsHtml = function () {
+    return '<div class="ms-none"><p class="cm-empty">' + esc(t("ms_none")) + '</p><button type="button" class="cm-send" data-find="1">' + esc(t("ms_find")) + "</button></div>";
+  };
+  const chatsReady = function () { return Promise.all([loadFriends(true), loadChats()]); };
+
+  function openChats(from) {
+    if (!SOCIAL.user()) { openSignIn(from, function () { openChats(); }); return; }
+    closePerson(true);
+    sheetReturn = from || null;
+    mountSheet(sheetShell("sheet-cm sheet-fr",
+      '<h2 id="sheetTitle" class="sheet-name cm-title">' + esc(t("ms_menu")) + '</h2><div class="fr-body"><p class="cm-empty">' + esc(t("cm_loading")) + "</p></div>"));
+    const wrap = sheetEl, body = wrap.querySelector(".fr-body");
+    chatsReady().then(function () {
+      if (sheetEl !== wrap) return;
+      const list = friendsByChat();
+      body.innerHTML = list.length ? '<ul class="fr-ul">' + list.map(function (p) {
+        const c = chatCache[p.uid];
+        return '<li class="fr-row' + (c && c.unread ? " is-unread" : "") + '"><button class="fr-who" data-chat="' + esc(p.uid) + '">' + avatarBubble(p) +
+          '<span class="fr-txt"><b>' + esc(p.name) + '</b><span class="fr-handle">' + esc(c ? (c.unread ? t("ms_new") + " · " : "") + timeAgo(c.t) : "@" + p.username) + "</span></span>" +
+          (c && c.unread ? '<i class="ms-dot"></i>' : "") + "</button></li>";
+      }).join("") + "</ul>" : noFriendsHtml();
+    }, function () { body.innerHTML = '<p class="cm-empty">' + esc(t("cm_err_net")) + "</p>"; });
+    wrap.addEventListener("click", function (e) {
+      const c = e.target.closest("[data-chat]");
+      if (c) openChat(friendByUid(c.getAttribute("data-chat")));
+      else if (e.target.closest("[data-find]")) openFriends(meBtn);
+    });
+  }
+
+  /* three-dot menu on a card > "Send to a friend" */
+  function openSendQuote(qid, from) {
+    const q = quoteById(qid);
+    if (!q) return;
+    if (!SOCIAL.user()) { openSignIn(from, function () { openSendQuote(qid, from); }); return; }
+    closePerson(true);
+    sheetReturn = from || null;
+    mountSheet(sheetShell("sheet-cm sheet-fr",
+      '<h2 id="sheetTitle" class="sheet-name cm-title">' + esc(t("ms_send_title")) + "</h2>" +
+      '<p class="cm-quote">“' + esc(pick(q.text).slice(0, 90)) + (pick(q.text).length > 90 ? "…" : "") + "” — " + esc(pick(q.author)) + "</p>" +
+      '<div class="fr-body"><p class="cm-empty">' + esc(t("cm_loading")) + '</p></div><p class="fb-status cm-status" role="status" aria-live="polite"></p>'));
+    const wrap = sheetEl, body = wrap.querySelector(".fr-body"), status = wrap.querySelector(".cm-status");
+    chatsReady().then(function () {
+      if (sheetEl !== wrap) return;
+      const list = friendsByChat();
+      body.innerHTML = list.length ? '<ul class="fr-ul">' + list.map(function (p) {
+        return personRow(p, '<button class="cm-send" data-sendto="' + esc(p.uid) + '" aria-label="' + esc(t("cm_send") + ": " + p.name) + '">' + esc(t("cm_send")) + "</button>");
+      }).join("") + "</ul>" : noFriendsHtml();
+    }, function () { body.innerHTML = '<p class="cm-empty">' + esc(t("cm_err_net")) + "</p>"; });
+    wrap.addEventListener("click", function (e) {
+      if (e.target.closest("[data-find]")) { openFriends(from); return; }
+      const who = e.target.closest("[data-user]");
+      if (who) { openUser(who.getAttribute("data-user")); return; }
+      const b = e.target.closest("[data-sendto]");
+      if (!b) return;
+      b.disabled = true; status.textContent = ""; status.className = "fb-status cm-status";
+      SOCIAL.sendMessage(b.getAttribute("data-sendto"), "", qid).then(function () {
+        b.textContent = t("ms_sent"); b.removeAttribute("aria-label");
+        track("messages/quote");
+      }, function (er) { b.disabled = false; status.textContent = msgErr(er); status.classList.add("is-error"); });
+    });
+  }
+
+  function messageHtml(m, me) {
+    const mine = m.by === me, q = m.q ? quoteById(m.q) : null;
+    return '<li class="ms-item' + (mine ? " is-mine" : "") + '"><div class="ms-bubble">' +
+      (q ? '<button class="ms-quote" data-openq="' + esc(m.q) + '" aria-label="' + esc(t("ms_open_quote")) + '"><span>“' + esc(pick(q.text)) + "”</span><b>— " + esc(pick(q.author)) + "</b></button>"
+        : m.q ? '<p class="cm-text">' + esc(t("ms_quote_gone")) + "</p>" : "") +
+      (m.text ? '<p class="cm-text">' + esc(m.text) + "</p>" : "") + "</div>" +
+      '<p class="ms-foot"><span>' + esc(timeAgo(m.t)) + "</span>" + (mine ? '<button data-delmsg="' + esc(m.id) + '">' + esc(t("cm_delete")) + "</button>" : "") + "</p></li>";
+  }
+  function openChat(p) {
+    const u = SOCIAL.user();
+    if (!p || !u) return;
+    closePerson(true);
+    sheetReturn = meBtn;
+    mountSheet(sheetShell("sheet-cm sheet-chat",
+      '<div class="ms-head"><button class="ms-back" data-back="1" aria-label="' + esc(t("ms_back")) + '">' + ICONS.back + "</button>" +
+        '<button class="fr-who" data-user="' + esc(p.uid) + '">' + avatarBubble(p) + '<span class="fr-txt"><b id="sheetTitle">' + esc(p.name) + "</b>" + (p.username ? '<span class="fr-handle">@' + esc(p.username) + "</span>" : "") + "</span></button></div>" +
+      (SOCIAL.isDemo ? '<p class="cm-note">' + esc(t("cm_demo")) + "</p>" : "") +
+      '<div class="ms-scroll"><button class="cm-tool ms-older" hidden>' + esc(t("ms_older")) + '</button><ul class="ms-list" aria-live="polite"><li class="cm-empty">' + esc(t("cm_loading")) + "</li></ul></div>" +
+      '<div class="cm-foot"><form class="cm-form ms-form" novalidate>' +
+        '<textarea name="text" rows="1" maxlength="' + SOCIAL.MAX_MSG + '" placeholder="' + esc(t("ms_place")) + '" aria-label="' + esc(t("ms_place")) + '"></textarea>' +
+        '<button type="submit" class="cm-send">' + esc(t("cm_send")) + "</button>" +
+        '<p class="fb-status cm-status" role="status" aria-live="polite"></p></form></div>'));
+    const wrap = sheetEl, box = wrap.querySelector(".ms-scroll"), list = wrap.querySelector(".ms-list"), older = wrap.querySelector(".ms-older");
+    const form = wrap.querySelector(".ms-form"), input = form.querySelector("textarea"), send = form.querySelector(".cm-send"), status = form.querySelector(".cm-status");
+    const open = function () { return sheetEl === wrap && SOCIAL.user() && SOCIAL.user().uid === u.uid; };
+    let rows = [], cursor = null, started = false, busy = null, active = Date.now(), timer = 0;
+
+    const paint = function () {
+      list.innerHTML = rows.length ? rows.map(function (m) { return messageHtml(m, u.uid); }).join("") : '<li class="cm-empty">' + esc(t("ms_empty")) + "</li>";
+    };
+    const toEnd = function () { box.scrollTop = box.scrollHeight; };
+    const seen = function () {
+      if (chatCache[p.uid]) chatCache[p.uid].unread = false;
+      paintMeBtn();
+      SOCIAL.markSeen(p.uid).catch(function () { /* the dot comes back, nothing is lost */ });
+    };
+    // first call loads the last page, later calls only what is newer than the cursor
+    const fetchNew = function () {
+      if (busy) return busy;
+      busy = SOCIAL.messages(p.uid, cursor ? { after: cursor } : {}).then(function (got) {
+        busy = null;
+        if (!open()) return;
+        const first = !started; started = true;
+        const fresh = got.filter(function (m) { return !rows.some(function (r) { return r.id === m.id; }); });
+        if (first) older.hidden = got.length < SOCIAL.MSG_PAGE;
+        if (!fresh.length) { if (first) paint(); return; }
+        const near = first || box.scrollHeight - box.scrollTop - box.clientHeight < 120;
+        rows = rows.concat(fresh); cursor = rows[rows.length - 1];
+        active = Date.now();
+        paint();
+        if (near) toEnd();
+        const c = chatCache[p.uid];
+        if (fresh.some(function (m) { return m.by !== u.uid; }) && (!first || !c || c.unread)) seen();
+      }, function (e) { busy = null; throw e; });
+      return busy;
+    };
+    const loop = function () {
+      clearTimeout(timer);
+      if (!open()) return;
+      timer = setTimeout(function () {
+        if (!open()) return;
+        if (document.hidden) { loop(); return; }
+        fetchNew().then(loop, loop);
+      }, Date.now() - active < CHAT_ACTIVE ? CHAT_FAST : CHAT_SLOW);
+    };
+    fetchNew().then(loop, function () {
+      if (open()) list.innerHTML = '<li class="cm-empty">' + esc(t("cm_err_net")) + "</li>";
+      loop();
+    });
+
+    older.addEventListener("click", function () {
+      if (!rows.length) return;
+      older.disabled = true;
+      SOCIAL.messages(p.uid, { before: rows[0] }).then(function (got) {
+        older.disabled = false; older.hidden = got.length < SOCIAL.MSG_PAGE;
+        const h = box.scrollHeight;
+        rows = got.concat(rows); paint();
+        box.scrollTop += box.scrollHeight - h;
+      }, function (e) { older.disabled = false; toast(socialErr(e)); });
+    });
+    input.addEventListener("input", function () {
+      active = Date.now();
+      input.style.height = "auto"; input.style.height = Math.min(input.scrollHeight + 2, 120) + "px";
+    });
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      status.textContent = ""; status.className = "fb-status cm-status";
+      const text = input.value;
+      send.disabled = true;
+      SOCIAL.sendMessage(p.uid, text).then(function () {
+        send.disabled = false; active = Date.now();
+        if (input.value === text) { input.value = ""; input.style.height = ""; }
+        track("messages/sent");
+        // a request already on its way may have missed this message, so ask once more after it
+        return (busy || Promise.resolve()).catch(function () {}).then(fetchNew).then(toEnd, function () { /* next round shows it */ }).then(loop);
+      }, function (er) { send.disabled = false; status.textContent = msgErr(er); status.classList.add("is-error"); });
+    });
+    wrap.addEventListener("click", function (e) {
+      if (e.target.closest("[data-back]")) { openChats(meBtn); return; }
+      const who = e.target.closest("[data-user]");
+      if (who) { openUser(who.getAttribute("data-user")); return; }
+      const oq = e.target.closest("[data-openq]");
+      if (oq) { closePerson(); window.genioShowQuote(oq.getAttribute("data-openq")); return; }
+      const del = e.target.closest("[data-delmsg]");
+      if (!del || !askTwice(del, t("cm_sure"))) return;
+      const id = del.getAttribute("data-delmsg");
+      del.disabled = true;
+      SOCIAL.removeMessage(p.uid, id).then(function () {
+        rows = rows.filter(function (m) { return m.id !== id; }); paint();
+      }, function (er) { del.disabled = false; toast(socialErr(er)); });
+    });
+    track("messages/open");
   }
 
   // first tap asks "sure?" on the button itself, second tap does it (confirm() is blocked in some app views)
@@ -2467,6 +2772,7 @@
       if (action === "like") onLike(card, btn);
       else if (action === "comment") openComments(card.getAttribute("data-id"), btn);
       else if (action === "save") onSave(card, btn);
+      else if (action === "send") openSendQuote(card.getAttribute("data-id"), target);
       else if (action === "copy") onCopy(card, target);
       else if (action === "share") onShare(card, target);
       else if (action === "browse") {
