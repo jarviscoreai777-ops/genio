@@ -468,8 +468,14 @@
      --------------------------------------------------------- */
   const ALL_QUOTES = interleave(Array.isArray(window.GENIO_QUOTES) ? window.GENIO_QUOTES : []);
   const saved0 = Store.getState().lang;
+  /* A shared link (?quote=q12&lang=bn) opens that quote first. Its language is used
+     only when this visitor has not chosen one. */
+  const LINK = {
+    quote: (location.search.match(/[?&]quote=(q\d+)(?=&|$)/) || [])[1] || "",
+    lang: (location.search.match(/[?&]lang=([a-z]{2})(?=&|$)/) || [])[1] || ""
+  };
   const state = {
-    lang: LANGS[saved0] ? saved0 : DEFAULT_LANG,
+    lang: LANGS[saved0] ? saved0 : (LANGS[LINK.lang] ? LINK.lang : DEFAULT_LANG),
     tab: "all",
     category: "all",
     mood: "",
@@ -916,7 +922,11 @@
 
   /* search: looks in English AND Bangla text, name and role */
   function norm(str) {
-    return String(str || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").trim();
+    return String(str || "").toLowerCase().normalize("NFD")
+      .replace(/[\u0300-\u036f\u200b-\u200d]/g, "")                // accents and invisible joiners
+      .replace(/[\u2018\u2019\u02bc]/g, "'")                       // curly apostrophe = the one on the keyboard
+      .replace(/[\u201c\u201d]/g, '"').replace(/[\u2010-\u2015]/g, "-")
+      .replace(/\s+/g, " ").trim();
   }
   const SEARCH_INDEX = {};
   function searchText(q) {
@@ -931,12 +941,26 @@
     return SEARCH_INDEX[q.id];
   }
 
+  const SOURCE_INDEX = {};
+  function sourceText(q) {
+    if (!SOURCE_INDEX[q.id]) {
+      const n = q.sourceNote || "";
+      SOURCE_INDEX[q.id] = searchText(q) + " | " + norm(typeof n === "string" ? n : Object.keys(n).map(function (l) { return n[l]; }).join(" | "));
+    }
+    return SOURCE_INDEX[q.id];
+  }
+
   function currentList(s) {
     const words = norm(state.query).split(" ").filter(Boolean);
+    const list = filterQuotes(s, words, searchText);
+    // nothing in the quotes or names: try the sources too (book, speech, year)
+    return words.length && !list.length ? filterQuotes(s, words, sourceText) : list;
+  }
+  function filterQuotes(s, words, textOf) {
     return ALL_QUOTES.filter(function (q) {
       if (state.tab === "saved" && s.saves.indexOf(q.id) === -1) return false;
       if (words.length) {
-        const hay = searchText(q);
+        const hay = textOf(q);
         return words.every(function (w) { return hay.indexOf(w) !== -1; });
       }
       if (state.category !== "all" && q.category !== state.category) return false;
@@ -1346,7 +1370,7 @@
     if (orig) str = orig.text + (orig.translated ? " (" + translatedLabel(orig) + ")" : "") + "\n" + str;
     if (q.confidence === "attributed") str += " (" + t("attributed") + ")";
     str += "\n" + pick(q.sourceNote) + "\n\nGenio \u00B7 " + t("tagline");
-    if (location.protocol.indexOf("http") === 0) str += "\n" + location.origin + location.pathname;
+    if (location.protocol.indexOf("http") === 0) str += "\n" + location.origin + location.pathname + "?quote=" + q.id + (state.lang === DEFAULT_LANG ? "" : "&lang=" + state.lang);
     return str;
   }
   function copyText(str) {
@@ -2573,7 +2597,13 @@
      6. START
      --------------------------------------------------------- */
   bindEvents();
+  if (LINK.quote) openFirst = quoteById(LINK.quote);
   renderAll();
+  // the link has done its job: a reload then shows new quotes again
+  if (LINK.quote && window.history && history.replaceState) {
+    const rest = location.search.replace(/^\?/, "").split("&").filter(function (p) { return p && !/^(quote|lang)=/.test(p); }).join("&");
+    try { history.replaceState(history.state, "", location.pathname + (rest ? "?" + rest : "") + location.hash); } catch (e) { /* opened as a file */ }
+  }
   startAnalytics();
   startSocial();
   if (!Store.isAvailable()) setTimeout(function () { toast(t("toastStorage")); }, 800);
