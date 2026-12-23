@@ -17,6 +17,8 @@
      limits/{userId}                      { last }   (anti-spam: 1 comment / 30 s)
      banned/{userId}                      (blocked users; only the admin writes)
      userdata/{userId}                    { saves, likes, lang, t }   (private: only that person can read it)
+     chats/{idA_idB}                      { users, by, mid, t, seen } (only the two friends can read it)
+     chats/{idA_idB}/msgs/{auto}          { by, text, q?, t }         (q = id of a shared quote)
    E-mail addresses are never written to the database.
    ========================================================= */
 (function () {
@@ -33,6 +35,8 @@
 
   const MAX_TEXT = 300;
   const MAX_NAME = 40;
+  const MAX_MSG = 500;               // must match firestore.rules
+  const MSG_PAGE = 30;               // messages loaded at a time
   const GAP_MS = 30 * 1000;          // must match firestore.rules
   const CACHE_MS = 60 * 1000;        // reuse counts for a minute
   const PAGE = 40;                   // comments shown per quote
@@ -65,10 +69,10 @@
 
   /* Things a visitor may write. Same check runs again on the server (firestore.rules). */
   const LINK_RE = /(https?:|www\.|\.com\b|\.net\b|\.org\b|t\.me|bit\.ly|wa\.me)/i;
-  function checkText(text) {
+  function checkText(text, max) {
     text = String(text || "").replace(/\s+\n/g, "\n").trim();
     if (!text) throw err("empty");
-    if (text.length > MAX_TEXT) throw err("too-long");
+    if (text.length > (max || MAX_TEXT)) throw err("too-long");
     if (LINK_RE.test(text)) throw err("no-links");
     return text;
   }
@@ -78,7 +82,7 @@
      ========================================================= */
   function demoBackend() {
     const KEY = "genio.socialdemo.v1";
-    let db = { user: null, likes: {}, comments: {}, last: 0, profile: null, friends: [], incoming: ["demo-1"], outgoing: [] };
+    let db = { user: null, likes: {}, comments: {}, last: 0, profile: null, friends: [], incoming: ["demo-1"], outgoing: [], msgs: {}, seen: {} };
     const DEMO_PEOPLE = [
       { uid: "demo-0", name: "Rahim (demo)", username: "rahim_demo", bio: "বই আর চা ভালোবাসি।", emoji: "📚", color: 2 },
       { uid: "demo-1", name: "Nadia (demo)", username: "nadia_demo", bio: "Quotes keep me going.", emoji: "🌸", color: 5 },
@@ -86,6 +90,7 @@
     ];
     try { const raw = localStorage.getItem(KEY); if (raw) db = Object.assign(db, JSON.parse(raw)); } catch (e) { /* private mode */ }
     function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { /* ignore */ } }
+    function msgsOf(uid) { if (!db.msgs[uid]) db.msgs[uid] = []; return db.msgs[uid]; }
     // stable fake numbers per quote, so the demo looks alive
     function seed(qid) {
       let h = 0; for (let i = 0; i < qid.length; i++) h = (h * 31 + qid.charCodeAt(i)) >>> 0;
@@ -148,6 +153,26 @@
       accept: function (uid) { db.incoming = db.incoming.filter(function (x) { return x !== uid; }); db.friends.push(uid); save(); return wait(); },
       unfriend: function (uid) { db.friends = db.friends.filter(function (x) { return x !== uid; }); save(); return wait(); },
       ban: function () { return wait(); },
+      sendMessage: function (uid, text, q) {
+        const list = msgsOf(uid), m = { id: "m" + Date.now(), by: "me", text: text, q: q, t: Date.now() };
+        list.push(m); save();
+        setTimeout(function () { list.push({ id: "r" + Date.now(), by: uid, text: "👍 (demo)", q: "", t: Date.now() }); save(); }, 2500);
+        return wait();
+      },
+      messages: function (uid, opt) {
+        const list = msgsOf(uid);
+        if (opt.after) return wait(list.filter(function (m) { return m.t > opt.after.t; }));
+        const old = opt.before ? list.filter(function (m) { return m.t < opt.before.t; }) : list;
+        return wait(old.slice(-MSG_PAGE));
+      },
+      removeMessage: function (uid, id) { db.msgs[uid] = msgsOf(uid).filter(function (m) { return m.id !== id; }); save(); return wait(); },
+      chats: function () {
+        return wait(Object.keys(db.msgs).filter(function (u) { return db.msgs[u].length; }).map(function (u) {
+          const m = db.msgs[u][db.msgs[u].length - 1];
+          return { uid: u, t: m.t, unread: m.by !== "me" && m.t > (db.seen[u] || 0) };
+        }));
+      },
+      markSeen: function (uid) { db.seen[uid] = Date.now(); save(); return wait(); },
       getUserData: function () { return wait(db.userdata || null); },
       setUserData: function (uid, d) { db.userdata = d; save(); return wait(); }
     };
@@ -239,6 +264,11 @@
     }
 
     function likeRef(qid, uid) { return F.doc(fs, "quotes", qid, "likes", uid); }
+    function chatRef(uid) { return F.doc(fs, "chats", [currentUser.uid, uid].sort().join("_")); }
+    function msgFrom(d) {
+      const x = d.data();
+      return { id: d.id, by: x.by, text: x.text || "", q: x.q || "", ts: x.t, t: x.t && x.t.toMillis ? x.t.toMillis() : Date.now() };
+    }
     function commentsCol(qid) { return F.collection(fs, "quotes", qid, "comments"); }
 
     return {
@@ -379,6 +409,48 @@
         });
       },
       ban: function (uid) { return load().then(function () { return F.setDoc(F.doc(fs, "banned", uid), { t: F.serverTimestamp() }); }); },
+      // a message and its chat document are written together (firestore.rules checks the pair)
+      sendMessage: function (uid, text, q) {
+        return load().then(function () {
+          const chat = chatRef(uid), ref = F.doc(F.collection(chat, "msgs")), b = F.writeBatch(fs);
+          const m = { by: currentUser.uid, text: text, t: F.serverTimestamp() };
+          if (q) m.q = q;
+          b.set(ref, m);
+          b.set(chat, { users: [currentUser.uid, uid].sort(), by: currentUser.uid, mid: ref.id, t: F.serverTimestamp() }, { merge: true });
+          return b.commit();
+        });
+      },
+      // opt.after / opt.before = a message already on screen; result is always oldest first
+      messages: function (uid, opt) {
+        return load().then(function () {
+          const col = F.collection(chatRef(uid), "msgs");
+          if (opt.after) return F.getDocs(F.query(col, F.where("t", ">", opt.after.ts), F.orderBy("t")));
+          return F.getDocs(opt.before
+            ? F.query(col, F.where("t", "<", opt.before.ts), F.orderBy("t", "desc"), F.limit(MSG_PAGE))
+            : F.query(col, F.orderBy("t", "desc"), F.limit(MSG_PAGE)));
+        }).then(function (snap) {
+          const list = snap.docs.map(msgFrom);
+          return opt.after ? list : list.reverse();
+        });
+      },
+      removeMessage: function (uid, id) { return load().then(function () { return F.deleteDoc(F.doc(chatRef(uid), "msgs", id)); }); },
+      chats: function () {
+        return load().then(function () {
+          return F.getDocs(F.query(F.collection(fs, "chats"), F.where("users", "array-contains", currentUser.uid)));
+        }).then(function (snap) {
+          const me = currentUser.uid, ms = function (v) { return v && v.toMillis ? v.toMillis() : 0; };
+          return snap.docs.map(function (d) {
+            const x = d.data();
+            return { uid: x.users[0] === me ? x.users[1] : x.users[0], t: ms(x.t), unread: x.by !== me && ms(x.t) > ms(x.seen && x.seen[me]) };
+          });
+        });
+      },
+      markSeen: function (uid) {
+        return load().then(function () {
+          const seen = {}; seen[currentUser.uid] = F.serverTimestamp();
+          return F.setDoc(chatRef(uid), { seen: seen }, { merge: true });
+        });
+      },
       getUserData: function (uid) {
         return load().then(function () { return F.getDoc(F.doc(fs, "userdata", uid)); })
           .then(function (snap) { return snap.exists() ? snap.data() : null; });
@@ -552,6 +624,20 @@
     accept: function (uid) { return backend.accept(uid).catch(friendly); },
     decline: function (uid) { return backend.decline(uid).catch(friendly); },
     unfriend: function (uid) { return backend.unfriend(uid).catch(friendly); },
+    MAX_MSG: MAX_MSG,
+    MSG_PAGE: MSG_PAGE,
+    /** Send text and/or a quote id to a friend. */
+    sendMessage: function (uid, raw, qid) {
+      if (!currentUser) return Promise.reject(err("signin"));
+      let text = "";
+      try { if (raw || !qid) text = checkText(raw, MAX_MSG); } catch (e) { return Promise.reject(e); }
+      return backend.sendMessage(uid, text, qid || "").catch(friendly);
+    },
+    messages: function (uid, opt) { return currentUser ? backend.messages(uid, opt || {}).catch(friendly) : Promise.reject(err("signin")); },
+    removeMessage: function (uid, id) { return backend.removeMessage(uid, id).catch(friendly); },
+    /** [{ uid, t, unread }] */
+    chats: function () { return currentUser ? backend.chats().catch(friendly) : Promise.reject(err("signin")); },
+    markSeen: function (uid) { return currentUser ? backend.markSeen(uid).catch(friendly) : Promise.reject(err("signin")); },
     /** Called by the Android app when genio://auth#... opens it. */
     nativeAuth: function (url) {
       if (!backend || !backend.nativeAuth) return Promise.reject(err("off"));

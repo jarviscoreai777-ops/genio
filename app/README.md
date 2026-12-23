@@ -209,6 +209,9 @@ Limits: 300 letters, no links, one comment per 30 seconds per person, one like p
 Account copy: after sign-in, saved quotes, liked quotes and the language are kept in `userdata/{userId}` (only that person can read it),
 so they come back after a reinstall or on a new phone (`sync` in `social.js`). Not kept: which quotes were already seen, the morning-notification
 setting, and anything saved without signing in. If `firestore.rules` in the console is older than this, saves simply stay on the phone.
+Messages: friends can send each other text (500 letters, no links) and quotes (three-dot menu > "Send to a friend"). Stored in `chats/{idA_idB}/msgs`;
+only the two friends can read them in the app, but they are not end-to-end encrypted, so the project owner could see them in the Firebase console. No push notifications: a red dot shows inside the app.
+An open chat costs about 1 read every 5 seconds (every 20 seconds when quiet); sending costs 2 writes. Publish the new `firestore.rules` BEFORE putting this version live.
 Emails are never stored in the database; only the Google display name is shown with a comment.
 Android APK v2+: sign-in opens the phone browser at `auth.html`, which returns the Google ID token with a `genio://auth#s=STATE&id_token=...` link; the app calls `window.genioNativeAuth(url)` and `social.js` checks STATE before signing in. APK v1 cannot sign in (counts only).
 Free Spark plan: 50,000 reads and 20,000 writes per day. Each quote card costs about 3 reads.
