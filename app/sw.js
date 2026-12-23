@@ -5,7 +5,7 @@
    After you change any file, raise VERSION (v1 -> v2) so
    visitors get the new files.
    ========================================================= */
-const VERSION = "genio-v34";
+const VERSION = "genio-v36";
 const FONT_CACHE = "genio-fonts-v1";
 // keep "./" and not "./index.html": Cloudflare redirects index.html, and a browser refuses a saved redirect
 const SHELL = [
@@ -16,7 +16,6 @@ const SHELL = [
   "./originals.js",
   "./photos.js",
   "./people.js",
-  "./voices.js",
   "./social.js",
   "./logo.svg",
   "./manifest.webmanifest",
