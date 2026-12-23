@@ -618,7 +618,17 @@
     q1457: ["pi", "Sukarāni asādhūni,\nattano ahitāni ca;\nYaṁ ve hitañca sādhuñca,\ntaṁ ve paramadukkaraṁ."],
     q1458: ["pi", "Sīladassanasampannaṁ,\ndhammaṭṭhaṁ saccavedinaṁ;\nAttano kamma kubbānaṁ,\ntaṁ jano kurute piyaṁ."],
     q1459: ["pi", "Vacīpakopaṁ rakkheyya,\nvācāya saṁvuto siyā;\nVacīduccaritaṁ hitvā,\nvācāya sucaritaṁ care."],
-    q1460: ["pi", "Ahaṁ nāgova saṅgāme,\ncāpato patitaṁ saraṁ;\nAtivākyaṁ titikkhissaṁ,\ndussīlo hi bahujjano."]
+    q1460: ["pi", "Ahaṁ nāgova saṅgāme,\ncāpato patitaṁ saraṁ;\nAtivākyaṁ titikkhissaṁ,\ndussīlo hi bahujjano."],
+    q1461: ["zh", "视其所以，观其所由，察其所安，人焉廋哉？"],
+    q1462: ["zh", "放于利而行，多怨。"],
+    q1463: ["zh", "君子之德风，小人之德草，草上之风必偃。"],
+    q1464: ["zh", "君子不以言举人，不以人废言。"],
+    q1465: ["zh", "巧言乱德，小不忍，则乱大谋。"],
+    q1466: ["zh", "人之生也直，罔之生也幸而免。"],
+    q1467: ["zh", "苟志於仁矣，无恶也。"],
+    q1468: ["zh", "季文子三思而后行，子闻之曰：“再斯可矣。”"],
+    q1469: ["zh", "君子上达，小人下达。"],
+    q1470: ["zh", "友直、友谅、友多闻，益矣"]
   };
 
   // no original could be found: OUR translation into the person's language, labelled on the card
