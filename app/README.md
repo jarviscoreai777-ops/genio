@@ -84,17 +84,11 @@ Genio একটি উক্তির ওয়েবসাইট। এখা�
 
 ## ৫. বিনামূল্যে অনলাইনে প্রকাশ (publish)
 
-### সহজ উপায়: Netlify Drop
-1. যান: https://app.netlify.com/drop
-2. পুরো **genio ফোল্ডারটা** (৮টি ফাইলসহ) টেনে (drag) পেজে ছেড়ে দিন।
-3. কয়েক সেকেন্ডে একটা লিংক পাবেন। সেটাই আপনার সাইট।
-4. লিংক স্থায়ী রাখতে ফ্রি অ্যাকাউন্ট খুলুন (না খুললে কিছু সময় পর মুছে যেতে পারে)।
-
-### আরেকটি উপায়: Cloudflare Pages
-1. https://pages.cloudflare.com এ ফ্রি অ্যাকাউন্ট খুলুন।
-2. **Create a project → Direct Upload** বেছে নিন।
-3. genio ফোল্ডার আপলোড করুন → **Deploy**।
-4. `your-name.pages.dev` ধরনের লিংক পাবেন।
+### এখন যেভাবে চলছে: Cloudflare (ফ্রি)
+1. সাইটের ঠিকানা: https://genio.genioquotes-app.workers.dev/app/
+2. GitHub-এর প্রধান শাখায় (default branch) বদল গেলে Cloudflare নিজেই নতুন সংস্করণ চালু করে।
+3. সেটিং আছে `wrangler.jsonc`-এ। যে ফাইল সাইটে দেখানো যাবে না, তার নাম `.assetsignore`-এ লেখা।
+4. ঠিকানা বদলালে তিনটি জায়গা বদলাতে হবে: Android অ্যাপের `LIVE_HOST`, Firebase-এর Authorized domains, আর `script.js`-এর `si_err_app` লেখা।
 
 > নোট: এই সেবাগুলোর মেনুর নাম মাঝে মাঝে বদলায়। ধাপ না মিললে তাদের সাহায্য পেজ দেখুন।
 
@@ -205,7 +199,7 @@ likes stay on each phone like before and no comment button shows. `?social=demo`
 Owner setup (once):
 1. https://console.firebase.google.com > Create project (Analytics not needed).
 2. Build > Authentication > Get started > Google > Enable > Save.
-3. Authentication > Settings > Authorized domains > Add the site address (e.g. genioquotes.netlify.app).
+3. Authentication > Settings > Authorized domains > Add the site address (e.g. genio.genioquotes-app.workers.dev).
 4. Build > Firestore Database > Create database > Production mode (the location cannot be changed later).
 5. Firestore > Rules: paste `firestore.rules`, put your own Gmail in place of OWNER_GMAIL@gmail.com, Publish.
 6. Project settings > Your apps > Web (</>) > Register, then copy apiKey, authDomain, projectId, appId into `index.html`.

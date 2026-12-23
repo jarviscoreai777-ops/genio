@@ -180,7 +180,7 @@
       si_bye: "Signed out.",
       si_err: "Sign-in failed. Please try again.",
       si_err_domain: "Sign-in is not allowed on this web address yet. (Site owner: add it in Firebase > Authentication > Settings > Authorized domains.)",
-      si_err_app: "Sign-in does not work in this old app version. Please update the app, or open genioquotes.netlify.app in Chrome.",
+      si_err_app: "Sign-in does not work in this old app version. Please update the app, or open genio.genioquotes-app.workers.dev in Chrome.",
       si_browser: "Your browser opened. Sign in there, then tap \"Back to the app\".",
       tapName: "Tap to learn about {name}",
       install: "Install app",
@@ -190,6 +190,7 @@
       daily_on: "On",
       daily_off: "Off",
       dailyStopped: "Morning quote is off",
+      support: "Support email",
       fb_menu: "Give feedback",
       fb_title: "Your feedback",
       fb_sub: "Tell us what is good and what needs fixing. It helps make Genio better.",
@@ -362,7 +363,7 @@
       si_bye: "লগআউট হয়েছে।",
       si_err: "লগইন হয়নি। আবার চেষ্টা করুন।",
       si_err_domain: "এই ঠিকানায় এখনও লগইন চালু হয়নি। (মালিক: Firebase > Authentication > Settings > Authorized domains-এ ঠিকানাটা যোগ করুন।)",
-      si_err_app: "অ্যাপের এই পুরোনো সংস্করণে লগইন হয় না। অ্যাপ আপডেট করুন, বা Chrome-এ genioquotes.netlify.app খুলুন।",
+      si_err_app: "অ্যাপের এই পুরোনো সংস্করণে লগইন হয় না। অ্যাপ আপডেট করুন, বা Chrome-এ genio.genioquotes-app.workers.dev খুলুন।",
       si_browser: "ব্রাউজার খুলেছে। সেখানে লগইন করে \"অ্যাপে ফিরে যান\" চাপুন।",
       tapName: "{name} সম্পর্কে জানতে চাপুন",
       install: "অ্যাপ হিসেবে ইনস্টল করুন",
@@ -372,6 +373,7 @@
       daily_on: "চালু",
       daily_off: "বন্ধ",
       dailyStopped: "সকালের উক্তি বন্ধ হয়েছে",
+      support: "সাপোর্ট ইমেইল",
       fb_menu: "মতামত দিন",
       fb_title: "আপনার মতামত",
       fb_sub: "কী ভালো লাগল আর কী ঠিক করা দরকার, জানান। এতে Genio আরও ভালো হবে।",
@@ -1262,7 +1264,7 @@
     els.langMenu.innerHTML = Object.keys(LANGS).map(function (code) {
       return '<button class="lang-option" role="menuitemradio" lang="' + code + '" data-lang="' + code + '" aria-checked="' + (state.lang === code) + '">' +
         "<span>" + esc(LANGS[code].label) + '</span><span class="tick" aria-hidden="true">✓</span></button>';
-    }).join("") + accountHtml() + dailyHtml() + '<button class="lang-option fb-option" data-feedback="1"><span>' + esc(t("fb_menu")) + "</span></button>" + installHtml();
+    }).join("") + accountHtml() + dailyHtml() + '<button class="lang-option fb-option" data-feedback="1"><span>' + esc(t("fb_menu")) + "</span></button>" + supportHtml() + installHtml();
     els.langCode.textContent = LANGS[state.lang].short;
     els.langBtn.setAttribute("aria-label", t("language") + ": " + LANGS[state.lang].label);
   }
@@ -2473,6 +2475,11 @@
     renderLangMenu();
   });
   window.addEventListener("appinstalled", function () { installEvent = null; renderLangMenu(); toast(t("installed")); track("installed"); });
+  function supportHtml() {
+    const mail = String(CONFIG.supportEmail || "").trim();
+    if (!mail) return "";
+    return '<a class="lang-option support-option" data-support="1" href="mailto:' + esc(mail) + '"><span>' + esc(t("support")) + "<small>" + esc(mail) + "</small></span></a>";
+  }
   function installHtml() {
     if (isStandalone || location.protocol.indexOf("http") !== 0) return "";
     if (installEvent) return '<button class="lang-option install-option" data-install="1"><span>📲 ' + esc(t("install")) + "</span></button>";
@@ -2560,6 +2567,7 @@
     els.langMenu.addEventListener("click", function (e) {
       if (e.target.closest("[data-install]")) { doInstall(); return; }
       if (e.target.closest("[data-daily]")) { toggleDaily(); return; }
+      if (e.target.closest("[data-support]")) { track("support/email"); closeLangMenu(); return; }   // the link itself opens the mail app
       if (e.target.closest("[data-feedback]")) { closeLangMenu(); openFeedback(els.langBtn); return; }
       if (e.target.closest("[data-signin]")) { closeLangMenu(); openSignIn(els.langBtn); return; }
       if (e.target.closest("[data-signout]")) { closeLangMenu(); doSignOut(); return; }
