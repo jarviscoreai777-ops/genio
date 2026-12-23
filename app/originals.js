@@ -475,7 +475,20 @@
     q1196: ["pi", "Anupubbena medhāvī,\nthokaṁ thokaṁ khaṇe khaṇe;\nKammāro rajatasseva,\nniddhame malamattano."],
     q1197: ["pi", "Na tena paṇḍito hoti,\nyāvatā bahu bhāsati;\nKhemī averī abhayo,\n“paṇḍito”ti pavuccati."],
     q1198: ["pi", "Yogā ve jāyatī bhūri,\nayogā bhūrisaṅkhayo;\nEtaṁ dvedhāpathaṁ ñatvā,\nbhavāya vibhavāya ca;\nTathāttānaṁ niveseyya,\nyathā bhūri pavaḍḍhati."],
-    q1199: ["pi", "Ekassa caritaṁ seyyo,\nNatthi bāle sahāyatā;\nEko care na ca pāpāni kayirā,\nAppossukko mātaṅgaraññeva nāgo."]
+    q1199: ["pi", "Ekassa caritaṁ seyyo,\nNatthi bāle sahāyatā;\nEko care na ca pāpāni kayirā,\nAppossukko mātaṅgaraññeva nāgo."],
+    q1200: ["he", "נֶפֶשׁ־בְּרָכָה תְדֻשָּׁן וּמַרְוֶה גַּם־הוּא יוֹרֶא"],
+    q1201: ["he", "גֹּל אֶל־יְהוָה מַעֲשֶׂיךָ וְיִכֹּנוּ מַחְשְׁבֹתֶיךָ"],
+    q1202: ["he", "לֵב אָדָם יְחַשֵּׁב דַּרְכּוֹ וַיהוָה יָכִין צַעֲדוֹ"],
+    q1203: ["he", "טוֹב אֶרֶךְ אַפַּיִם מִגִּבּוֹר וּמֹשֵׁל בְּרוּחוֹ מִלֹּכֵד עִיר"],
+    q1204: ["he", "כִּי שֶׁבַע יִפּוֹל צַדִּיק וָקָם וּרְשָׁעִים יִכָּשְׁלוּ בְרָעָה"],
+    q1205: ["he", "אַל־תִּתְהַלֵּל בְּיוֹם מָחָר כִּי לֹא־תֵדַע מַה־יֵּלֶד יוֹם"],
+    q1206: ["he", "בְּכָל־עֵת אֹהֵב הָרֵעַ וְאָח לְצָרָה יִוָּלֵד"],
+    q1207: ["he", "קָרוֹב יְהוָה לְנִשְׁבְּרֵי־לֵב וְאֶת־דַּכְּאֵי־רוּחַ יוֹשִׁיעַ"],
+    q1208: ["he", "לִמְנוֹת יָמֵינוּ כֵּן הוֹדַע וְנָבִא לְבַב חָכְמָה"],
+    q1209: ["he", "הִנֵּה מַה־טּוֹב וּמַה־נָּעִים שֶׁבֶת אַחִים גַּם־יָחַד"],
+    q1210: ["he", "טוֹבִים הַשְּׁנַיִם מִן־הָאֶחָד אֲשֶׁר יֵשׁ־לָהֶם שָׂכָר טוֹב בַּעֲמָלָם"],
+    q1211: ["he", "טוֹב אַחֲרִית דָּבָר מֵרֵאשִׁיתוֹ טוֹב אֶרֶךְ־רוּחַ מִגְּבַהּ־רוּחַ"],
+    q1212: ["he", "אַל־תִּירָא כִּי עִמְּךָ־אָנִי אַל־תִּשְׁתָּע כִּי־אֲנִי אֱלֹהֶיךָ אִמַּצְתִּיךָ אַף־עֲזַרְתִּיךָ אַף־תְּמַכְתִּיךָ בִּימִין צִדְקִי"]
   };
 
   // no original could be found: OUR translation into the person's language, labelled on the card
