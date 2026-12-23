@@ -5,11 +5,11 @@
    After you change any file, raise VERSION (v1 -> v2) so
    visitors get the new files.
    ========================================================= */
-const VERSION = "genio-v32";
+const VERSION = "genio-v33";
 const FONT_CACHE = "genio-fonts-v1";
+// keep "./" and not "./index.html": Cloudflare redirects index.html, and a browser refuses a saved redirect
 const SHELL = [
   "./",
-  "./index.html",
   "./style.css",
   "./script.js",
   "./quotes.js",
@@ -78,11 +78,12 @@ self.addEventListener("fetch", function (event) {
   }
   if (url.origin !== self.location.origin) return;
 
+  // Cloudflare opens auth.html as /auth and index.html as ./ so both spellings are handled here
   // the sign-in page only works online, and must never be saved in place of the main page
-  if (/\/auth\.html$/.test(url.pathname)) return;
+  if (/\/auth(\.html)?$/.test(url.pathname)) return;
 
   if (req.mode === "navigate") {
-    event.respondWith(networkFirst(req, "./index.html"));
+    event.respondWith(networkFirst(req, "./"));
     return;
   }
   if (/\.(js|css|webmanifest)$/.test(url.pathname)) {

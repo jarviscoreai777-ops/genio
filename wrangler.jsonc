@@ -1,0 +1,8 @@
+{
+  // Cloudflare hosting: serves this folder as a plain website, with no server code
+  "name": "genio",
+  "compatibility_date": "2026-12-22",
+  "assets": {
+    "directory": "./"
+  }
+}
