@@ -1022,5 +1022,11 @@ window.GENIO_PHOTOS = {
   "credit": "Unknown",
   "license": "Public domain",
   "url": "https://commons.wikimedia.org/wiki/File:Ksawery_Tartakower.jpg"
+ },
+ "Jane Austen": {
+  "src": "images/jane-austen.webp",
+  "credit": "Cassandra Austen",
+  "license": "Public domain",
+  "url": "https://commons.wikimedia.org/wiki/File:CassandraAusten-JaneAusten(c.1810)_hires.jpg"
  }
 };

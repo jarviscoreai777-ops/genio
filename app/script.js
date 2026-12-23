@@ -726,7 +726,13 @@
     "Richard Feynman": { hair: "wavy", wear: "suitTie" },
     "Pelé": { hair: "short", wear: "jersey", number: "10" },
     "Lao Tzu": { hair: "bald", beard: "full", wear: "robe" },
-    "John S. Mbiti": { hair: "short", glasses: "rect", wear: "suitTie" }
+    "John S. Mbiti": { hair: "short", glasses: "rect", wear: "suitTie" },
+    "Charlotte Brontë": { hair: "long", wear: "shirt" },
+    "Louisa May Alcott": { hair: "long", wear: "shirt" },
+    "Mary Wollstonecraft": { hair: "long", wear: "shirt" },
+    "Mary Shelley": { hair: "long", wear: "shirt" },
+    "Frederick Douglass": { hair: "wavy", beard: "full", wear: "suitTie" },
+    "Theodore Roosevelt": { hair: "short", glasses: "round", wear: "suitTie" }
   };
   function lookFor(q) {
     if (LOOKS[q.author.en]) return LOOKS[q.author.en];
