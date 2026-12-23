@@ -600,7 +600,13 @@
     q1415: ["grc", "οὗτοι οἱ λόγοι ἀσύνακτοι ἐγώ σου πλουσιώτερός εἰμι, ἐγώ σου ἄρα κρείσσων· ἐγώ σου λογιώτερος, ἐγώ σου ἄρα κρείσσων."],
     q1416: ["grc", "ἰδιώτου στάσις καὶ χαρακτήρ· οὐδέποτε ἐξ ἑαυτοῦ προσδοκᾷ ὠφέλειαν ἢ βλάβην, ἀλλʼ ἀπὸ τῶν ἔξω. φιλοσόφου στάσις καὶ χαρακτήρ· πᾶσαν ὠφέλειαν καὶ βλάβην ἐξ ἑαυτοῦ προσδοκᾷ."],
     q1417: ["grc", "εἰ μὲν τὸ σῶμά σού τις ἐπέτρεπε τῷ ἀπαντήσαντι, ἠγανάκτεις ἄν· ὅτι δὲ σὺ τὴν γνώμην τὴν σεαυτοῦ ἐπιτρέπεις τῷ τυχόντι, ἵνα, ἐὰν λοιδορήσηταί σοι, ταραχθῇ ἐκείνη καὶ συγχυθῇ, οὐκ αἰσχύνῃ τούτου ἕνεκα;"],
-    q1418: ["grc", "λούεταί τις ταχέως· μὴ εἴπῃς ὅτι κακῶς, ἀλλʼ ὅτι ταχέως."]
+    q1418: ["grc", "λούεταί τις ταχέως· μὴ εἴπῃς ὅτι κακῶς, ἀλλʼ ὅτι ταχέως."],
+    q1419: ["la", "prope est a te deus, tecum est, intus est."],
+    q1420: ["la", "verum gaudium res severa est."],
+    q1421: ["la", "Magnus gubernator et scisso navigat velo, et, si exarmavit, tamen reliquias navigii aptat ad cursum."],
+    q1422: ["la", "Circumcidenda ergo duo sunt, et futuri timor et veteris incommodi memoria; hoc ad me iam non pertinet, illud nondum."],
+    q1423: ["la", "Plus dolet quam necesse est, qui ante dolet quam necesse est"],
+    q1424: ["la", "Qui mori didicit, servire dedidicit; supra omnem potentiam est, certe extra omnem."]
   };
 
   // no original could be found: OUR translation into the person's language, labelled on the card
