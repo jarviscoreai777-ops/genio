@@ -552,7 +552,8 @@
     "q863 q864 q865 q866 q869 q889 q890 q891 q892 q893 q894 q895 q896 q897 q898 q899 q900 q901 q902 q903" + " " +
     "q904 q918 q919 q920 q921 q922 q923 q924 q933 q934 q935 q936 q937 q938 q939 q940 q941 q942 q946 q947" + " " +
     "q948 q949 q950 q957 q958 q959 q960 q961 q962 q963 q964 q965 q966 q970 q971 q972 q983 q996 q997 q998" + " " +
-    "q999 q1000 q1001"
+    "q999 q1000 q1001" + " " +
+    "q1002 q1003 q1004 q1005 q1006 q1007 q1008 q1009 q1010 q1011"
   ).split(" ");
 
   // first said or written in Bangla: the Bangla text is the original
