@@ -606,7 +606,19 @@
     q1421: ["la", "Magnus gubernator et scisso navigat velo, et, si exarmavit, tamen reliquias navigii aptat ad cursum."],
     q1422: ["la", "Circumcidenda ergo duo sunt, et futuri timor et veteris incommodi memoria; hoc ad me iam non pertinet, illud nondum."],
     q1423: ["la", "Plus dolet quam necesse est, qui ante dolet quam necesse est"],
-    q1424: ["la", "Qui mori didicit, servire dedidicit; supra omnem potentiam est, certe extra omnem."]
+    q1424: ["la", "Qui mori didicit, servire dedidicit; supra omnem potentiam est, certe extra omnem."],
+    q1449: ["pi", "Pare ca na vijānanti,\nmayamettha yamāmase;\nYe ca tattha vijānanti,\ntato sammanti medhagā."],
+    q1450: ["pi", "Appamatto pamattesu,\nsuttesu bahujāgaro;\nAbalassaṁva sīghasso,\nhitvā yāti sumedhaso."],
+    q1451: ["pi", "Diso disaṁ yaṁ taṁ kayirā,\nverī vā pana verinaṁ;\nMicchāpaṇihitaṁ cittaṁ,\npāpiyo naṁ tato kare."],
+    q1452: ["pi", "Muhuttamapi ce viññū,\npaṇḍitaṁ payirupāsati;\nKhippaṁ dhammaṁ vijānāti,\njivhā sūparasaṁ yathā."],
+    q1453: ["pi", "Na taṁ kammaṁ kataṁ sādhu,\nyaṁ katvā anutappati;\nYassa assumukho rodaṁ,\nvipākaṁ paṭisevati."],
+    q1454: ["pi", "Bhadropi passati pāpaṁ,\nYāva bhadraṁ na paccati;\nYadā ca paccati bhadraṁ,\nAtha bhadro bhadrāni passati."],
+    q1455: ["pi", "Yo appaduṭṭhassa narassa dussati,\nSuddhassa posassa anaṅgaṇassa;\nTameva bālaṁ pacceti pāpaṁ,\nSukhumo rajo paṭivātaṁva khitto."],
+    q1456: ["pi", "Appassutāyaṁ puriso,\nbalībaddhova jīrati;\nMaṁsāni tassa vaḍḍhanti,\npaññā tassa na vaḍḍhati."],
+    q1457: ["pi", "Sukarāni asādhūni,\nattano ahitāni ca;\nYaṁ ve hitañca sādhuñca,\ntaṁ ve paramadukkaraṁ."],
+    q1458: ["pi", "Sīladassanasampannaṁ,\ndhammaṭṭhaṁ saccavedinaṁ;\nAttano kamma kubbānaṁ,\ntaṁ jano kurute piyaṁ."],
+    q1459: ["pi", "Vacīpakopaṁ rakkheyya,\nvācāya saṁvuto siyā;\nVacīduccaritaṁ hitvā,\nvācāya sucaritaṁ care."],
+    q1460: ["pi", "Ahaṁ nāgova saṅgāme,\ncāpato patitaṁ saraṁ;\nAtivākyaṁ titikkhissaṁ,\ndussīlo hi bahujjano."]
   };
 
   // no original could be found: OUR translation into the person's language, labelled on the card
