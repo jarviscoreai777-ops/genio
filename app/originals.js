@@ -460,7 +460,22 @@
     q1181: ["zh", "君子和而不同，小人同而不和。"],
     q1182: ["zh", "工欲善其事，必先利其器。"],
     q1183: ["zh", "众恶之，必察焉；众好之，必察焉。"],
-    q1184: ["zh", "道不同，不相为谋。"]
+    q1184: ["zh", "道不同，不相为谋。"],
+    q1185: ["pi", "Manopubbaṅgamā dhammā,\nmanoseṭṭhā manomayā;\nManasā ce pasannena,\nbhāsati vā karoti vā;\nTato naṁ sukhamanveti,\nchāyāva anapāyinī."],
+    q1186: ["pi", "Na taṁ mātā pitā kayirā,\naññe vāpi ca ñātakā;\nSammāpaṇihitaṁ cittaṁ,\nseyyaso naṁ tato kare.\nCittavaggo tatiyo."],
+    q1187: ["pi", "Yathāpi bhamaro pupphaṁ,\nvaṇṇagandhamaheṭhayaṁ;\nPaleti rasamādāya,\nevaṁ gāme munī care."],
+    q1188: ["pi", "Puttā matthi dhanaṁ matthi,\niti bālo vihaññati;\nAttā hi attano natthi,\nkuto puttā kuto dhanaṁ."],
+    q1189: ["pi", "Yathāpi rahado gambhīro,\nvippasanno anāvilo;\nEvaṁ dhammāni sutvāna,\nvippasīdanti paṇḍitā."],
+    q1190: ["pi", "Yo ca vassasataṁ jīve,\ndussīlo asamāhito;\nEkāhaṁ jīvitaṁ seyyo,\nsīlavantassa jhāyino."],
+    q1191: ["pi", "Māvoca pharusaṁ kañci,\nvuttā paṭivadeyyu taṁ;\nDukkhā hi sārambhakathā,\npaṭidaṇḍā phuseyyu taṁ."],
+    q1192: ["pi", "Attā hi attano nātho,\nko hi nātho paro siyā;\nAttanā hi sudantena,\nnāthaṁ labhati dullabhaṁ."],
+    q1193: ["pi", "Attadatthaṁ paratthena,\nbahunāpi na hāpaye;\nAttadatthamabhiññāya,\nsadatthapasuto siyā.\nAttavaggo dvādasamo."],
+    q1194: ["pi", "Jayaṁ veraṁ pasavati,\ndukkhaṁ seti parājito;\nUpasanto sukhaṁ seti,\nhitvā jayaparājayaṁ."],
+    q1195: ["pi", "Pemato jāyatī soko,\npemato jāyatī bhayaṁ;\nPemato vippamuttassa,\nnatthi soko kuto bhayaṁ."],
+    q1196: ["pi", "Anupubbena medhāvī,\nthokaṁ thokaṁ khaṇe khaṇe;\nKammāro rajatasseva,\nniddhame malamattano."],
+    q1197: ["pi", "Na tena paṇḍito hoti,\nyāvatā bahu bhāsati;\nKhemī averī abhayo,\n“paṇḍito”ti pavuccati."],
+    q1198: ["pi", "Yogā ve jāyatī bhūri,\nayogā bhūrisaṅkhayo;\nEtaṁ dvedhāpathaṁ ñatvā,\nbhavāya vibhavāya ca;\nTathāttānaṁ niveseyya,\nyathā bhūri pavaḍḍhati."],
+    q1199: ["pi", "Ekassa caritaṁ seyyo,\nNatthi bāle sahāyatā;\nEko care na ca pāpāni kayirā,\nAppossukko mātaṅgaraññeva nāgo."]
   };
 
   // no original could be found: OUR translation into the person's language, labelled on the card
