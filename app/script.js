@@ -740,7 +740,9 @@
     "Ambrose Bierce": { hair: "wavy", wear: "suitTie" },
     "Samuel Butler": { hair: "receding", beard: "full", wear: "suitTie" },
     "Blaise Pascal": { hair: "long", wear: "robe" },
-    "G. K. Chesterton": { hair: "wavy", glasses: "round", wear: "suitTie" }
+    "G. K. Chesterton": { hair: "wavy", glasses: "round", wear: "suitTie" },
+    "Arthur Schopenhauer": { hair: "wavy", wear: "suitTie" },
+    "Henri-Frédéric Amiel": { hair: "side", beard: "full", wear: "suitTie" }
   };
   function lookFor(q) {
     if (LOOKS[q.author.en]) return LOOKS[q.author.en];
