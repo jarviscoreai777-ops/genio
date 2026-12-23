@@ -4,5 +4,7 @@
   "compatibility_date": "2026-12-22",
   "assets": {
     "directory": "./"
-  }
+  },
+  // needed for Cloudflare's test copies of pull requests, even when empty
+  "previews": {}
 }
