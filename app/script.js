@@ -732,7 +732,15 @@
     "Mary Wollstonecraft": { hair: "long", wear: "shirt" },
     "Mary Shelley": { hair: "long", wear: "shirt" },
     "Frederick Douglass": { hair: "wavy", beard: "full", wear: "suitTie" },
-    "Theodore Roosevelt": { hair: "short", glasses: "round", wear: "suitTie" }
+    "Theodore Roosevelt": { hair: "short", glasses: "round", wear: "suitTie" },
+    "François de La Rochefoucauld": { hair: "long", wear: "robe" },
+    "Nicolas Chamfort": { hair: "wavy", wear: "suitOpen" },
+    "William Hazlitt": { hair: "wavy", wear: "suitOpen" },
+    "Miguel de Cervantes": { hair: "receding", beard: "full", wear: "robe" },
+    "Ambrose Bierce": { hair: "wavy", wear: "suitTie" },
+    "Samuel Butler": { hair: "receding", beard: "full", wear: "suitTie" },
+    "Blaise Pascal": { hair: "long", wear: "robe" },
+    "G. K. Chesterton": { hair: "wavy", glasses: "round", wear: "suitTie" }
   };
   function lookFor(q) {
     if (LOOKS[q.author.en]) return LOOKS[q.author.en];
