@@ -1197,6 +1197,8 @@ html[lang="bn"] .sheet-kicker { letter-spacing: .02em; }
 .daily-option { border-top: 1px solid var(--line); margin-top: 4px; }
 .daily-state { color: var(--gold); font-weight: 600; }
 .fb-option { border-top: 1px solid var(--line); margin-top: 4px; }
+.support-option { color: inherit; text-decoration: none; }
+.support-option small { display: block; font-family: var(--font-en); font-size: .8rem; color: var(--text-dim); }
 .fb-form { display: grid; gap: 14px; }
 .fb-title { margin-right: 52px; }
 .fb-sub { margin: -6px 0 0; color: var(--text-dim); font-size: .92rem; line-height: 1.5; }

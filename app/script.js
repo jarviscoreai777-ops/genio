@@ -189,6 +189,7 @@
       daily_on: "On",
       daily_off: "Off",
       dailyStopped: "Morning quote is off",
+      support: "Support email",
       fb_menu: "Give feedback",
       fb_title: "Your feedback",
       fb_sub: "Tell us what is good and what needs fixing. It helps make Genio better.",
@@ -370,6 +371,7 @@
       daily_on: "চালু",
       daily_off: "বন্ধ",
       dailyStopped: "সকালের উক্তি বন্ধ হয়েছে",
+      support: "সাপোর্ট ইমেইল",
       fb_menu: "মতামত দিন",
       fb_title: "আপনার মতামত",
       fb_sub: "কী ভালো লাগল আর কী ঠিক করা দরকার, জানান। এতে Genio আরও ভালো হবে।",
@@ -1258,7 +1260,7 @@
     els.langMenu.innerHTML = Object.keys(LANGS).map(function (code) {
       return '<button class="lang-option" role="menuitemradio" lang="' + code + '" data-lang="' + code + '" aria-checked="' + (state.lang === code) + '">' +
         "<span>" + esc(LANGS[code].label) + '</span><span class="tick" aria-hidden="true">✓</span></button>';
-    }).join("") + accountHtml() + dailyHtml() + '<button class="lang-option fb-option" data-feedback="1"><span>' + esc(t("fb_menu")) + "</span></button>" + installHtml();
+    }).join("") + accountHtml() + dailyHtml() + '<button class="lang-option fb-option" data-feedback="1"><span>' + esc(t("fb_menu")) + "</span></button>" + supportHtml() + installHtml();
     els.langCode.textContent = LANGS[state.lang].short;
     els.langBtn.setAttribute("aria-label", t("language") + ": " + LANGS[state.lang].label);
   }
@@ -2428,6 +2430,11 @@
     renderLangMenu();
   });
   window.addEventListener("appinstalled", function () { installEvent = null; renderLangMenu(); toast(t("installed")); track("installed"); });
+  function supportHtml() {
+    const mail = String(CONFIG.supportEmail || "").trim();
+    if (!mail) return "";
+    return '<a class="lang-option support-option" data-support="1" href="mailto:' + esc(mail) + '"><span>' + esc(t("support")) + "<small>" + esc(mail) + "</small></span></a>";
+  }
   function installHtml() {
     if (isStandalone || location.protocol.indexOf("http") !== 0) return "";
     if (installEvent) return '<button class="lang-option install-option" data-install="1"><span>📲 ' + esc(t("install")) + "</span></button>";
@@ -2515,6 +2522,7 @@
     els.langMenu.addEventListener("click", function (e) {
       if (e.target.closest("[data-install]")) { doInstall(); return; }
       if (e.target.closest("[data-daily]")) { toggleDaily(); return; }
+      if (e.target.closest("[data-support]")) { track("support/email"); closeLangMenu(); return; }   // the link itself opens the mail app
       if (e.target.closest("[data-feedback]")) { closeLangMenu(); openFeedback(els.langBtn); return; }
       if (e.target.closest("[data-signin]")) { closeLangMenu(); openSignIn(els.langBtn); return; }
       if (e.target.closest("[data-signout]")) { closeLangMenu(); doSignOut(); return; }
