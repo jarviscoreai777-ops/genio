@@ -1485,3 +1485,22 @@ button.cm-av { border: 0; padding: 0; cursor: pointer; font: inherit; font-weigh
 .original.is-verylong { font-size: clamp(1rem, 0.84rem + 1vw, 1.25rem); }
 /* under a line that is our translation, not the person's own words */
 .tr-note { width: fit-content; margin: -4px 0 14px; padding: 2px 10px; border: 1px solid var(--line); border-radius: 999px; font-size: .74rem; line-height: 1.5; color: var(--text-dim); }
+
+/* ===== short phones (360x640 and the like): long quotes must end above the buttons ===== */
+@media (max-height: 700px) {
+  .card-scroll { padding-top: calc(var(--header-h) + 2px); padding-bottom: 2px; }
+  .card-inner { padding: 4px 0; }
+  .card-meta { margin-bottom: 10px; }
+  .quote-mark { width: 24px; height: 18px; margin-bottom: 6px; }
+  .gold-line { margin: 12px 0 8px; }
+  .avatar { width: 54px; height: 54px; }
+  .source { margin-top: 6px; }
+  .tr-note { margin: -4px 0 8px; }
+  .original { margin-bottom: 8px; }
+  .original.is-long { font-size: 1.05rem; line-height: 1.45; }
+  .original[lang="bn"].is-long { line-height: 1.55; }
+  .original[dir="rtl"].is-long { font-size: 1.15rem; line-height: 1.7; }
+  .original.is-verylong { font-size: .95rem; }
+  .q-text.is-long, .has-original .q-text { font-size: 1rem; }
+  html[lang="bn"] .q-text.is-long, html[lang="bn"] .has-original .q-text { line-height: 1.5; }
+}
