@@ -1,5 +1,6 @@
+-- AUTOINCREMENT: a deleted number is never given out again, so old cached photos and counts cannot reach a new owner
 CREATE TABLE IF NOT EXISTS users (
-  id INTEGER PRIMARY KEY,
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
   email TEXT NOT NULL UNIQUE,
   name TEXT NOT NULL,
   phone TEXT NOT NULL,
@@ -15,7 +16,7 @@ CREATE TABLE IF NOT EXISTS sessions (
 );
 
 CREATE TABLE IF NOT EXISTS listings (
-  id INTEGER PRIMARY KEY,
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
   user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
   type TEXT NOT NULL CHECK (type IN ('restaurant', 'hotel')),
   slug TEXT NOT NULL UNIQUE,
@@ -45,7 +46,7 @@ CREATE INDEX IF NOT EXISTS listings_find ON listings (type, district, status, pa
 CREATE INDEX IF NOT EXISTS listings_owner ON listings (user_id);
 
 CREATE TABLE IF NOT EXISTS photos (
-  id INTEGER PRIMARY KEY,
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
   listing_id INTEGER NOT NULL REFERENCES listings(id) ON DELETE CASCADE,
   mime TEXT NOT NULL,
   data BLOB NOT NULL
@@ -53,7 +54,7 @@ CREATE TABLE IF NOT EXISTS photos (
 CREATE INDEX IF NOT EXISTS photos_listing ON photos (listing_id);
 
 CREATE TABLE IF NOT EXISTS payments (
-  id INTEGER PRIMARY KEY,
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
   listing_id INTEGER REFERENCES listings(id) ON DELETE SET NULL,
   user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
   plan TEXT NOT NULL,
