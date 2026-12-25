@@ -1,0 +1,14 @@
+{
+  "name": "kothay",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "db:local": "wrangler d1 execute kothay --local --file=schema.sql",
+    "demo:local": "wrangler d1 execute kothay --local --file=demo.sql",
+    "dev": "wrangler dev",
+    "test": "node test.mjs",
+    "db:live": "wrangler d1 execute kothay --remote --file=schema.sql",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": { "wrangler": "^4.177.0" }
+}

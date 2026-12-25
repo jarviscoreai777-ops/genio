@@ -1,0 +1,22 @@
+{
+  "name": "kothay",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-22",
+  "assets": { "directory": "./public" },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "kothay",
+      // Replace with the id that "npx wrangler d1 create kothay" prints
+      "database_id": "00000000-0000-0000-0000-000000000000"
+    }
+  ],
+  "vars": {
+    // Full address of the live site, e.g. "https://kothaybd.com". Empty: the address of the request is used.
+    "SITE_URL": "",
+    // The bKash / Nagad numbers owners send money to. While both are empty, the payment form stays closed.
+    "BKASH_NUMBER": "",
+    "NAGAD_NUMBER": ""
+  }
+  // The admin password is a secret, never written here: npx wrangler secret put ADMIN_PASSWORD
+}

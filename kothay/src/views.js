@@ -1,0 +1,315 @@
+// Every page of the site, as functions that return HTML
+import { SITE, PLANS, PLAN_DAYS, TYPES } from "./config.js";
+import { DISTRICTS, BY_SLUG, POPULAR, project } from "./districts.js";
+import { OUTLINE } from "./outline.js";
+import { html, raw, jsonLd, bnNum, taka, bnDate, now } from "./lib.js";
+
+const logo = raw(`<svg viewBox="0 0 32 40" aria-hidden="true"><path d="M16 1C7.700 1 1.500 7.200 1.500 15.200 1.500 25.500 16 39 16 39s14.500-13.500 14.500-23.800C30.500 7.200 24.300 1 16 1Z" fill="currentColor"/><circle cx="16" cy="15" r="5.500" fill="#fff"/></svg>`);
+
+export function page(ctx, { title, desc, path, body, index = true, ld = [], image, bare = false }) {
+  const url = ctx.origin + (path ?? ctx.url.pathname);
+  const pic = image ? ctx.origin + image : ctx.origin + "/og.png";
+  const full = title.includes(SITE.name) ? title : `${title} | ${SITE.name}`;
+  return "<!doctype html>\n" + html`<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${full}</title>
+<meta name="description" content="${desc}">
+${index ? html`<link rel="canonical" href="${url}">` : html`<meta name="robots" content="noindex, follow">`}
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="${SITE.name}">
+<meta property="og:locale" content="bn_BD">
+<meta property="og:title" content="${title}">
+<meta property="og:description" content="${desc}">
+<meta property="og:url" content="${url}">
+<meta property="og:image" content="${pic}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b4a45">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/anek-bengali.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+<script src="/app.js" defer></script>
+${ld.map(jsonLd)}
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<header class="top"><div class="wrap">
+  <a class="brand" href="/">${logo}<span>${SITE.name}</span></a>
+  <nav aria-label="প্রধান মেনু">
+    <a href="/restaurants">রেস্টুরেন্ট</a>
+    <a href="/hotels">হোটেল</a>
+    <a class="owner" href="${ctx.user ? "/dashboard" : "/pricing"}">${ctx.user ? "ড্যাশবোর্ড" : "ব্যবসা যোগ করুন"}</a>
+  </nav>
+</div></header>
+<main id="main"${bare ? raw(' class="wrap narrow"') : ""}>${body}</main>
+<footer class="foot"><div class="wrap">
+  <div><a class="brand" href="/">${logo}<span>${SITE.name}</span></a><p>${SITE.tagline}</p></div>
+  <nav aria-label="জনপ্রিয় জেলা"><b>জনপ্রিয় জেলা</b>${POPULAR.slice(0, 5).map((s) => html`<a href="/hotels/${s}">${BY_SLUG[s].bn} হোটেল</a>`)}</nav>
+  <nav aria-label="ব্যবসার মালিক"><b>ব্যবসার মালিক</b><a href="/pricing">প্ল্যান ও দাম</a><a href="/login">লগইন</a><a href="/privacy">গোপনীয়তা ও নিয়ম</a></nav>
+</div></footer>
+</body></html>`;
+}
+
+const message = (text, kind = "bad") => text ? html`<p class="msg ${kind}" role="${kind === "bad" ? "alert" : "status"}">${text}</p>` : "";
+
+/* ---------- map ---------- */
+
+const [HX, HY] = project(BY_SLUG.dhaka.lat, BY_SLUG.dhaka.lng);
+
+const bigMap = () => html`<div class="map" aria-hidden="true">
+<svg viewBox="-6 -4 462 628" data-map>
+  <path class="land" pathLength="1" d="${OUTLINE}"/>
+  <path class="route" pathLength="1" d=""/>
+  ${DISTRICTS.map((d) => {
+    const [x, y] = project(d.lat, d.lng);
+    const wait = Math.round(Math.hypot(x - HX, y - HY) * 2.4) + 500;
+    return html`<g class="dot" data-d="${d.slug}" data-n="${d.bn}" data-x="${x}" data-y="${y}" transform="translate(${x} ${y})"><circle class="hit" r="17"/><circle class="pt" r="4.5" style="animation-delay:${wait}ms"/></g>`;
+  })}
+  <g class="pin" transform="translate(${HX} ${HY})"><g class="drop"><path d="M0 0C-5-9-15-17-15-28a15 15 0 0 1 30 0C15-17 5-9 0 0Z"/><circle cy="-28" r="5.500"/></g></g>
+</svg>
+<output class="tag" data-tag></output>
+</div>`;
+
+// Stands in for a missing photo: the part of the map the place is in
+function mapCover(l, wide) {
+  const d = BY_SLUG[l.district];
+  const [x, y] = project(l.lat ?? d.lat, l.lng ?? d.lng);
+  return html`<svg class="cover ${l.type}" viewBox="${wide ? `${x - 210} ${y - 90} 420 152` : `${x - 90} ${y - 68} 180 120`}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="ম্যাপে ${d.bn}">
+  <path class="land" d="${OUTLINE}"/>
+  ${DISTRICTS.map((o) => { const [a, b] = project(o.lat, o.lng); return Math.abs(a - x) < 240 && Math.abs(b - y) < 110 ? html`<circle class="pt" cx="${a}" cy="${b}" r="2.500"/>` : ""; })}
+  <path class="mark" transform="translate(${x} ${y})" d="M0 0C-5-9-15-17-15-28a15 15 0 0 1 30 0C15-17 5-9 0 0ZM0-34a6 6 0 1 0 0 12 6 6 0 0 0 0-12Z"/></svg>`;
+}
+
+/* ---------- search ---------- */
+
+export const searchForm = ({ type = "restaurant", q = "" } = {}) => html`<form class="search" action="/search" data-search>
+  <fieldset><legend class="sr">কী খুঁজছেন</legend>
+    ${Object.entries(TYPES).map(([k, t]) => html`<label><input type="radio" name="type" value="${k}"${k === type ? raw(" checked") : ""}><span>${t.bn}</span></label>`)}
+  </fieldset>
+  <div class="where">
+    <label class="sr" for="q">জেলা বা এলাকা</label>
+    <input id="q" name="q" value="${q}" list="places" placeholder="জেলা বা এলাকা" autocomplete="off" required maxlength="80">
+    <button class="go">খুঁজুন</button>
+  </div>
+  <button class="near" type="button" data-near><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg><span>আমার কাছের জায়গা দেখান</span></button>
+  <p class="hint" data-near-msg role="status"></p>
+  <datalist id="places">${DISTRICTS.map((d) => html`<option value="${d.bn}">${d.en}</option>`)}</datalist>
+</form>`;
+
+const placeName = (l) => `${l.area}, ${BY_SLUG[l.district].bn}`;
+
+export const card = (l, i = 9) => html`<li class="card"><a href="/place/${l.slug}">
+  <div class="pic">${l.photo ? html`<img src="/img/${l.photo}" alt="${l.name}" width="600" height="400"${i > 2 ? raw(' loading="lazy"') : ""}>` : mapCover(l)}
+  ${l.demo ? html`<span class="flag demo">নমুনা</span>` : l.plan === "max" ? html`<span class="flag">স্পনসর্ড</span>` : ""}</div>
+  <h3>${l.name}</h3>
+  <p>${placeName(l)}${l.km != null ? html` <b class="km">${l.km < 1 ? "১ কিমি-র কম" : `${bnNum(Math.round(l.km * 10) / 10)} কিমি দূরে`}</b>` : ""}</p>
+  ${l.price ? html`<p class="price"><b>${taka(l.price)}</b> ${TYPES[l.type].priceUnit}</p>` : ""}
+</a></li>`;
+
+const cards = (list) => html`<ul class="cards">${list.map(card)}</ul>`;
+
+const chips = (path, list) => html`<ul class="chips">${list.map((d) => html`<li><a href="/${path}/${d.slug}">${d.bn}</a></li>`)}</ul>`;
+
+const crumbs = (ctx, items) => ({
+  view: html`<nav class="crumbs" aria-label="আপনি এখানে"><ol>${items.map(([n, p], i) => html`<li>${i < items.length - 1 ? html`<a href="${p}">${n}</a>` : html`<span aria-current="page">${n}</span>`}</li>`)}</ol></nav>`,
+  ld: { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: items.map(([name, p], i) => ({ "@type": "ListItem", position: i + 1, name, item: ctx.origin + p })) },
+});
+
+/* ---------- public pages ---------- */
+
+export const home = (ctx, featured) => page(ctx, {
+  title: `${SITE.name}: বাংলাদেশের রেস্টুরেন্ট ও হোটেল খুঁজুন`,
+  desc: "জেলা বা এলাকার নাম লিখে, অথবা নিজের লোকেশন দিয়ে কাছের রেস্টুরেন্ট ও হোটেল খুঁজুন। ফোন, ঠিকানা ও দাম দেখে সরাসরি যোগাযোগ করুন।",
+  path: "/",
+  ld: [{ "@context": "https://schema.org", "@type": "WebSite", name: SITE.name, alternateName: SITE.latin, url: ctx.origin + "/" }],
+  body: html`<section class="hero"><div class="wrap">
+    <div class="ask"><h1>কোথায় খাবেন, কোথায় থাকবেন?</h1>
+    <p>জায়গার নাম লিখুন বা ম্যাপে জেলা বাছুন। কাছের রেস্টুরেন্ট ও হোটেল দেখে সরাসরি ফোন করুন।</p>
+    ${searchForm()}</div>
+    ${bigMap()}
+  </div></section>
+  ${featured.length ? html`<section class="wrap block"><h2>ঘুরে দেখুন</h2>${cards(featured)}</section>` : ""}
+  <section class="wrap block split">
+    <div><h2>কোথায় থাকবেন</h2><p>জেলা ধরে হোটেল দেখুন।</p>${chips("hotels", POPULAR.map((s) => BY_SLUG[s]))}<a class="more" href="/hotels">সব জেলার হোটেল</a></div>
+    <div><h2>কোথায় খাবেন</h2><p>জেলা ধরে রেস্টুরেন্ট দেখুন।</p>${chips("restaurants", POPULAR.map((s) => BY_SLUG[s]))}<a class="more" href="/restaurants">সব জেলার রেস্টুরেন্ট</a></div>
+  </section>
+  <section class="band"><div class="wrap"><div><h2>আপনার রেস্টুরেন্ট বা হোটেল আছে?</h2><p>যে এলাকায় মানুষ খুঁজছে, সেখানে আপনার ব্যবসা দেখান। মাসে ${taka(PLANS.normal.price)} থেকে শুরু।</p></div><a class="btn sun" href="/pricing">প্ল্যান দেখুন</a></div></section>`,
+});
+
+export function typeIndex(ctx, type, list) {
+  const t = TYPES[type];
+  const c = crumbs(ctx, [["হোম", "/"], [t.bn, `/${t.path}`]]);
+  return page(ctx, {
+    title: `বাংলাদেশের সব জেলার ${t.bn} | ${t.en} in Bangladesh`,
+    desc: `৬৪ জেলার ${t.bn} খুঁজুন। ঠিকানা, ফোন নম্বর, দাম ও ছবি দেখে সরাসরি যোগাযোগ করুন।`,
+    path: `/${t.path}`, ld: [c.ld],
+    body: html`<div class="wrap head">${c.view}<h1>সব জেলার ${t.bn}</h1>${searchForm({ type })}</div>
+    ${list.length ? html`<section class="wrap block">${cards(list)}<p class="fine">বড় প্ল্যানের ব্যবসা তালিকায় আগে দেখানো হয়।</p></section>` : ""}
+    <section class="wrap block"><h2>জেলা বাছুন</h2>${chips(t.path, DISTRICTS)}</section>`,
+  });
+}
+
+export function results(ctx, { type, list, heading, district, q = "", filter = {}, near }) {
+  const t = TYPES[type];
+  const c = district && crumbs(ctx, [["হোম", "/"], [t.bn, `/${t.path}`], [district.bn, `/${t.path}/${district.slug}`]]);
+  const real = list.filter((l) => !l.demo);
+  const filtered = !!(filter.tag || filter.max);
+  const other = type === "hotel" ? "restaurant" : "hotel";
+  return page(ctx, {
+    title: district ? `${district.bn} ${t.bn} | ${t.en} in ${district.en}` : heading,
+    desc: district
+      ? `${district.bn} জেলার ${t.bn}: ঠিকানা, ফোন নম্বর, দাম ও ছবি। ${t.en} in ${district.en}, Bangladesh.`
+      : `${heading}: ঠিকানা, ফোন নম্বর ও দাম।`,
+    // Empty and filtered pages stay out of Google: thin or repeated pages hurt the whole site
+    index: !!district && real.length > 0 && !filtered,
+    ld: district && real.length ? [c.ld, { "@context": "https://schema.org", "@type": "ItemList", itemListElement: real.map((l, i) => ({ "@type": "ListItem", position: i + 1, url: `${ctx.origin}/place/${l.slug}`, name: l.name })) }] : [],
+    body: html`<div class="wrap head">${c ? c.view : ""}<h1>${heading}</h1>${searchForm({ type, q })}</div>
+    <div class="wrap block">
+    ${district ? html`<form class="filter"><label>সুবিধা বা ধরন <select name="tag"><option value="">সব</option>${t.tags.map((g) => html`<option${g === filter.tag ? raw(" selected") : ""}>${g}</option>`)}</select></label>
+      <label>${t.priceLabel} (সর্বোচ্চ) <input name="max" type="number" min="1" inputmode="numeric" value="${filter.max || ""}" placeholder="টাকা"></label><button class="btn line">ফিল্টার করুন</button></form>` : ""}
+    ${list.length
+      ? html`<p class="count">${bnNum(list.length)}টি ${t.bn} পাওয়া গেছে</p>${cards(list)}<p class="fine">${near ? "স্পনসর্ড ব্যবসা আগে, এরপর দূরত্ব অনুযায়ী সাজানো।" : "বড় প্ল্যানের ব্যবসা তালিকায় আগে দেখানো হয়।"}</p>`
+      : html`<div class="empty"><h2>${filtered ? "এই ফিল্টারে কিছু মেলেনি" : `এখানে এখনো কোনো ${t.bn} যোগ হয়নি`}</h2><p>${filtered ? "ফিল্টার বদলে দেখুন।" : "পাশের জেলা খুঁজে দেখুন। আপনার নিজের ব্যবসা থাকলে এখানে প্রথম হতে পারেন।"}</p>${filtered ? html`<a class="btn" href="${ctx.url.pathname}">ফিল্টার মুছুন</a>` : html`<a class="btn" href="/pricing">ব্যবসা যোগ করুন</a>`}</div>`}
+    ${district ? html`<p class="more-row"><a class="more" href="/${TYPES[other].path}/${district.slug}">${district.bn} জেলার ${TYPES[other].bn} দেখুন</a></p>` : ""}
+    </div>`,
+  });
+}
+
+export function place(ctx, l, photos, preview) {
+  const t = TYPES[l.type], d = BY_SLUG[l.district];
+  const path = `/place/${l.slug}`;
+  const c = crumbs(ctx, [["হোম", "/"], [t.bn, `/${t.path}`], [d.bn, `/${t.path}/${d.slug}`], [l.name, path]]);
+  const tags = l.tags ? l.tags.split("|") : [];
+  const to = l.lat != null ? `${l.lat},${l.lng}` : `${l.name}, ${l.address}, ${d.en}, Bangladesh`;
+  const live = !preview && !l.demo;
+  const ld = {
+    "@context": "https://schema.org", "@type": t.schema, name: l.name, url: ctx.origin + path, description: l.about,
+    telephone: l.phone, address: { "@type": "PostalAddress", streetAddress: l.address, addressLocality: l.area, addressRegion: d.en, addressCountry: "BD" },
+    ...(l.lat != null && { geo: { "@type": "GeoCoordinates", latitude: l.lat, longitude: l.lng } }),
+    ...(l.price && { priceRange: `৳${l.price}+` }),
+    ...(photos.length && { image: photos.map((p) => `${ctx.origin}/img/${p.id}`) }),
+    ...(l.type === "hotel" && tags.length && { amenityFeature: tags.map((name) => ({ "@type": "LocationFeatureSpecification", name, value: true })) }),
+  };
+  return page(ctx, {
+    title: `${l.name}, ${l.area}, ${d.bn}`,
+    desc: `${l.name}: ${l.address}, ${d.bn}। ${l.about}`.slice(0, 155),
+    path, index: live, ld: live ? [ld, c.ld] : [], image: photos[0] && `/img/${photos[0].id}`,
+    body: html`<div class="wrap place">
+    ${preview ? message("এটা শুধু আপনি দেখছেন। অনুমোদন ও পেমেন্ট শেষ হলে সবাই দেখতে পাবে।", "info") : ""}
+    ${l.demo ? message("এটা একটা নমুনা। সত্যিকারের ব্যবসা নয়।", "info") : ""}
+    ${c.view}
+    <h1>${l.name}</h1><p class="sub">${l.address}, ${placeName(l)}</p>
+    ${photos.length ? html`<div class="shots n${Math.min(photos.length, 3)}">${photos.map((p, i) => html`<img src="/img/${p.id}" alt="${l.name}, ছবি ${bnNum(i + 1)}"${i > 2 ? raw(' loading="lazy"') : ""}>`)}</div>` : html`<div class="shots n0">${mapCover(l, true)}</div>`}
+    <div class="cols"><div>
+      <h2>${t.bn} সম্পর্কে</h2><p class="about">${l.about}</p>
+      ${tags.length ? html`<h2>যা যা আছে</h2><ul class="has">${tags.map((g) => html`<li>${g}</li>`)}</ul>` : ""}
+    </div>
+    <aside data-hit="${live ? l.id : ""}">
+      ${l.price ? html`<p class="big"><b>${taka(l.price)}</b> ${t.priceUnit} থেকে</p>` : ""}
+      ${l.hours ? html`<p>খোলা: ${l.hours}</p>` : ""}
+      ${l.phone ? html`<a class="btn" data-contact href="tel:+${l.phone}">ফোন করুন</a><p class="num">+${l.phone}</p>` : ""}
+      ${l.whatsapp ? html`<a class="btn line" data-contact rel="nofollow noopener" target="_blank" href="https://wa.me/${l.whatsapp}">WhatsApp করুন</a>` : ""}
+      <a class="btn line" data-contact rel="nofollow noopener" target="_blank" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(to)}">ম্যাপে রাস্তা দেখুন</a>
+      <p class="fine">দাম ও তথ্য মালিকের দেওয়া। যাওয়ার আগে ফোনে নিশ্চিত হোন।</p>
+    </aside></div></div>`,
+  });
+}
+
+const planCards = (action) => html`<div class="plans">${Object.entries(PLANS).map(([k, p]) => html`<section class="plan ${k}"><h2>${p.name}</h2><p class="big"><b>${taka(p.price)}</b> মাসে</p><ul>${p.points.map((x) => html`<li>${x}</li>`)}</ul>${action(k, p)}</section>`)}</div>`;
+
+export const pricing = (ctx) => page(ctx, {
+  title: "রেস্টুরেন্ট ও হোটেল যোগ করুন: প্ল্যান ও দাম",
+  desc: `আপনার রেস্টুরেন্ট বা হোটেল ${SITE.name}-এ যোগ করুন। মাসে ${taka(300)}, ${taka(500)} ও ${taka(900)} টাকার তিনটি প্ল্যান।`,
+  body: html`<div class="wrap head"><h1>আপনার ব্যবসা যোগ করুন</h1><p class="lead">প্রতিটি রেস্টুরেন্ট বা হোটেলের জন্য আলাদা প্ল্যান। ${bnNum(PLAN_DAYS)} দিন পর নিজে থেকে টাকা কাটে না, চাইলে আবার নেবেন।</p></div>
+  <div class="wrap block">${planCards((k, p) => html`<a class="btn ${k === "max" ? "sun" : "line"}" href="${ctx.user ? "/dashboard" : "/signup"}">${p.name} দিয়ে শুরু করুন</a>`)}
+  <h2>যেভাবে কাজ করে</h2><ol class="steps"><li>অ্যাকাউন্ট খুলে ব্যবসার তথ্য ও ছবি দিন।</li><li>প্ল্যান বেছে bKash বা Nagad-এ টাকা পাঠিয়ে TrxID দিন।</li><li>আমরা তথ্য ও পেমেন্ট মিলিয়ে চালু করে দেব।</li></ol></div>`,
+});
+
+export const privacy = (ctx) => page(ctx, {
+  title: "গোপনীয়তা ও নিয়ম", desc: `${SITE.name} কোন তথ্য রাখে এবং কীভাবে ব্যবহার করে।`, bare: true,
+  body: html`<h1>গোপনীয়তা ও নিয়ম</h1>
+  <h2>যারা খোঁজেন</h2><p>অ্যাকাউন্ট লাগে না। “আমার কাছের জায়গা” চাপলে আপনার আনুমানিক লোকেশন শুধু ওই সার্চের ফল দেখাতে ব্যবহার হয়, আমাদের ডেটাবেসে রাখা হয় না।</p>
+  <h2>যারা ব্যবসা যোগ করেন</h2><p>নাম, ইমেইল, ফোন, ব্যবসার তথ্য এবং পেমেন্টের TrxID রাখা হয়। ব্যবসার নাম, ঠিকানা, ফোন ও ছবি সবাই দেখতে পায়। পাসওয়ার্ড সরাসরি রাখা হয় না, এমন রূপে রাখা হয় যা থেকে আসলটা পড়া যায় না।</p>
+  <h2>তালিকার ক্রম</h2><p>বড় প্ল্যানের ব্যবসা আগে দেখানো হয়। Max প্ল্যানের ব্যবসায় “স্পনসর্ড” লেখা থাকে।</p>
+  <h2>ভুল তথ্য</h2><p>ভুয়া তথ্য, অন্যের ছবি বা অন্যের ব্যবসা যোগ করলে তা সরিয়ে দেওয়া হবে।</p>`,
+});
+
+export const notFound = (ctx) => page(ctx, {
+  title: "পেজটি পাওয়া যায়নি", desc: "পেজটি নেই।", index: false,
+  body: html`<div class="wrap head"><h1>এই পেজটি এখানে নেই</h1><p class="lead">লিংক ভুল হতে পারে, অথবা ব্যবসাটি আর তালিকায় নেই। নিচে আবার খুঁজুন।</p>${searchForm()}</div>`,
+});
+
+/* ---------- owner pages ---------- */
+
+const field = (label, name, v = "", attrs = "", hint = "") => html`<label class="f">${label}<input name="${name}" value="${v ?? ""}" ${raw(attrs)}>${hint ? html`<small>${hint}</small>` : ""}</label>`;
+
+const priv = (ctx, title, body) => page(ctx, { title, desc: title, index: false, bare: true, body });
+
+export const signup = (ctx, v = {}, err) => priv(ctx, "অ্যাকাউন্ট খুলুন", html`<h1>অ্যাকাউন্ট খুলুন</h1>${message(err)}
+<form method="post">${field("আপনার নাম", "name", v.name, 'required maxlength="80" autocomplete="name"')}${field("ইমেইল", "email", v.email, 'type="email" required maxlength="120" autocomplete="email"')}${field("মোবাইল নম্বর", "phone", v.phone, 'type="tel" required autocomplete="tel" placeholder="01XXXXXXXXX"')}${field("পাসওয়ার্ড", "password", "", 'type="password" required minlength="8" maxlength="100" autocomplete="new-password"', "কমপক্ষে ৮ অক্ষর")}
+<button class="btn">অ্যাকাউন্ট খুলুন</button></form><p>আগে থেকেই আছে? <a href="/login">লগইন করুন</a></p>`);
+
+export const login = (ctx, v = {}, err) => priv(ctx, "লগইন", html`<h1>লগইন</h1>${message(err)}
+<form method="post">${field("ইমেইল", "email", v.email, 'type="email" required autocomplete="email"')}${field("পাসওয়ার্ড", "password", "", 'type="password" required autocomplete="current-password"')}<button class="btn">লগইন করুন</button></form><p>নতুন? <a href="/signup">অ্যাকাউন্ট খুলুন</a></p>`);
+
+function state(l) {
+  if (l.status === "rejected") return ["bad", `ফেরত দেওয়া হয়েছে${l.note ? `: ${l.note}` : ""}। তথ্য ঠিক করে আবার সেভ করুন।`];
+  if (l.waiting) return ["info", "পেমেন্ট যাচাই চলছে।"];
+  if (l.paid_until < now()) return ["bad", l.plan ? "প্ল্যানের মেয়াদ শেষ। আবার প্ল্যান নিলে চালু হবে।" : "প্ল্যান নেওয়া হয়নি।"];
+  if (l.status === "pending") return ["info", "পেমেন্ট হয়েছে। তথ্য যাচাই চলছে।"];
+  return ["ok", `চালু আছে। ${PLANS[l.plan].name} প্ল্যান, ${bnDate(l.paid_until)} পর্যন্ত।`];
+}
+
+export const dashboard = (ctx, list) => priv(ctx, "ড্যাশবোর্ড", html`<div class="bar"><h1>আপনার ব্যবসা</h1><form method="post" action="/logout"><button class="btn line">লগআউট</button></form></div>
+${list.length ? list.map((l) => { const [kind, text] = state(l); return html`<section class="mine"><h2><a href="/place/${l.slug}">${l.name}</a></h2><p>${TYPES[l.type].bn}, ${placeName(l)}</p>${message(text, kind)}
+<p>${bnNum(l.views)} বার দেখা হয়েছে, ${bnNum(l.contacts)} বার যোগাযোগের বাটন চাপা হয়েছে</p>
+<div class="acts"><a class="btn line" href="/dashboard/${l.id}/edit">তথ্য বদলান</a><a class="btn line" href="/dashboard/${l.id}/photos">ছবি</a><a class="btn" href="/dashboard/${l.id}/pay">${l.paid_until > now() ? "মেয়াদ বাড়ান" : "প্ল্যান নিন"}</a></div></section>`; }) : html`<div class="empty"><h2>এখনো কোনো ব্যবসা যোগ করেননি</h2><p>নাম, ঠিকানা ও ফোন নম্বর হাতে নিয়ে শুরু করুন।</p></div>`}
+<p><a class="btn sun" href="/dashboard/new">নতুন ব্যবসা যোগ করুন</a></p>`);
+
+export function listingForm(ctx, v = {}, err, id) {
+  const type = TYPES[v.type] ? v.type : "restaurant";
+  const has = [].concat(v.tags || []);
+  return priv(ctx, id ? "তথ্য বদলান" : "নতুন ব্যবসা", html`<h1>${id ? "তথ্য বদলান" : "নতুন ব্যবসা যোগ করুন"}</h1>${message(err)}
+<form method="post" data-listing>
+<fieldset class="pick"><legend>ব্যবসার ধরন</legend>${Object.entries(TYPES).map(([k, t]) => html`<label><input type="radio" name="type" value="${k}"${k === type ? raw(" checked") : ""}> ${t.bn}</label>`)}</fieldset>
+${field("ব্যবসার নাম", "name", v.name, 'required maxlength="80"')}
+<label class="f">জেলা<select name="district" required><option value="">বাছুন</option>${DISTRICTS.map((d) => html`<option value="${d.slug}"${d.slug === v.district ? raw(" selected") : ""}>${d.bn} (${d.en})</option>`)}</select></label>
+${field("এলাকা", "area", v.area, 'required maxlength="60" placeholder="যেমন: ধানমন্ডি"')}
+${field("ঠিকানা", "address", v.address, 'required maxlength="160" placeholder="বাড়ি, রোড, কাছের পরিচিত জায়গা"')}
+<div class="f"><label for="loc">ম্যাপের লোকেশন</label><input id="loc" name="loc" value="${v.loc || ""}" placeholder="23.7465, 90.3760" maxlength="600"><button type="button" class="btn line" data-here>এখন ব্যবসায় আছি, লোকেশন নিন</button><small data-here-msg role="status">লোকেশন না দিলে “আমার কাছের জায়গা” সার্চে ব্যবসাটি দেখাবে না। Google Maps-এ জায়গাটা চেপে ধরলে সংখ্যা দুটি পাবেন।</small></div>
+${field("ফোন নম্বর", "phone", v.phone, 'type="tel" required placeholder="01XXXXXXXXX"', "সবাই দেখতে পাবে")}
+${field("WhatsApp নম্বর (থাকলে)", "whatsapp", v.whatsapp, 'type="tel" placeholder="01XXXXXXXXX"')}
+${field("দাম (টাকা)", "price", v.price, 'type="number" min="1" max="1000000" inputmode="numeric"', "রেস্টুরেন্ট: জনপ্রতি আনুমানিক খরচ। হোটেল: এক রাতের সর্বনিম্ন ভাড়া।")}
+${field("খোলার সময় (থাকলে)", "hours", v.hours, 'maxlength="60" placeholder="সকাল ১০টা থেকে রাত ১১টা"')}
+<label class="f">ব্যবসা সম্পর্কে<textarea name="about" required minlength="40" maxlength="1500" rows="6">${v.about || ""}</textarea><small>কী আলাদা, কী খাবার বা রুম আছে, কীভাবে আসবে। নিজের ভাষায় লিখলে Google-এ ভালো কাজ করে।</small></label>
+${Object.entries(TYPES).map(([k, t]) => html`<fieldset class="pick tags" data-for="${k}"><legend>${t.bn}: যা যা আছে</legend>${t.tags.map((g) => html`<label><input type="checkbox" name="tags" value="${g}"${has.includes(g) && k === type ? raw(" checked") : ""}> ${g}</label>`)}</fieldset>`)}
+<button class="btn">সেভ করুন</button></form>
+${id ? html`<form method="post" action="/dashboard/${id}/delete" data-sure="ব্যবসাটি ও এর সব ছবি মুছে যাবে। বাকি মেয়াদও চলে যাবে।"><button class="btn danger">ব্যবসাটি মুছুন</button></form>` : ""}`);
+}
+
+export const photosPage = (ctx, l, photos, limit) => priv(ctx, "ছবি", html`<h1>${l.name}: ছবি</h1><p>${bnNum(photos.length)}টি দেওয়া হয়েছে, সর্বোচ্চ ${bnNum(limit)}টি। প্রথম ছবিটা তালিকায় দেখাবে।</p>
+<div class="thumbs">${photos.map((p) => html`<figure><img src="/img/${p.id}" alt=""><form method="post" action="/dashboard/${l.id}/photos/${p.id}/delete"><button class="btn line">মুছুন</button></form></figure>`)}</div>
+${photos.length < limit ? html`<label class="btn upload">ছবি বাছুন<input type="file" accept="image/*" multiple data-upload="/dashboard/${l.id}/photos" data-left="${limit - photos.length}"></label><p data-upload-msg role="status"></p>` : html`<p>আরও ছবি দিতে বড় প্ল্যান নিন।</p>`}
+<p><a class="btn" href="/dashboard/${l.id}/pay">প্ল্যান বাছুন</a> <a class="btn line" href="/dashboard">ড্যাশবোর্ড</a></p>`);
+
+export function payPage(ctx, l, v = {}, err) {
+  const nums = [["bKash", ctx.env.BKASH_NUMBER], ["Nagad", ctx.env.NAGAD_NUMBER]].filter((n) => n[1]);
+  return priv(ctx, "প্ল্যান নিন", html`<h1>${l.name}: প্ল্যান</h1>${message(err)}
+${nums.length ? html`<form method="post"><fieldset class="pick rows"><legend>প্ল্যান (${bnNum(PLAN_DAYS)} দিন)</legend>${Object.entries(PLANS).map(([k, p]) => html`<label><input type="radio" name="plan" value="${k}" required${k === (v.plan || l.plan || "normal") ? raw(" checked") : ""}> <b>${p.name}</b> ${taka(p.price)}</label>`)}</fieldset>
+<p>প্ল্যানের টাকা এই নম্বরে “Send Money” করুন:</p><ul class="nums">${nums.map(([n, x]) => html`<li>${n}: <b>${x}</b></li>`)}</ul>
+${field("যে নম্বর থেকে পাঠিয়েছেন", "sender", v.sender, 'type="tel" required placeholder="01XXXXXXXXX"')}${field("TrxID", "trxid", v.trxid, 'required minlength="8" maxlength="20" autocapitalize="characters"', "টাকা পাঠানোর পর SMS-এ পাবেন")}
+<button class="btn">পেমেন্টের তথ্য পাঠান</button></form><p class="fine">মেয়াদ থাকতে প্ল্যান বদলালে বাকি দিনগুলো নতুন দামের হিসাবে যোগ হবে।</p>` : message("পেমেন্ট এখনো চালু হয়নি। আপনার তথ্য সেভ আছে, পরে এসে প্ল্যান নিতে পারবেন।", "info")}
+<p><a class="btn line" href="/dashboard">ড্যাশবোর্ড</a></p>`);
+}
+
+/* ---------- admin ---------- */
+
+export const adminLogin = (ctx, err) => priv(ctx, "অ্যাডমিন", html`<h1>অ্যাডমিন লগইন</h1>${message(err)}<form method="post" action="/admin/login">${field("পাসওয়ার্ড", "password", "", 'type="password" required autocomplete="current-password"')}<button class="btn">ঢুকুন</button></form>`);
+
+export const admin = (ctx, { payments, pending, recent, counts }, note) => priv(ctx, "অ্যাডমিন", html`<div class="bar"><h1>অ্যাডমিন</h1><form method="post" action="/admin/logout"><button class="btn line">লগআউট</button></form></div>${message(note, "ok")}
+<p>চালু ব্যবসা ${bnNum(counts.live)}টি। গত ৩০ দিনে অনুমোদিত পেমেন্ট ${taka(counts.money)}।</p>
+<h2>পেমেন্ট যাচাই (${bnNum(payments.length)})</h2>${payments.map((p) => html`<section class="mine"><p><b>${p.name || "মুছে ফেলা ব্যবসা"}</b>, ${PLANS[p.plan].name}, ${taka(p.amount)}</p><p>TrxID <b>${p.trxid}</b>, পাঠিয়েছে ${p.sender}, ${bnDate(p.created_at)}</p><div class="acts"><form method="post" action="/admin/payment/${p.id}/approve"><button class="btn">টাকা পেয়েছি</button></form><form method="post" action="/admin/payment/${p.id}/reject"><button class="btn line">পাইনি</button></form></div></section>`)}
+<h2>নতুন ব্যবসা (${bnNum(pending.length)})</h2>${pending.map((l) => html`<section class="mine"><h3><a href="/place/${l.slug}">${l.name}</a></h3><p>${TYPES[l.type].bn}, ${placeName(l)}, +${l.phone}</p><p>${l.about}</p><div class="acts"><form method="post" action="/admin/listing/${l.id}/approve"><button class="btn">অনুমোদন দিন</button></form><form class="inline" method="post" action="/admin/listing/${l.id}/reject"><input name="note" aria-label="ফেরত দেওয়ার কারণ" placeholder="কারণ" required maxlength="200"><button class="btn line">ফেরত দিন</button></form></div></section>`)}
+<h2>সম্প্রতি বদলানো</h2><ul>${recent.map((l) => html`<li><a href="/place/${l.slug}">${l.name}</a>, ${bnDate(l.updated_at)} <form class="inline" method="post" action="/admin/listing/${l.id}/reject"><input name="note" aria-label="বন্ধ করার কারণ" placeholder="বন্ধের কারণ" required maxlength="200"><button class="btn line">বন্ধ করুন</button></form></li>`)}</ul>
+<h2>মালিকের পাসওয়ার্ড রিসেট</h2><p>আগে ফোনে নিশ্চিত হোন তিনিই আসল মালিক।</p><form method="post" action="/admin/reset">${field("মালিকের ইমেইল", "email", "", 'type="email" required')}<button class="btn line">নতুন পাসওয়ার্ড বানান</button></form>`);

@@ -1,0 +1,439 @@
+// Routes: reads the request, talks to the database, returns a page
+import { PLANS, PLAN_DAYS, TYPES, typeOfPath } from "./config.js";
+import { DISTRICTS, BY_SLUG, findDistrict, nearest, km } from "./districts.js";
+import * as view from "./views.js";
+import {
+  now, randomHex, hashPassword, checkPassword, sameText, sha256, bnNum, tooMany,
+  OWNER, ADMIN, startSession, endSession, currentUser, isAdmin,
+} from "./lib.js";
+
+const HEADERS = {
+  "content-type": "text/html; charset=utf-8",
+  "cache-control": "private, no-cache",
+  "x-content-type-options": "nosniff",
+  "referrer-policy": "strict-origin-when-cross-origin",
+  "content-security-policy":
+    "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
+};
+const page = (body, status = 200) => new Response(body, { status, headers: HEADERS });
+const go = (to, cookie) => new Response(null, { status: 303, headers: { location: to, ...(cookie && { "set-cookie": cookie }) } });
+const text = (body, status = 200, type = "text/plain") => new Response(body, { status, headers: { "content-type": `${type}; charset=utf-8` } });
+
+// A listing the public can see: approved, and its plan has not run out
+const LIVE = "l.status = 'approved' AND l.paid_until > unixepoch()";
+const RANK = `CASE l.plan ${Object.entries(PLANS).map(([k, p]) => `WHEN '${k}' THEN ${p.rank}`).join(" ")} ELSE 0 END`;
+const COLS = "l.*, (SELECT MIN(id) FROM photos WHERE listing_id = l.id) AS photo";
+
+const mobile = (s) => {
+  const digits = String(s || "").replace(/[০-৯]/g, (c) => "০১২৩৪৫৬৭৮৯".indexOf(c)).replace(/\D/g, "").replace(/^(00)?88/, "");
+  return /^01[3-9]\d{8}$/.test(digits) ? "88" + digits : null;
+};
+// Businesses may also have a landline or a 09 number
+const anyPhone = (s) => {
+  const m = mobile(s);
+  if (m) return m;
+  const digits = String(s || "").replace(/\D/g, "").replace(/^(00)?88/, "");
+  return /^0\d{7,10}$/.test(digits) ? "88" + digits : null;
+};
+
+const inCountry = (lat, lng) => lat > 20.4 && lat < 26.8 && lng > 87.9 && lng < 92.8;
+
+// "23.74, 90.37" or a full Google Maps link
+function readLocation(s) {
+  const m = s.match(/!3d(-?[\d.]+)!4d(-?[\d.]+)/) || s.match(/@(-?[\d.]+),(-?[\d.]+)/) || s.match(/(-?\d+\.\d+)\s*(?:,|%2C)\s*(-?\d+\.\d+)/i);
+  if (!m) return null;
+  const [lat, lng] = [+m[1], +m[2]];
+  return inCountry(lat, lng) ? [lat, lng] : null;
+}
+
+function readListing(form) {
+  const s = (k, max) => String(form.get(k) || "").normalize("NFC").trim().slice(0, max);
+  const v = {
+    type: s("type", 20), name: s("name", 80), district: s("district", 40), area: s("area", 60), address: s("address", 160),
+    loc: s("loc", 600), phone: s("phone", 30), whatsapp: s("whatsapp", 30), price: s("price", 10), hours: s("hours", 60),
+    about: s("about", 1500), tags: form.getAll("tags").map(String),
+  };
+  const fail = (error) => ({ v, error });
+  if (!TYPES[v.type]) return fail("ব্যবসার ধরন বাছুন।");
+  if (v.name.length < 2) return fail("ব্যবসার নাম লিখুন।");
+  if (!Object.hasOwn(BY_SLUG, v.district)) return fail("জেলা বাছুন।");
+  if (!v.area || !v.address) return fail("এলাকা ও ঠিকানা লিখুন।");
+  const phone = anyPhone(v.phone);
+  if (!phone) return fail("ফোন নম্বর ঠিক নেই। যেমন: 01712345678");
+  const whatsapp = v.whatsapp ? mobile(v.whatsapp) : "";
+  if (whatsapp === null) return fail("WhatsApp নম্বর ঠিক নেই। না থাকলে খালি রাখুন।");
+  if (v.about.length < 40) return fail("ব্যবসা সম্পর্কে অন্তত ৪০ অক্ষর লিখুন।");
+  const loc = v.loc ? readLocation(v.loc) : [null, null];
+  if (!loc) return fail("লোকেশন পড়া যায়নি। 23.7465, 90.3760 এভাবে দুটি সংখ্যা দিন, অথবা খালি রাখুন।");
+  const price = v.price ? parseInt(v.price, 10) : null;
+  if (v.price && !(price > 0 && price <= 1000000)) return fail("দাম শুধু সংখ্যায় লিখুন।");
+  const tags = TYPES[v.type].tags.filter((t) => v.tags.includes(t)).join("|");
+  return { v, row: [v.type, v.name, v.district, v.area, v.address, loc[0], loc[1], phone, whatsapp, v.about, tags, price, v.hours] };
+}
+
+const makeSlug = (name, type, district) => {
+  const latin = name.normalize("NFKD").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 50);
+  return `${latin.length > 2 ? latin : type}-${district}-${randomHex(3)}`;
+};
+
+const imageType = (b) =>
+  b[0] === 0xff && b[1] === 0xd8 ? "image/jpeg"
+    : b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47 ? "image/png"
+      : String.fromCharCode(...b.slice(0, 4)) === "RIFF" && String.fromCharCode(...b.slice(8, 12)) === "WEBP" ? "image/webp" : null;
+
+/* ---------- public ---------- */
+
+async function search(ctx) {
+  const p = ctx.url.searchParams, db = ctx.db;
+  const type = TYPES[p.get("type")] ? p.get("type") : "restaurant";
+  const t = TYPES[type];
+  const lat = parseFloat(p.get("lat")), lng = parseFloat(p.get("lng"));
+
+  if (Number.isFinite(lat) && Number.isFinite(lng)) {
+    if (!inCountry(lat, lng)) {
+      return page(view.results(ctx, { type, list: [], heading: "আপনার লোকেশন বাংলাদেশের বাইরে দেখাচ্ছে" }));
+    }
+    const { results } = await db.prepare(
+      `SELECT ${COLS} FROM listings l WHERE l.type = ? AND ${LIVE} AND l.lat BETWEEN ? AND ? AND l.lng BETWEEN ? AND ?
+       ORDER BY (l.lat - ?) * (l.lat - ?) + (l.lng - ?) * (l.lng - ?) LIMIT 60`,
+    ).bind(type, lat - 0.27, lat + 0.27, lng - 0.3, lng + 0.3, lat, lat, lng, lng).all();
+    const list = results.map((l) => ({ ...l, km: km(lat, lng, l.lat, l.lng) })).filter((l) => l.km <= 30);
+    // Sponsored places go first only when they really are near (10 km)
+    const top = (l) => (l.plan === "max" && l.km <= 10 ? 0 : 1);
+    list.sort((a, b) => top(a) - top(b) || a.km - b.km);
+    if (!list.length) return go(`/${t.path}/${nearest(lat, lng).slug}`);
+    return page(view.results(ctx, { type, list, heading: `আপনার কাছের ${t.bn}`, near: true }));
+  }
+
+  const q = (p.get("q") || "").normalize("NFC").trim().slice(0, 80);
+  if (!q) return go(`/${t.path}`);
+  const exact = findDistrict(q);
+  if (exact) return go(`/${t.path}/${exact.slug}`);
+
+  // "ধানমন্ডি, ঢাকা": the part that is a district narrows the rest
+  const parts = q.split(/[,،]/).map((s) => s.trim()).filter(Boolean);
+  const inside = parts.length > 1 ? parts.map(findDistrict).find(Boolean) : null;
+  const word = (inside && parts.find((s) => !findDistrict(s))) || q;
+  const like = `%${word.replace(/[\\%_]/g, "\\$&")}%`;
+  const { results } = await db.prepare(
+    `SELECT ${COLS} FROM listings l WHERE l.type = ? AND ${LIVE} AND (? IS NULL OR l.district = ?)
+     AND (l.area LIKE ? ESCAPE '\\' OR l.address LIKE ? ESCAPE '\\' OR l.name LIKE ? ESCAPE '\\')
+     ORDER BY ${RANK} DESC, l.id DESC LIMIT 60`,
+  ).bind(type, inside?.slug ?? null, inside?.slug ?? null, like, like, like).all();
+  return page(view.results(ctx, { type, list: results, heading: `“${q}” এলাকার ${t.bn}`, q }));
+}
+
+async function districtPage(ctx, type, district) {
+  const tag = TYPES[type].tags.find((t) => t === ctx.url.searchParams.get("tag")) || "";
+  const max = parseInt(ctx.url.searchParams.get("max"), 10) || 0;
+  const { results } = await ctx.db.prepare(
+    `SELECT ${COLS} FROM listings l WHERE l.type = ? AND l.district = ? AND ${LIVE}
+     AND (? = '' OR '|' || l.tags || '|' LIKE '%|' || ? || '|%') AND (? = 0 OR l.price <= ?)
+     ORDER BY ${RANK} DESC, l.id DESC LIMIT 100`,
+  ).bind(type, district.slug, tag, tag, max, max).all();
+  return page(view.results(ctx, { type, list: results, district, heading: `${district.bn} জেলার ${TYPES[type].bn}`, q: district.bn, filter: { tag, max } }));
+}
+
+async function placePage(ctx, slug) {
+  const l = await ctx.db.prepare("SELECT * FROM listings WHERE slug = ?").bind(slug).first();
+  if (!l) return page(view.notFound(ctx), 404);
+  const live = l.status === "approved" && l.paid_until > now();
+  if (!live && !(ctx.user && ctx.user.id === l.user_id) && !(await isAdmin(ctx.req, ctx.db))) return page(view.notFound(ctx), 404);
+  const { results } = await ctx.db.prepare("SELECT id FROM photos WHERE listing_id = ? ORDER BY id").bind(l.id).all();
+  // After a move to a smaller plan only that plan's number of photos is shown
+  return page(view.place(ctx, l, results.slice(0, PLANS[l.plan]?.photos ?? PLANS.max.photos), !live));
+}
+
+async function image(ctx, id) {
+  const cache = caches.default;
+  const hit = await cache.match(ctx.req);
+  if (hit) return hit;
+  const row = await ctx.db.prepare("SELECT mime, data FROM photos WHERE id = ?").bind(id).first();
+  if (!row) return text("Not found", 404);
+  const res = new Response(new Uint8Array(row.data), {
+    headers: { "content-type": row.mime, "cache-control": "public, max-age=604800", "x-content-type-options": "nosniff" },
+  });
+  ctx.wait(cache.put(ctx.req, res.clone()));
+  return res;
+}
+
+async function sitemap(ctx) {
+  const { results } = await ctx.db.prepare(
+    `SELECT l.slug, l.type, l.district, l.updated_at FROM listings l WHERE ${LIVE} AND l.demo = 0 LIMIT 40000`).all();
+  const urls = new Map([["/", 0], ["/restaurants", 0], ["/hotels", 0], ["/pricing", 0]]);
+  for (const l of results) {
+    const area = `/${TYPES[l.type].path}/${l.district}`;
+    urls.set(area, Math.max(urls.get(area) || 0, l.updated_at));
+    urls.set(`/place/${l.slug}`, l.updated_at);
+  }
+  return text(
+    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[...urls].map(([p, t]) =>
+      `<url><loc>${ctx.origin}${p}</loc>${t ? `<lastmod>${new Date(t * 1000).toISOString().slice(0, 10)}</lastmod>` : ""}</url>`).join("\n")}\n</urlset>\n`,
+    200, "application/xml");
+}
+
+async function hit(ctx) {
+  const { id, kind } = await ctx.req.json().catch(() => ({}));
+  const col = { view: "views", contact: "contacts" }[kind];
+  if (col && Number.isInteger(id)) {
+    // Same visitor, same place, same day counts once. The address is only kept as a one-day hash.
+    const key = "hit:" + (await sha256([ctx.ip, id, kind, Math.floor(now() / 86400)].join("|")));
+    if (!(await tooMany(ctx.db, key, 1, 86400))) {
+      await ctx.db.prepare(`UPDATE listings SET ${col} = ${col} + 1 WHERE id = ?`).bind(id).run();
+    }
+  }
+  return new Response(null, { status: 204 });
+}
+
+/* ---------- accounts ---------- */
+
+async function signup(ctx) {
+  const f = await ctx.req.formData();
+  const v = { name: String(f.get("name") || "").trim().slice(0, 80), email: String(f.get("email") || "").trim().toLowerCase().slice(0, 120), phone: String(f.get("phone") || "").slice(0, 30) };
+  const password = String(f.get("password") || "");
+  const bad = (e, status = 422) => page(view.signup(ctx, v, e), status);
+  const phone = mobile(v.phone);
+  if (!v.name) return bad("আপনার নাম লিখুন।");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email)) return bad("ইমেইল ঠিক নেই।");
+  if (!phone) return bad("মোবাইল নম্বর ঠিক নেই। যেমন: 01712345678");
+  if (password.length < 8 || password.length > 100) return bad("পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের দিন।");
+  if (await tooMany(ctx.db, `signup:${ctx.ip}`, 10, 3600)) return bad("অনেকবার চেষ্টা হয়েছে। এক ঘণ্টা পর আবার করুন।", 429);
+  const row = await ctx.db.prepare("INSERT INTO users (email, name, phone, pass, created_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT (email) DO NOTHING RETURNING id")
+    .bind(v.email, v.name, phone, await hashPassword(password), now()).first();
+  if (!row) return bad("এই ইমেইলে অ্যাকাউন্ট আছে। লগইন করুন।");
+  return go("/dashboard/new", await startSession(ctx.req, ctx.db, OWNER, row.id));
+}
+
+async function login(ctx) {
+  const f = await ctx.req.formData();
+  const email = String(f.get("email") || "").trim().toLowerCase().slice(0, 120);
+  if (await tooMany(ctx.db, `login:${email}:${ctx.ip}`, 8, 900) || await tooMany(ctx.db, `login:${ctx.ip}`, 40, 900)) {
+    return page(view.login(ctx, { email }, "অনেকবার চেষ্টা হয়েছে। ১৫ মিনিট পর আবার করুন।"), 429);
+  }
+  const u = await ctx.db.prepare("SELECT id, pass FROM users WHERE email = ?").bind(email).first();
+  // An unknown email takes the same time as a wrong password
+  const ok = await checkPassword(String(f.get("password") || "").slice(0, 100), u?.pass ?? `${"0".repeat(32)}:x`);
+  if (!u || !ok) return page(view.login(ctx, { email }, "ইমেইল বা পাসওয়ার্ড মেলেনি।"), 401);
+  return go("/dashboard", await startSession(ctx.req, ctx.db, OWNER, u.id));
+}
+
+/* ---------- owner ---------- */
+
+async function owner(ctx, parts, post) {
+  const { db, user, req } = ctx;
+  if (!user) return go("/login");
+  const [id, action, photoId] = parts;
+
+  if (!id) {
+    const { results } = await db.prepare(
+      "SELECT l.*, EXISTS (SELECT 1 FROM payments p WHERE p.listing_id = l.id AND p.status = 'pending') AS waiting FROM listings l WHERE user_id = ? ORDER BY id DESC",
+    ).bind(user.id).all();
+    return page(view.dashboard(ctx, results));
+  }
+
+  if (id === "new") {
+    if (!post) return page(view.listingForm(ctx, { phone: user.phone.slice(2) }));
+    const { v, row, error } = readListing(await req.formData());
+    if (error) return page(view.listingForm(ctx, v, error), 422);
+    const { n } = await db.prepare("SELECT COUNT(*) AS n FROM listings WHERE user_id = ? AND paid_until = 0").bind(user.id).first();
+    if (n >= 5) return page(view.listingForm(ctx, v, "আপনার ৫টি ব্যবসার প্ল্যান নেওয়া বাকি। আগে সেগুলো শেষ করুন।"), 422);
+    const made = await db.prepare(
+      `INSERT INTO listings (type, name, district, area, address, lat, lng, phone, whatsapp, about, tags, price, hours, user_id, slug, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`,
+    ).bind(...row, user.id, makeSlug(v.name, v.type, v.district), now(), now()).first();
+    return go(`/dashboard/${made.id}/photos`);
+  }
+
+  // Every action below is on a listing this owner owns
+  const l = /^\d+$/.test(id) ? await db.prepare("SELECT * FROM listings WHERE id = ? AND user_id = ?").bind(+id, user.id).first() : null;
+  if (!l) return page(view.notFound(ctx), 404);
+
+  if (action === "edit") {
+    if (!post) {
+      return page(view.listingForm(ctx, { ...l, phone: l.phone.slice(2), whatsapp: l.whatsapp.slice(2), tags: l.tags.split("|"), loc: l.lat != null ? `${l.lat}, ${l.lng}` : "" }, "", l.id));
+    }
+    const { v, row, error } = readListing(await req.formData());
+    if (error) return page(view.listingForm(ctx, v, error, l.id), 422);
+    await db.prepare(
+      `UPDATE listings SET type = ?, name = ?, district = ?, area = ?, address = ?, lat = ?, lng = ?, phone = ?, whatsapp = ?, about = ?, tags = ?, price = ?, hours = ?,
+       status = CASE status WHEN 'rejected' THEN 'pending' ELSE status END, updated_at = ? WHERE id = ?`,
+    ).bind(...row, now(), l.id).run();
+    return go("/dashboard");
+  }
+
+  if (action === "delete" && post) {
+    await db.prepare("DELETE FROM listings WHERE id = ?").bind(l.id).run();
+    return go("/dashboard");
+  }
+
+  if (action === "photos") {
+    const limit = l.paid_until > now() ? PLANS[l.plan].photos : PLANS.normal.photos;
+    if (photoId && post && parts[3] === "delete") {
+      await db.prepare("DELETE FROM photos WHERE id = ? AND listing_id = ?").bind(+photoId || 0, l.id).run();
+      return go(`/dashboard/${l.id}/photos`);
+    }
+    if (post) {
+      if (+req.headers.get("content-length") > 700000) return text("ছবিটি বেশি বড়।", 413);
+      const data = await req.arrayBuffer();
+      const mime = data.byteLength > 12 && imageType(new Uint8Array(data, 0, 12));
+      if (!mime) return text("এটা ছবি নয়।", 415);
+      if (data.byteLength > 700000) return text("ছবিটি বেশি বড়।", 413);
+      // Count and insert in one statement, so parallel uploads cannot pass the limit
+      const res = await db.prepare("INSERT INTO photos (listing_id, mime, data) SELECT ?, ?, ? WHERE (SELECT COUNT(*) FROM photos WHERE listing_id = ?) < ?")
+        .bind(l.id, mime, data, l.id, limit).run();
+      if (!res.meta.changes) return text(`এই প্ল্যানে সর্বোচ্চ ${bnNum(limit)}টি ছবি দেওয়া যায়।`, 409);
+      await db.prepare("UPDATE listings SET updated_at = ? WHERE id = ?").bind(now(), l.id).run();
+      return text("ok", 201);
+    }
+    const { results } = await db.prepare("SELECT id FROM photos WHERE listing_id = ? ORDER BY id").bind(l.id).all();
+    return page(view.photosPage(ctx, l, results, limit));
+  }
+
+  if (action === "pay") {
+    if (!post) return page(view.payPage(ctx, l));
+    const f = await req.formData();
+    const v = { plan: String(f.get("plan")), sender: String(f.get("sender") || "").slice(0, 30), trxid: String(f.get("trxid") || "").trim().toUpperCase().slice(0, 20) };
+    const bad = (e) => page(view.payPage(ctx, l, v, e), 422);
+    if (!ctx.env.BKASH_NUMBER && !ctx.env.NAGAD_NUMBER) return bad("");
+    if (!Object.hasOwn(PLANS, v.plan)) return bad("প্ল্যান বাছুন।");
+    const sender = mobile(v.sender);
+    if (!sender) return bad("যে নম্বর থেকে পাঠিয়েছেন সেটা ঠিক নেই।");
+    if (!/^[A-Z0-9]{8,20}$/.test(v.trxid)) return bad("TrxID ঠিক নেই। SMS দেখে আবার লিখুন।");
+    const { n } = await db.prepare("SELECT COUNT(*) AS n FROM payments WHERE listing_id = ? AND status = 'pending'").bind(l.id).first();
+    if (n >= 3) return bad("আপনার আগের পেমেন্টগুলোর যাচাই বাকি। একটু অপেক্ষা করুন।");
+    // A rejected TrxID may be sent again (after a typing mistake by the admin or a late transfer)
+    const row = await db.prepare(
+      `INSERT INTO payments (listing_id, user_id, plan, amount, sender, trxid, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT (trxid) DO UPDATE SET listing_id = excluded.listing_id, user_id = excluded.user_id, plan = excluded.plan, amount = excluded.amount,
+       sender = excluded.sender, status = 'pending', created_at = excluded.created_at WHERE payments.status = 'rejected' RETURNING id`,
+    ).bind(l.id, user.id, v.plan, PLANS[v.plan].price, sender, v.trxid, now()).first();
+    if (!row) return bad("এই TrxID আগেই জমা হয়েছে।");
+    return go("/dashboard");
+  }
+  return page(view.notFound(ctx), 404);
+}
+
+/* ---------- admin ---------- */
+
+async function approvePayment(db, id) {
+  // Only the first click changes the row, so one payment can never add two months
+  const p = await db.prepare("UPDATE payments SET status = 'approved' WHERE id = ? AND status = 'pending' RETURNING *").bind(id).first();
+  if (!p) return "এই পেমেন্ট আগেই দেখা হয়েছে।";
+  const l = p.listing_id && await db.prepare("SELECT plan, paid_until FROM listings WHERE id = ?").bind(p.listing_id).first();
+  if (!l) return "পেমেন্ট অনুমোদিত, তবে ব্যবসাটি মালিক মুছে ফেলেছেন।";
+  // Days left on another plan are worth what was paid for them
+  const left = Math.max(0, l.paid_until - now()) * (l.plan ? PLANS[l.plan].price / PLANS[p.plan].price : 1);
+  await db.prepare("UPDATE listings SET plan = ?, paid_until = ? WHERE id = ?")
+    .bind(p.plan, Math.round(now() + left + PLAN_DAYS * 86400), p.listing_id).run();
+  return "পেমেন্ট অনুমোদিত। প্ল্যান চালু হয়েছে।";
+}
+
+async function adminArea(ctx, parts, post) {
+  const { db, req, env } = ctx;
+  if (parts[0] === "login" && post) {
+    if (!env.ADMIN_PASSWORD || env.ADMIN_PASSWORD.length < 12) return page(view.adminLogin(ctx, "ADMIN_PASSWORD সেট করা নেই, বা ১২ অক্ষরের কম। README দেখুন।"), 503);
+    if (await tooMany(db, `admin:${ctx.ip}`, 8, 900)) return page(view.adminLogin(ctx, "অনেকবার চেষ্টা হয়েছে। ১৫ মিনিট পর আবার করুন।"), 429);
+    const given = String((await req.formData()).get("password") || "");
+    if (!sameText(await sha256(given), await sha256(env.ADMIN_PASSWORD))) return page(view.adminLogin(ctx, "পাসওয়ার্ড মেলেনি।"), 401);
+    return go("/admin", await startSession(req, db, ADMIN, null));
+  }
+  if (!(await isAdmin(req, db))) return parts.length ? go("/admin") : page(view.adminLogin(ctx));
+  let note = "";
+  if (post) {
+    const [what, id, action] = parts;
+    if (what === "logout") return go("/admin", await endSession(req, db, ADMIN));
+    if (what === "payment" && action === "approve") note = await approvePayment(db, +id);
+    else if (what === "payment" && action === "reject") {
+      await db.prepare("UPDATE payments SET status = 'rejected' WHERE id = ? AND status = 'pending'").bind(+id).run();
+      note = "পেমেন্ট বাতিল করা হয়েছে।";
+    } else if (what === "listing" && action === "approve") {
+      await db.prepare("UPDATE listings SET status = 'approved', note = '' WHERE id = ?").bind(+id).run();
+      note = "ব্যবসা অনুমোদিত। প্ল্যান চালু থাকলে এখনই দেখাবে।";
+    } else if (what === "listing" && action === "reject") {
+      const why = String((await req.formData()).get("note") || "").slice(0, 200);
+      await db.prepare("UPDATE listings SET status = 'rejected', note = ? WHERE id = ?").bind(why, +id).run();
+      note = "ব্যবসা বন্ধ করা হয়েছে। মালিক কারণটা দেখতে পাবেন।";
+    } else if (what === "reset") {
+      const email = String((await req.formData()).get("email") || "").trim().toLowerCase();
+      const fresh = randomHex(6);
+      const u = await db.prepare("UPDATE users SET pass = ? WHERE email = ? RETURNING id").bind(await hashPassword(fresh), email).first();
+      if (u) await db.prepare("DELETE FROM sessions WHERE user_id = ?").bind(u.id).run();
+      note = u ? `নতুন পাসওয়ার্ড: ${fresh} (একবারই দেখাবে, মালিককে ফোনে জানান)` : "এই ইমেইলে কোনো অ্যাকাউন্ট নেই।";
+    }
+  } else if (parts.length) return go("/admin");
+
+  const [pay, pend, rec, live, money] = await db.batch([
+    db.prepare("SELECT p.*, l.name FROM payments p LEFT JOIN listings l ON l.id = p.listing_id WHERE p.status = 'pending' ORDER BY p.id LIMIT 50"),
+    db.prepare("SELECT * FROM listings WHERE status = 'pending' ORDER BY id LIMIT 50"),
+    db.prepare("SELECT * FROM listings WHERE status = 'approved' AND demo = 0 ORDER BY updated_at DESC LIMIT 20"),
+    db.prepare(`SELECT COUNT(*) AS n FROM listings l WHERE ${LIVE} AND l.demo = 0`),
+    db.prepare("SELECT COALESCE(SUM(amount), 0) AS n FROM payments WHERE status = 'approved' AND created_at > ?").bind(now() - 30 * 86400),
+  ]);
+  return page(view.admin(ctx, { payments: pay.results, pending: pend.results, recent: rec.results, counts: { live: live.results[0].n, money: money.results[0].n } }, note));
+}
+
+/* ---------- entry ---------- */
+
+async function handle(req, env, exec) {
+  const url = new URL(req.url), db = env.DB;
+  const ctx = {
+    req, env, db, url, user: null,
+    origin: (env.SITE_URL || url.origin).replace(/\/+$/, ""),
+    ip: req.headers.get("cf-connecting-ip") || "local",
+    wait: (p) => exec.waitUntil(p),
+  };
+  const post = req.method === "POST";
+  if (!post && req.method !== "GET" && req.method !== "HEAD") return text("Method not allowed", 405);
+  // Forms are only accepted from our own pages
+  if (post && req.headers.get("origin") !== url.origin) return text("Forbidden", 403);
+
+  const parts = url.pathname.split("/").filter(Boolean);
+  const [a, b] = parts;
+  if (a === "img" && /^\d+$/.test(b || "") && !post) return image(ctx, +b);
+  if (a === "robots.txt") return text(`User-agent: *\nDisallow: /dashboard\nDisallow: /admin\nDisallow: /search\n\nSitemap: ${ctx.origin}/sitemap.xml\n`);
+  if (a === "sitemap.xml") return sitemap(ctx);
+  if (a === "api" && b === "hit" && post) return hit(ctx);
+
+  // One address per page: no trailing slash
+  if (!post && url.pathname.length > 1 && url.pathname.endsWith("/")) return Response.redirect(`${url.origin}/${parts.join("/")}${url.search}`, 301);
+
+  ctx.user = await currentUser(req, db);
+  if (a === "admin") return adminArea(ctx, parts.slice(1), post);
+  if (a === "dashboard") return owner(ctx, parts.slice(1), post);
+
+  if (parts.length <= 1) {
+    if (post) {
+      if (a === "signup") return signup(ctx);
+      if (a === "login") return login(ctx);
+      if (a === "logout") return go("/", await endSession(req, db, OWNER));
+      return page(view.notFound(ctx), 404);
+    }
+    if (!a) {
+      const { results } = await db.prepare(`SELECT ${COLS} FROM listings l WHERE ${LIVE} AND l.plan = 'max' ORDER BY RANDOM() LIMIT 6`).all();
+      return page(view.home(ctx, results));
+    }
+    if (a === "search") return search(ctx);
+    if (a === "pricing") return page(view.pricing(ctx));
+    if (a === "privacy") return page(view.privacy(ctx));
+    if (a === "signup" || a === "login") return ctx.user ? go("/dashboard") : page(view[a](ctx));
+  }
+  const type = typeOfPath(a);
+  if (type && !post && parts.length === 1) {
+    const { results } = await db.prepare(`SELECT ${COLS} FROM listings l WHERE l.type = ? AND ${LIVE} ORDER BY ${RANK} DESC, l.id DESC LIMIT 12`).bind(type).all();
+    return page(view.typeIndex(ctx, type, results));
+  }
+  if (type && !post && parts.length === 2 && Object.hasOwn(BY_SLUG, b)) return districtPage(ctx, type, BY_SLUG[b]);
+  if (a === "place" && !post && parts.length === 2) return placePage(ctx, b);
+  return page(view.notFound(ctx), 404);
+}
+
+export default {
+  async fetch(req, env, exec) {
+    try {
+      return await handle(req, env, exec);
+    } catch (e) {
+      console.error(e);
+      return text("একটা সমস্যা হয়েছে। একটু পর আবার চেষ্টা করুন।", 500);
+    }
+  },
+};
