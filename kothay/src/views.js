@@ -25,7 +25,7 @@ ${index ? html`<link rel="canonical" href="${url}">` : html`<meta name="robots" 
 <meta property="og:url" content="${url}">
 <meta property="og:image" content="${pic}">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0b4a45">
+<meta name="theme-color" content="#283618">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/anek-bengali.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css">
@@ -194,7 +194,7 @@ export function results(ctx, { type, list, heading, district, q = "", filter = {
     index: !!district && real.length > 0 && !filtered,
     ld: district && real.length ? [c.ld, { "@context": "https://schema.org", "@type": "ItemList", itemListElement: real.map((l, i) => ({ "@type": "ListItem", position: i + 1, url: `${ctx.origin}/place/${l.slug}`, name: l.name })) }] : [],
     body: html`${near
-      ? html`<section class="hero nearby"><div class="wrap"><div class="ask"><h1>${heading}</h1><p>সবচেয়ে কাছেরটা ${bnNum(Math.round(Math.min(...list.map((l) => l.km)) * 10) / 10)} কিমি দূরে। মাঝের হলুদ বিন্দুটা আপনি, পিনে চাপলে সেই জায়গাটা দেখাবে।</p>${searchForm({ type, q })}</div>${radar(near, list)}</div></section>`
+      ? html`<section class="hero nearby"><div class="wrap"><div class="ask"><h1>${heading}</h1><p>সবচেয়ে কাছেরটা ${bnNum(Math.round(Math.min(...list.map((l) => l.km)) * 10) / 10)} কিমি দূরে। মাঝের গোল বিন্দুটা আপনি, পিনে চাপলে সেই জায়গাটা দেখাবে।</p>${searchForm({ type, q })}</div>${radar(near, list)}</div></section>`
       : html`<div class="wrap head">${c ? c.view : ""}<h1>${heading}</h1>${searchForm({ type, q })}</div>`}
     <div class="wrap block">
     ${district ? html`<form class="filter"><label>সুবিধা বা ধরন <select name="tag"><option value="">সব</option>${t.tags.map((g) => html`<option${g === filter.tag ? raw(" selected") : ""}>${g}</option>`)}</select></label>
