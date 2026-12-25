@@ -60,23 +60,30 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 .map { position: relative; justify-self: center; width: min(100%, 470px); }
 .map svg { width: 100%; overflow: visible; }
-.map .land { fill: var(--olive); stroke: #a3ad7a; stroke-width: 1.5; stroke-dasharray: 1; animation: draw 1.8s var(--ease) both; }
+/* The national flag, in its own colours, inside the outline of the country */
+.flag-green { fill: #006a4e; animation: fade-in .9s both; }
+.flag-red { fill: #f42a41; transform-box: fill-box; transform-origin: center; animation: sunrise 1s .7s var(--ease) both; }
+.fold { animation: fold 5s 2s ease-in-out 5; }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sunrise { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes fold { from { transform: none; } to { transform: translateX(740px); } }
+.map .land { fill: none; stroke: var(--cream); stroke-width: 1.5; stroke-dasharray: 1; animation: draw 1.8s var(--ease) both; }
 .dot { cursor: pointer; }
 .dot .hit { fill: transparent; }
 .map .wait * { animation-play-state: paused; }
 .dot .pt { fill: var(--cream); animation: pop .5s var(--ease) both; transition: r .2s, fill .2s; }
 .dot:hover .pt, .dot.on .pt { fill: var(--sun); r: 7px; }
-.route { fill: none; stroke: var(--sun); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1; }
+.route { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1; }
 .pin { pointer-events: none; }
-.pin path { fill: var(--clay); stroke: #fff; stroke-width: 2; }
-.pin circle { fill: #fff; }
+.pin path { fill: var(--sun); stroke: var(--ink); stroke-width: 2; }
+.pin circle { fill: var(--ink); }
 .pin .drop { animation: drop .7s 1.2s var(--ease) both; }
 .pin.away { visibility: hidden; }
 .pin.go .drop { animation: drop .5s var(--ease) both; }
 .bus { visibility: hidden; pointer-events: none; }
 .bus.go { visibility: visible; }
-.bus rect { fill: var(--clay); stroke: #fff; stroke-width: 1.5; }
-.bus .glass { fill: #fff; }
+.bus rect { fill: var(--sun); stroke: var(--ink); stroke-width: 1.5; }
+.bus .glass { fill: var(--ink); }
 .bus circle { fill: var(--forest-deep); stroke: #fff; stroke-width: 1.5; }
 .hero h1 span { display: inline-block; animation: up .8s var(--ease) both; }
 .hero h1 span + span { animation-delay: .18s; }

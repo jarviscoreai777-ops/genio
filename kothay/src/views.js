@@ -59,6 +59,9 @@ const [HX, HY] = project(BY_SLUG.dhaka.lat, BY_SLUG.dhaka.lng);
 
 const bigMap = () => html`<div class="map" aria-hidden="true">
 <svg viewBox="-6 -4 462 628" data-map>
+  <defs><clipPath id="country"><path d="${OUTLINE}"/></clipPath>
+  <linearGradient id="cloth"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".35" stop-color="#fff" stop-opacity=".2"/><stop offset=".6" stop-color="#000" stop-opacity=".16"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient></defs>
+  <g clip-path="url(#country)"><rect class="flag-green" x="-6" y="-4" width="462" height="628"/><circle class="flag-red" cx="206" cy="292" r="104"/><rect class="fold" x="-260" y="-4" width="240" height="628" fill="url(#cloth)"/></g>
   <path class="land" pathLength="1" d="${OUTLINE}"/>
   <path class="route" pathLength="1" d=""/>
   ${DISTRICTS.map((d) => {
