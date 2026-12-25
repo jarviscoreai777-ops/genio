@@ -154,6 +154,10 @@ if (!calm) {
   });
 }
 
+/* Pins on the small maps move only while they are on screen */
+const pins = new IntersectionObserver((seen) => seen.forEach((s) => s.target.classList.toggle("off", !s.isIntersecting)), { threshold: 0.3 });
+$$(".cover").forEach((c) => { c.classList.add("off"); pins.observe(c); });
+
 /* The picture of the pressed card grows into the picture of its page */
 $$(".card a").forEach((a) => a.addEventListener("click", () => {
   $$(".pic").forEach((p) => (p.style.viewTransitionName = ""));

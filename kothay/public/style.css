@@ -82,8 +82,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
 @keyframes up { from { transform: translateY(28px); opacity: 0; } to { transform: none; opacity: 1; } }
 .below { opacity: 0; }
 .rise { animation: up .6s var(--ease) both; }
-.rise .cover .mark { animation: land .6s .25s var(--ease) both; }
-@keyframes land { from { translate: 0 -40px; opacity: 0; } 60% { translate: 0 3px; opacity: 1; } to { translate: none; } }
 .pic > :first-child { transition: scale .5s var(--ease); }
 .card a:hover .pic > :first-child { scale: 1.06; }
 .shots { view-transition-name: photo; }
@@ -191,8 +189,37 @@ main > .split.block { padding-top: 3rem; }
 .cover { background: #bcd9d3; }
 .cover .land { fill: var(--mist); stroke: #7fb3ab; }
 .cover .pt { fill: #8fb9b2; }
-.cover .mark { fill: var(--hibiscus); fill-rule: evenodd; }
-.cover.hotel .mark { fill: var(--river); }
+.cover { --pin: var(--hibiscus); --start: 1.3s; }
+.cover.hotel { --pin: var(--river); }
+.cards li:nth-child(3n + 2) .cover { --start: 2.2s; }
+.cards li:nth-child(3n) .cover { --start: 3.1s; }
+.cover .mark { fill: var(--pin); transform-box: fill-box; transform-origin: 50% 100%; animation: land .8s .25s both, hop 3.2s var(--start) infinite; }
+.cover .mark circle { fill: #fff; }
+.cover .icon { fill: none; stroke: var(--pin); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.cover .shade { fill: var(--ink); opacity: .22; transform-box: fill-box; transform-origin: center; animation: shade 3.2s var(--start) infinite; }
+.cover .ring { fill: none; stroke: var(--pin); stroke-width: 1.5; opacity: 0; transform-box: fill-box; transform-origin: center; animation: ripple 3.2s var(--start) infinite; }
+.cover .ring.two { animation-delay: calc(var(--start) + .25s); }
+.cover.off :is(.mark, .shade, .ring) { animation-play-state: paused; }
+/* The pin falls, is squeezed as it lands, then now and then jumps with a full turn */
+@keyframes land {
+  0% { transform: translateY(-75px); opacity: 0; animation-timing-function: ease-in; }
+  50% { transform: none; opacity: 1; }
+  65% { transform: scale(1.18, .8); }
+  82% { transform: scale(.94, 1.08); }
+  100% { transform: none; }
+}
+@keyframes hop {
+  0%, 45%, 100% { transform: none; }
+  6% { transform: scale(1.12, .86); animation-timing-function: ease-out; }
+  12% { transform: translateY(-12px); animation-timing-function: linear; }
+  15.5% { transform: translateY(-14px) scaleX(.06); animation-timing-function: linear; }
+  19% { transform: translateY(-14px); animation-timing-function: ease-in; }
+  29% { transform: none; }
+  34% { transform: scale(1.14, .85); }
+  40% { transform: scale(.96, 1.05); }
+}
+@keyframes shade { 0%, 6%, 30%, 100% { transform: none; opacity: .22; } 17% { transform: scale(.55); opacity: .1; } }
+@keyframes ripple { 0%, 29% { transform: scale(.2); opacity: 0; } 32% { opacity: .9; } 72%, 100% { transform: scale(1.5); opacity: 0; } }
 .count { font-weight: 600; margin-bottom: 1rem; }
 .fine { font-size: .95rem; color: var(--soft); }
 .cards + .fine { margin-top: 1.5rem; }
@@ -295,6 +322,7 @@ aside p { margin: 0; }
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition: none !important; scroll-behavior: auto !important; }
   .sweep, .wave, .near i::before, .near i::after { animation: none !important; }
+  .cover * { animation: none !important; }
   .sweep { opacity: 0; }
   @view-transition { navigation: none; }
 }

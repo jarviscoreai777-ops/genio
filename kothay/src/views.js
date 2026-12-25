@@ -72,6 +72,12 @@ const bigMap = () => html`<div class="map" aria-hidden="true">
 <output class="tag" data-tag></output>
 </div>`;
 
+// Drawn inside the pin, around its centre (0, -29)
+const ICONS = {
+  hotel: raw('<path class="icon" d="M-7-34v10M-7-26.500H7M7-24v-4a2.500 2.500 0 0 0-2.500-2.500H-1.500v4M-5.700-29.500a1.500 1.500 0 1 0 3 0 1.500 1.500 0 1 0-3 0"/>'),
+  restaurant: raw('<path class="icon" d="M-3.500-35.500v13M-6-35.500v3.500a2.500 2.500 0 0 0 5 0v-3.500M4-22.500v-13c-2.500 1.500-3 4.500-3 7.500h3"/>'),
+};
+
 // Stands in for a missing photo: the part of the map the place is in
 function mapCover(l, wide) {
   const d = BY_SLUG[l.district];
@@ -79,7 +85,8 @@ function mapCover(l, wide) {
   return html`<svg class="cover ${l.type}" viewBox="${wide ? `${x - 210} ${y - 90} 420 152` : `${x - 90} ${y - 68} 180 120`}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="ম্যাপে ${d.bn}">
   <path class="land" d="${OUTLINE}"/>
   ${DISTRICTS.map((o) => { const [a, b] = project(o.lat, o.lng); return Math.abs(a - x) < 240 && Math.abs(b - y) < 110 ? html`<circle class="pt" cx="${a}" cy="${b}" r="2.500"/>` : ""; })}
-  <path class="mark" transform="translate(${x} ${y})" d="M0 0C-5-9-15-17-15-28a15 15 0 0 1 30 0C15-17 5-9 0 0ZM0-34a6 6 0 1 0 0 12 6 6 0 0 0 0-12Z"/></svg>`;
+  <g transform="translate(${x} ${y})"><ellipse class="ring" rx="22" ry="9"/><ellipse class="ring two" rx="22" ry="9"/><ellipse class="shade" rx="8" ry="3"/>
+  <g class="mark"><path d="M0 0C-5-9-16-18-16-29a16 16 0 0 1 32 0C16-18 5-9 0 0Z"/><circle cy="-29" r="11"/>${ICONS[l.type]}</g></g></svg>`;
 }
 
 /* ---------- radar for "near me" ---------- */
