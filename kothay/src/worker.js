@@ -102,7 +102,7 @@ async function search(ctx) {
     const top = (l) => (l.plan === "max" && l.km <= 10 ? 0 : 1);
     list.sort((a, b) => top(a) - top(b) || a.km - b.km);
     if (!list.length) return go(`/${t.path}/${nearest(lat, lng).slug}`);
-    return page(view.results(ctx, { type, list, heading: `আপনার কাছের ${t.bn}`, near: true }));
+    return page(view.results(ctx, { type, list, heading: `আপনার কাছের ${t.bn}`, near: { lat, lng } }));
   }
 
   const q = (p.get("q") || "").normalize("NFC").trim().slice(0, 80);

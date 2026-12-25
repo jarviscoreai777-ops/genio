@@ -66,6 +66,7 @@ const bigMap = () => html`<div class="map" aria-hidden="true">
     const wait = Math.round(Math.hypot(x - HX, y - HY) * 2.4) + 500;
     return html`<g class="dot" data-d="${d.slug}" data-n="${d.bn}" data-x="${x}" data-y="${y}" transform="translate(${x} ${y})"><circle class="hit" r="17"/><circle class="pt" r="4.5" style="animation-delay:${wait}ms"/></g>`;
   })}
+  <g class="bus"><g><rect x="-17" y="-19" width="34" height="17" rx="4"/><path class="glass" d="M-13-15h7v6h-7zM-4-15h7v6h-7zM5-15h8v6H5z"/><circle cx="-9" cy="-2" r="3.500"/><circle cx="9" cy="-2" r="3.500"/></g></g>
   <g class="pin" transform="translate(${HX} ${HY})"><g class="drop"><path d="M0 0C-5-9-15-17-15-28a15 15 0 0 1 30 0C15-17 5-9 0 0Z"/><circle cy="-28" r="5.500"/></g></g>
 </svg>
 <output class="tag" data-tag></output>
@@ -81,6 +82,26 @@ function mapCover(l, wide) {
   <path class="mark" transform="translate(${x} ${y})" d="M0 0C-5-9-15-17-15-28a15 15 0 0 1 30 0C15-17 5-9 0 0ZM0-34a6 6 0 1 0 0 12 6 6 0 0 0 0-12Z"/></svg>`;
 }
 
+/* ---------- radar for "near me" ---------- */
+
+const radarBase = raw(`<div class="sweep"></div><svg viewBox="-112 -112 224 224" aria-hidden="true"><g class="rings"><circle r="33.300"/><circle r="66.700"/><circle r="100"/><path d="M-100 0H100M0-100V100"/></g><circle class="wave" r="14"/><circle class="wave two" r="14"/><circle class="me" r="6"/></svg>`);
+
+// The first places of the list, at their true direction and distance from the visitor
+function radar({ lat, lng }, list) {
+  const shown = list.slice(0, 12);
+  const far = Math.max(...shown.map((l) => l.km));
+  const reach = [0.9, 1.5, 3, 6, 9, 15, 30].find((n) => n >= far) || 30;
+  return html`<div class="radar">${radarBase}<svg viewBox="-112 -112 224 224" role="group" aria-label="কাছের জায়গা, দিক ও দূরত্ব অনুযায়ী">
+  ${[1, 2, 3].map((n) => html`<text class="far" x="3" y="${Math.round(-33.3 * n) + 9}">${bnNum(Math.round((reach * n * 10) / 3) / 10)} কিমি</text>`)}
+  ${shown.map((l, i) => {
+    const x = (((l.lng - lng) * Math.cos((lat * Math.PI) / 180) * 111.2) / reach) * 100;
+    const y = (((lat - l.lat) * 111.2) / reach) * 100;
+    // The hand starts at the top and turns once in 2.4 s; each pin appears as it passes
+    const turn = (Math.atan2(x, -y) / (2 * Math.PI) + 1) % 1;
+    return html`<a href="#p${i + 1}" aria-label="${l.name}, ${bnNum(Math.round(l.km * 10) / 10)} কিমি" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><title>${l.name}</title><g class="blip" style="animation-delay:${Math.round(300 + turn * 2400)}ms"><circle class="hit" cy="-11" r="14"/><path d="M0 0C-3-5-9-9-9-16a9 9 0 0 1 18 0C9-9 3-5 0 0Z"/><text y="-12.300">${bnNum(i + 1)}</text></g></a>`;
+  })}</svg></div>`;
+}
+
 /* ---------- search ---------- */
 
 export const searchForm = ({ type = "restaurant", q = "" } = {}) => html`<form class="search" action="/search" data-search>
@@ -92,22 +113,23 @@ export const searchForm = ({ type = "restaurant", q = "" } = {}) => html`<form c
     <input id="q" name="q" value="${q}" list="places" placeholder="জেলা বা এলাকা" autocomplete="off" required maxlength="80">
     <button class="go">খুঁজুন</button>
   </div>
-  <button class="near" type="button" data-near><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg><span>আমার কাছের জায়গা দেখান</span></button>
+  <button class="near" type="button" data-near><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></i><span>আমার কাছের জায়গা দেখান</span></button>
   <p class="hint" data-near-msg role="status"></p>
+  <dialog class="finding" data-finding aria-labelledby="finding"><div class="radar">${radarBase}</div><p id="finding">আপনার লোকেশন খোঁজা হচ্ছে…</p><button type="button" class="btn sun" data-cancel>বাতিল</button></dialog>
   <datalist id="places">${DISTRICTS.map((d) => html`<option value="${d.bn}">${d.en}</option>`)}</datalist>
 </form>`;
 
 const placeName = (l) => `${l.area}, ${BY_SLUG[l.district].bn}`;
 
-export const card = (l, i = 9) => html`<li class="card"><a href="/place/${l.slug}">
+export const card = (l, i = 9, n = 0) => html`<li class="card"${n ? raw(` id="p${n}"`) : ""}><a href="/place/${l.slug}">
   <div class="pic">${l.photo ? html`<img src="/img/${l.photo}" alt="${l.name}" width="600" height="400"${i > 2 ? raw(' loading="lazy"') : ""}>` : mapCover(l)}
-  ${l.demo ? html`<span class="flag demo">নমুনা</span>` : l.plan === "max" ? html`<span class="flag">স্পনসর্ড</span>` : ""}</div>
+  ${l.demo ? html`<span class="flag demo">নমুনা</span>` : l.plan === "max" ? html`<span class="flag">স্পনসর্ড</span>` : ""}${n ? html`<b class="nth">${bnNum(n)}</b>` : ""}</div>
   <h3>${l.name}</h3>
   <p>${placeName(l)}${l.km != null ? html` <b class="km">${l.km < 1 ? "১ কিমি-র কম" : `${bnNum(Math.round(l.km * 10) / 10)} কিমি দূরে`}</b>` : ""}</p>
   ${l.price ? html`<p class="price"><b>${taka(l.price)}</b> ${TYPES[l.type].priceUnit}</p>` : ""}
 </a></li>`;
 
-const cards = (list) => html`<ul class="cards">${list.map(card)}</ul>`;
+const cards = (list, numbered) => html`<ul class="cards">${list.map((l, i) => card(l, i, numbered && i < 12 ? i + 1 : 0))}</ul>`;
 
 const chips = (path, list) => html`<ul class="chips">${list.map((d) => html`<li><a href="/${path}/${d.slug}">${d.bn}</a></li>`)}</ul>`;
 
@@ -124,7 +146,7 @@ export const home = (ctx, featured) => page(ctx, {
   path: "/",
   ld: [{ "@context": "https://schema.org", "@type": "WebSite", name: SITE.name, alternateName: SITE.latin, url: ctx.origin + "/" }],
   body: html`<section class="hero"><div class="wrap">
-    <div class="ask"><h1>কোথায় খাবেন, কোথায় থাকবেন?</h1>
+    <div class="ask"><h1><span>কোথায় খাবেন,</span> <span>কোথায় থাকবেন?</span></h1>
     <p>জায়গার নাম লিখুন বা ম্যাপে জেলা বাছুন। কাছের রেস্টুরেন্ট ও হোটেল দেখে সরাসরি ফোন করুন।</p>
     ${searchForm()}</div>
     ${bigMap()}
@@ -164,12 +186,14 @@ export function results(ctx, { type, list, heading, district, q = "", filter = {
     // Empty and filtered pages stay out of Google: thin or repeated pages hurt the whole site
     index: !!district && real.length > 0 && !filtered,
     ld: district && real.length ? [c.ld, { "@context": "https://schema.org", "@type": "ItemList", itemListElement: real.map((l, i) => ({ "@type": "ListItem", position: i + 1, url: `${ctx.origin}/place/${l.slug}`, name: l.name })) }] : [],
-    body: html`<div class="wrap head">${c ? c.view : ""}<h1>${heading}</h1>${searchForm({ type, q })}</div>
+    body: html`${near
+      ? html`<section class="hero nearby"><div class="wrap"><div class="ask"><h1>${heading}</h1><p>সবচেয়ে কাছেরটা ${bnNum(Math.round(Math.min(...list.map((l) => l.km)) * 10) / 10)} কিমি দূরে। মাঝের হলুদ বিন্দুটা আপনি, পিনে চাপলে সেই জায়গাটা দেখাবে।</p>${searchForm({ type, q })}</div>${radar(near, list)}</div></section>`
+      : html`<div class="wrap head">${c ? c.view : ""}<h1>${heading}</h1>${searchForm({ type, q })}</div>`}
     <div class="wrap block">
     ${district ? html`<form class="filter"><label>সুবিধা বা ধরন <select name="tag"><option value="">সব</option>${t.tags.map((g) => html`<option${g === filter.tag ? raw(" selected") : ""}>${g}</option>`)}</select></label>
       <label>${t.priceLabel} (সর্বোচ্চ) <input name="max" type="number" min="1" inputmode="numeric" value="${filter.max || ""}" placeholder="টাকা"></label><button class="btn line">ফিল্টার করুন</button></form>` : ""}
     ${list.length
-      ? html`<p class="count">${bnNum(list.length)}টি ${t.bn} পাওয়া গেছে</p>${cards(list)}<p class="fine">${near ? "স্পনসর্ড ব্যবসা আগে, এরপর দূরত্ব অনুযায়ী সাজানো।" : "বড় প্ল্যানের ব্যবসা তালিকায় আগে দেখানো হয়।"}</p>`
+      ? html`<p class="count">${bnNum(list.length)}টি ${t.bn} পাওয়া গেছে</p>${cards(list, !!near)}<p class="fine">${near ? "স্পনসর্ড ব্যবসা আগে, এরপর দূরত্ব অনুযায়ী সাজানো।" : "বড় প্ল্যানের ব্যবসা তালিকায় আগে দেখানো হয়।"}</p>`
       : html`<div class="empty"><h2>${filtered ? "এই ফিল্টারে কিছু মেলেনি" : `এখানে এখনো কোনো ${t.bn} যোগ হয়নি`}</h2><p>${filtered ? "ফিল্টার বদলে দেখুন।" : "পাশের জেলা খুঁজে দেখুন। আপনার নিজের ব্যবসা থাকলে এখানে প্রথম হতে পারেন।"}</p>${filtered ? html`<a class="btn" href="${ctx.url.pathname}">ফিল্টার মুছুন</a>` : html`<a class="btn" href="/pricing">ব্যবসা যোগ করুন</a>`}</div>`}
     ${district ? html`<p class="more-row"><a class="more" href="/${TYPES[other].path}/${district.slug}">${district.bn} জেলার ${TYPES[other].bn} দেখুন</a></p>` : ""}
     </div>`,

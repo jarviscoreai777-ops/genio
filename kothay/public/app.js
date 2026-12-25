@@ -19,60 +19,146 @@ function locate(button, say, done) {
 /* Search */
 const form = $("[data-search]");
 if (form) {
-  $("[data-near]").addEventListener("click", (e) =>
-    locate(e.currentTarget, (t) => ($("[data-near-msg]").textContent = t), ({ latitude, longitude }) => {
+  const finding = $("[data-finding]");
+  let cancelled = false;
+  const close = () => finding.open && finding.close();
+  $("[data-cancel]", finding).addEventListener("click", close);
+  finding.addEventListener("close", () => (cancelled = true));
+  addEventListener("pagehide", close);
+  $("[data-near]").addEventListener("click", (e) => {
+    cancelled = false;
+    if (navigator.geolocation) finding.showModal();
+    locate(e.currentTarget, (t) => {
+      if (cancelled || t.endsWith("…")) return; // the radar already says it is looking
+      $("[data-near-msg]").textContent = t;
+      if (t) close();
+    }, ({ latitude, longitude }) => {
+      if (cancelled) return;
       // Three decimals is about 100 metres: enough to sort by distance
       location.href = `/search?type=${form.elements.type.value}&lat=${latitude.toFixed(3)}&lng=${longitude.toFixed(3)}`;
-    }));
+    });
+  });
 }
 
-/* The map: choosing a district draws the way there from Dhaka */
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* The map: a bus drives to the chosen district. Until the visitor does something, it tours the country once. */
 const map = $("[data-map]");
 if (map) {
-  const input = $("#q"), tag = $("[data-tag]"), pin = $(".pin", map), route = $(".route", map);
+  const input = $("#q"), tag = $("[data-tag]"), pin = $(".pin", map), route = $(".route", map), bus = $(".bus", map);
   const dots = $$(".dot", map);
-  const start = dots.find((d) => d.dataset.d === "dhaka");
+  const dotOf = (slug) => dots.find((d) => d.dataset.d === slug);
+  const at = (dot) => [+dot.dataset.x, +dot.dataset.y];
   const names = new Map();
   $$("#places option").forEach((o) => names.set(o.textContent.toLowerCase(), o.value));
-  let on = null;
+  const firstHint = input.placeholder;
+  let on = dotOf("dhaka"), trip = 0, touring = !calm;
 
   const label = (dot) => {
-    tag.textContent = dot ? dot.dataset.n : "";
-    if (!dot) return;
-    const v = map.viewBox.baseVal;
-    tag.style.left = `${((dot.dataset.x - v.x) / v.width) * 100}%`;
-    tag.style.top = `${((dot.dataset.y - v.y) / v.height) * 100}%`;
+    tag.textContent = dot.dataset.n;
+    const v = map.viewBox.baseVal, [x, y] = at(dot);
+    tag.style.left = `${((x - v.x) / v.width) * 100}%`;
+    tag.style.top = `${((y - v.y) / v.height) * 100}%`;
   };
-  const replay = (el) => { el.classList.remove("go"); el.getBoundingClientRect(); el.classList.add("go"); };
-
-  const choose = (dot) => {
-    if (dot === on) return;
-    on?.classList.remove("on");
-    on = dot;
+  const arrive = (dot) => {
+    bus.classList.remove("go");
     dot.classList.add("on");
+    pin.setAttribute("transform", `translate(${at(dot)})`);
+    pin.classList.remove("away", "go");
+    pin.getBoundingClientRect(); // restarts the drop
+    pin.classList.add("go");
     label(dot);
-    const [x0, y0, x, y] = [start.dataset.x, start.dataset.y, dot.dataset.x, dot.dataset.y].map(Number);
-    const bend = 0.22;
-    route.setAttribute("d", dot === start ? "" : `M${x0} ${y0}Q${(x0 + x) / 2 + (y - y0) * bend} ${(y0 + y) / 2 - (x - x0) * bend} ${x} ${y}`);
-    pin.setAttribute("transform", `translate(${x} ${y})`);
-    replay(route);
-    replay(pin);
   };
+
+  // Resolves when the bus is there, or never if another trip replaces this one
+  const travel = (dot) => new Promise((done) => {
+    if (dot === on) return done();
+    const mine = ++trip, [x0, y0] = at(on), [x, y] = at(dot);
+    on.classList.remove("on");
+    on = dot;
+    // Always bends upwards, so the bus never drives on its roof
+    const bend = x > x0 ? 0.22 : -0.22;
+    route.setAttribute("d", `M${x0} ${y0}Q${(x0 + x) / 2 + (y - y0) * bend} ${(y0 + y) / 2 - (x - x0) * bend} ${x} ${y}`);
+    if (calm) { route.style.strokeDashoffset = 0; arrive(dot); return done(); }
+    pin.classList.add("away");
+    tag.textContent = "";
+    bus.classList.add("go");
+    const length = route.getTotalLength(), time = Math.min(1700, 600 + length * 3.2);
+    let began;
+    const step = (t) => {
+      if (mine !== trip || !map.isConnected) return;
+      began ??= t;
+      const k = Math.min(1, (t - began) / time), e = k < 0.5 ? 2 * k * k : 1 - (2 - 2 * k) ** 2 / 2;
+      const p = route.getPointAtLength(length * e);
+      route.style.strokeDashoffset = 1 - e;
+      bus.setAttribute("transform", `translate(${p.x} ${p.y - Math.abs(Math.sin(t / 70)) * 1.6}) scale(${x < x0 ? -1 : 1} 1)`);
+      if (k < 1) return requestAnimationFrame(step);
+      arrive(dot);
+      done();
+    };
+    requestAnimationFrame(step);
+  });
+
+  const stopTour = () => { touring = false; input.placeholder = firstHint; };
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const tour = async () => {
+    await wait(2300);
+    for (const slug of ["coxs-bazar", "sylhet", "rajshahi", "khulna", "bandarban", "rangpur", "dhaka"]) {
+      if (!touring || !map.isConnected) return;
+      await travel(dotOf(slug));
+      if (!touring) return;
+      input.placeholder = `যেমন: ${on.dataset.n}`;
+      await wait(1400);
+    }
+    stopTour();
+  };
+
+  // On a phone the map is below the search box: nothing plays until it is on screen
+  map.classList.add("wait");
+  new IntersectionObserver((seen, io) => {
+    if (!seen.at(-1).isIntersecting) return;
+    io.disconnect();
+    map.classList.remove("wait");
+    if (touring) tour();
+  }, { threshold: 0.5 }).observe(map);
 
   dots.forEach((dot) => {
-    dot.addEventListener("click", () => { choose(dot); input.value = dot.dataset.n; input.focus({ preventScroll: true }); });
-    dot.addEventListener("pointerenter", () => label(dot));
-    dot.addEventListener("pointerleave", () => label(on));
+    dot.addEventListener("click", () => { stopTour(); travel(dot); input.value = dot.dataset.n; input.focus({ preventScroll: true }); });
+    dot.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") { stopTour(); label(dot); } });
+    dot.addEventListener("pointerleave", () => { if (!touring) label(on); });
   });
   const typed = () => {
     const t = input.value.trim().normalize("NFC");
-    const bn = names.get(t.toLowerCase()) || t;
-    const dot = dots.find((d) => d.dataset.n.normalize("NFC") === bn.normalize("NFC"));
-    if (dot) choose(dot);
+    const bn = (names.get(t.toLowerCase()) || t).normalize("NFC");
+    const dot = dots.find((d) => d.dataset.n.normalize("NFC") === bn);
+    if (dot) travel(dot);
   };
+  input.addEventListener("focus", stopTour);
   input.addEventListener("input", typed);
-  typed();
+  if (input.value) { stopTour(); typed(); }
 }
+
+/* Lists: cards already on screen stay put, the ones below come up as they are reached */
+if (!calm) {
+  const io = new IntersectionObserver((seen) => {
+    seen.filter((s) => s.isIntersecting).forEach((s, i) => {
+      s.target.style.animationDelay = `${i * 90}ms`;
+      s.target.classList.replace("below", "rise");
+      io.unobserve(s.target);
+    });
+  }, { rootMargin: "0px 0px -8% 0px" });
+  $$(".card, .plan").forEach((c) => {
+    if (c.getBoundingClientRect().top > innerHeight) c.classList.add("below");
+    else c.classList.add("rise");
+    io.observe(c);
+  });
+}
+
+/* The picture of the pressed card grows into the picture of its page */
+$$(".card a").forEach((a) => a.addEventListener("click", () => {
+  $$(".pic").forEach((p) => (p.style.viewTransitionName = ""));
+  $(".pic", a).style.viewTransitionName = "photo";
+}));
 
 /* Views and contacts, for the owner's numbers */
 const hit = $("[data-hit]");
