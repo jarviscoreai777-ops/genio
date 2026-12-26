@@ -1,5 +1,5 @@
 // Every page of the site, as functions that return HTML
-import { SITE, PLANS, PLAN_DAYS, TYPES } from "./config.js";
+import { SITE, PLANS, PLAN_DAYS, TYPES, COLORS } from "./config.js";
 import { DISTRICTS, BY_SLUG, POPULAR, project } from "./districts.js";
 import { OUTLINE } from "./outline.js";
 import { html, raw, jsonLd, bnNum, taka, bnDate, now } from "./lib.js";
@@ -42,7 +42,7 @@ ${ld.map(jsonLd)}
     <a href="/hotels">হোটেল</a>
     ${ctx.user?.role === "customer" ? "" : html`<a class="owner" href="${ctx.user ? "/dashboard" : "/pricing"}">${ctx.user ? "ড্যাশবোর্ড" : "ব্যবসা যোগ করুন"}</a>`}
   </nav>
-  <a class="acct" href="${ctx.user ? "/account" : "/login"}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.500 3.500-7 8-7s8 2.500 8 7"/></svg><span>${ctx.user ? "অ্যাকাউন্ট" : "লগইন"}</span></a>
+  <a class="acct" href="${ctx.user ? "/account" : "/login"}">${ctx.user?.face ? html`<img src="/pic/${ctx.user.face}" alt="">` : raw('<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.500 3.500-7 8-7s8 2.500 8 7"/></svg>')}<span>${ctx.user ? "অ্যাকাউন্ট" : "লগইন"}</span></a>
 </div></header>
 <main id="main"${bare ? raw(' class="wrap narrow"') : ""}>${body}</main>
 <footer class="foot"><div class="wrap">
@@ -238,6 +238,7 @@ export function place(ctx, l, photos, preview, saved = false) {
     ${l.demo ? message("এটা একটা নমুনা। সত্যিকারের ব্যবসা নয়।", "info") : ""}
     ${c.view}
     <h1>${l.name}</h1><p class="sub">${l.address}, ${placeName(l)}</p>
+    ${l.handle ? html`<p class="by">পরিচালনায় <a href="/business/${l.handle}">${l.business}</a></p>` : ""}
     ${photos.length ? html`<div class="shots n${Math.min(photos.length, 3)}">${photos.map((p, i) => html`<img src="/img/${p.id}" alt="${l.name}, ছবি ${bnNum(i + 1)}"${i > 2 ? raw(' loading="lazy"') : ""}>`)}</div>` : html`<div class="shots n0">${mapCover(l, true)}</div>`}
     <div class="cols"><div>
       <h2>${t.bn} সম্পর্কে</h2><p class="about">${l.about}</p>
@@ -270,8 +271,8 @@ export const pricing = (ctx) => page(ctx, {
 export const privacy = (ctx) => page(ctx, {
   title: "গোপনীয়তা ও নিয়ম", desc: `${SITE.name} কোন তথ্য রাখে এবং কীভাবে ব্যবহার করে।`, bare: true,
   body: html`<h1>গোপনীয়তা ও নিয়ম</h1>
-  <h2>যারা খোঁজেন</h2><p>খুঁজতে অ্যাকাউন্ট লাগে না। অ্যাকাউন্ট খুললে আপনার নাম, ইমেইল ও সেভ করা জায়গার তালিকা রাখা হয়, আর সেগুলো অন্য কাউকে দেখানো হয় না। “আমার কাছের জায়গা” চাপলে আপনার আনুমানিক লোকেশন শুধু ওই সার্চের ফল দেখাতে ব্যবহার হয়, আমাদের ডেটাবেসে রাখা হয় না।</p>
-  <h2>যারা ব্যবসা যোগ করেন</h2><p>নাম, ইমেইল, ফোন, ব্যবসার তথ্য এবং পেমেন্টের TrxID রাখা হয়। ব্যবসার নাম, ঠিকানা, ফোন ও ছবি সবাই দেখতে পায়। পাসওয়ার্ড সরাসরি রাখা হয় না, এমন রূপে রাখা হয় যা থেকে আসলটা পড়া যায় না।</p>
+  <h2>যারা খোঁজেন</h2><p>খুঁজতে অ্যাকাউন্ট লাগে না। অ্যাকাউন্ট খুললে আপনার নাম, ইমেইল ও সেভ করা জায়গার তালিকা রাখা হয়, আর প্রোফাইলে দিলে ছবি, জেলা ও পরিচিতি। এগুলো অন্য কাউকে দেখানো হয় না। “আমার কাছের জায়গা” চাপলে আপনার আনুমানিক লোকেশন শুধু ওই সার্চের ফল দেখাতে ব্যবহার হয়, আমাদের ডেটাবেসে রাখা হয় না।</p>
+  <h2>যারা ব্যবসা যোগ করেন</h2><p>নাম, ইমেইল, ফোন, ব্যবসার তথ্য এবং পেমেন্টের TrxID রাখা হয়। ব্যবসার নাম, ঠিকানা, ফোন, ছবি এবং বিজনেস প্রোফাইলের লোগো, কভার, পরিচিতি ও লিংক সবাই দেখতে পায়। লগইনের ইমেইল দেখানো হয় না। পাসওয়ার্ড ও রিকভারি কোড সরাসরি রাখা হয় না, এমন রূপে রাখা হয় যা থেকে আসলটা পড়া যায় না।</p>
   <h2>তালিকার ক্রম</h2><p>বড় প্ল্যানের ব্যবসা আগে দেখানো হয়। Max প্ল্যানের ব্যবসায় “স্পনসর্ড” লেখা থাকে।</p>
   <h2>ভুল তথ্য</h2><p>ভুয়া তথ্য, অন্যের ছবি বা অন্যের ব্যবসা যোগ করলে তা সরিয়ে দেওয়া হবে।</p>`,
 });
@@ -308,25 +309,104 @@ export const signup = (ctx, role, v = {}, err) => role === "business"
 <button class="btn">অ্যাকাউন্ট খুলুন</button></form><p>রেস্টুরেন্ট বা হোটেলের মালিক? <a href="/signup/business">বিজনেস অ্যাকাউন্ট খুলুন</a></p>`);
 
 export const login = (ctx, v = {}, err) => priv(ctx, "লগইন", html`<h1>লগইন</h1><p>সাধারণ ও বিজনেস, দুই অ্যাকাউন্টেই এখান থেকে ঢুকবেন।</p>${message(err)}
-<form method="post" action="/login">${onward(v.next)}${field("ইমেইল", "email", v.email, 'type="email" required autocomplete="email"')}${field("পাসওয়ার্ড", "password", "", 'type="password" required autocomplete="current-password"')}<button class="btn">লগইন করুন</button></form><p>নতুন? <a href="/signup${v.next ? `?next=${v.next}` : ""}">অ্যাকাউন্ট খুলুন</a></p>`);
+<form method="post" action="/login">${onward(v.next)}${field("ইমেইল", "email", v.email, 'type="email" required autocomplete="email"')}${field("পাসওয়ার্ড", "password", "", 'type="password" required autocomplete="current-password"')}<button class="btn">লগইন করুন</button></form><p><a href="/forgot">পাসওয়ার্ড ভুলে গেছেন?</a></p><p>নতুন? <a href="/signup${v.next ? `?next=${v.next}` : ""}">অ্যাকাউন্ট খুলুন</a></p>`);
 
 const logout = html`<form method="post" action="/logout"><button class="btn line">লগআউট</button></form>`;
 
-export function account(ctx, saved, note, err) {
-  const u = ctx.user, pro = u.role === "business";
+/* ---------- profile ---------- */
+
+const PRO = (u) => u.role === "business";
+const titleOf = (u) => (PRO(u) ? u.business : u.name);
+// The first written letter: in Bangla a letter and its vowel sign belong together
+const initial = (s) => (Intl.Segmenter ? [...new Intl.Segmenter("bn", { granularity: "grapheme" }).segment(s)][0]?.segment : [...s][0]) || "";
+const motif = raw('<svg class="motif" viewBox="0 0 64 80" aria-hidden="true"><path d="M32 78C32 78 4 51 4 30A28 28 0 0 1 32 2Z"/><path d="M32 78C32 78 60 51 60 30A28 28 0 0 0 32 2Z"/></svg>');
+
+const profileHead = (u, sub, side = "") => html`<section class="prof tone-${COLORS[u.color] ? u.color : "olive"}" data-me>
+<div class="cover-pic" data-pic-cover>${u.cover ? html`<img src="/pic/${u.cover}" alt="">` : motif}</div>
+<div class="who"><span class="face" data-pic-face>${u.face ? html`<img src="/pic/${u.face}" alt="">` : html`<span aria-hidden="true">${initial(titleOf(u))}</span>`}</span>
+<div class="names"><h1 data-show="title">${titleOf(u)}</h1><p>${sub}</p></div>${side}</div></section>`;
+
+const missing = (u) => [[u.face, "লোগো"], [u.cover, "কভার ছবি"], [u.about, "পরিচিতি"], [u.website || u.facebook, "ওয়েবসাইট বা Facebook"]].filter((x) => !x[0]).map((x) => x[1]);
+function progress(u) {
+  const left = missing(u), done = 100 - left.length * 25;
+  return left.length ? html`<div class="done"><p><b>প্রোফাইল ${bnNum(done)}% সাজানো।</b> বাকি: ${left.join(", ")}</p><progress max="100" value="${done}">${done}%</progress></div>` : "";
+}
+
+export function account(ctx, saved, note) {
+  const u = ctx.user, pro = PRO(u);
   return page(ctx, {
     title: "আপনার অ্যাকাউন্ট", desc: "আপনার অ্যাকাউন্ট", index: false,
-    body: html`<div class="wrap block"><div class="bar"><div><h1>${u.name}</h1><p>${u.email}, ${pro ? "বিজনেস অ্যাকাউন্ট" : "সাধারণ অ্যাকাউন্ট"}</p></div>${logout}</div>
-    ${message(note, "ok")}${message(err)}
+    body: html`<div class="wrap block">${message(note, "ok")}
+    ${profileHead(u, `${pro ? "বিজনেস অ্যাকাউন্ট" : "সাধারণ অ্যাকাউন্ট"}${u.district ? `, ${BY_SLUG[u.district].bn}` : ""}`, logout)}
+    ${u.about ? html`<p class="about">${u.about}</p>` : ""}
+    ${pro ? progress(u) : ""}
+    <div class="acts"><a class="btn" href="/account/edit">প্রোফাইল সাজান</a>${pro ? html`<a class="btn line" href="/business/${u.handle}">সবাই যেমন দেখবে</a>` : ""}<a class="btn line" href="/account/security">ইমেইল ও পাসওয়ার্ড</a></div>
     <h2>সেভ করা জায়গা</h2>
     ${saved.length ? cards(saved) : html`<div class="empty"><h3>এখনো কিছু সেভ করেননি</h3><p>কোনো রেস্টুরেন্ট বা হোটেলের পেজে “সেভ করে রাখুন” চাপলে এখানে জমা হবে।</p><a class="btn" href="/">জায়গা খুঁজুন</a></div>`}</div>
-    <div class="wrap block split set"><div><h2>আপনার তথ্য</h2><form method="post" action="/account/profile">${pro ? field("ব্যবসা বা প্রতিষ্ঠানের নাম", "business", u.business, 'required maxlength="80"') : ""}${field("নাম", "name", u.name, 'required maxlength="80" autocomplete="name"')}${pro ? field("মোবাইল নম্বর", "phone", u.phone.slice(2), 'type="tel" required autocomplete="tel"') : ""}<button class="btn">সেভ করুন</button></form></div>
-    <div><h2>পাসওয়ার্ড বদলান</h2><form method="post" action="/account/password">${field("এখনকার পাসওয়ার্ড", "old", "", 'type="password" required autocomplete="current-password"')}${field("নতুন পাসওয়ার্ড", "password", "", NEW_PASSWORD, "কমপক্ষে ৮ অক্ষর। বদলালে অন্য সব ফোন ও কম্পিউটার থেকে লগআউট হবে।")}<button class="btn">পাসওয়ার্ড বদলান</button></form></div></div>
     ${pro ? "" : html`<section class="band"><div class="wrap"><div><h2>আপনার রেস্টুরেন্ট বা হোটেল আছে?</h2><p>এই অ্যাকাউন্টকেই বিজনেস অ্যাকাউন্ট বানাতে পারেন। সেভ করা জায়গা থেকে যাবে।</p></div><a class="btn sun" href="/dashboard">বিজনেস অ্যাকাউন্ট করুন</a></div></section>`}`,
   });
 }
 
-export const upgrade = (ctx, v = {}, err) => priv(ctx, "বিজনেস অ্যাকাউন্ট করুন", html`<h1>বিজনেস অ্যাকাউন্ট করুন</h1><p class="lead">ব্যবসা যোগ করতে এই দুটি তথ্য লাগবে। ইমেইল ও পাসওয়ার্ড আগেরটাই থাকবে।</p>${message(err)}
+const picture = (u, kind, label) => html`<div class="up"><b>${label}</b><label class="btn line upload">${u[kind] ? "বদলান" : "ছবি বাছুন"}<input type="file" accept="image/*" aria-label="${label}" data-upload="/account/pic/${kind}" data-left="1" data-side="${kind === "face" ? 500 : 1400}"></label>
+${u[kind] ? html`<form method="post" action="/account/pic/${kind}/delete"><button class="btn line">সরান</button></form>` : ""}<p data-upload-msg role="status"></p></div>`;
+
+// v holds what was typed when the form comes back with an error
+export function profileForm(ctx, v = {}, err, note) {
+  const u = ctx.user, pro = PRO(u), x = { ...u, phone: u.phone.slice(2), ...v };
+  return priv(ctx, "প্রোফাইল সাজান", html`${profileHead(u, pro ? "বিজনেস অ্যাকাউন্ট" : "সাধারণ অ্যাকাউন্ট")}
+${message(note, "ok")}${message(err)}
+<h2>প্রোফাইল সাজান</h2>
+<p>${pro ? "আপনার ব্যবসা চালু হলে এই প্রোফাইল সবাই দেখতে পাবে।" : "এই প্রোফাইল শুধু আপনি দেখেন।"}</p>
+<div class="ups">${picture(u, "face", pro ? "লোগো" : "আপনার ছবি")}${picture(u, "cover", "কভার ছবি")}</div>
+<form method="post" action="/account/edit" data-profile>
+<fieldset class="pick swatches"><legend>প্রোফাইলের রং</legend>${Object.entries(COLORS).map(([k, n]) => html`<label class="tone-${k}"><input type="radio" name="color" value="${k}"${k === x.color ? raw(" checked") : ""}><i></i>${n}</label>`)}</fieldset>
+${pro ? field("ব্যবসা বা প্রতিষ্ঠানের নাম", "business", x.business, 'required maxlength="80" data-title') : ""}
+${field("আপনার নাম", "name", x.name, `required maxlength="80" autocomplete="name"${pro ? "" : " data-title"}`, pro ? "সবাইকে দেখানো হয় না" : "")}
+<label class="f">${pro ? "ব্যবসার পরিচিতি" : "নিজের সম্পর্কে (চাইলে)"}<textarea name="about" maxlength="600" rows="4">${x.about}</textarea>${pro ? html`<small>কবে শুরু, কী বিশেষত্ব, কেন মানুষ আসবে।</small>` : ""}</label>
+<label class="f">${pro ? "প্রধান জেলা" : "আপনার জেলা (চাইলে)"}<select name="district"><option value="">বাছুন</option>${DISTRICTS.map((d) => html`<option value="${d.slug}"${d.slug === x.district ? raw(" selected") : ""}>${d.bn} (${d.en})</option>`)}</select></label>
+${pro ? html`${field("মোবাইল নম্বর", "phone", x.phone, 'type="tel" required autocomplete="tel"', "শুধু আমরা যোগাযোগের জন্য রাখি")}
+${field("ওয়েবসাইট (থাকলে)", "website", x.website, 'maxlength="200" inputmode="url" placeholder="example.com"')}
+${field("Facebook পেজের লিংক (থাকলে)", "facebook", x.facebook, 'maxlength="200" inputmode="url" placeholder="facebook.com/..."')}` : ""}
+<div class="acts"><button class="btn">সেভ করুন</button><a class="btn line" href="/account">অ্যাকাউন্টে ফিরুন</a></div></form>`);
+}
+
+const OLD = 'type="password" required autocomplete="current-password"';
+export const security = (ctx, note, err) => priv(ctx, "ইমেইল ও পাসওয়ার্ড", html`<h1>ইমেইল ও পাসওয়ার্ড</h1>${message(note, "ok")}${message(err)}
+<h2>ইমেইল বদলান</h2><p>এখন আছে: <b class="mail">${ctx.user.email}</b></p>
+<form method="post" action="/account/email">${field("নতুন ইমেইল", "email", "", EMAIL)}${field("এখনকার পাসওয়ার্ড", "old", "", OLD)}<button class="btn">ইমেইল বদলান</button></form>
+<h2>পাসওয়ার্ড বদলান</h2>
+<form method="post" action="/account/password">${field("এখনকার পাসওয়ার্ড", "old", "", OLD)}${field("নতুন পাসওয়ার্ড", "password", "", NEW_PASSWORD, "কমপক্ষে ৮ অক্ষর। বদলালে অন্য সব ফোন ও কম্পিউটার থেকে লগআউট হবে।")}<button class="btn">পাসওয়ার্ড বদলান</button></form>
+<h2>নতুন রিকভারি কোড</h2><p>পাসওয়ার্ড ভুলে গেলে এই কোড দিয়ে নিজেই নতুন পাসওয়ার্ড দিতে পারবেন। কোড হারালে এখান থেকে নতুন নিন, আগেরটা বাতিল হবে।</p>
+<form method="post" action="/account/recovery">${field("এখনকার পাসওয়ার্ড", "old", "", OLD)}<button class="btn">নতুন কোড নিন</button></form>
+<p><a class="btn line" href="/account">অ্যাকাউন্টে ফিরুন</a></p>`);
+
+export const codePage = (ctx, code, next, heading) => priv(ctx, "রিকভারি কোড", html`<h1>${heading}</h1>
+<p class="lead">এই রিকভারি কোডটা লিখে রাখুন, বা স্ক্রিনশট নিন। পাসওয়ার্ড ভুলে গেলে এটা দিয়েই ঢুকতে পারবেন।</p>
+<div class="code"><b data-code>${code}</b><button type="button" class="btn sun" data-copy>কপি করুন</button></div>
+${message("কোডটা আর দেখানো হবে না। কাউকে দেবেন না, আমরাও কখনো চাইব না।", "info")}
+<p><a class="btn" href="${next}">লিখে রেখেছি, এগিয়ে যান</a></p>`);
+
+export const forgot = (ctx, v = {}, err) => priv(ctx, "পাসওয়ার্ড ভুলে গেছেন", html`<h1>নতুন পাসওয়ার্ড দিন</h1><p class="lead">অ্যাকাউন্ট খোলার সময় যে রিকভারি কোড পেয়েছিলেন সেটা লাগবে।</p>${message(err)}
+<form method="post" action="/forgot">${field("ইমেইল", "email", v.email, EMAIL)}${field("রিকভারি কোড", "code", v.code, 'required maxlength="30" autocomplete="off" autocapitalize="characters" placeholder="XXXX-XXXX-XXXX"')}${field("নতুন পাসওয়ার্ড", "password", "", NEW_PASSWORD, "কমপক্ষে ৮ অক্ষর")}<button class="btn">পাসওয়ার্ড বদলান</button></form><p>কোড হারিয়ে গেলে আমাদের জানান। আপনি আসল মালিক কি না মিলিয়ে নতুন পাসওয়ার্ড দেব।</p><p><a href="/login">লগইনে ফিরুন</a></p>`);
+
+// The page of a business that everyone can see. The login email, the owner's name and the phone stay out of it.
+export function business(ctx, u, list, open) {
+  const path = `/business/${u.handle}`, real = open && list.some((l) => !l.demo);
+  const links = [[u.website, "ওয়েবসাইট"], [u.facebook, "Facebook"]].filter((x) => x[0]);
+  const where = u.district ? BY_SLUG[u.district].bn : "";
+  return page(ctx, {
+    title: where ? `${u.business}, ${where}` : u.business, desc: `${u.business}: ${u.about || "রেস্টুরেন্ট ও হোটেলের তালিকা"}`.slice(0, 155), path, index: real, image: u.cover && `/pic/${u.cover}`,
+    ld: real ? [{ "@context": "https://schema.org", "@type": "Organization", name: u.business, url: ctx.origin + path, ...(u.about && { description: u.about }), ...(u.face && { logo: `${ctx.origin}/pic/${u.face}` }), ...(links.length && { sameAs: links.map((x) => x[0]) }) }] : [],
+    body: html`<div class="wrap block">${open ? "" : message("এটা শুধু আপনি দেখছেন। অন্তত একটা ব্যবসা চালু হলে সবাই দেখতে পাবে।", "info")}
+    ${profileHead(u, [where, list.length ? `${bnNum(list.length)}টি ব্যবসা` : ""].filter(Boolean).join(", "), ctx.user?.id === u.id ? html`<a class="btn line" href="/account/edit">প্রোফাইল সাজান</a>` : "")}
+    ${u.about ? html`<p class="about">${u.about}</p>` : ""}
+    ${links.length ? html`<div class="acts">${links.map(([to, name]) => html`<a class="btn line" rel="nofollow ugc noopener" target="_blank" href="${to}">${name}</a>`)}</div>` : ""}
+    <h2>আমাদের রেস্টুরেন্ট ও হোটেল</h2>
+    ${list.length ? cards(list) : html`<div class="empty"><p>এখনো কোনো ব্যবসা চালু নেই।</p></div>`}</div>`,
+  });
+}
+
+export const upgrade = (ctx, v = {}, err) => priv(ctx, "বিজনেস অ্যাকাউন্ট করুন", html`<h1>বিজনেস অ্যাকাউন্ট করুন</h1><p class="lead">ব্যবসা যোগ করতে এই দুটি তথ্য লাগবে। ইমেইল ও পাসওয়ার্ড আগেরটাই থাকবে। ব্যবসা চালু হলে আপনার প্রোফাইলের ছবি, কভার ও পরিচিতি তখন সবাই দেখতে পাবে।</p>${message(err)}
 <form method="post" action="/account/upgrade">${field("ব্যবসা বা প্রতিষ্ঠানের নাম", "business", v.business, 'required maxlength="80" autocomplete="organization"')}${field("মোবাইল নম্বর", "phone", v.phone, 'type="tel" required autocomplete="tel" placeholder="01XXXXXXXXX"')}<button class="btn">বিজনেস অ্যাকাউন্ট করুন</button></form>`);
 
 function state(l) {
@@ -338,6 +418,7 @@ function state(l) {
 }
 
 export const dashboard = (ctx, list) => priv(ctx, "ড্যাশবোর্ড", html`<div class="bar"><div><h1>${ctx.user.business}</h1><p>${ctx.user.name}, বিজনেস অ্যাকাউন্ট</p></div>${logout}</div>
+${progress(ctx.user)}<div class="acts"><a class="btn line" href="/account/edit">প্রোফাইল সাজান</a><a class="btn line" href="/business/${ctx.user.handle}">প্রোফাইল দেখুন</a></div>
 ${list.length ? html`<dl class="sums"><div><dt>চালু ব্যবসা</dt><dd>${bnNum(list.filter((l) => l.status === "approved" && l.paid_until > now()).length)}</dd></div><div><dt>মোট দেখা</dt><dd>${bnNum(list.reduce((n, l) => n + l.views, 0))}</dd></div><div><dt>মোট যোগাযোগ</dt><dd>${bnNum(list.reduce((n, l) => n + l.contacts, 0))}</dd></div></dl>` : ""}
 ${list.length ? list.map((l) => { const [kind, text] = state(l); return html`<section class="mine"><h2><a href="/place/${l.slug}">${l.name}</a></h2><p>${TYPES[l.type].bn}, ${placeName(l)}</p>${message(text, kind)}
 <p>${bnNum(l.views)} বার দেখা হয়েছে, ${bnNum(l.contacts)} বার যোগাযোগের বাটন চাপা হয়েছে</p>
@@ -389,4 +470,4 @@ export const admin = (ctx, { payments, pending, recent, counts }, note) => priv(
 <h2>পেমেন্ট যাচাই (${bnNum(payments.length)})</h2>${payments.map((p) => html`<section class="mine"><p><b>${p.name || "মুছে ফেলা ব্যবসা"}</b>, ${PLANS[p.plan].name}, ${taka(p.amount)}</p><p>TrxID <b>${p.trxid}</b>, পাঠিয়েছে ${p.sender}, ${bnDate(p.created_at)}</p><div class="acts"><form method="post" action="/admin/payment/${p.id}/approve"><button class="btn">টাকা পেয়েছি</button></form><form method="post" action="/admin/payment/${p.id}/reject"><button class="btn line">পাইনি</button></form></div></section>`)}
 <h2>নতুন ব্যবসা (${bnNum(pending.length)})</h2>${pending.map((l) => html`<section class="mine"><h3><a href="/place/${l.slug}">${l.name}</a></h3><p>${TYPES[l.type].bn}, ${placeName(l)}, +${l.phone}</p><p>${l.about}</p><div class="acts"><form method="post" action="/admin/listing/${l.id}/approve"><button class="btn">অনুমোদন দিন</button></form><form class="inline" method="post" action="/admin/listing/${l.id}/reject"><input name="note" aria-label="ফেরত দেওয়ার কারণ" placeholder="কারণ" required maxlength="200"><button class="btn line">ফেরত দিন</button></form></div></section>`)}
 <h2>সম্প্রতি বদলানো</h2><ul>${recent.map((l) => html`<li><a href="/place/${l.slug}">${l.name}</a>, ${bnDate(l.updated_at)} <form class="inline" method="post" action="/admin/listing/${l.id}/reject"><input name="note" aria-label="বন্ধ করার কারণ" placeholder="বন্ধের কারণ" required maxlength="200"><button class="btn line">বন্ধ করুন</button></form></li>`)}</ul>
-<h2>মালিকের পাসওয়ার্ড রিসেট</h2><p>আগে ফোনে নিশ্চিত হোন তিনিই আসল মালিক।</p><form method="post" action="/admin/reset">${field("মালিকের ইমেইল", "email", "", 'type="email" required')}<button class="btn line">নতুন পাসওয়ার্ড বানান</button></form>`);
+<h2>পাসওয়ার্ড রিসেট</h2><p>যিনি পাসওয়ার্ড আর রিকভারি কোড দুটোই হারিয়েছেন, শুধু তাঁর জন্য। আগে ফোনে নিশ্চিত হোন তিনিই আসল মালিক। পুরনো রিকভারি কোড বাতিল হয়ে যাবে।</p><form method="post" action="/admin/reset">${field("মালিকের ইমেইল", "email", "", 'type="email" required')}<button class="btn line">নতুন পাসওয়ার্ড বানান</button></form>`);

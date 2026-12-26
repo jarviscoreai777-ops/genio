@@ -75,11 +75,20 @@ export async function endSession(req, db, name) {
   return cookie(req, name, "", 0);
 }
 
+// The parts of an account that a page may show; never the password or the recovery code
+export const PERSON = `u.id, u.role, u.name, u.email, u.phone, u.business, u.handle, u.color, u.about, u.district, u.website, u.facebook,
+  (SELECT id FROM pictures WHERE user_id = u.id AND kind = 'face') AS face, (SELECT id FROM pictures WHERE user_id = u.id AND kind = 'cover') AS cover`;
+
+// 60 random bits, without letters that look alike. Only a hash is stored.
+const LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+export const newCode = () => [...crypto.getRandomValues(new Uint8Array(12))].map((b) => LETTERS[b & 31]).join("").replace(/(....)(?=.)/g, "$1-");
+export const hashCode = (s) => sha256("recovery:" + String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, ""));
+
 export async function currentUser(req, db) {
   const token = readCookie(req, OWNER);
   if (!token) return null;
   return db.prepare(
-    "SELECT u.id, u.role, u.name, u.email, u.phone, u.business FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token = ? AND s.expires > ?",
+    `SELECT ${PERSON} FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token = ? AND s.expires > ?`,
   ).bind(await sha256(token), now()).first();
 }
 

@@ -7,6 +7,15 @@ CREATE TABLE IF NOT EXISTS users (
   -- phone and business are only filled in for business accounts
   phone TEXT NOT NULL DEFAULT '',
   business TEXT NOT NULL DEFAULT '',
+  -- hash of the code that lets someone set a new password on their own
+  recovery TEXT NOT NULL DEFAULT '',
+  -- how the profile looks; handle is the address of a business page
+  handle TEXT UNIQUE,
+  color TEXT NOT NULL DEFAULT 'olive',
+  about TEXT NOT NULL DEFAULT '',
+  district TEXT NOT NULL DEFAULT '',
+  website TEXT NOT NULL DEFAULT '',
+  facebook TEXT NOT NULL DEFAULT '',
   pass TEXT NOT NULL,
   created_at INTEGER NOT NULL
 );
@@ -55,6 +64,16 @@ CREATE TABLE IF NOT EXISTS photos (
   data BLOB NOT NULL
 );
 CREATE INDEX IF NOT EXISTS photos_listing ON photos (listing_id);
+
+-- Profile pictures: one face (or logo) and one cover for each account
+CREATE TABLE IF NOT EXISTS pictures (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL CHECK (kind IN ('face', 'cover')),
+  mime TEXT NOT NULL,
+  data BLOB NOT NULL,
+  UNIQUE (user_id, kind)
+);
 
 -- Places a signed-in person keeps for later
 CREATE TABLE IF NOT EXISTS saved (

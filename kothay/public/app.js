@@ -188,33 +188,56 @@ if (listing) {
 $$("[data-sure]").forEach((f) => f.addEventListener("submit", (e) => { if (!confirm(f.dataset.sure)) e.preventDefault(); }));
 
 /* Photos are made small on the owner's phone before sending. This also drops the GPS data inside them. */
-async function shrink(file) {
+async function shrink(file, side = 1400) {
   const bmp = await createImageBitmap(file);
-  let side = 1400;
   for (;;) {
     const k = Math.min(1, side / Math.max(bmp.width, bmp.height));
     const c = document.createElement("canvas");
     c.width = Math.round(bmp.width * k);
     c.height = Math.round(bmp.height * k);
-    c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+    const g = c.getContext("2d");
+    // JPEG has no see-through parts: without this they turn black, which ruins a logo
+    g.fillStyle = "#fff";
+    g.fillRect(0, 0, c.width, c.height);
+    g.drawImage(bmp, 0, 0, c.width, c.height);
     const blob = await new Promise((r) => c.toBlob(r, "image/jpeg", 0.76));
-    if (blob.size < 300000 || side < 700) return blob;
+    if (blob.size < 300000 || side < 400) return blob;
     side *= 0.8;
   }
 }
-const upload = $("[data-upload]");
-upload?.addEventListener("change", async () => {
-  const say = (t) => ($("[data-upload-msg]").textContent = t);
+$$("[data-upload]").forEach((upload) => upload.addEventListener("change", async () => {
+  const say = (t) => ($("[data-upload-msg]", upload.closest(".up") || document).textContent = t);
   const files = [...upload.files].slice(0, +upload.dataset.left);
   let done = 0, failed = "";
   for (const file of files) {
     say(`ছবি উঠছে: ${(done + 1).toLocaleString("bn-BD")} / ${files.length.toLocaleString("bn-BD")}`);
     try {
-      const res = await fetch(upload.dataset.upload, { method: "POST", body: await shrink(file) });
+      const res = await fetch(upload.dataset.upload, { method: "POST", body: await shrink(file, +upload.dataset.side || undefined) });
       if (!res.ok) { failed = await res.text(); break; }
+      // A profile picture is swapped in place, so nothing typed in the form below is lost
+      const kind = upload.dataset.upload.match(/\/pic\/(\w+)/)?.[1];
+      if (kind) {
+        const img = new Image();
+        img.alt = "";
+        img.src = await res.text();
+        $(`[data-pic-${kind}]`).replaceChildren(img);
+        upload.value = "";
+        return say("ছবি বসেছে।");
+      }
       done++;
     } catch { failed = `“${file.name}” তোলা যায়নি। JPG বা PNG ছবি দিন, ইন্টারনেট দেখুন।`; break; }
   }
   if (failed) { say(failed); upload.value = ""; if (done) setTimeout(() => location.reload(), 2500); }
   else location.reload();
+}));
+
+/* ---------- profile: the header follows what is being typed and picked ---------- */
+
+$("[data-profile]")?.addEventListener("input", ({ target: t }) => {
+  if (t.name === "color") $("[data-me]").className = `prof tone-${t.value}`;
+  if (t.matches("[data-title]")) $("[data-show]").textContent = t.value;
+});
+$("[data-copy]")?.addEventListener("click", async (e) => {
+  try { await navigator.clipboard.writeText($("[data-code]").textContent); e.target.textContent = "কপি হয়েছে"; }
+  catch { getSelection().selectAllChildren($("[data-code]")); e.target.textContent = "এবার চেপে ধরে কপি করুন"; }
 });

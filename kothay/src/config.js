@@ -36,4 +36,7 @@ export const TYPES = {
   },
 };
 
+// Profile colours; the values are the .tone-… lines in style.css
+export const COLORS = { olive: "জলপাই", forest: "বন", jade: "পান্না", clay: "মাটি", sun: "রোদ", wine: "ডালিম" };
+
 export const typeOfPath = (path) => Object.keys(TYPES).find((t) => TYPES[t].path === path);

@@ -42,9 +42,12 @@ assert.equal((await guest("/hotels/")).status, 301);
 const person = (n) => ({ business: `${n} group`, name: n, email: `${n}-${uid}@example.com`, phone: "01712345678", password: "secret-pass-1" });
 assert.equal((await owner("/signup/business", { ...person("owner"), phone: "" })).status, 422, "a business needs a phone");
 assert.equal((await owner("/signup/business", { ...person("owner"), business: "" })).status, 422, "and a name");
-assert.equal((await owner("/signup/business", person("owner"))).to, "/dashboard/new");
+const joined = await owner("/signup/business", person("owner"));
+assert.match(joined.text, /href="\/dashboard\/new"/);
+const codeIn = (t) => t.match(/data-code>([A-Z2-9-]{14})</)[1];
+const ownerCode = codeIn(joined.text);
 assert.match((await owner("/dashboard")).text, /owner group/);
-assert.equal((await rival("/signup/business", person("rival"))).status, 303);
+assert.equal((await rival("/signup/business", person("rival"))).status, 200);
 assert.equal((await guest("/signup/customer", person("owner"))).status, 422, "one account per email");
 assert.equal((await guest("/login", { email: person("owner").email, password: "wrong" })).status, 401);
 assert.equal((await guest("/login", { email: "nobody@example.com", password: "wrong" })).status, 401);
@@ -57,7 +60,7 @@ const demo = (await guest("/place/demo-r1")).text;
 assert.match(demo, /login\?next=\/place\/demo-r1/);
 assert.match((await guest("/login?next=/place/demo-r1")).text, /name="next" value="\/place\/demo-r1"/);
 assert.doesNotMatch((await guest("/login?next=https://evil.example")).text, /evil/);
-assert.equal((await fan("/signup/customer", { name: "Fan", email: mail, password: "secret-pass-1", next: "//evil.example" })).to, "/account");
+const fanCode = codeIn((await fan("/signup/customer", { name: "Fan", email: mail, password: "secret-pass-1", next: "//evil.example" })).text);
 await fan("/logout", {});
 assert.equal((await fan("/login", { email: mail, password: "secret-pass-1", next: "/place/demo-r1" })).to, "/place/demo-r1");
 const saveTo = (await fan("/place/demo-r1")).text.match(/\/save\/\d+/)[0];
@@ -68,12 +71,59 @@ assert.doesNotMatch((await rival("/account")).text, /demo-r1/, "saved places are
 await fan(saveTo, { on: "0" });
 assert.doesNotMatch((await fan("/account")).text, /demo-r1/);
 assert.equal((await fan("/account/password", { old: "wrong", password: "another-pass-2" })).status, 422);
-assert.equal((await fan("/account/password", { old: "secret-pass-1", password: "another-pass-2" })).to, "/account");
-assert.match((await fan("/account/profile", { name: "<i>New" })).text, /&lt;i&gt;New/);
+assert.equal((await fan("/account/password", { old: "secret-pass-1", password: "another-pass-2" })).status, 200);
+
+// a wrong or old email can be changed by its owner, never to somebody else's
+assert.equal((await fan("/account/email", { old: "wrong", email: "x" + mail })).status, 422);
+assert.equal((await fan("/account/email", { old: "another-pass-2", email: person("owner").email })).status, 422);
+assert.match((await fan("/account/email", { old: "another-pass-2", email: "new-" + mail })).text, new RegExp("new-" + mail));
+assert.equal((await fan("/account")).status, 200, "still signed in");
+assert.equal((await guest("/login", { email: mail, password: "another-pass-2" })).status, 401, "the old email is gone");
+
+// forgotten password: the code works once, whatever its spacing or case
+const lost = browser(), other = browser();
+assert.equal((await lost("/forgot", { email: "new-" + mail, code: "AAAA-AAAA-AAAA", password: "third-pass-3" })).status, 401);
+assert.equal((await lost("/forgot", { email: person("owner").email, code: fanCode, password: "third-pass-3" })).status, 401, "a code opens its own account only");
+const back = await lost("/forgot", { email: "new-" + mail, code: fanCode.toLowerCase().replace(/-/g, " "), password: "third-pass-3" });
+assert.equal(back.status, 200);
+assert.equal((await lost("/account")).status, 200);
+assert.equal((await fan("/account")).to, "/login", "everyone else is signed out");
+assert.equal((await other("/forgot", { email: "new-" + mail, code: fanCode, password: "fourth-pass-4" })).status, 401, "used code");
+assert.equal((await fan("/login", { email: "new-" + mail, password: "third-pass-3" })).to, "/account");
+const fanCode2 = codeIn((await fan("/account/recovery", { old: "third-pass-3" })).text);
+assert.notEqual(fanCode2, codeIn(back.text));
+ok("changing email, forgotten password");
+
+// profile; a customer's picture is for that customer only
+const dot = Uint8Array.from(Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==", "base64"));
+assert.match((await fan("/account/edit", { name: "<i>New", color: "wine", district: "dhaka", about: "hi" })).text, /tone-wine[^]*&lt;i&gt;New/);
+assert.equal((await fan("/account/edit", { name: "New", district: "constructor" })).status, 422);
+assert.equal((await fan("/account/pic/face", new TextEncoder().encode("<svg onload=alert(1)>"))).status, 415);
+assert.equal((await fan("/account/pic/other", dot)).status, 404);
+const face1 = (await fan("/account/pic/face", dot)).text, face2 = (await fan("/account/pic/face", dot)).text;
+assert.notEqual(face1, face2);
+assert.equal((await fan(face1)).status, 404, "replaced");
+assert.equal((await fan(face2)).type, "image/png");
+assert.equal((await guest(face2)).status, 404);
+assert.equal((await rival(face2)).status, 404);
+await fan("/account/pic/face/delete", {});
+assert.equal((await fan(face2)).status, 404);
+ok("customer profile");
 assert.match((await fan("/dashboard/new", {})).text, /account\/upgrade/, "customers cannot add a business");
 assert.equal((await fan("/account/upgrade", { business: "Fan Hotel", phone: "123" })).status, 422);
 assert.equal((await fan("/account/upgrade", { business: "Fan Hotel", phone: "01912345678" })).to, "/dashboard");
 assert.match((await fan("/dashboard")).text, /Fan Hotel/);
+assert.match((await fan("/dashboard")).text, /\/business\/fan-hotel-bd-/);
+
+// business profile: hidden until something of it is live
+const biz = (await owner("/dashboard")).text.match(/\/business\/[a-z0-9-]+/)[0];
+const look = { business: "owner group", name: "Private Person", phone: "01712345678", color: "clay", about: "<b>about", district: "bogura", website: "example.com", facebook: "https://www.facebook.com/x" };
+assert.equal((await owner("/account/edit", { ...look, website: "javascript:alert(1)" })).status, 422);
+assert.equal((await owner("/account/edit", { ...look, facebook: "https://facebook.com.evil.example/x" })).status, 422);
+assert.equal((await owner("/account/edit", look)).status, 200);
+const logoAt = (await owner("/account/pic/face", dot)).text;
+assert.equal((await owner(biz)).status, 200);
+assert.equal((await guest(biz)).status, 404);
 ok("customer accounts");
 
 // a listing, with hostile text
@@ -116,7 +166,16 @@ assert.match((await guest("/hotels/bogura")).text, new RegExp(slug));
 assert.match((await guest("/hotels/bogura?tag=" + encodeURIComponent("এসি রুম") + "&max=1500")).text, new RegExp(slug));
 assert.doesNotMatch((await guest("/hotels/bogura?max=500")).text, new RegExp(slug));
 assert.match((await guest("/sitemap.xml")).text, new RegExp(slug));
-ok("payment, approval and going live");
+const shown = await guest(biz);
+assert.equal(shown.status, 200);
+assert.match(shown.text, new RegExp(slug));
+assert.match(shown.text, /href="https:\/\/example\.com\/"/);
+assert.doesNotMatch(shown.text, /<b>about|Private Person|01712345678|noindex/);
+assert.ok(!shown.text.includes(person("owner").email), "the login email stays private");
+assert.equal((await guest(logoAt)).type, "image/png");
+assert.ok(live.includes(biz), "the place links to the business");
+assert.ok((await guest("/sitemap.xml")).text.includes(biz));
+ok("payment, approval, going live and business profile");
 
 // 30 days of Normal are worth 10 days of Max; approving twice adds nothing
 pay.trxid += "B"; pay.plan = "max";
@@ -135,6 +194,8 @@ await admin(`/admin/listing/${id}/reject`, { note: "পরীক্ষা" });
 assert.equal((await guest("/place/" + slug)).status, 404);
 const fresh = (await admin("/admin/reset", { email: person("owner").email })).text.match(/পাসওয়ার্ড: (\w+)/)[1];
 assert.equal((await owner("/dashboard")).to, "/login", "old sessions end");
+assert.equal((await guest(biz)).status, 404, "nothing live any more");
+assert.equal((await guest("/forgot", { email: person("owner").email, code: ownerCode, password: "third-pass-3" })).status, 401, "a reset cancels the code");
 assert.equal((await owner("/login", { email: person("owner").email, password: fresh })).to, "/dashboard");
 assert.equal((await owner(`/dashboard/${id}/delete`, {})).status, 303);
 assert.equal((await owner("/place/" + slug)).status, 404);
