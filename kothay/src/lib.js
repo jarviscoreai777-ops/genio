@@ -79,7 +79,7 @@ export async function currentUser(req, db) {
   const token = readCookie(req, OWNER);
   if (!token) return null;
   return db.prepare(
-    "SELECT u.id, u.name, u.email, u.phone FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token = ? AND s.expires > ?",
+    "SELECT u.id, u.role, u.name, u.email, u.phone, u.business FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token = ? AND s.expires > ?",
   ).bind(await sha256(token), now()).first();
 }
 

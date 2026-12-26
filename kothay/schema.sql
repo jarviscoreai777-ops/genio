@@ -1,9 +1,12 @@
 -- AUTOINCREMENT: a deleted number is never given out again, so old cached photos and counts cannot reach a new owner
 CREATE TABLE IF NOT EXISTS users (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
+  role TEXT NOT NULL DEFAULT 'customer' CHECK (role IN ('customer', 'business')),
   email TEXT NOT NULL UNIQUE,
   name TEXT NOT NULL,
-  phone TEXT NOT NULL,
+  -- phone and business are only filled in for business accounts
+  phone TEXT NOT NULL DEFAULT '',
+  business TEXT NOT NULL DEFAULT '',
   pass TEXT NOT NULL,
   created_at INTEGER NOT NULL
 );
@@ -52,6 +55,14 @@ CREATE TABLE IF NOT EXISTS photos (
   data BLOB NOT NULL
 );
 CREATE INDEX IF NOT EXISTS photos_listing ON photos (listing_id);
+
+-- Places a signed-in person keeps for later
+CREATE TABLE IF NOT EXISTS saved (
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  listing_id INTEGER NOT NULL REFERENCES listings(id) ON DELETE CASCADE,
+  at INTEGER NOT NULL,
+  PRIMARY KEY (user_id, listing_id)
+);
 
 CREATE TABLE IF NOT EXISTS payments (
   id INTEGER PRIMARY KEY AUTOINCREMENT,

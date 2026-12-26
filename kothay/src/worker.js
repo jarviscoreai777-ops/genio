@@ -140,8 +140,9 @@ async function placePage(ctx, slug) {
   const live = l.status === "approved" && l.paid_until > now();
   if (!live && !(ctx.user && ctx.user.id === l.user_id) && !(await isAdmin(ctx.req, ctx.db))) return page(view.notFound(ctx), 404);
   const { results } = await ctx.db.prepare("SELECT id FROM photos WHERE listing_id = ? ORDER BY id").bind(l.id).all();
+  const saved = ctx.user && await ctx.db.prepare("SELECT 1 FROM saved WHERE user_id = ? AND listing_id = ?").bind(ctx.user.id, l.id).first();
   // After a move to a smaller plan only that plan's number of photos is shown
-  return page(view.place(ctx, l, results.slice(0, PLANS[l.plan]?.photos ?? PLANS.max.photos), !live));
+  return page(view.place(ctx, l, results.slice(0, PLANS[l.plan]?.photos ?? PLANS.max.photos), !live, !!saved));
 }
 
 async function image(ctx, id) {
@@ -187,34 +188,92 @@ async function hit(ctx) {
 
 /* ---------- accounts ---------- */
 
-async function signup(ctx) {
+// Only a place page may be returned to, so a link can never lead to another site
+const safeNext = (s) => (/^\/place\/[a-z0-9-]+$/.test(s || "") ? s : "");
+const homeOf = (role) => (role === "business" ? "/dashboard" : "/account");
+const words = (f, k, max = 80) => String(f.get(k) || "").trim().slice(0, max);
+
+async function signup(ctx, role) {
   const f = await ctx.req.formData();
-  const v = { name: String(f.get("name") || "").trim().slice(0, 80), email: String(f.get("email") || "").trim().toLowerCase().slice(0, 120), phone: String(f.get("phone") || "").slice(0, 30) };
-  const password = String(f.get("password") || "");
-  const bad = (e, status = 422) => page(view.signup(ctx, v, e), status);
-  const phone = mobile(v.phone);
+  const v = { business: words(f, "business"), name: words(f, "name"), email: words(f, "email", 120).toLowerCase(), phone: words(f, "phone", 30), next: safeNext(f.get("next")) };
+  const password = String(f.get("password") || ""), pro = role === "business";
+  const bad = (e, status = 422) => page(view.signup(ctx, role, v, e), status);
+  const phone = pro ? mobile(v.phone) : "";
+  if (pro && !v.business) return bad("ব্যবসা বা প্রতিষ্ঠানের নাম লিখুন।");
   if (!v.name) return bad("আপনার নাম লিখুন।");
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email)) return bad("ইমেইল ঠিক নেই।");
-  if (!phone) return bad("মোবাইল নম্বর ঠিক নেই। যেমন: 01712345678");
+  if (phone === null) return bad("মোবাইল নম্বর ঠিক নেই। যেমন: 01712345678");
   if (password.length < 8 || password.length > 100) return bad("পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের দিন।");
   if (await tooMany(ctx.db, `signup:${ctx.ip}`, 10, 3600)) return bad("অনেকবার চেষ্টা হয়েছে। এক ঘণ্টা পর আবার করুন।", 429);
-  const row = await ctx.db.prepare("INSERT INTO users (email, name, phone, pass, created_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT (email) DO NOTHING RETURNING id")
-    .bind(v.email, v.name, phone, await hashPassword(password), now()).first();
+  const row = await ctx.db.prepare("INSERT INTO users (role, email, name, phone, business, pass, created_at) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT (email) DO NOTHING RETURNING id")
+    .bind(role, v.email, v.name, phone, pro ? v.business : "", await hashPassword(password), now()).first();
   if (!row) return bad("এই ইমেইলে অ্যাকাউন্ট আছে। লগইন করুন।");
-  return go("/dashboard/new", await startSession(ctx.req, ctx.db, OWNER, row.id));
+  return go(pro ? "/dashboard/new" : v.next || "/account", await startSession(ctx.req, ctx.db, OWNER, row.id));
 }
 
 async function login(ctx) {
   const f = await ctx.req.formData();
-  const email = String(f.get("email") || "").trim().toLowerCase().slice(0, 120);
+  const email = words(f, "email", 120).toLowerCase(), next = safeNext(f.get("next"));
   if (await tooMany(ctx.db, `login:${email}:${ctx.ip}`, 8, 900) || await tooMany(ctx.db, `login:${ctx.ip}`, 40, 900)) {
-    return page(view.login(ctx, { email }, "অনেকবার চেষ্টা হয়েছে। ১৫ মিনিট পর আবার করুন।"), 429);
+    return page(view.login(ctx, { email, next }, "অনেকবার চেষ্টা হয়েছে। ১৫ মিনিট পর আবার করুন।"), 429);
   }
-  const u = await ctx.db.prepare("SELECT id, pass FROM users WHERE email = ?").bind(email).first();
+  const u = await ctx.db.prepare("SELECT id, role, pass FROM users WHERE email = ?").bind(email).first();
   // An unknown email takes the same time as a wrong password
   const ok = await checkPassword(String(f.get("password") || "").slice(0, 100), u?.pass ?? `${"0".repeat(32)}:x`);
-  if (!u || !ok) return page(view.login(ctx, { email }, "ইমেইল বা পাসওয়ার্ড মেলেনি।"), 401);
-  return go("/dashboard", await startSession(ctx.req, ctx.db, OWNER, u.id));
+  if (!u || !ok) return page(view.login(ctx, { email, next }, "ইমেইল বা পাসওয়ার্ড মেলেনি।"), 401);
+  return go(next || homeOf(u.role), await startSession(ctx.req, ctx.db, OWNER, u.id));
+}
+
+async function account(ctx, action, post) {
+  const { db, user, req } = ctx;
+  if (!user) return go("/login");
+  const show = async (note, err, status) => {
+    const { results } = await db.prepare(`SELECT ${COLS} FROM saved s JOIN listings l ON l.id = s.listing_id WHERE s.user_id = ? AND ${LIVE} ORDER BY s.at DESC LIMIT 100`).bind(user.id).all();
+    return page(view.account(ctx, results, note, err), status);
+  };
+  if (!post) return action ? go("/account") : show();
+  const f = await req.formData();
+
+  if (action === "password") {
+    if (await tooMany(db, `password:${user.id}`, 8, 900)) return show("", "অনেকবার চেষ্টা হয়েছে। ১৫ মিনিট পর আবার করুন।", 429);
+    const fresh = String(f.get("password") || "");
+    if (fresh.length < 8 || fresh.length > 100) return show("", "নতুন পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের দিন।", 422);
+    const { pass } = await db.prepare("SELECT pass FROM users WHERE id = ?").bind(user.id).first();
+    if (!(await checkPassword(String(f.get("old") || "").slice(0, 100), pass))) return show("", "এখনকার পাসওয়ার্ড মেলেনি।", 422);
+    await db.batch([
+      db.prepare("UPDATE users SET pass = ? WHERE id = ?").bind(await hashPassword(fresh), user.id),
+      db.prepare("DELETE FROM sessions WHERE user_id = ?").bind(user.id),
+    ]);
+    return go("/account", await startSession(req, db, OWNER, user.id));
+  }
+
+  const v = { business: words(f, "business"), name: words(f, "name"), phone: words(f, "phone", 30) }, phone = mobile(v.phone);
+  if (action === "upgrade") {
+    if (user.role === "business") return go("/dashboard");
+    if (!v.business) return page(view.upgrade(ctx, v, "ব্যবসা বা প্রতিষ্ঠানের নাম লিখুন।"), 422);
+    if (!phone) return page(view.upgrade(ctx, v, "মোবাইল নম্বর ঠিক নেই। যেমন: 01712345678"), 422);
+    await db.prepare("UPDATE users SET role = 'business', business = ?, phone = ? WHERE id = ?").bind(v.business, phone, user.id).run();
+    return go("/dashboard");
+  }
+  if (action === "profile") {
+    const pro = user.role === "business";
+    if (!v.name || (pro && !v.business)) return show("", "নাম খালি রাখা যাবে না।", 422);
+    if (pro && !phone) return show("", "মোবাইল নম্বর ঠিক নেই। যেমন: 01712345678", 422);
+    await db.prepare("UPDATE users SET name = ?, business = ?, phone = ? WHERE id = ?").bind(v.name, pro ? v.business : "", pro ? phone : "", user.id).run();
+    ctx.user = { ...user, name: v.name, ...(pro && { business: v.business, phone }) };
+    return show("আপনার তথ্য সেভ হয়েছে।");
+  }
+  return page(view.notFound(ctx), 404);
+}
+
+async function save(ctx, id) {
+  if (!ctx.user) return go("/login");
+  const l = await ctx.db.prepare(`SELECT l.id, l.slug FROM listings l WHERE l.id = ? AND ${LIVE}`).bind(id).first();
+  if (!l) return page(view.notFound(ctx), 404);
+  const on = (await ctx.req.formData()).get("on") === "1";
+  await ctx.db.prepare(on ? "INSERT OR IGNORE INTO saved (user_id, listing_id, at) VALUES (?, ?, unixepoch())" : "DELETE FROM saved WHERE user_id = ? AND listing_id = ?")
+    .bind(ctx.user.id, l.id).run();
+  return go(`/place/${l.slug}`);
 }
 
 /* ---------- owner ---------- */
@@ -222,6 +281,7 @@ async function login(ctx) {
 async function owner(ctx, parts, post) {
   const { db, user, req } = ctx;
   if (!user) return go("/login");
+  if (user.role !== "business") return page(view.upgrade(ctx));
   const [id, action, photoId] = parts;
 
   if (!id) {
@@ -362,14 +422,15 @@ async function adminArea(ctx, parts, post) {
     }
   } else if (parts.length) return go("/admin");
 
-  const [pay, pend, rec, live, money] = await db.batch([
+  const [pay, pend, rec, live, money, people] = await db.batch([
     db.prepare("SELECT p.*, l.name FROM payments p LEFT JOIN listings l ON l.id = p.listing_id WHERE p.status = 'pending' ORDER BY p.id LIMIT 50"),
     db.prepare("SELECT * FROM listings WHERE status = 'pending' ORDER BY id LIMIT 50"),
     db.prepare("SELECT * FROM listings WHERE status = 'approved' AND demo = 0 ORDER BY updated_at DESC LIMIT 20"),
     db.prepare(`SELECT COUNT(*) AS n FROM listings l WHERE ${LIVE} AND l.demo = 0`),
     db.prepare("SELECT COALESCE(SUM(amount), 0) AS n FROM payments WHERE status = 'approved' AND created_at > ?").bind(now() - 30 * 86400),
+    db.prepare("SELECT COUNT(*) FILTER (WHERE role = 'customer') AS customers, COUNT(*) FILTER (WHERE role = 'business') AS businesses FROM users"),
   ]);
-  return page(view.admin(ctx, { payments: pay.results, pending: pend.results, recent: rec.results, counts: { live: live.results[0].n, money: money.results[0].n } }, note));
+  return page(view.admin(ctx, { payments: pay.results, pending: pend.results, recent: rec.results, counts: { live: live.results[0].n, money: money.results[0].n, ...people.results[0] } }, note));
 }
 
 /* ---------- entry ---------- */
@@ -390,7 +451,7 @@ async function handle(req, env, exec) {
   const parts = url.pathname.split("/").filter(Boolean);
   const [a, b] = parts;
   if (a === "img" && /^\d+$/.test(b || "") && !post) return image(ctx, +b);
-  if (a === "robots.txt") return text(`User-agent: *\nDisallow: /dashboard\nDisallow: /admin\nDisallow: /search\n\nSitemap: ${ctx.origin}/sitemap.xml\n`);
+  if (a === "robots.txt") return text(`User-agent: *\nDisallow: /dashboard\nDisallow: /admin\nDisallow: /account\nDisallow: /search\n\nSitemap: ${ctx.origin}/sitemap.xml\n`);
   if (a === "sitemap.xml") return sitemap(ctx);
   if (a === "api" && b === "hit" && post) return hit(ctx);
 
@@ -401,9 +462,15 @@ async function handle(req, env, exec) {
   if (a === "admin") return adminArea(ctx, parts.slice(1), post);
   if (a === "dashboard") return owner(ctx, parts.slice(1), post);
 
+  if (a === "account" && parts.length <= 2) return account(ctx, b, post);
+  if (a === "save" && post && /^\d+$/.test(b || "")) return save(ctx, +b);
+  if (a === "signup" && (b === "customer" || b === "business") && parts.length === 2) {
+    if (ctx.user) return go(homeOf(ctx.user.role));
+    return post ? signup(ctx, b) : page(view.signup(ctx, b, { next: safeNext(url.searchParams.get("next")) }));
+  }
+
   if (parts.length <= 1) {
     if (post) {
-      if (a === "signup") return signup(ctx);
       if (a === "login") return login(ctx);
       if (a === "logout") return go("/", await endSession(req, db, OWNER));
       return page(view.notFound(ctx), 404);
@@ -415,7 +482,11 @@ async function handle(req, env, exec) {
     if (a === "search") return search(ctx);
     if (a === "pricing") return page(view.pricing(ctx));
     if (a === "privacy") return page(view.privacy(ctx));
-    if (a === "signup" || a === "login") return ctx.user ? go("/dashboard") : page(view[a](ctx));
+    if (a === "signup" || a === "login") {
+      const next = safeNext(url.searchParams.get("next"));
+      if (ctx.user) return go(next || homeOf(ctx.user.role));
+      return page(a === "login" ? view.login(ctx, { next }) : view.signupChoice(ctx, next));
+    }
   }
   const type = typeOfPath(a);
   if (type && !post && parts.length === 1) {

@@ -40,8 +40,9 @@ ${ld.map(jsonLd)}
   <nav aria-label="প্রধান মেনু">
     <a href="/restaurants">রেস্টুরেন্ট</a>
     <a href="/hotels">হোটেল</a>
-    <a class="owner" href="${ctx.user ? "/dashboard" : "/pricing"}">${ctx.user ? "ড্যাশবোর্ড" : "ব্যবসা যোগ করুন"}</a>
+    ${ctx.user?.role === "customer" ? "" : html`<a class="owner" href="${ctx.user ? "/dashboard" : "/pricing"}">${ctx.user ? "ড্যাশবোর্ড" : "ব্যবসা যোগ করুন"}</a>`}
   </nav>
+  <a class="acct" href="${ctx.user ? "/account" : "/login"}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.500 3.500-7 8-7s8 2.500 8 7"/></svg><span>${ctx.user ? "অ্যাকাউন্ট" : "লগইন"}</span></a>
 </div></header>
 <main id="main"${bare ? raw(' class="wrap narrow"') : ""}>${body}</main>
 <footer class="foot"><div class="wrap">
@@ -211,7 +212,9 @@ export function results(ctx, { type, list, heading, district, q = "", filter = {
   });
 }
 
-export function place(ctx, l, photos, preview) {
+const heart = raw('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.500S3.500 15.500 3.500 9.300A4.700 4.700 0 0 1 12 6.700a4.700 4.700 0 0 1 8.500 2.600c0 6.200-8.500 11.200-8.500 11.200Z"/></svg>');
+
+export function place(ctx, l, photos, preview, saved = false) {
   const t = TYPES[l.type], d = BY_SLUG[l.district];
   const path = `/place/${l.slug}`;
   const c = crumbs(ctx, [["হোম", "/"], [t.bn, `/${t.path}`], [d.bn, `/${t.path}/${d.slug}`], [l.name, path]]);
@@ -246,6 +249,9 @@ export function place(ctx, l, photos, preview) {
       ${l.phone ? html`<a class="btn" data-contact href="tel:+${l.phone}">ফোন করুন</a><p class="num">+${l.phone}</p>` : ""}
       ${l.whatsapp ? html`<a class="btn line" data-contact rel="nofollow noopener" target="_blank" href="https://wa.me/${l.whatsapp}">WhatsApp করুন</a>` : ""}
       <a class="btn line" data-contact rel="nofollow noopener" target="_blank" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(to)}">ম্যাপে রাস্তা দেখুন</a>
+      ${ctx.user
+        ? html`<form method="post" action="/save/${l.id}"><input type="hidden" name="on" value="${saved ? 0 : 1}"><button class="btn line save${saved ? " on" : ""}">${heart}${saved ? "সেভ করা আছে" : "সেভ করে রাখুন"}</button></form>`
+        : html`<a class="btn line save" rel="nofollow" href="/login?next=${path}">${heart}সেভ করে রাখুন</a>`}
       <p class="fine">দাম ও তথ্য মালিকের দেওয়া। যাওয়ার আগে ফোনে নিশ্চিত হোন।</p>
     </aside></div></div>`,
   });
@@ -257,14 +263,14 @@ export const pricing = (ctx) => page(ctx, {
   title: "রেস্টুরেন্ট ও হোটেল যোগ করুন: প্ল্যান ও দাম",
   desc: `আপনার রেস্টুরেন্ট বা হোটেল ${SITE.name}-এ যোগ করুন। মাসে ${taka(300)}, ${taka(500)} ও ${taka(900)} টাকার তিনটি প্ল্যান।`,
   body: html`<div class="wrap head"><h1>আপনার ব্যবসা যোগ করুন</h1><p class="lead">প্রতিটি রেস্টুরেন্ট বা হোটেলের জন্য আলাদা প্ল্যান। ${bnNum(PLAN_DAYS)} দিন পর নিজে থেকে টাকা কাটে না, চাইলে আবার নেবেন।</p></div>
-  <div class="wrap block">${planCards((k, p) => html`<a class="btn ${k === "max" ? "sun" : "line"}" href="${ctx.user ? "/dashboard" : "/signup"}">${p.name} দিয়ে শুরু করুন</a>`)}
-  <h2>যেভাবে কাজ করে</h2><ol class="steps"><li>অ্যাকাউন্ট খুলে ব্যবসার তথ্য ও ছবি দিন।</li><li>প্ল্যান বেছে bKash বা Nagad-এ টাকা পাঠিয়ে TrxID দিন।</li><li>আমরা তথ্য ও পেমেন্ট মিলিয়ে চালু করে দেব।</li></ol></div>`,
+  <div class="wrap block">${planCards((k, p) => html`<a class="btn ${k === "max" ? "sun" : "line"}" href="${ctx.user ? "/dashboard" : "/signup/business"}">${p.name} দিয়ে শুরু করুন</a>`)}
+  <h2>যেভাবে কাজ করে</h2><ol class="steps"><li>বিজনেস অ্যাকাউন্ট খুলে ব্যবসার তথ্য ও ছবি দিন।</li><li>প্ল্যান বেছে bKash বা Nagad-এ টাকা পাঠিয়ে TrxID দিন।</li><li>আমরা তথ্য ও পেমেন্ট মিলিয়ে চালু করে দেব।</li></ol></div>`,
 });
 
 export const privacy = (ctx) => page(ctx, {
   title: "গোপনীয়তা ও নিয়ম", desc: `${SITE.name} কোন তথ্য রাখে এবং কীভাবে ব্যবহার করে।`, bare: true,
   body: html`<h1>গোপনীয়তা ও নিয়ম</h1>
-  <h2>যারা খোঁজেন</h2><p>অ্যাকাউন্ট লাগে না। “আমার কাছের জায়গা” চাপলে আপনার আনুমানিক লোকেশন শুধু ওই সার্চের ফল দেখাতে ব্যবহার হয়, আমাদের ডেটাবেসে রাখা হয় না।</p>
+  <h2>যারা খোঁজেন</h2><p>খুঁজতে অ্যাকাউন্ট লাগে না। অ্যাকাউন্ট খুললে আপনার নাম, ইমেইল ও সেভ করা জায়গার তালিকা রাখা হয়, আর সেগুলো অন্য কাউকে দেখানো হয় না। “আমার কাছের জায়গা” চাপলে আপনার আনুমানিক লোকেশন শুধু ওই সার্চের ফল দেখাতে ব্যবহার হয়, আমাদের ডেটাবেসে রাখা হয় না।</p>
   <h2>যারা ব্যবসা যোগ করেন</h2><p>নাম, ইমেইল, ফোন, ব্যবসার তথ্য এবং পেমেন্টের TrxID রাখা হয়। ব্যবসার নাম, ঠিকানা, ফোন ও ছবি সবাই দেখতে পায়। পাসওয়ার্ড সরাসরি রাখা হয় না, এমন রূপে রাখা হয় যা থেকে আসলটা পড়া যায় না।</p>
   <h2>তালিকার ক্রম</h2><p>বড় প্ল্যানের ব্যবসা আগে দেখানো হয়। Max প্ল্যানের ব্যবসায় “স্পনসর্ড” লেখা থাকে।</p>
   <h2>ভুল তথ্য</h2><p>ভুয়া তথ্য, অন্যের ছবি বা অন্যের ব্যবসা যোগ করলে তা সরিয়ে দেওয়া হবে।</p>`,
@@ -281,12 +287,47 @@ const field = (label, name, v = "", attrs = "", hint = "") => html`<label class=
 
 const priv = (ctx, title, body) => page(ctx, { title, desc: title, index: false, bare: true, body });
 
-export const signup = (ctx, v = {}, err) => priv(ctx, "অ্যাকাউন্ট খুলুন", html`<h1>অ্যাকাউন্ট খুলুন</h1>${message(err)}
-<form method="post">${field("আপনার নাম", "name", v.name, 'required maxlength="80" autocomplete="name"')}${field("ইমেইল", "email", v.email, 'type="email" required maxlength="120" autocomplete="email"')}${field("মোবাইল নম্বর", "phone", v.phone, 'type="tel" required autocomplete="tel" placeholder="01XXXXXXXXX"')}${field("পাসওয়ার্ড", "password", "", 'type="password" required minlength="8" maxlength="100" autocomplete="new-password"', "কমপক্ষে ৮ অক্ষর")}
-<button class="btn">অ্যাকাউন্ট খুলুন</button></form><p>আগে থেকেই আছে? <a href="/login">লগইন করুন</a></p>`);
+const EMAIL = 'type="email" required maxlength="120" autocomplete="email"';
+const NEW_PASSWORD = 'type="password" required minlength="8" maxlength="100" autocomplete="new-password"';
+const onward = (next) => (next ? html`<input type="hidden" name="next" value="${next}">` : "");
 
-export const login = (ctx, v = {}, err) => priv(ctx, "লগইন", html`<h1>লগইন</h1>${message(err)}
-<form method="post">${field("ইমেইল", "email", v.email, 'type="email" required autocomplete="email"')}${field("পাসওয়ার্ড", "password", "", 'type="password" required autocomplete="current-password"')}<button class="btn">লগইন করুন</button></form><p>নতুন? <a href="/signup">অ্যাকাউন্ট খুলুন</a></p>`);
+export const signupChoice = (ctx, next = "") => priv(ctx, "অ্যাকাউন্ট খুলুন", html`<h1>কোন অ্যাকাউন্ট খুলবেন?</h1>
+<div class="kinds">
+<a class="kind" href="/signup/customer${next ? `?next=${next}` : ""}"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="16" r="8"/><path d="M8 42c0-9 7-14 16-14s16 5 16 14"/></svg>
+<h2>সাধারণ অ্যাকাউন্ট</h2><p>খাওয়া বা থাকার জায়গা খুঁজছেন? পছন্দের জায়গা সেভ করে রাখুন, পরে সহজে খুঁজে পাবেন।</p><b>ফ্রি, শুধু নাম ও ইমেইল লাগে</b></a>
+<a class="kind pro" href="/signup/business"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 19 10 7h28l4 12M9 23v18h30V23M20 41V30h8v11"/><path d="M6 19a4.500 4.500 0 0 0 9 0 4.500 4.500 0 0 0 9 0 4.500 4.500 0 0 0 9 0 4.500 4.500 0 0 0 9 0"/></svg>
+<h2>বিজনেস অ্যাকাউন্ট</h2><p>রেস্টুরেন্ট বা হোটেল আছে? ব্যবসা যোগ করুন, ছবি দিন, কতজন দেখল আর যোগাযোগ করল তা জানুন।</p><b>অ্যাকাউন্ট ফ্রি, প্ল্যান মাসে ${taka(PLANS.normal.price)} থেকে</b></a>
+</div><p>আগে থেকেই আছে? <a href="/login${next ? `?next=${next}` : ""}">লগইন করুন</a></p>`);
+
+export const signup = (ctx, role, v = {}, err) => role === "business"
+  ? priv(ctx, "বিজনেস অ্যাকাউন্ট খুলুন", html`<h1>বিজনেস অ্যাকাউন্ট খুলুন</h1><p class="lead">এক অ্যাকাউন্টে আপনার সব রেস্টুরেন্ট ও হোটেল চালাতে পারবেন।</p>${message(err)}
+<form method="post">${field("ব্যবসা বা প্রতিষ্ঠানের নাম", "business", v.business, 'required maxlength="80" autocomplete="organization"')}${field("আপনার নাম", "name", v.name, 'required maxlength="80" autocomplete="name"', "মালিক বা দায়িত্বে থাকা ব্যক্তি")}${field("ব্যবসার ইমেইল", "email", v.email, EMAIL, "এটা দিয়ে লগইন করবেন")}${field("মোবাইল নম্বর", "phone", v.phone, 'type="tel" required autocomplete="tel" placeholder="01XXXXXXXXX"', "পেমেন্ট বা তথ্য যাচাইয়ে আমরা এই নম্বরে ফোন করতে পারি")}${field("পাসওয়ার্ড", "password", "", NEW_PASSWORD, "কমপক্ষে ৮ অক্ষর")}
+<button class="btn">বিজনেস অ্যাকাউন্ট খুলুন</button></form><p>শুধু জায়গা খুঁজছেন? <a href="/signup/customer">সাধারণ অ্যাকাউন্ট খুলুন</a></p>`)
+  : priv(ctx, "সাধারণ অ্যাকাউন্ট খুলুন", html`<h1>সাধারণ অ্যাকাউন্ট খুলুন</h1><p class="lead">পছন্দের রেস্টুরেন্ট ও হোটেল সেভ করে রাখুন।</p>${message(err)}
+<form method="post">${onward(v.next)}${field("আপনার নাম", "name", v.name, 'required maxlength="80" autocomplete="name"')}${field("ইমেইল", "email", v.email, EMAIL, "এটা দিয়ে লগইন করবেন")}${field("পাসওয়ার্ড", "password", "", NEW_PASSWORD, "কমপক্ষে ৮ অক্ষর")}
+<button class="btn">অ্যাকাউন্ট খুলুন</button></form><p>রেস্টুরেন্ট বা হোটেলের মালিক? <a href="/signup/business">বিজনেস অ্যাকাউন্ট খুলুন</a></p>`);
+
+export const login = (ctx, v = {}, err) => priv(ctx, "লগইন", html`<h1>লগইন</h1><p>সাধারণ ও বিজনেস, দুই অ্যাকাউন্টেই এখান থেকে ঢুকবেন।</p>${message(err)}
+<form method="post" action="/login">${onward(v.next)}${field("ইমেইল", "email", v.email, 'type="email" required autocomplete="email"')}${field("পাসওয়ার্ড", "password", "", 'type="password" required autocomplete="current-password"')}<button class="btn">লগইন করুন</button></form><p>নতুন? <a href="/signup${v.next ? `?next=${v.next}` : ""}">অ্যাকাউন্ট খুলুন</a></p>`);
+
+const logout = html`<form method="post" action="/logout"><button class="btn line">লগআউট</button></form>`;
+
+export function account(ctx, saved, note, err) {
+  const u = ctx.user, pro = u.role === "business";
+  return page(ctx, {
+    title: "আপনার অ্যাকাউন্ট", desc: "আপনার অ্যাকাউন্ট", index: false,
+    body: html`<div class="wrap block"><div class="bar"><div><h1>${u.name}</h1><p>${u.email}, ${pro ? "বিজনেস অ্যাকাউন্ট" : "সাধারণ অ্যাকাউন্ট"}</p></div>${logout}</div>
+    ${message(note, "ok")}${message(err)}
+    <h2>সেভ করা জায়গা</h2>
+    ${saved.length ? cards(saved) : html`<div class="empty"><h3>এখনো কিছু সেভ করেননি</h3><p>কোনো রেস্টুরেন্ট বা হোটেলের পেজে “সেভ করে রাখুন” চাপলে এখানে জমা হবে।</p><a class="btn" href="/">জায়গা খুঁজুন</a></div>`}</div>
+    <div class="wrap block split set"><div><h2>আপনার তথ্য</h2><form method="post" action="/account/profile">${pro ? field("ব্যবসা বা প্রতিষ্ঠানের নাম", "business", u.business, 'required maxlength="80"') : ""}${field("নাম", "name", u.name, 'required maxlength="80" autocomplete="name"')}${pro ? field("মোবাইল নম্বর", "phone", u.phone.slice(2), 'type="tel" required autocomplete="tel"') : ""}<button class="btn">সেভ করুন</button></form></div>
+    <div><h2>পাসওয়ার্ড বদলান</h2><form method="post" action="/account/password">${field("এখনকার পাসওয়ার্ড", "old", "", 'type="password" required autocomplete="current-password"')}${field("নতুন পাসওয়ার্ড", "password", "", NEW_PASSWORD, "কমপক্ষে ৮ অক্ষর। বদলালে অন্য সব ফোন ও কম্পিউটার থেকে লগআউট হবে।")}<button class="btn">পাসওয়ার্ড বদলান</button></form></div></div>
+    ${pro ? "" : html`<section class="band"><div class="wrap"><div><h2>আপনার রেস্টুরেন্ট বা হোটেল আছে?</h2><p>এই অ্যাকাউন্টকেই বিজনেস অ্যাকাউন্ট বানাতে পারেন। সেভ করা জায়গা থেকে যাবে।</p></div><a class="btn sun" href="/dashboard">বিজনেস অ্যাকাউন্ট করুন</a></div></section>`}`,
+  });
+}
+
+export const upgrade = (ctx, v = {}, err) => priv(ctx, "বিজনেস অ্যাকাউন্ট করুন", html`<h1>বিজনেস অ্যাকাউন্ট করুন</h1><p class="lead">ব্যবসা যোগ করতে এই দুটি তথ্য লাগবে। ইমেইল ও পাসওয়ার্ড আগেরটাই থাকবে।</p>${message(err)}
+<form method="post" action="/account/upgrade">${field("ব্যবসা বা প্রতিষ্ঠানের নাম", "business", v.business, 'required maxlength="80" autocomplete="organization"')}${field("মোবাইল নম্বর", "phone", v.phone, 'type="tel" required autocomplete="tel" placeholder="01XXXXXXXXX"')}<button class="btn">বিজনেস অ্যাকাউন্ট করুন</button></form>`);
 
 function state(l) {
   if (l.status === "rejected") return ["bad", `ফেরত দেওয়া হয়েছে${l.note ? `: ${l.note}` : ""}। তথ্য ঠিক করে আবার সেভ করুন।`];
@@ -296,7 +337,8 @@ function state(l) {
   return ["ok", `চালু আছে। ${PLANS[l.plan].name} প্ল্যান, ${bnDate(l.paid_until)} পর্যন্ত।`];
 }
 
-export const dashboard = (ctx, list) => priv(ctx, "ড্যাশবোর্ড", html`<div class="bar"><h1>আপনার ব্যবসা</h1><form method="post" action="/logout"><button class="btn line">লগআউট</button></form></div>
+export const dashboard = (ctx, list) => priv(ctx, "ড্যাশবোর্ড", html`<div class="bar"><div><h1>${ctx.user.business}</h1><p>${ctx.user.name}, বিজনেস অ্যাকাউন্ট</p></div>${logout}</div>
+${list.length ? html`<dl class="sums"><div><dt>চালু ব্যবসা</dt><dd>${bnNum(list.filter((l) => l.status === "approved" && l.paid_until > now()).length)}</dd></div><div><dt>মোট দেখা</dt><dd>${bnNum(list.reduce((n, l) => n + l.views, 0))}</dd></div><div><dt>মোট যোগাযোগ</dt><dd>${bnNum(list.reduce((n, l) => n + l.contacts, 0))}</dd></div></dl>` : ""}
 ${list.length ? list.map((l) => { const [kind, text] = state(l); return html`<section class="mine"><h2><a href="/place/${l.slug}">${l.name}</a></h2><p>${TYPES[l.type].bn}, ${placeName(l)}</p>${message(text, kind)}
 <p>${bnNum(l.views)} বার দেখা হয়েছে, ${bnNum(l.contacts)} বার যোগাযোগের বাটন চাপা হয়েছে</p>
 <div class="acts"><a class="btn line" href="/dashboard/${l.id}/edit">তথ্য বদলান</a><a class="btn line" href="/dashboard/${l.id}/photos">ছবি</a><a class="btn" href="/dashboard/${l.id}/pay">${l.paid_until > now() ? "মেয়াদ বাড়ান" : "প্ল্যান নিন"}</a></div></section>`; }) : html`<div class="empty"><h2>এখনো কোনো ব্যবসা যোগ করেননি</h2><p>নাম, ঠিকানা ও ফোন নম্বর হাতে নিয়ে শুরু করুন।</p></div>`}
@@ -343,7 +385,7 @@ ${field("যে নম্বর থেকে পাঠিয়েছেন", "s
 export const adminLogin = (ctx, err) => priv(ctx, "অ্যাডমিন", html`<h1>অ্যাডমিন লগইন</h1>${message(err)}<form method="post" action="/admin/login">${field("পাসওয়ার্ড", "password", "", 'type="password" required autocomplete="current-password"')}<button class="btn">ঢুকুন</button></form>`);
 
 export const admin = (ctx, { payments, pending, recent, counts }, note) => priv(ctx, "অ্যাডমিন", html`<div class="bar"><h1>অ্যাডমিন</h1><form method="post" action="/admin/logout"><button class="btn line">লগআউট</button></form></div>${message(note, "ok")}
-<p>চালু ব্যবসা ${bnNum(counts.live)}টি। গত ৩০ দিনে অনুমোদিত পেমেন্ট ${taka(counts.money)}।</p>
+<p>চালু ব্যবসা ${bnNum(counts.live)}টি। গত ৩০ দিনে অনুমোদিত পেমেন্ট ${taka(counts.money)}। সাধারণ অ্যাকাউন্ট ${bnNum(counts.customers)}টি, বিজনেস অ্যাকাউন্ট ${bnNum(counts.businesses)}টি।</p>
 <h2>পেমেন্ট যাচাই (${bnNum(payments.length)})</h2>${payments.map((p) => html`<section class="mine"><p><b>${p.name || "মুছে ফেলা ব্যবসা"}</b>, ${PLANS[p.plan].name}, ${taka(p.amount)}</p><p>TrxID <b>${p.trxid}</b>, পাঠিয়েছে ${p.sender}, ${bnDate(p.created_at)}</p><div class="acts"><form method="post" action="/admin/payment/${p.id}/approve"><button class="btn">টাকা পেয়েছি</button></form><form method="post" action="/admin/payment/${p.id}/reject"><button class="btn line">পাইনি</button></form></div></section>`)}
 <h2>নতুন ব্যবসা (${bnNum(pending.length)})</h2>${pending.map((l) => html`<section class="mine"><h3><a href="/place/${l.slug}">${l.name}</a></h3><p>${TYPES[l.type].bn}, ${placeName(l)}, +${l.phone}</p><p>${l.about}</p><div class="acts"><form method="post" action="/admin/listing/${l.id}/approve"><button class="btn">অনুমোদন দিন</button></form><form class="inline" method="post" action="/admin/listing/${l.id}/reject"><input name="note" aria-label="ফেরত দেওয়ার কারণ" placeholder="কারণ" required maxlength="200"><button class="btn line">ফেরত দিন</button></form></div></section>`)}
 <h2>সম্প্রতি বদলানো</h2><ul>${recent.map((l) => html`<li><a href="/place/${l.slug}">${l.name}</a>, ${bnDate(l.updated_at)} <form class="inline" method="post" action="/admin/listing/${l.id}/reject"><input name="note" aria-label="বন্ধ করার কারণ" placeholder="বন্ধের কারণ" required maxlength="200"><button class="btn line">বন্ধ করুন</button></form></li>`)}</ul>

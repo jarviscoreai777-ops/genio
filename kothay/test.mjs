@@ -39,14 +39,42 @@ assert.equal((await guest("/hotels/constructor")).status, 404);
 assert.equal((await guest("/hotels/")).status, 301);
 
 // accounts
-const person = (n) => ({ name: n, email: `${n}-${uid}@example.com`, phone: "01712345678", password: "secret-pass-1" });
-assert.equal((await owner("/signup", person("owner"))).to, "/dashboard/new");
-assert.equal((await rival("/signup", person("rival"))).status, 303);
-assert.equal((await guest("/signup", person("owner"))).status, 422);
+const person = (n) => ({ business: `${n} group`, name: n, email: `${n}-${uid}@example.com`, phone: "01712345678", password: "secret-pass-1" });
+assert.equal((await owner("/signup/business", { ...person("owner"), phone: "" })).status, 422, "a business needs a phone");
+assert.equal((await owner("/signup/business", { ...person("owner"), business: "" })).status, 422, "and a name");
+assert.equal((await owner("/signup/business", person("owner"))).to, "/dashboard/new");
+assert.match((await owner("/dashboard")).text, /owner group/);
+assert.equal((await rival("/signup/business", person("rival"))).status, 303);
+assert.equal((await guest("/signup/customer", person("owner"))).status, 422, "one account per email");
 assert.equal((await guest("/login", { email: person("owner").email, password: "wrong" })).status, 401);
 assert.equal((await guest("/login", { email: "nobody@example.com", password: "wrong" })).status, 401);
 assert.equal((await owner("/logout", {}, { origin: "https://evil.example" })).status, 403);
-ok("accounts");
+ok("business accounts");
+
+// customers: sign up from a place, come back to it, save it, upgrade later
+const fan = browser(), mail = `fan-${uid}@example.com`;
+const demo = (await guest("/place/demo-r1")).text;
+assert.match(demo, /login\?next=\/place\/demo-r1/);
+assert.match((await guest("/login?next=/place/demo-r1")).text, /name="next" value="\/place\/demo-r1"/);
+assert.doesNotMatch((await guest("/login?next=https://evil.example")).text, /evil/);
+assert.equal((await fan("/signup/customer", { name: "Fan", email: mail, password: "secret-pass-1", next: "//evil.example" })).to, "/account");
+await fan("/logout", {});
+assert.equal((await fan("/login", { email: mail, password: "secret-pass-1", next: "/place/demo-r1" })).to, "/place/demo-r1");
+const saveTo = (await fan("/place/demo-r1")).text.match(/\/save\/\d+/)[0];
+assert.equal((await guest(saveTo, { on: "1" })).to, "/login");
+for (let i = 0; i < 2; i++) assert.equal((await fan(saveTo, { on: "1" })).to, "/place/demo-r1");
+assert.match((await fan("/account")).text, /demo-r1/);
+assert.doesNotMatch((await rival("/account")).text, /demo-r1/, "saved places are private");
+await fan(saveTo, { on: "0" });
+assert.doesNotMatch((await fan("/account")).text, /demo-r1/);
+assert.equal((await fan("/account/password", { old: "wrong", password: "another-pass-2" })).status, 422);
+assert.equal((await fan("/account/password", { old: "secret-pass-1", password: "another-pass-2" })).to, "/account");
+assert.match((await fan("/account/profile", { name: "<i>New" })).text, /&lt;i&gt;New/);
+assert.match((await fan("/dashboard/new", {})).text, /account\/upgrade/, "customers cannot add a business");
+assert.equal((await fan("/account/upgrade", { business: "Fan Hotel", phone: "123" })).status, 422);
+assert.equal((await fan("/account/upgrade", { business: "Fan Hotel", phone: "01912345678" })).to, "/dashboard");
+assert.match((await fan("/dashboard")).text, /Fan Hotel/);
+ok("customer accounts");
 
 // a listing, with hostile text
 const shop = { type: "hotel", name: `<b>Test</b> Hotel ${uid}`, district: "bogura", area: "সাতমাথা", address: "Road 1", loc: "https://www.google.com/maps/place/x/@24.8481,89.3730,17z", phone: "০১৭১২৩৪৫৬৭৮", whatsapp: "", price: "1200", hours: "", about: "</script><script>alert(1)</script> একটা পরীক্ষার হোটেল, দেখার জন্য বানানো হয়েছে।", tags: "এসি রুম" };
