@@ -4,7 +4,8 @@ import { DISTRICTS, BY_SLUG, POPULAR, project } from "./districts.js";
 import { OUTLINE } from "./outline.js";
 import { html, raw, jsonLd, bnNum, taka, bnDate, now } from "./lib.js";
 
-const logo = raw(`<svg viewBox="0 0 32 40" aria-hidden="true"><path d="M16 1C7.700 1 1.500 7.200 1.500 15.200 1.500 25.500 16 39 16 39s14.500-13.500 14.500-23.800C30.500 7.200 24.300 1 16 1Z" fill="currentColor"/><circle cx="16" cy="15" r="5.500" fill="#fff"/></svg>`);
+// One pin in two halves: a fork for eating, a moon for staying the night (public/icon.svg is the same drawing)
+const logo = raw(`<svg viewBox="0 0 64 80" aria-hidden="true"><g class="eat"><path d="M32 78C32 78 4 51 4 30A28 28 0 0 1 32 2Z" fill="#bc6c25"/><path d="M19.500 15v35M13.300 15v8.500a6.200 6.200 0 0 0 12.400 0V15" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g><g class="stay"><path d="M32 78C32 78 60 51 60 30A28 28 0 0 0 32 2Z" fill="#dda15e"/><path d="M54.500 38.500A11.500 11.500 0 1 1 47.500 17.500a9.800 9.800 0 0 0 7 21Z" fill="#283618"/></g></svg>`);
 
 export function page(ctx, { title, desc, path, body, index = true, ld = [], image, bare = false }) {
   const url = ctx.origin + (path ?? ctx.url.pathname);

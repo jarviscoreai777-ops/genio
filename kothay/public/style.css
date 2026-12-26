@@ -39,7 +39,17 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .top { background: var(--forest); color: #fff; }
 .top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 4.25rem; }
 .brand { display: inline-flex; align-items: center; gap: .5rem; color: inherit; text-decoration: none; font-weight: 800; font-size: 1.6rem; line-height: 1; }
-.brand svg { height: 1.7rem; width: auto; color: var(--clay); }
+.brand svg { height: 2.6rem; width: auto; overflow: visible; }
+.brand g { transform-box: view-box; transform-origin: 50% 100%; }
+/* On the home page the two halves come together; elsewhere they part for a moment under the pointer */
+body:has([data-map]) .top .eat { animation: from-left .9s .2s var(--ease) both; }
+body:has([data-map]) .top .stay { animation: from-right .9s .2s var(--ease) both; }
+.brand:hover .eat { animation: part-left .6s var(--ease) !important; }
+.brand:hover .stay { animation: part-right .6s var(--ease) !important; }
+@keyframes from-left { from { transform: translateX(-34px) rotate(-35deg); opacity: 0; } 70% { transform: rotate(3deg); opacity: 1; } to { transform: none; } }
+@keyframes from-right { from { transform: translateX(34px) rotate(35deg); opacity: 0; } 70% { transform: rotate(-3deg); opacity: 1; } to { transform: none; } }
+@keyframes part-left { 45% { transform: rotate(-14deg); } }
+@keyframes part-right { 45% { transform: rotate(14deg); } }
 .brand span { padding-top: .2em; }
 .top nav { display: flex; align-items: center; gap: .25rem; }
 .top nav a { color: #fff; text-decoration: none; padding: .6rem .8rem; border-radius: 6px; }
