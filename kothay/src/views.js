@@ -116,10 +116,10 @@ function radar({ lat, lng }, list) {
 
 /* ---------- search ---------- */
 
-export const searchForm = ({ type = "restaurant", q = "" } = {}) => html`<form class="search" action="/search" data-search>
-  <fieldset><legend class="sr">কী খুঁজছেন</legend>
+export const searchForm = ({ type = "restaurant", q = "", only = false } = {}) => html`<form class="search${only ? " only" : ""}" action="/search" data-search>
+  ${only ? html`<input type="hidden" name="type" value="${type}">` : html`<fieldset><legend class="sr">কী খুঁজছেন</legend>
     ${Object.entries(TYPES).map(([k, t]) => html`<label><input type="radio" name="type" value="${k}"${k === type ? raw(" checked") : ""}><span>${t.bn}</span></label>`)}
-  </fieldset>
+  </fieldset>`}
   <div class="where">
     <label class="sr" for="q">জেলা বা এলাকা</label>
     <input id="q" name="q" value="${q}" list="places" placeholder="জেলা বা এলাকা" autocomplete="off" required maxlength="80">
@@ -176,26 +176,42 @@ export const home = (ctx, featured) => page(ctx, {
 const foodPath = (f) => `/food/${f.slug}`;
 const plate = (f, attrs = "") => html`<img src="/dishes/${f.slug}.webp" alt="${f.name}" width="520" height="520" draggable="false"${raw(attrs)}>`;
 
-// counts: how many open restaurants have each food, by tag
-const turningTable = (counts) => html`<section class="feast" data-feast><div class="wrap">
-  <h1>আজ কী খাবেন?</h1>
-  <div class="menu">${FOODS.map((f, i) => html`<article${i ? "" : raw(' class="on"')} data-dish><h2>${f.name}</h2><p>${f.line}</p>
-    <a class="btn sun" href="${foodPath(f)}">${counts[f.tag] ? `${bnNum(counts[f.tag])}টি রেস্টুরেন্ট দেখুন` : "রেস্টুরেন্ট দেখুন"}</a></article>`)}</div>
-  <div class="turn"><button type="button" data-turn="-1" aria-label="আগের খাবার"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span class="ticks" aria-hidden="true">${FOODS.map((f, i) => html`<i${i ? "" : raw(' class="on"')}></i>`)}</span><button type="button" data-turn="1" aria-label="পরের খাবার"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
-  <p class="tip">টেবিল টেনে ঘোরান। প্লেটে চাপলে ওই খাবারের রেস্টুরেন্ট দেখাবে।</p>
+// Turned by hand only, no buttons. Each item: { to, name, line, note, label, img }
+const turning = ({ title, tip, items, kind = "" }) => html`<section class="feast${kind}" data-feast><div class="wrap">
+  <h1>${title}</h1>
+  <div class="menu">${items.map((x, i) => html`<article${i ? "" : raw(' class="on"')} data-dish><h2>${x.name}</h2><p>${x.line}</p>${x.note ? html`<p class="note">${x.note}</p>` : ""}</article>`)}</div>
+  <span class="ticks" aria-hidden="true">${items.map((x, i) => html`<i${i ? "" : raw(' class="on"')}></i>`)}</span>
+  <p class="tip">${tip}</p>
 </div>
-<div class="stage"><div class="round" data-round>${FOODS.map((f, i) => html`<a class="plate${i ? "" : " on"}" style="--i:${i}" href="${foodPath(f)}" draggable="false" aria-label="${f.name}: রেস্টুরেন্ট দেখুন">${plate(f)}</a>`)}</div></div></section>`;
+<div class="stage" style="--n:${items.length}"><div class="round" data-round>${items.map((x, i) => html`<a class="plate${i ? "" : " on"}" style="--i:${i}" href="${x.to}" draggable="false" aria-label="${x.label}">${x.img}</a>`)}</div><span class="spot"></span></div></section>`;
+
+// counts: how many open restaurants have each food, by tag
+const foodTable = (counts) => turning({
+  title: "আজ কী খাবেন?", tip: "টেবিল টেনে ঘোরান। প্লেটে চাপলে ওই খাবারের রেস্টুরেন্ট দেখাবে।",
+  items: FOODS.map((f) => ({ to: foodPath(f), name: f.name, line: f.line, note: counts[f.tag] ? `${bnNum(counts[f.tag])}টি রেস্টুরেন্টে আছে` : "", label: `${f.name}: রেস্টুরেন্ট দেখুন`, img: plate(f) })),
+});
+
+// The same table with hotels on it. Fewer than three photos make no round; three or four go round twice
+const hotelTable = (list) => {
+  const some = list.filter((l) => l.photo).slice(0, 8);
+  if (some.length < 3) return "";
+  return turning({
+    kind: " rooms", title: "কোথায় থাকবেন?", tip: "ছবি টেনে ঘোরান। ছবিতে চাপলে ওই হোটেলের পেজ খুলবে।",
+    items: (some.length < 5 ? [...some, ...some] : some).map((l) => ({ to: `/place/${l.slug}`, name: l.name, line: placeName(l), note: l.price ? `${taka(l.price)} ${TYPES.hotel.priceUnit}` : "", label: `${l.name}: হোটেলের পেজ দেখুন`, img: html`<img src="/img/${l.photo}" alt="${l.name}" width="520" height="520" draggable="false">` })),
+  });
+};
 
 export function typeIndex(ctx, type, list, counts) {
+  const table = type === "hotel" ? hotelTable(list) : foodTable(counts);
   const t = TYPES[type];
   const c = crumbs(ctx, [["হোম", "/"], [t.bn, `/${t.path}`]]);
   return page(ctx, {
     title: `বাংলাদেশের সব জেলার ${t.bn} | ${t.en} in Bangladesh`,
     desc: `৬৪ জেলার ${t.bn} খুঁজুন। ঠিকানা, ফোন নম্বর, দাম ও ছবি দেখে সরাসরি যোগাযোগ করুন।`,
     path: `/${t.path}`, ld: [c.ld],
-    body: html`${counts
-      ? html`${turningTable(counts)}<div class="wrap head"><h2>জায়গা দিয়ে খুঁজুন</h2>${searchForm({ type })}</div>`
-      : html`<div class="wrap head">${c.view}<h1>সব জেলার ${t.bn}</h1>${searchForm({ type })}</div>`}
+    body: html`${table
+      ? html`${table}<div class="wrap head"><h2>${type === "hotel" ? "কোন জেলায় থাকবেন?" : "কোন জেলায় খাবেন?"}</h2>${searchForm({ type, only: true })}</div>`
+      : html`<div class="wrap head">${c.view}<h1>সব জেলার ${t.bn}</h1>${searchForm({ type, only: true })}</div>`}
     ${list.length ? html`<section class="wrap block">${cards(list)}<p class="fine">বড় প্ল্যানের ব্যবসা তালিকায় আগে দেখানো হয়।</p></section>` : ""}
     <section class="wrap block"><h2>জেলা বাছুন</h2>${chips(t.path, DISTRICTS)}</section>`,
   });

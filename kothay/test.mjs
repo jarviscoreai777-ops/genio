@@ -2,6 +2,7 @@
 //   npm run db:local && npm run demo:local && npm run dev     then, in another window:  npm test
 // .dev.vars must hold ADMIN_PASSWORD="local-admin-password" and BKASH_NUMBER="01700000000"
 import assert from "node:assert/strict";
+import * as view from "./src/views.js";
 const BASE = process.env.BASE || "http://localhost:8787";
 assert.match(BASE, /localhost|127\.0\.0\.1/, "only for a local site");
 const uid = Date.now().toString(36);
@@ -33,7 +34,13 @@ ok("search by district, area and location");
 // food table
 const eat = (await guest("/restaurants")).text;
 assert.match(eat, /data-feast/);
-assert.doesNotMatch((await guest("/hotels")).text, /data-feast/, "only for restaurants");
+assert.doesNotMatch((await guest("/hotels")).text, /\/dishes\//, "no food on the hotel side");
+assert.doesNotMatch(eat.split("data-feast")[1].split("</section>")[0], /<button|class="btn/, "turned by hand only");
+const inn = (n) => ({ slug: `inn-${n}`, type: "hotel", name: `হোটেল ${n}`, district: "sylhet", area: "জিন্দাবাজার", photo: n, price: 2000 });
+const inns = (n) => String(view.typeIndex({ url: new URL(BASE + "/hotels"), origin: BASE, env: {} }, "hotel", Array.from({ length: n }, (_, i) => inn(i + 1))));
+assert.equal(inns(6).match(/class="plate[^>]*href="\/place\/inn-/g).length, 6, "hotels go round on their own page");
+assert.doesNotMatch(inns(2), /data-feast/);
+assert.doesNotMatch(eat, /type="radio"/, "the search under the table is for restaurants only");
 for (const [, to] of eat.matchAll(/class="plate[^>]*href="([^"]+)"/g)) assert.equal((await guest(to)).status, 200, to);
 assert.match((await guest("/food/biryani")).text, /demo-r1/);
 assert.doesNotMatch((await guest("/food/seafood")).text, /demo-r1/);

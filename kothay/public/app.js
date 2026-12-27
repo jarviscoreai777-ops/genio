@@ -248,7 +248,7 @@ const feast = $("[data-feast]");
 if (feast) {
   const round = $("[data-round]", feast), plates = $$(".plate", round), dishes = $$("[data-dish]", feast), ticks = $$(".ticks i", feast);
   const n = plates.length, step = 360 / n;
-  let turn = 0, goal = 0, speed = 0, on = 0, drag = null, touched = calm, frame = 0, seen = false;
+  let turn = 0, goal = 0, speed = 0, on = 0, drag = null, touched = calm, frame = 0, last = 0, seen = false;
 
   const paint = () => {
     round.style.setProperty("--turn", `${turn}deg`);
@@ -257,22 +257,24 @@ if (feast) {
     [plates, dishes, ticks].forEach((l) => { l[on].classList.remove("on"); l[now].classList.add("on"); });
     on = now;
   };
-  // A heavy table on a good bearing: it is pulled to its goal and settles softly
-  const tick = () => {
+  // The goal is always a whole step, so a plate always stops in the same marked place.
+  // The pull is worked out from the time passed, so a slow phone gets there just as soon as a fast one
+  const tick = (now) => {
     frame = 0;
     if (!round.isConnected) return;
     if (!drag) {
-      speed = calm ? 0 : (speed + (goal - turn) * 0.018) * 0.84;
-      turn = calm ? goal : turn + speed;
-      if (Math.abs(goal - turn) < 0.03 && Math.abs(speed) < 0.03) turn = goal;
+      const dt = Math.min(0.1, last ? (now - last) / 1000 : 0.016), far = turn - goal, pull = (speed + 7 * far) * dt, less = Math.exp(-7 * dt);
+      last = now;
+      turn = goal + (far + pull) * less;
+      speed = (speed - 7 * pull) * less;
+      if (calm || Math.abs(goal - turn) < 0.05) { turn = goal; speed = 0; }
     }
     paint();
-    if (!drag && turn !== goal) run();
+    if (!drag && turn !== goal) run(); else last = 0;
   };
   const run = () => { if (!frame) frame = requestAnimationFrame(tick); };
   const by = (k) => { goal = (Math.round(goal / step) - k) * step; run(); };
 
-  $$("[data-turn]", feast).forEach((b) => b.addEventListener("click", () => { touched = true; by(+b.dataset.turn); }));
   plates.forEach((p, i) => {
     // Tab brings each plate to the front; a mouse press must not, the plate would run away from the click
     p.addEventListener("focus", () => { if (p.matches(":focus-visible")) { touched = true; by((((i - Math.round(-goal / step)) % n) + n + n / 2) % n - n / 2); } });
@@ -288,7 +290,7 @@ if (feast) {
   round.addEventListener("pointerdown", (e) => {
     if (e.button) return;
     touched = true;
-    drag = { id: e.pointerId, last: angle(e), x: e.clientX, y: e.clientY, moved: false };
+    drag = { id: e.pointerId, last: angle(e), x: e.clientX, y: e.clientY, from: Math.round(turn / step), moved: false };
   });
   addEventListener("pointermove", (e) => {
     if (!drag || e.pointerId !== drag.id) return;
@@ -303,12 +305,16 @@ if (feast) {
     const a = angle(e), d = ((a - drag.last + 540) % 360) - 180;
     drag.last = a;
     turn += d;
-    speed = speed * 0.6 + d * 0.4;
     run();
   });
   const drop = (e) => {
     if (!drag || e.pointerId !== drag.id) return;
-    if (drag.moved) goal = Math.round((turn + speed * 7) / step) * step;
+    if (drag.moved) {
+      // Even a short pull brings the next plate to the marked place; a long one goes as far as it was pulled
+      const pulled = turn / step - drag.from;
+      goal = (drag.from + (Math.abs(pulled) < 0.05 ? 0 : Math.sign(pulled) * Math.max(1, Math.round(Math.abs(pulled))))) * step;
+      speed = 0;
+    }
     drag = null;
     run();
     setTimeout(() => round.classList.remove("held"), 50);
