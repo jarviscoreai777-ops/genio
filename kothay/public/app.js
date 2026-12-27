@@ -269,7 +269,7 @@ if (feast) {
     paint();
     if (!drag && turn !== goal) run();
   };
-  const run = () => { frame ||= requestAnimationFrame(tick); };
+  const run = () => { if (!frame) frame = requestAnimationFrame(tick); };
   const by = (k) => { goal = (Math.round(goal / step) - k) * step; run(); };
 
   $$("[data-turn]", feast).forEach((b) => b.addEventListener("click", () => { touched = true; by(+b.dataset.turn); }));
