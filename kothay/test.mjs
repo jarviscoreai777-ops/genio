@@ -30,6 +30,16 @@ const near = (await guest("/search?type=restaurant&lat=23.875&lng=90.38")).text;
 assert.ok(near.indexOf("demo-r3") > 0 && near.indexOf("demo-r3") < near.indexOf("demo-r2"), "nearest first");
 ok("search by district, area and location");
 
+// food table
+const eat = (await guest("/restaurants")).text;
+assert.match(eat, /data-feast/);
+assert.doesNotMatch((await guest("/hotels")).text, /data-feast/, "only for restaurants");
+for (const [, to] of eat.matchAll(/class="plate[^>]*href="([^"]+)"/g)) assert.equal((await guest(to)).status, 200, to);
+assert.match((await guest("/food/biryani")).text, /demo-r1/);
+assert.doesNotMatch((await guest("/food/seafood")).text, /demo-r1/);
+assert.equal((await guest("/food/nothing")).status, 404);
+ok("food table");
+
 // SEO
 assert.match((await guest("/hotels/coxs-bazar")).text, /noindex/, "demo-only page stays out of Google");
 assert.doesNotMatch((await guest("/sitemap.xml")).text, /demo/);
@@ -175,6 +185,7 @@ assert.ok(!shown.text.includes(person("owner").email), "the login email stays pr
 assert.equal((await guest(logoAt)).type, "image/png");
 assert.ok(live.includes(biz), "the place links to the business");
 assert.ok((await guest("/sitemap.xml")).text.includes(biz));
+assert.doesNotMatch((await guest("/sitemap.xml")).text, /\/food\//, "only foods that a real restaurant has");
 ok("payment, approval, going live and business profile");
 
 // 30 days of Normal are worth 10 days of Max; approving twice adds nothing

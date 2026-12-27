@@ -1,5 +1,5 @@
 // Routes: reads the request, talks to the database, returns a page
-import { PLANS, PLAN_DAYS, TYPES, COLORS, typeOfPath } from "./config.js";
+import { PLANS, PLAN_DAYS, TYPES, COLORS, FOODS, typeOfPath } from "./config.js";
 import { DISTRICTS, BY_SLUG, findDistrict, nearest, km } from "./districts.js";
 import * as view from "./views.js";
 import {
@@ -144,6 +144,18 @@ async function districtPage(ctx, type, district) {
   return page(view.results(ctx, { type, list: results, district, heading: `${district.bn} জেলার ${TYPES[type].bn}`, q: district.bn, filter: { tag, max } }));
 }
 
+const HAS = "'|' || l.tags || '|' LIKE '%|' || ? || '|%'";
+
+async function foodPage(ctx, food) {
+  const { results } = await ctx.db.prepare(`SELECT ${COLS} FROM listings l WHERE l.type = 'restaurant' AND ${LIVE} AND ${HAS} ORDER BY ${RANK} DESC, l.id DESC LIMIT 100`).bind(food.tag).all();
+  return page(view.results(ctx, { type: "restaurant", list: results, food, heading: `${food.name}: কোথায় খাবেন` }));
+}
+
+async function foodCounts(db) {
+  const row = await db.prepare(`SELECT ${FOODS.map((f, i) => `SUM(${HAS}) AS n${i}`).join(", ")} FROM listings l WHERE l.type = 'restaurant' AND ${LIVE}`).bind(...FOODS.map((f) => f.tag)).first();
+  return Object.fromEntries(FOODS.map((f, i) => [f.tag, row[`n${i}`] || 0]));
+}
+
 async function placePage(ctx, slug) {
   const l = await ctx.db.prepare("SELECT l.*, u.handle, u.business FROM listings l LEFT JOIN users u ON u.id = l.user_id WHERE l.slug = ?").bind(slug).first();
   if (!l) return page(view.notFound(ctx), 404);
@@ -189,12 +201,13 @@ async function businessPage(ctx, handle) {
 
 async function sitemap(ctx) {
   const { results } = await ctx.db.prepare(
-    `SELECT l.slug, l.type, l.district, l.updated_at, u.handle FROM listings l LEFT JOIN users u ON u.id = l.user_id WHERE ${LIVE} AND l.demo = 0 LIMIT 40000`).all();
+    `SELECT l.slug, l.type, l.tags, l.district, l.updated_at, u.handle FROM listings l LEFT JOIN users u ON u.id = l.user_id WHERE ${LIVE} AND l.demo = 0 LIMIT 40000`).all();
   const urls = new Map([["/", 0], ["/restaurants", 0], ["/hotels", 0], ["/pricing", 0]]);
   for (const l of results) {
     const area = `/${TYPES[l.type].path}/${l.district}`;
     urls.set(area, Math.max(urls.get(area) || 0, l.updated_at));
     urls.set(`/place/${l.slug}`, l.updated_at);
+    for (const f of FOODS) if (l.type === "restaurant" && l.tags.split("|").includes(f.tag)) urls.set(`/food/${f.slug}`, Math.max(urls.get(`/food/${f.slug}`) || 0, l.updated_at));
     if (l.handle) urls.set(`/business/${l.handle}`, 0);
   }
   return text(
@@ -586,9 +599,11 @@ async function handle(req, env, exec) {
   const type = typeOfPath(a);
   if (type && !post && parts.length === 1) {
     const { results } = await db.prepare(`SELECT ${COLS} FROM listings l WHERE l.type = ? AND ${LIVE} ORDER BY ${RANK} DESC, l.id DESC LIMIT 12`).bind(type).all();
-    return page(view.typeIndex(ctx, type, results));
+    return page(view.typeIndex(ctx, type, results, type === "restaurant" && await foodCounts(db)));
   }
   if (type && !post && parts.length === 2 && Object.hasOwn(BY_SLUG, b)) return districtPage(ctx, type, BY_SLUG[b]);
+  const food = a === "food" && !post && parts.length === 2 && FOODS.find((f) => f.slug === b);
+  if (food) return foodPage(ctx, food);
   if (a === "place" && !post && parts.length === 2) return placePage(ctx, b);
   return page(view.notFound(ctx), 404);
 }

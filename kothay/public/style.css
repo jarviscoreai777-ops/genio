@@ -184,6 +184,7 @@ body:has([data-map]) .top .stay { animation: from-right .9s .2s var(--ease) both
 main > .split.block { padding-top: 3rem; }
 .head { padding-block: 1.5rem 0; }
 .head h1 { margin-block: .75rem 1.25rem; }
+.head h2 { margin-block: .75rem 1rem; }
 .head .search { max-width: 640px; }
 .head .where { border: 2px solid var(--forest); border-top-left-radius: 0; }
 .head .search fieldset span { background: var(--sand); color: var(--ink); }
@@ -349,6 +350,42 @@ progress::-moz-progress-bar { background: var(--clay); border-radius: 1rem; }
 .acts + h2 { margin-top: 2.25rem; }
 .acts + .empty, .acts + .sums { margin-top: 1.5rem; }
 
+/* the turning table; --at is where the chosen plate stops: left on a wide screen, top on a phone */
+.feast { --d: min(82vw, 980px); --at: 180deg; position: relative; overflow: hidden; background: var(--forest-deep) url(/dishes/cloth.webp) center / cover; color: #fff; isolation: isolate; }
+.feast > .wrap { position: relative; z-index: 1; min-height: 640px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding-block: 2.5rem; pointer-events: none; }
+.feast > .wrap a, .feast > .wrap button { pointer-events: auto; }
+.feast h1 { font-size: 1.35rem; font-weight: 600; color: var(--sun); margin: 0 0 1rem; }
+.menu { display: grid; width: min(26rem, 40%); }
+.menu article { grid-area: 1 / 1; opacity: 0; visibility: hidden; transform: translateY(14px); transition: opacity .25s, transform .25s, visibility 0s .25s; }
+.menu article.on { opacity: 1; visibility: visible; transform: none; transition: opacity .5s .15s, transform .6s .15s var(--ease), visibility 0s; }
+.menu h2 { font-size: clamp(2.4rem, 5vw, 4rem); line-height: 1.12; margin: 0 0 .75rem; }
+.menu p { font-size: 1.15rem; color: #ece7c6; margin: 0 0 1.5rem; }
+.turn { display: flex; align-items: center; gap: .9rem; margin-top: 2rem; }
+.turn button { width: 2.9rem; height: 2.9rem; border-radius: 50%; border: 1.5px solid #a3ad7a; background: none; cursor: pointer; display: grid; place-items: center; }
+.turn button:hover { background: rgb(255 255 255 / .12); }
+.turn svg { width: 1.3rem; fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.ticks { display: flex; gap: .35rem; }
+.ticks i { width: 1.1rem; height: 3px; border-radius: 2px; background: #fff; opacity: .3; transition: opacity .3s, background .3s; }
+.ticks i.on { opacity: 1; background: var(--sun); }
+.tip { color: #cfcda4; margin: 1.1rem 0 0; max-width: 24rem; }
+.stage { position: absolute; width: var(--d); height: var(--d); top: 50%; left: max(46%, 50% - 40px); margin-top: calc(var(--d) / -2); }
+.round { position: absolute; inset: 0; border-radius: 50%; background: url(/dishes/table.webp) center / 100% 100%; filter: drop-shadow(0 0 45px rgb(0 0 0 / .55)); transform: rotate(var(--turn, 0deg)); cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; will-change: transform; }
+.round.held { cursor: grabbing; }
+.round.held .plate { pointer-events: none; }
+.plate { position: absolute; width: 24%; height: 24%; left: 38%; top: 38%; border-radius: 50%; -webkit-tap-highlight-color: transparent; transform: rotate(calc(var(--at) + var(--i) * 45deg)) translateX(calc(var(--d) * .345)) rotate(calc(var(--at) * -1)); }
+.plate img { width: 100%; height: 100%; display: block; border-radius: 50%; box-shadow: 0 0 5px 2px rgb(0 0 0 / .55), 0 0 26px 8px rgb(0 0 0 / .5); transition: transform .5s var(--ease); }
+.plate.on img { transform: scale(1.13); }
+.plate:hover img { transform: scale(1.09); }
+.plate.on:hover img { transform: scale(1.19); }
+.plate:focus-visible { outline: 4px solid var(--sun); outline-offset: 10px; }
+/* the page of one food */
+.feast.one > .wrap { min-height: 0; flex-direction: row; align-items: center; justify-content: space-between; gap: 2rem; padding-block: 2rem; }
+.feast.one h1 { font-size: clamp(1.9rem, 4.5vw, 3rem); color: #fff; font-weight: 700; margin: .75rem 0 .5rem; }
+.feast.one p { color: #ece7c6; font-size: 1.15rem; margin: 0; max-width: 30rem; }
+.feast.one .crumbs ol, .feast.one .crumbs a { color: #ece7c6; }
+.dish { width: clamp(8.5rem, 26vw, 17rem); height: auto; flex: none; border-radius: 50%; box-shadow: 0 0 30px 8px rgb(0 0 0 / .5); view-transition-name: dish; }
+.gap { margin: 3rem 0 1rem; }
+
 /* one place */
 .place { padding-block: 1.5rem 4rem; }
 .place h1 { margin-top: .75rem; }
@@ -391,6 +428,11 @@ aside p { margin: 0; }
   .nearby .ask > p { margin: 0; }
   .nearby .radar { order: 1; width: min(100%, 380px); }
   .nearby .search { order: 2; }
+  .feast:not(.one) { --d: 138vw; --at: -90deg; padding-bottom: 76vw; }
+  .feast:not(.one) > .wrap { min-height: 0; padding-block: 1.75rem 1.25rem; }
+  .menu { width: 100%; }
+  .turn { margin-top: 1.25rem; }
+  .stage { top: auto; bottom: calc(76vw - var(--d) - 1vw); left: 50%; margin: 0 0 0 calc(var(--d) / -2); }
   .split, .cols, .plans, .kinds, .foot .wrap { grid-template-columns: 1fr; }
   .split, .cols { gap: 2rem; }
   aside { position: static; }

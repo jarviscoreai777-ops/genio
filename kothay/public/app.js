@@ -241,3 +241,97 @@ $("[data-copy]")?.addEventListener("click", async (e) => {
   try { await navigator.clipboard.writeText($("[data-code]").textContent); e.target.textContent = "কপি হয়েছে"; }
   catch { getSelection().selectAllChildren($("[data-code]")); e.target.textContent = "এবার চেপে ধরে কপি করুন"; }
 });
+
+/* ---------- the turning table ---------- */
+
+const feast = $("[data-feast]");
+if (feast) {
+  const round = $("[data-round]", feast), plates = $$(".plate", round), dishes = $$("[data-dish]", feast), ticks = $$(".ticks i", feast);
+  const n = plates.length, step = 360 / n;
+  let turn = 0, goal = 0, speed = 0, on = 0, drag = null, touched = calm, frame = 0, seen = false;
+
+  const paint = () => {
+    round.style.setProperty("--turn", `${turn}deg`);
+    const now = ((Math.round(-turn / step) % n) + n) % n;
+    if (now === on) return;
+    [plates, dishes, ticks].forEach((l) => { l[on].classList.remove("on"); l[now].classList.add("on"); });
+    on = now;
+  };
+  // A heavy table on a good bearing: it is pulled to its goal and settles softly
+  const tick = () => {
+    frame = 0;
+    if (!round.isConnected) return;
+    if (!drag) {
+      speed = calm ? 0 : (speed + (goal - turn) * 0.018) * 0.84;
+      turn = calm ? goal : turn + speed;
+      if (Math.abs(goal - turn) < 0.03 && Math.abs(speed) < 0.03) turn = goal;
+    }
+    paint();
+    if (!drag && turn !== goal) run();
+  };
+  const run = () => { frame ||= requestAnimationFrame(tick); };
+  const by = (k) => { goal = (Math.round(goal / step) - k) * step; run(); };
+
+  $$("[data-turn]", feast).forEach((b) => b.addEventListener("click", () => { touched = true; by(+b.dataset.turn); }));
+  plates.forEach((p, i) => {
+    // Tab brings each plate to the front; a mouse press must not, the plate would run away from the click
+    p.addEventListener("focus", () => { if (p.matches(":focus-visible")) { touched = true; by((((i - Math.round(-goal / step)) % n) + n + n / 2) % n - n / 2); } });
+    // The plate that was pressed grows into the one on the next page
+    p.addEventListener("click", () => { $("img", p).style.viewTransitionName = "dish"; });
+  });
+
+  const angle = (e) => {
+    const b = round.getBoundingClientRect();
+    return Math.atan2(e.clientY - b.top - b.height / 2, e.clientX - b.left - b.width / 2) * 180 / Math.PI;
+  };
+  round.addEventListener("dragstart", (e) => e.preventDefault());
+  round.addEventListener("pointerdown", (e) => {
+    if (e.button) return;
+    touched = true;
+    drag = { id: e.pointerId, last: angle(e), x: e.clientX, y: e.clientY, moved: false };
+  });
+  addEventListener("pointermove", (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    if (!drag.moved) {
+      if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 7) return;
+      drag.moved = true;
+      drag.last = angle(e);
+      // From here on it is a turn, not a press: the plates no longer take the click
+      round.classList.add("held");
+      round.setPointerCapture(e.pointerId);
+    }
+    const a = angle(e), d = ((a - drag.last + 540) % 360) - 180;
+    drag.last = a;
+    turn += d;
+    speed = speed * 0.6 + d * 0.4;
+    run();
+  });
+  const drop = (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    if (drag.moved) goal = Math.round((turn + speed * 7) / step) * step;
+    drag = null;
+    run();
+    setTimeout(() => round.classList.remove("held"), 50);
+  };
+  addEventListener("pointerup", drop);
+  addEventListener("pointercancel", drop);
+
+  // The wheel turns the table one plate at a time; after the first or last plate the page scrolls on
+  let rest = 0;
+  round.addEventListener("wheel", (e) => {
+    const k = Math.sign(Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY), at = Math.round(-goal / step);
+    if (!k || e.ctrlKey || at + k < 0 || at + k > n - 1) return;
+    e.preventDefault();
+    touched = true;
+    if (e.timeStamp - rest < 260) return;
+    rest = e.timeStamp;
+    by(k);
+  }, { passive: false });
+
+  // Until somebody touches it, the table turns by itself while it is in view
+  new IntersectionObserver(([s]) => (seen = s.isIntersecting), { threshold: 0.2 }).observe(round.parentElement);
+  const clock = setInterval(() => {
+    if (touched || !round.isConnected) return clearInterval(clock);
+    if (seen && !document.hidden && !feast.matches(":hover, :focus-within")) by(on === n - 1 ? 1 - n : 1);
+  }, 3800);
+}

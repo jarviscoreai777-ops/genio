@@ -1,5 +1,5 @@
 // Every page of the site, as functions that return HTML
-import { SITE, PLANS, PLAN_DAYS, TYPES, COLORS } from "./config.js";
+import { SITE, PLANS, PLAN_DAYS, TYPES, COLORS, FOODS } from "./config.js";
 import { DISTRICTS, BY_SLUG, POPULAR, project } from "./districts.js";
 import { OUTLINE } from "./outline.js";
 import { html, raw, jsonLd, bnNum, taka, bnDate, now } from "./lib.js";
@@ -171,22 +171,39 @@ export const home = (ctx, featured) => page(ctx, {
   <section class="band"><div class="wrap"><div><h2>আপনার রেস্টুরেন্ট বা হোটেল আছে?</h2><p>যে এলাকায় মানুষ খুঁজছে, সেখানে আপনার ব্যবসা দেখান। মাসে ${taka(PLANS.normal.price)} থেকে শুরু।</p></div><a class="btn sun" href="/pricing">প্ল্যান দেখুন</a></div></section>`,
 });
 
-export function typeIndex(ctx, type, list) {
+/* ---------- the turning table ---------- */
+
+const foodPath = (f) => `/food/${f.slug}`;
+const plate = (f, attrs = "") => html`<img src="/dishes/${f.slug}.webp" alt="${f.name}" width="520" height="520" draggable="false"${raw(attrs)}>`;
+
+// counts: how many open restaurants have each food, by tag
+const turningTable = (counts) => html`<section class="feast" data-feast><div class="wrap">
+  <h1>আজ কী খাবেন?</h1>
+  <div class="menu">${FOODS.map((f, i) => html`<article${i ? "" : raw(' class="on"')} data-dish><h2>${f.name}</h2><p>${f.line}</p>
+    <a class="btn sun" href="${foodPath(f)}">${counts[f.tag] ? `${bnNum(counts[f.tag])}টি রেস্টুরেন্ট দেখুন` : "রেস্টুরেন্ট দেখুন"}</a></article>`)}</div>
+  <div class="turn"><button type="button" data-turn="-1" aria-label="আগের খাবার"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span class="ticks" aria-hidden="true">${FOODS.map((f, i) => html`<i${i ? "" : raw(' class="on"')}></i>`)}</span><button type="button" data-turn="1" aria-label="পরের খাবার"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  <p class="tip">টেবিল টেনে ঘোরান। প্লেটে চাপলে ওই খাবারের রেস্টুরেন্ট দেখাবে।</p>
+</div>
+<div class="stage"><div class="round" data-round>${FOODS.map((f, i) => html`<a class="plate${i ? "" : " on"}" style="--i:${i}" href="${foodPath(f)}" draggable="false" aria-label="${f.name}: রেস্টুরেন্ট দেখুন">${plate(f)}</a>`)}</div></div></section>`;
+
+export function typeIndex(ctx, type, list, counts) {
   const t = TYPES[type];
   const c = crumbs(ctx, [["হোম", "/"], [t.bn, `/${t.path}`]]);
   return page(ctx, {
     title: `বাংলাদেশের সব জেলার ${t.bn} | ${t.en} in Bangladesh`,
     desc: `৬৪ জেলার ${t.bn} খুঁজুন। ঠিকানা, ফোন নম্বর, দাম ও ছবি দেখে সরাসরি যোগাযোগ করুন।`,
     path: `/${t.path}`, ld: [c.ld],
-    body: html`<div class="wrap head">${c.view}<h1>সব জেলার ${t.bn}</h1>${searchForm({ type })}</div>
+    body: html`${counts
+      ? html`${turningTable(counts)}<div class="wrap head"><h2>জায়গা দিয়ে খুঁজুন</h2>${searchForm({ type })}</div>`
+      : html`<div class="wrap head">${c.view}<h1>সব জেলার ${t.bn}</h1>${searchForm({ type })}</div>`}
     ${list.length ? html`<section class="wrap block">${cards(list)}<p class="fine">বড় প্ল্যানের ব্যবসা তালিকায় আগে দেখানো হয়।</p></section>` : ""}
     <section class="wrap block"><h2>জেলা বাছুন</h2>${chips(t.path, DISTRICTS)}</section>`,
   });
 }
 
-export function results(ctx, { type, list, heading, district, q = "", filter = {}, near }) {
+export function results(ctx, { type, list, heading, district, food, q = "", filter = {}, near }) {
   const t = TYPES[type];
-  const c = district && crumbs(ctx, [["হোম", "/"], [t.bn, `/${t.path}`], [district.bn, `/${t.path}/${district.slug}`]]);
+  const c = (district || food) && crumbs(ctx, [["হোম", "/"], [t.bn, `/${t.path}`], district ? [district.bn, `/${t.path}/${district.slug}`] : [food.name, foodPath(food)]]);
   const real = list.filter((l) => !l.demo);
   const filtered = !!(filter.tag || filter.max);
   const other = type === "hotel" ? "restaurant" : "hotel";
@@ -196,17 +213,20 @@ export function results(ctx, { type, list, heading, district, q = "", filter = {
       ? `${district.bn} জেলার ${t.bn}: ঠিকানা, ফোন নম্বর, দাম ও ছবি। ${t.en} in ${district.en}, Bangladesh.`
       : `${heading}: ঠিকানা, ফোন নম্বর ও দাম।`,
     // Empty and filtered pages stay out of Google: thin or repeated pages hurt the whole site
-    index: !!district && real.length > 0 && !filtered,
-    ld: district && real.length ? [c.ld, { "@context": "https://schema.org", "@type": "ItemList", itemListElement: real.map((l, i) => ({ "@type": "ListItem", position: i + 1, url: `${ctx.origin}/place/${l.slug}`, name: l.name })) }] : [],
+    index: !!c && real.length > 0 && !filtered,
+    ld: c && real.length ? [c.ld, { "@context": "https://schema.org", "@type": "ItemList", itemListElement: real.map((l, i) => ({ "@type": "ListItem", position: i + 1, url: `${ctx.origin}/place/${l.slug}`, name: l.name })) }] : [],
     body: html`${near
       ? html`<section class="hero nearby"><div class="wrap"><div class="ask"><h1>${heading}</h1><p>সবচেয়ে কাছেরটা ${bnNum(Math.round(Math.min(...list.map((l) => l.km)) * 10) / 10)} কিমি দূরে। মাঝের গোল বিন্দুটা আপনি, পিনে চাপলে সেই জায়গাটা দেখাবে।</p>${searchForm({ type, q })}</div>${radar(near, list)}</div></section>`
-      : html`<div class="wrap head">${c ? c.view : ""}<h1>${heading}</h1>${searchForm({ type, q })}</div>`}
+      : food
+        ? html`<section class="feast one"><div class="wrap"><div>${c.view}<h1>${heading}</h1><p>${food.line}</p></div>${plate(food, ' class="dish"')}</div></section>`
+        : html`<div class="wrap head">${c ? c.view : ""}<h1>${heading}</h1>${searchForm({ type, q })}</div>`}
     <div class="wrap block">
     ${district ? html`<form class="filter"><label>সুবিধা বা ধরন <select name="tag"><option value="">সব</option>${t.tags.map((g) => html`<option${g === filter.tag ? raw(" selected") : ""}>${g}</option>`)}</select></label>
       <label>${t.priceLabel} (সর্বোচ্চ) <input name="max" type="number" min="1" inputmode="numeric" value="${filter.max || ""}" placeholder="টাকা"></label><button class="btn line">ফিল্টার করুন</button></form>` : ""}
     ${list.length
       ? html`<p class="count">${bnNum(list.length)}টি ${t.bn} পাওয়া গেছে</p>${cards(list, !!near)}<p class="fine">${near ? "স্পনসর্ড ব্যবসা আগে, এরপর দূরত্ব অনুযায়ী সাজানো।" : "বড় প্ল্যানের ব্যবসা তালিকায় আগে দেখানো হয়।"}</p>`
-      : html`<div class="empty"><h2>${filtered ? "এই ফিল্টারে কিছু মেলেনি" : `এখানে এখনো কোনো ${t.bn} যোগ হয়নি`}</h2><p>${filtered ? "ফিল্টার বদলে দেখুন।" : "পাশের জেলা খুঁজে দেখুন। আপনার নিজের ব্যবসা থাকলে এখানে প্রথম হতে পারেন।"}</p>${filtered ? html`<a class="btn" href="${ctx.url.pathname}">ফিল্টার মুছুন</a>` : html`<a class="btn" href="/pricing">ব্যবসা যোগ করুন</a>`}</div>`}
+      : html`<div class="empty"><h2>${filtered ? "এই ফিল্টারে কিছু মেলেনি" : `এখানে এখনো কোনো ${t.bn} যোগ হয়নি`}</h2><p>${filtered ? "ফিল্টার বদলে দেখুন।" : food ? "টেবিল থেকে অন্য খাবার বেছে দেখুন। আপনার নিজের ব্যবসা থাকলে এখানে প্রথম হতে পারেন।" : "পাশের জেলা খুঁজে দেখুন। আপনার নিজের ব্যবসা থাকলে এখানে প্রথম হতে পারেন।"}</p>${filtered ? html`<a class="btn" href="${ctx.url.pathname}">ফিল্টার মুছুন</a>` : html`<a class="btn" href="/pricing">ব্যবসা যোগ করুন</a>`}</div>`}
+    ${food ? html`<h2 class="gap">অন্য খাবার</h2><ul class="chips">${FOODS.filter((f) => f !== food).map((f) => html`<li><a href="${foodPath(f)}">${f.name}</a></li>`)}</ul>` : ""}
     ${district ? html`<p class="more-row"><a class="more" href="/${TYPES[other].path}/${district.slug}">${district.bn} জেলার ${TYPES[other].bn} দেখুন</a></p>` : ""}
     </div>`,
   });
@@ -242,7 +262,7 @@ export function place(ctx, l, photos, preview, saved = false) {
     ${photos.length ? html`<div class="shots n${Math.min(photos.length, 3)}">${photos.map((p, i) => html`<img src="/img/${p.id}" alt="${l.name}, ছবি ${bnNum(i + 1)}"${i > 2 ? raw(' loading="lazy"') : ""}>`)}</div>` : html`<div class="shots n0">${mapCover(l, true)}</div>`}
     <div class="cols"><div>
       <h2>${t.bn} সম্পর্কে</h2><p class="about">${l.about}</p>
-      ${tags.length ? html`<h2>যা যা আছে</h2><ul class="has">${tags.map((g) => html`<li>${g}</li>`)}</ul>` : ""}
+      ${tags.length ? html`<h2>যা যা আছে</h2><ul class="has">${tags.map((g) => { const f = l.type === "restaurant" && FOODS.find((x) => x.tag === g); return html`<li>${f ? html`<a href="${foodPath(f)}">${g}</a>` : g}</li>`; })}</ul>` : ""}
     </div>
     <aside data-hit="${live ? l.id : ""}">
       ${l.price ? html`<p class="big"><b>${taka(l.price)}</b> ${t.priceUnit} থেকে</p>` : ""}
@@ -274,7 +294,8 @@ export const privacy = (ctx) => page(ctx, {
   <h2>যারা খোঁজেন</h2><p>খুঁজতে অ্যাকাউন্ট লাগে না। অ্যাকাউন্ট খুললে আপনার নাম, ইমেইল ও সেভ করা জায়গার তালিকা রাখা হয়, আর প্রোফাইলে দিলে ছবি, জেলা ও পরিচিতি। এগুলো অন্য কাউকে দেখানো হয় না। “আমার কাছের জায়গা” চাপলে আপনার আনুমানিক লোকেশন শুধু ওই সার্চের ফল দেখাতে ব্যবহার হয়, আমাদের ডেটাবেসে রাখা হয় না।</p>
   <h2>যারা ব্যবসা যোগ করেন</h2><p>নাম, ইমেইল, ফোন, ব্যবসার তথ্য এবং পেমেন্টের TrxID রাখা হয়। ব্যবসার নাম, ঠিকানা, ফোন, ছবি এবং বিজনেস প্রোফাইলের লোগো, কভার, পরিচিতি ও লিংক সবাই দেখতে পায়। লগইনের ইমেইল দেখানো হয় না। পাসওয়ার্ড ও রিকভারি কোড সরাসরি রাখা হয় না, এমন রূপে রাখা হয় যা থেকে আসলটা পড়া যায় না।</p>
   <h2>তালিকার ক্রম</h2><p>বড় প্ল্যানের ব্যবসা আগে দেখানো হয়। Max প্ল্যানের ব্যবসায় “স্পনসর্ড” লেখা থাকে।</p>
-  <h2>ভুল তথ্য</h2><p>ভুয়া তথ্য, অন্যের ছবি বা অন্যের ব্যবসা যোগ করলে তা সরিয়ে দেওয়া হবে।</p>`,
+  <h2>ভুল তথ্য</h2><p>ভুয়া তথ্য, অন্যের ছবি বা অন্যের ব্যবসা যোগ করলে তা সরিয়ে দেওয়া হবে।</p>
+  <h2>খাবারের টেবিলের ছবি</h2><p>ঘোরানো টেবিলের ছবিগুলো শুধু খাবারের ধরন বোঝাতে, কোনো নির্দিষ্ট রেস্টুরেন্টের নয়। ছবিগুলো <a rel="noopener" href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a> লাইসেন্সে নেওয়া, গোল করে কেটে প্লেটে বসানো হয়েছে।</p><ul>${FOODS.map(({ name, credit: [title, by, at] }) => html`<li>${name}: <a rel="nofollow noopener" href="${at}">${title || "ছবি"}</a>, ${by}</li>`)}</ul>`,
 });
 
 export const notFound = (ctx) => page(ctx, {

@@ -36,6 +36,27 @@ export const TYPES = {
   },
 };
 
+// The round table on the restaurants page: one plate for each kind of food. tag is one of the restaurant tags above.
+// Pictures are in public/dishes; the photo of each plate is by someone else, under CC BY 2.0 (credit: title, author, page).
+export const FOODS = [
+  { slug: "biryani", tag: "বিরিয়ানি", name: "বিরিয়ানি", line: "কাচ্চি, তেহারি বা মোরগ পোলাও। দুপুরের দাওয়াত হোক বা রাতের আড্ডা।",
+    credit: ["Kyrgyzstan 9/2007", "Thomas Depenbusch", "https://www.flickr.com/photos/depenbusch/2462342855"] },
+  { slug: "bangla", tag: "বাংলা খাবার", name: "বাংলা খাবার", line: "গরম ভাত, ভর্তা, ডাল আর ঝোল। ঘরের বাইরে ঘরের স্বাদ।",
+    credit: ["Panang curry soup with rice", "Vee Satayamas", "https://www.flickr.com/photos/vscript/19357668058"] },
+  { slug: "kabab", tag: "কাবাব", name: "কাবাব", line: "কয়লার আগুনে শিক, বটি আর তন্দুরি, সাথে গরম নান।",
+    credit: ["Cravings Chicken Tandoori", "Yvette  Tan", "https://www.flickr.com/photos/glossmania/8527994760"] },
+  { slug: "seafood", tag: "সি-ফুড", name: "সি-ফুড", line: "চিংড়ি, রূপচাঁদা, কোরাল। ভাজা বা ভুনা, যেমন চান।",
+    credit: ["Udang", "Irwandy Mazwir", "https://www.flickr.com/photos/irwandy/2251454463"] },
+  { slug: "chinese", tag: "চাইনিজ", name: "চাইনিজ", line: "ফ্রাইড রাইস, চাউমিন আর গরম স্যুপ। পরিবার নিয়ে বসার খাবার।",
+    credit: ["onion oil la mian", "Yosomono", "https://www.flickr.com/photos/preetamrai/3685231"] },
+  { slug: "fast-food", tag: "ফাস্ট ফুড", name: "ফাস্ট ফুড", line: "বার্গার, ফ্রাই, স্যান্ডউইচ। হাতে সময় কম থাকলে।",
+    credit: ["Thanksgiving lunch", "Hanna Iris Tolonen", "https://www.flickr.com/photos/hitolonen/3062809675"] },
+  { slug: "cafe", tag: "ক্যাফে", name: "কফি ও ক্যাফে", line: "এক কাপ কফি, নিরিবিলি টেবিল আর লম্বা আড্ডা।",
+    credit: ["Cappuccino! #lunch", "Walter Lim", "https://www.flickr.com/photos/coolinsights/15256923880"] },
+  { slug: "mishti", tag: "মিষ্টি ও ডেজার্ট", name: "মিষ্টি ও ডেজার্ট", line: "গোলাপজাম, রসগোল্লা বা কেক। শেষ পাতে একটু মিষ্টি।",
+    credit: ["•Gulab Jamun•  Indian dessert made of milk-based balls soaked in sweet syrup", "Debbie Tingzon", "https://www.flickr.com/photos/ilove9and23/16314771038"] },
+];
+
 // Profile colours; the values are the .tone-… lines in style.css
 export const COLORS = { olive: "জলপাই", forest: "বন", jade: "পান্না", clay: "মাটি", sun: "রোদ", wine: "ডালিম" };
 
