@@ -38,8 +38,9 @@ assert.doesNotMatch((await guest("/hotels")).text, /\/dishes\//, "no food on the
 assert.doesNotMatch(eat.split("data-feast")[1].split("</section>")[0], /<button|class="btn/, "turned by hand only");
 const inn = (n) => ({ slug: `inn-${n}`, type: "hotel", name: `হোটেল ${n}`, district: "sylhet", area: "জিন্দাবাজার", photo: n, price: 2000 });
 const inns = (n) => String(view.typeIndex({ url: new URL(BASE + "/hotels"), origin: BASE, env: {} }, "hotel", Array.from({ length: n }, (_, i) => inn(i + 1))));
-assert.equal(inns(6).match(/class="plate[^>]*href="\/place\/inn-/g).length, 6, "hotels go round on their own page");
-assert.doesNotMatch(inns(2), /data-feast/);
+assert.equal(inns(6).match(/class="inn[^>]*href="\/place\/inn-/g).length, 6, "hotel photos on their own page");
+assert.doesNotMatch(inns(6), /data-feast/, "the round table is for food only");
+assert.doesNotMatch(inns(1), /data-stays/);
 assert.doesNotMatch(eat, /type="radio"/, "the search under the table is for restaurants only");
 for (const [, to] of eat.matchAll(/class="plate[^>]*href="([^"]+)"/g)) assert.equal((await guest(to)).status, 200, to);
 assert.match((await guest("/food/biryani")).text, /demo-r1/);

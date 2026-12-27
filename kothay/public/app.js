@@ -257,7 +257,7 @@ if (feast) {
     [plates, dishes, ticks].forEach((l) => { l[on].classList.remove("on"); l[now].classList.add("on"); });
     on = now;
   };
-  // The goal is always a whole step, so a plate always stops in the same marked place.
+  // The goal is always a whole step, so a plate always stops in the same place.
   // The pull is worked out from the time passed, so a slow phone gets there just as soon as a fast one
   const tick = (now) => {
     frame = 0;
@@ -340,4 +340,53 @@ if (feast) {
     if (touched || !round.isConnected) return clearInterval(clock);
     if (seen && !document.hidden && !feast.matches(":hover, :focus-within")) by(on === n - 1 ? 1 - n : 1);
   }, 3800);
+}
+
+/* ---------- hotels: a new photo every two seconds ---------- */
+
+const stays = $("[data-stays]");
+if (stays) {
+  const inns = $$(".inn", stays), marks = $$(".ticks i", stays), n = inns.length;
+  let at = 0, since = Date.now(), press = null, seen = true;
+  const show = (k) => {
+    const to = (at + k + n) % n;
+    [inns, marks].forEach((l) => { l[at].classList.remove("on"); l[to].classList.add("on"); });
+    at = to;
+    since = Date.now();
+    inns[at].hidden = inns[(at + 1) % n].hidden = false;
+  };
+  // A photo that has not arrived yet is waited for; one that failed is passed over
+  const ready = (k) => $("img", inns[(at + k) % n]).complete;
+  const good = (k) => $("img", inns[(at + k) % n]).naturalWidth > 0;
+  new IntersectionObserver(([s]) => (seen = s.isIntersecting)).observe(stays);
+  const clock = setInterval(() => {
+    if (!stays.isConnected) return clearInterval(clock);
+    if (calm || press || !seen || document.hidden || $(".inn:focus-visible", stays)) return (since = Date.now());
+    if (Date.now() - since < 1950 || !ready(1)) return;
+    if (good(1)) show(1); else { inns[(at + 2) % n].hidden = false; if (ready(2) && good(2)) show(2); }
+  }, 100);
+
+  // A finger can also push to the next or the last one; holding it still keeps the photo
+  stays.addEventListener("dragstart", (e) => e.preventDefault());
+  stays.addEventListener("pointerdown", (e) => { if (!e.button) press = { id: e.pointerId, x: e.clientX, moved: false }; });
+  addEventListener("pointermove", (e) => {
+    if (!press || press.moved || e.pointerId !== press.id || Math.abs(e.clientX - press.x) < 10) return;
+    press.moved = true;
+    // From here on it is a push, not a press: the slides no longer take the click
+    stays.classList.add("held");
+    stays.setPointerCapture(e.pointerId);
+  });
+  const letGo = (e) => {
+    if (!press || e.pointerId !== press.id) return;
+    const by = e.clientX - press.x;
+    press = null;
+    if (e.type === "pointerup" && Math.abs(by) > 40) show(by < 0 ? 1 : -1);
+    setTimeout(() => stays.classList.remove("held"), 50);
+  };
+  addEventListener("pointerup", letGo);
+  addEventListener("pointercancel", letGo);
+  stays.addEventListener("keydown", (e) => {
+    const k = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    if (k) { e.preventDefault(); show(k); inns[at].focus({ focusVisible: true }); }
+  });
 }

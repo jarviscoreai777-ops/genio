@@ -376,13 +376,24 @@ progress::-moz-progress-bar { background: var(--clay); border-radius: 1rem; }
 .plate:hover img { transform: scale(1.09); }
 .plate.on:hover img { transform: scale(1.19); }
 .plate:focus-visible { outline: 4px solid var(--sun); outline-offset: 10px; }
-/* the one place where every plate stops; it does not turn with the table */
-.spot { position: absolute; width: 28.5%; height: 28.5%; left: 35.75%; top: 35.75%; border-radius: 50%; border: 3px solid var(--sun); box-shadow: 0 0 22px rgb(221 161 94 / .45); pointer-events: none; transform: rotate(var(--at)) translateX(calc(var(--d) * .345)); transition: opacity .3s; }
-.round.held + .spot { opacity: .45; }
-/* the same with hotels: a stone table, and the photos stay upright while it turns */
-.rooms .round { background: radial-gradient(circle, transparent 11%, rgb(254 250 224 / .3) 11.2% 11.5%, transparent 11.8% 66%, rgb(254 250 224 / .22) 66.2% 66.5%, transparent 66.8%), radial-gradient(circle at 35% 30%, #7d8a4d, #4a5530 75%); }
-.rooms .plate { transform: rotate(calc(var(--at) + var(--i) * 360deg / var(--n))) translateX(calc(var(--d) * .345)) rotate(calc(-1 * (var(--at) + var(--i) * 360deg / var(--n) + var(--turn, 0deg)))); }
-.rooms .plate img { object-fit: cover; border: 5px solid var(--cream); }
+/* hotels: one large photo at a time. The new slide fades in over the old one, which leaves when it is covered */
+.stays { position: relative; display: grid; overflow: hidden; background: var(--forest-deep); color: #fff; }
+.stays h1 { position: absolute; z-index: 2; top: 3.5rem; left: max(1.25rem, (100vw - 1160px) / 2); font-size: 1.35rem; font-weight: 600; color: var(--sun); pointer-events: none; }
+.inn { grid-area: 1 / 1; display: grid; grid-template-columns: minmax(0, 1fr) 60%; min-height: 580px; background: var(--forest-deep); color: #fff; text-decoration: none; visibility: hidden; transition: visibility 0s .7s; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.inn[hidden] { display: none; }
+.stays.held .inn { pointer-events: none; }
+.inn.on { visibility: visible; z-index: 1; transition: none; animation: inn .7s ease both; }
+.about { align-self: center; padding: 6rem 2rem 5rem max(1.25rem, (100vw - 1160px) / 2); display: grid; gap: .6rem; }
+.about b { font-size: clamp(2.2rem, 4.4vw, 3.7rem); line-height: 1.15; font-weight: 700; text-wrap: balance; }
+.about span { font-size: 1.2rem; color: #ece7c6; }
+.about em { font-style: normal; font-weight: 600; font-size: 1.2rem; color: var(--sun); }
+.view { position: relative; overflow: hidden; }
+.view img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.inn.on .view img { animation: closer 3.2s linear both; }
+.inn:focus-visible { outline: 4px solid var(--sun); outline-offset: -6px; }
+.stays > .ticks { position: absolute; z-index: 2; bottom: 3rem; left: max(1.25rem, (100vw - 1160px) / 2); }
+@keyframes inn { from { opacity: 0; } }
+@keyframes closer { from { transform: scale(1); } to { transform: scale(1.05); } }
 /* the page of one food */
 .feast.one > .wrap { min-height: 0; flex-direction: row; align-items: center; justify-content: space-between; gap: 2rem; padding-block: 2rem; }
 .feast.one h1 { font-size: clamp(1.9rem, 4.5vw, 3rem); color: #fff; font-weight: 700; margin: .75rem 0 .5rem; }
@@ -433,6 +444,12 @@ aside p { margin: 0; }
   .nearby .ask > p { margin: 0; }
   .nearby .radar { order: 1; width: min(100%, 380px); }
   .nearby .search { order: 2; }
+  .inn { grid-template-columns: minmax(0, 1fr); grid-template-rows: 76vw auto; min-height: 0; }
+  .view { order: -1; }
+  .stays h1 { position: static; padding: 1rem 1rem .8rem; font-size: 1.15rem; }
+  .inn { grid-row: 2; }
+  .about { padding: 1.1rem 1rem 3rem; gap: .3rem; }
+  .stays > .ticks { bottom: 1.5rem; left: 1rem; }
   .feast:not(.one) { --d: 138vw; --at: 90deg; padding-top: 63vw; }
   .feast:not(.one) > .wrap { min-height: 0; padding-block: 1.25rem 1.75rem; }
   .feast:not(.one) h1 { font-size: 1.15rem; margin-bottom: .35rem; }

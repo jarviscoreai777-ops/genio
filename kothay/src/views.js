@@ -177,13 +177,13 @@ const foodPath = (f) => `/food/${f.slug}`;
 const plate = (f, attrs = "") => html`<img src="/dishes/${f.slug}.webp" alt="${f.name}" width="520" height="520" draggable="false"${raw(attrs)}>`;
 
 // Turned by hand only, no buttons. Each item: { to, name, line, note, label, img }
-const turning = ({ title, tip, items, kind = "" }) => html`<section class="feast${kind}" data-feast><div class="wrap">
+const turning = ({ title, tip, items }) => html`<section class="feast" data-feast><div class="wrap">
   <h1>${title}</h1>
   <div class="menu">${items.map((x, i) => html`<article${i ? "" : raw(' class="on"')} data-dish><h2>${x.name}</h2><p>${x.line}</p>${x.note ? html`<p class="note">${x.note}</p>` : ""}</article>`)}</div>
   <span class="ticks" aria-hidden="true">${items.map((x, i) => html`<i${i ? "" : raw(' class="on"')}></i>`)}</span>
   <p class="tip">${tip}</p>
 </div>
-<div class="stage" style="--n:${items.length}"><div class="round" data-round>${items.map((x, i) => html`<a class="plate${i ? "" : " on"}" style="--i:${i}" href="${x.to}" draggable="false" aria-label="${x.label}">${x.img}</a>`)}</div><span class="spot"></span></div></section>`;
+<div class="stage" style="--n:${items.length}"><div class="round" data-round>${items.map((x, i) => html`<a class="plate${i ? "" : " on"}" style="--i:${i}" href="${x.to}" draggable="false" aria-label="${x.label}">${x.img}</a>`)}</div></div></section>`;
 
 // counts: how many open restaurants have each food, by tag
 const foodTable = (counts) => turning({
@@ -191,18 +191,18 @@ const foodTable = (counts) => turning({
   items: FOODS.map((f) => ({ to: foodPath(f), name: f.name, line: f.line, note: counts[f.tag] ? `${bnNum(counts[f.tag])}টি রেস্টুরেন্টে আছে` : "", label: `${f.name}: রেস্টুরেন্ট দেখুন`, img: plate(f) })),
 });
 
-// The same table with hotels on it. Fewer than three photos make no round; three or four go round twice
-const hotelTable = (list) => {
+// Hotels on their own page: one large photo at a time, a new one every two seconds. The whole slide is the link.
+// Slides after the second start hidden, so a phone loads each photo only when its turn is near
+const hotelShow = (list) => {
   const some = list.filter((l) => l.photo).slice(0, 8);
-  if (some.length < 3) return "";
-  return turning({
-    kind: " rooms", title: "কোথায় থাকবেন?", tip: "ছবি টেনে ঘোরান। ছবিতে চাপলে ওই হোটেলের পেজ খুলবে।",
-    items: (some.length < 5 ? [...some, ...some] : some).map((l) => ({ to: `/place/${l.slug}`, name: l.name, line: placeName(l), note: l.price ? `${taka(l.price)} ${TYPES.hotel.priceUnit}` : "", label: `${l.name}: হোটেলের পেজ দেখুন`, img: html`<img src="/img/${l.photo}" alt="${l.name}" width="520" height="520" draggable="false">` })),
-  });
+  if (some.length < 2) return "";
+  return html`<section class="stays" data-stays><h1>কোথায় থাকবেন?</h1>
+  ${some.map((l, i) => html`<a class="inn${i ? "" : " on"}" href="/place/${l.slug}" draggable="false"${i > 1 ? raw(" hidden") : ""}><span class="about"><b>${l.name}</b><span>${placeName(l)}</span>${l.price ? html`<em>${taka(l.price)} ${TYPES.hotel.priceUnit}</em>` : ""}</span><span class="view"><img src="/img/${l.photo}" alt="" width="1000" height="667" draggable="false"${i ? raw(' loading="lazy"') : ""}></span></a>`)}
+  <span class="ticks" aria-hidden="true">${some.map((l, i) => html`<i${i ? "" : raw(' class="on"')}></i>`)}</span></section>`;
 };
 
 export function typeIndex(ctx, type, list, counts) {
-  const table = type === "hotel" ? hotelTable(list) : foodTable(counts);
+  const table = type === "hotel" ? hotelShow(list) : foodTable(counts);
   const t = TYPES[type];
   const c = crumbs(ctx, [["হোম", "/"], [t.bn, `/${t.path}`]]);
   return page(ctx, {
