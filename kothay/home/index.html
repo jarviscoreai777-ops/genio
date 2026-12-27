@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<title>কোথায়: বাংলাদেশের রেস্টুরেন্ট ও হোটেল খুঁজুন</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="বাংলাদেশের ৬৪ জেলার রেস্টুরেন্ট ও হোটেল খুঁজুন: এলাকা, দাম, আর এখন খোলা কি না দেখে।">
+<meta name="theme-color" content="#0F4541">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23C63A22' fill-rule='evenodd' d='M12 1a8.5 8.5 0 0 0-8.5 8.5C3.5 15.800 12 23 12 23s8.5-7.200 8.5-13.5A8.5 8.5 0 0 0 12 1Zm0 5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7Z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+
+<!-- Icons, used below with <use href="#i-..."> -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-pin" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M12 1a8.5 8.5 0 0 0-8.5 8.5C3.5 15.800 12 23 12 23s8.5-7.200 8.5-13.5A8.5 8.5 0 0 0 12 1Zm0 5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7Z"/></symbol>
+  <symbol id="i-find" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></g></symbol>
+  <symbol id="i-taste" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21v-7M17 14c-2 0-3-2-3-5.5S15.5 3 17 3v11Z"/></g></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path class="heart" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M12 20S3.5 15 3.5 9A4.600 4.600 0 0 1 12 6.600 4.600 4.600 0 0 1 20.5 9C20.5 15 12 20 12 20Z"/></symbol>
+  <symbol id="i-add" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path fill="currentColor" d="m12 2 3 6.5 7 .9-5.100 4.900 1.300 7.100L12 18l-6.200 3.400 1.300-7.100L2 9.400l7-.9Z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="m5 12.5 5 5 9-11"/></symbol>
+</svg>
+
+<a class="skip" href="#places" data-t="skip">জায়গার তালিকায় যান</a>
+
+<!-- 1. Header -->
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#home" data-go="home"><svg aria-hidden="true"><use href="#i-pin"/></svg><span data-brand>কোথায়</span></a>
+    <nav class="links" data-t-label="menu" aria-label="মেনু">
+      <a href="#places" data-go="explore" data-t="explore">ঘুরে দেখুন</a>
+      <a href="#tastes" data-go="tastes" data-t="tastes">পছন্দ</a>
+      <a href="#places" data-go="saved"><span data-t="saved">সেভ করা</span> <b class="n" data-saved-n hidden></b></a>
+      <a href="#owners" data-go="owners" data-t="list">ব্যবসা যোগ করুন</a>
+    </nav>
+    <button class="plain" type="button" data-soon="login" data-t="login">লগইন</button>
+    <div class="lang" role="group" aria-label="ভাষা / Language">
+      <button type="button" data-lang="bn" lang="bn" aria-pressed="true">বাংলা</button><button type="button" data-lang="en" lang="en" aria-pressed="false">English</button>
+    </div>
+  </div>
+</header>
+
+<main id="home">
+
+<!-- 2. Hero. Nothing is chosen at first; choosing restaurant or hotel changes the whole page -->
+<section class="hero">
+  <div class="shots" data-shots><img class="on" src="photos/hero-1.jpg" alt="" width="1600" height="1000" fetchpriority="high"></div>
+  <div class="wrap">
+    <h1 data-w="heading">কোথায় খাবেন, কোথায় থাকবেন?</h1>
+    <p data-w="under">আগে বলুন কী খুঁজছেন। পেজটা সেই অনুযায়ী সাজিয়ে দেব।</p>
+    <div class="pick" role="group" data-t-label="pick" aria-label="কী খুঁজছেন">
+      <button type="button" data-type="restaurant" aria-pressed="false"><svg aria-hidden="true"><use href="#i-check"/></svg><span data-t="restaurant">রেস্টুরেন্ট</span></button>
+      <button type="button" data-type="hotel" aria-pressed="false"><svg aria-hidden="true"><use href="#i-check"/></svg><span data-t="hotel">হোটেল</span></button>
+      <button class="undo" type="button" data-type="" data-t="both" hidden>দুটোই দেখুন</button>
+    </div>
+  </div>
+</section>
+
+<!-- 3. Search -->
+<section class="wrap search">
+  <form data-search role="search">
+    <label class="what"><span data-t="what">কী খুঁজছেন?</span><input name="what" type="text" autocomplete="off" maxlength="60" data-w-hint="hint" placeholder="খাবার, হোটেল বা নাম"></label>
+    <label><span data-t="district">জেলা</span><select name="district" data-districts><option value="">সব জেলা</option></select></label>
+    <label><span data-t="area">উপজেলা বা এলাকা</span><input name="area" type="text" autocomplete="off" maxlength="60" list="areas" data-t-hint="areaHint" placeholder="যেমন: ধানমন্ডি"></label>
+    <datalist id="areas" data-areas></datalist>
+    <button class="btn"><svg aria-hidden="true"><use href="#i-find"/></svg><span data-t="search">খুঁজুন</span></button>
+  </form>
+  <p class="quick"><span data-t="quick">সরাসরি খুঁজুন:</span> <span data-quick></span></p>
+</section>
+
+<!-- 4. Popular places -->
+<section class="wrap places" id="places" tabindex="-1">
+  <div class="head">
+    <h2 data-places-title>জনপ্রিয় জায়গা</h2>
+    <p data-t="sampleNote">এখানকার সব জায়গা, দাম ও রেটিং নমুনা। আসল ব্যবসা যোগ হলে এগুলো সরে যাবে।</p>
+  </div>
+  <div class="filters" role="group" data-t-label="filters" aria-label="ফিল্টার">
+    <button type="button" data-filter="all" data-t="all" aria-pressed="false">সব</button>
+    <button type="button" data-filter="restaurant" data-t="restaurants" aria-pressed="false">রেস্টুরেন্ট</button>
+    <button type="button" data-filter="hotel" data-t="hotels" aria-pressed="false">হোটেল</button>
+    <button type="button" data-filter="open" data-t="openNow" aria-pressed="false">এখন খোলা</button>
+    <button type="button" data-filter="low" data-t="low" aria-pressed="false">কম দাম</button>
+  </div>
+  <p class="count" role="status" data-count></p>
+  <div class="cards" data-cards></div>
+  <div class="none" data-none hidden><h3 data-none-title></h3><p data-none-text></p><button class="btn" type="button" data-clear data-t="showAll">সব জায়গা দেখুন</button></div>
+</section>
+
+<!-- 5. 360° view -->
+<section class="round-view" data-deep>
+  <img data-round src="photos/view-1.jpg" alt="" width="1600" height="1000" loading="lazy">
+  <div class="wrap">
+    <h2 data-w="roundTitle">যাওয়ার আগেই ভেতরটা দেখে নিন</h2>
+    <button class="btn" type="button" data-soon="round" data-t="round">৩৬০° ঘুরে দেখুন</button>
+  </div>
+</section>
+
+<!-- 6. Interests -->
+<section class="tastes" id="tastes" tabindex="-1">
+  <div class="wrap">
+    <h2 data-w="tasteTitle">আপনার কী পছন্দ?</h2>
+    <p data-t="tasteText">এক বা একাধিক বাছুন। মিলে যাওয়া জায়গাগুলো তালিকার উপরে চলে আসবে।</p>
+    <div class="plates" data-plates role="group" data-t-label="tastes" aria-label="পছন্দ"></div>
+    <div class="told"><p role="status" data-told></p><a class="btn" href="#places" data-go="places" data-told-go data-t="seeThem" hidden>তালিকা দেখুন</a></div>
+  </div>
+</section>
+
+<!-- 7. Cities and districts -->
+<section class="cities" id="cities">
+  <div class="wrap">
+    <h2 data-w="cityTitle">কোন শহরে যাচ্ছেন?</h2>
+    <div class="tiles" data-cities></div>
+  </div>
+</section>
+<section class="all">
+  <div class="wrap">
+    <h2 data-t="allDistricts">৬৪ জেলা</h2>
+    <div class="divisions" data-divisions></div>
+  </div>
+</section>
+
+<!-- 8. Owners -->
+<section class="owners" id="owners" tabindex="-1">
+  <div class="wrap">
+    <div>
+      <h2 data-t="ownTitle">আপনার রেস্টুরেন্ট বা হোটেল এখানে দেখান</h2>
+      <p data-t="ownText">মাসিক ফি দিয়ে ছবি, দাম, ঠিকানা আর ফোন নম্বর যোগ করুন। মানুষ আপনার এলাকায় খুঁজলে আপনার ব্যবসা দেখতে পাবে।</p>
+      <button class="btn" type="button" data-soon="owner" data-t="list">ব্যবসা যোগ করুন</button>
+    </div>
+    <img src="photos/owner.jpg" alt="" width="1000" height="667" loading="lazy">
+  </div>
+</section>
+
+</main>
+
+<!-- 9. Footer -->
+<footer class="foot">
+  <div class="wrap">
+    <div><p class="logo"><svg aria-hidden="true"><use href="#i-pin"/></svg><span data-brand>কোথায়</span></p><p data-t="footText">বাংলাদেশের রেস্টুরেন্ট ও হোটেল খোঁজার জায়গা।</p></div>
+    <div><h2 data-t="contact">যোগাযোগ</h2><p data-contact></p></div>
+    <div><h2 data-t="language">ভাষা</h2><p><button class="plain" type="button" data-lang="bn" lang="bn">বাংলা</button> <button class="plain" type="button" data-lang="en" lang="en">English</button></p></div>
+    <details><summary data-t="credits">ছবির সূত্র</summary><ul data-credits></ul></details>
+  </div>
+</footer>
+
+<!-- Phone menu -->
+<nav class="dock" data-t-label="menu" aria-label="মেনু">
+  <a href="#places" data-go="explore"><svg aria-hidden="true"><use href="#i-find"/></svg><span data-t="explore">ঘুরে দেখুন</span></a>
+  <a href="#tastes" data-go="tastes"><svg aria-hidden="true"><use href="#i-taste"/></svg><span data-t="tastes">পছন্দ</span></a>
+  <a href="#places" data-go="saved"><svg aria-hidden="true"><use href="#i-heart"/></svg><span data-t="saved">সেভ করা</span><b class="n" data-saved-n hidden></b></a>
+  <a href="#owners" data-go="owners"><svg aria-hidden="true"><use href="#i-add"/></svg><span data-t="addShort">ব্যবসা যোগ</span></a>
+</nav>
+
+<p class="toast" role="status" data-toast></p>
+</body>
+</html>
