@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>কোথায়: বাংলাদেশের রেস্টুরেন্ট ও হোটেল খুঁজুন</title>
-<meta name="claude:search" content="Home page of a restaurant and hotel finder for Bangladesh, in Bangla and English. A person chooses restaurants or hotels and the page changes to fit; they can search by district and area, filter, save places and pick tastes. Large food and room photos with teal, tomato red and butter yellow blocks. A travel and food directory landing page with sample places.">
+<meta name="claude:search" content="Home page of a restaurant and hotel finder for Bangladesh, in Bangla and English. A person chooses restaurants or hotels and the page changes to fit; they can search by district and area, filter, save places and turn a round food table. Large food and room photos with teal, tomato red and butter yellow blocks. A travel and food directory landing page with sample places.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="বাংলাদেশের ৬৪ জেলার রেস্টুরেন্ট ও হোটেল খুঁজুন: এলাকা, দাম, আর এখন খোলা কি না দেখে।">
 <meta name="theme-color" content="#0F4541">
@@ -20,7 +20,7 @@
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-pin" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M12 1a8.5 8.5 0 0 0-8.5 8.5C3.5 15.800 12 23 12 23s8.5-7.200 8.5-13.5A8.5 8.5 0 0 0 12 1Zm0 5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7Z"/></symbol>
   <symbol id="i-find" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></g></symbol>
-  <symbol id="i-taste" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21v-7M17 14c-2 0-3-2-3-5.5S15.5 3 17 3v11Z"/></g></symbol>
+  <symbol id="i-food" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21v-7M17 14c-2 0-3-2-3-5.5S15.5 3 17 3v11Z"/></g></symbol>
   <symbol id="i-heart" viewBox="0 0 24 24"><path class="heart" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M12 20S3.5 15 3.5 9A4.600 4.600 0 0 1 12 6.600 4.600 4.600 0 0 1 20.5 9C20.5 15 12 20 12 20Z"/></symbol>
   <symbol id="i-add" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-star" viewBox="0 0 24 24"><path fill="currentColor" d="m12 2 3 6.5 7 .9-5.100 4.900 1.300 7.100L12 18l-6.200 3.400 1.300-7.100L2 9.400l7-.9Z"/></symbol>
@@ -35,7 +35,7 @@
     <a class="logo" href="#home" data-go="home"><svg aria-hidden="true"><use href="#i-pin"/></svg><span data-brand>কোথায়</span></a>
     <nav class="links" data-t-label="menu" aria-label="মেনু">
       <a href="#places" data-go="explore" data-t="explore">ঘুরে দেখুন</a>
-      <a href="#tastes" data-go="tastes" data-t="tastes">পছন্দ</a>
+      <a href="#table" data-go="table" data-t="food">খাবার</a>
       <a href="#places" data-go="saved"><span data-t="saved">সেভ করা</span> <b class="n" data-saved-n hidden></b></a>
       <a href="#owners" data-go="owners" data-t="list">ব্যবসা যোগ করুন</a>
     </nav>
@@ -93,7 +93,7 @@
 </section>
 
 <!-- 5. The turning food table. Turned by hand; pressing a plate lists the restaurants with that food. Not shown for hotels -->
-<section class="feast" data-feast>
+<section class="feast" id="table" tabindex="-1" data-feast>
   <div class="wrap">
     <h2 data-t="tableTitle">আজ কী খাবেন?</h2>
     <div class="menu" data-menu></div>
@@ -102,17 +102,7 @@
   <div class="stage"><div class="round" data-round></div></div>
 </section>
 
-<!-- 6. Interests -->
-<section class="tastes" id="tastes" tabindex="-1">
-  <div class="wrap">
-    <h2 data-w="tasteTitle">আপনার কী পছন্দ?</h2>
-    <p data-t="tasteText">এক বা একাধিক বাছুন। মিলে যাওয়া জায়গাগুলো তালিকার উপরে চলে আসবে।</p>
-    <div class="plates" data-plates role="group" data-t-label="tastes" aria-label="পছন্দ"></div>
-    <div class="told"><p role="status" data-told></p><a class="btn" href="#places" data-go="places" data-told-go data-t="seeThem" hidden>তালিকা দেখুন</a></div>
-  </div>
-</section>
-
-<!-- 7. Cities and districts -->
+<!-- 6. Cities and districts -->
 <section class="cities" id="cities">
   <div class="wrap">
     <h2 data-w="cityTitle">কোন শহরে যাচ্ছেন?</h2>
@@ -126,7 +116,7 @@
   </div>
 </section>
 
-<!-- 8. Owners -->
+<!-- 7. Owners -->
 <section class="owners" id="owners" tabindex="-1">
   <div class="wrap">
     <div>
@@ -140,7 +130,7 @@
 
 </main>
 
-<!-- 9. Footer -->
+<!-- 8. Footer -->
 <footer class="foot">
   <div class="wrap">
     <div><p class="logo"><svg aria-hidden="true"><use href="#i-pin"/></svg><span data-brand>কোথায়</span></p><p data-t="footText">বাংলাদেশের রেস্টুরেন্ট ও হোটেল খোঁজার জায়গা।</p></div>
@@ -153,7 +143,7 @@
 <!-- Phone menu -->
 <nav class="dock" data-t-label="menu" aria-label="মেনু">
   <a href="#places" data-go="explore"><svg aria-hidden="true"><use href="#i-find"/></svg><span data-t="explore">ঘুরে দেখুন</span></a>
-  <a href="#tastes" data-go="tastes"><svg aria-hidden="true"><use href="#i-taste"/></svg><span data-t="tastes">পছন্দ</span></a>
+  <a href="#table" data-go="table"><svg aria-hidden="true"><use href="#i-food"/></svg><span data-t="food">খাবার</span></a>
   <a href="#places" data-go="saved"><svg aria-hidden="true"><use href="#i-heart"/></svg><span data-t="saved">সেভ করা</span><b class="n" data-saved-n hidden></b></a>
   <a href="#owners" data-go="owners"><svg aria-hidden="true"><use href="#i-add"/></svg><span data-t="addShort">ব্যবসা যোগ</span></a>
 </nav>

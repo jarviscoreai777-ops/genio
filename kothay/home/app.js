@@ -28,6 +28,7 @@ const PLACES = [
   { id: 13, type: "restaurant", bn: "বার্গার উঠান", en: "Burger Uthan", d: "rajshahi", area: ["সাহেব বাজার", "Shaheb Bazar"], price: 220, rate: 4.2, h: [11, 23], likes: ["fast"], img: "uthan" },
 ];
 
+// What each place is good for. The foods are also the plates on the table; all of them work in search
 const TASTES = [
   { id: "biryani", type: "restaurant", bn: "বিরিয়ানি", en: "Biryani", line: { bn: "কাচ্চি, তেহারি বা মোরগ পোলাও।", en: "Kacchi, tehari or morog polao." } },
   { id: "bangla", type: "restaurant", bn: "বাংলা খাবার", en: "Bangla food", line: { bn: "গরম ভাত, ভর্তা, ডাল আর ঝোল।", en: "Hot rice, bhorta, dal and curry." } },
@@ -49,20 +50,20 @@ const CITIES = ["coxs-bazar", "dhaka", "sylhet", "chattogram", "rangamati", "khu
 const WAYS = {
   "": {
     shots: ["hero-1", "hero-2", "hero-3"],
-    bn: { heading: "কোথায় খাবেন, কোথায় থাকবেন?", under: "আগে বলুন কী খুঁজছেন। পেজটা সেই অনুযায়ী সাজিয়ে দেব।", hint: "খাবার, হোটেল বা নাম", places: "জনপ্রিয় জায়গা", tasteTitle: "আপনার কী পছন্দ?", cityTitle: "কোন শহরে যাচ্ছেন?" },
-    en: { heading: "Where to eat, where to stay?", under: "Tell us what you need first. The page will arrange itself around it.", hint: "Food, hotel or name", places: "Popular places", tasteTitle: "What do you like?", cityTitle: "Which city are you going to?" },
+    bn: { heading: "কোথায় খাবেন, কোথায় থাকবেন?", under: "আগে বলুন কী খুঁজছেন। পেজটা সেই অনুযায়ী সাজিয়ে দেব।", hint: "খাবার, হোটেল বা নাম", places: "জনপ্রিয় জায়গা", cityTitle: "কোন শহরে যাচ্ছেন?" },
+    en: { heading: "Where to eat, where to stay?", under: "Tell us what you need first. The page will arrange itself around it.", hint: "Food, hotel or name", places: "Popular places", cityTitle: "Which city are you going to?" },
     quick: [{ bn: "ঢাকায় বিরিয়ানি", en: "Biryani in Dhaka", type: "restaurant", what: { bn: "বিরিয়ানি", en: "Biryani" }, district: "dhaka" }, { bn: "কক্সবাজারে হোটেল", en: "Hotels in Cox's Bazar", type: "hotel", district: "coxs-bazar" }, { bn: "এখন খোলা রেস্টুরেন্ট", en: "Restaurants open now", type: "restaurant", open: true }],
   },
   restaurant: {
     shots: ["food-1", "food-2", "food-3"],
-    bn: { heading: "আজ কোথায় খাবেন?", under: "বিরিয়ানি, কাবাব, ভাত-মাছ বা এক কাপ কফি। এলাকা বেছে নিন।", hint: "যেমন: বিরিয়ানি", places: "জনপ্রিয় রেস্টুরেন্ট", tasteTitle: "কী খেতে ইচ্ছে করছে?", cityTitle: "কোন শহরে খাবেন?" },
-    en: { heading: "Where will you eat today?", under: "Biryani, kabab, rice and fish, or a cup of coffee. Pick your area.", hint: "For example: biryani", places: "Popular restaurants", tasteTitle: "What do you feel like eating?", cityTitle: "Which city will you eat in?" },
+    bn: { heading: "আজ কোথায় খাবেন?", under: "বিরিয়ানি, কাবাব, ভাত-মাছ বা এক কাপ কফি। এলাকা বেছে নিন।", hint: "যেমন: বিরিয়ানি", places: "জনপ্রিয় রেস্টুরেন্ট", cityTitle: "কোন শহরে খাবেন?" },
+    en: { heading: "Where will you eat today?", under: "Biryani, kabab, rice and fish, or a cup of coffee. Pick your area.", hint: "For example: biryani", places: "Popular restaurants", cityTitle: "Which city will you eat in?" },
     quick: [{ bn: "বিরিয়ানি", en: "Biryani", what: { bn: "বিরিয়ানি", en: "Biryani" } }, { bn: "ঢাকার ক্যাফে", en: "Cafes in Dhaka", what: { bn: "ক্যাফে", en: "Cafe" }, district: "dhaka" }, { bn: "এখন খোলা", en: "Open now", open: true }, { bn: "কম দামে", en: "Low price", low: true }],
   },
   hotel: {
     shots: ["stay-1", "stay-2", "stay-3"],
-    bn: { heading: "আজ রাতে কোথায় থাকবেন?", under: "সমুদ্রের পাশে, পাহাড়ে বা শহরের মাঝে। দাম দেখে বেছে নিন।", hint: "যেমন: ফ্যামিলি হোটেল", places: "জনপ্রিয় হোটেল", tasteTitle: "কেমন জায়গায় থাকতে চান?", cityTitle: "কোন শহরে থাকবেন?" },
-    en: { heading: "Where will you stay tonight?", under: "By the sea, in the hills or in the middle of town. Choose by price.", hint: "For example: family hotel", places: "Popular hotels", tasteTitle: "What kind of place do you want?", cityTitle: "Which city will you stay in?" },
+    bn: { heading: "আজ রাতে কোথায় থাকবেন?", under: "সমুদ্রের পাশে, পাহাড়ে বা শহরের মাঝে। দাম দেখে বেছে নিন।", hint: "যেমন: ফ্যামিলি হোটেল", places: "জনপ্রিয় হোটেল", cityTitle: "কোন শহরে থাকবেন?" },
+    en: { heading: "Where will you stay tonight?", under: "By the sea, in the hills or in the middle of town. Choose by price.", hint: "For example: family hotel", places: "Popular hotels", cityTitle: "Which city will you stay in?" },
     quick: [{ bn: "কক্সবাজার", en: "Cox's Bazar", district: "coxs-bazar" }, { bn: "ফ্যামিলি হোটেল", en: "Family hotels", what: { bn: "ফ্যামিলি", en: "Family" } }, { bn: "পাহাড়ে থাকা", en: "Stay in the hills", what: { bn: "পাহাড়", en: "Hills" } }, { bn: "কম দামে", en: "Low price", low: true }],
   },
 };
@@ -71,10 +72,10 @@ const WAYS = {
 
 // Bangla for the fixed parts is in index.html; here is their English, by data-t name
 const EN = {
-  skip: "Go to the list of places", menu: "Menu", explore: "Explore", tastes: "Interests", saved: "Saved", list: "List your business", addShort: "Add business", login: "Login",
+  skip: "Go to the list of places", menu: "Menu", explore: "Explore", food: "Food", saved: "Saved", list: "List your business", addShort: "Add business", login: "Login",
   pick: "What are you looking for", restaurant: "Restaurants", hotel: "Hotels", both: "Show both", what: "What are you looking for?", district: "District", area: "Upazila or area", areaHint: "Like: Dhanmondi", search: "Search", quick: "Quick search:",
   sampleNote: "Every place, price and rating here is a sample. They go away when real businesses join.", filters: "Filters", all: "All", restaurants: "Restaurants", hotels: "Hotels", openNow: "Open now", low: "Low price", showAll: "Show all places",
-  tableTitle: "What will you eat today?", tableTip: "Drag the table to turn it. Press a food to see restaurants that have it.", tasteText: "Pick one or more. Places that match move to the top of the list.", seeThem: "See the list", allDistricts: "All 64 districts",
+  tableTitle: "What will you eat today?", tableTip: "Drag the table to turn it. Press a food to see restaurants that have it.", allDistricts: "All 64 districts",
   ownTitle: "Show your restaurant or hotel here", ownText: "Add photos, prices, address and phone number for a monthly fee. People who search in your area will see your business.",
   footText: "A place to find restaurants and hotels in Bangladesh.", contact: "Contact", language: "Language", credits: "Photo credits",
 };
@@ -82,13 +83,13 @@ const EN = {
 const SAY = {
   bn: {
     title: `${BRAND.bn}: বাংলাদেশের রেস্টুরেন্ট ও হোটেল খুঁজুন`, any: "সব জেলা", sample: "নমুনা", open: "এখন খোলা", shut: "এখন বন্ধ", person: "জনপ্রতি", night: "প্রতি রাত", rating: "রেটিং",
-    save: (n) => `${n} সেভ করুন`, unsave: (n) => `${n} সেভ থেকে সরান`, count: (n) => `${n}টি জায়গা`, savedTitle: "সেভ করা জায়গা", inPlace: (d) => `${d}: জায়গাগুলো`, seeFood: (f) => `${f}: রেস্টুরেন্ট দেখুন`, have: (n) => `${n}টি নমুনা রেস্টুরেন্টে আছে`, told: (n) => `${n}টি জায়গা আপনার পছন্দের সাথে মিলেছে।`,
+    save: (n) => `${n} সেভ করুন`, unsave: (n) => `${n} সেভ থেকে সরান`, count: (n) => `${n}টি জায়গা`, savedTitle: "সেভ করা জায়গা", inPlace: (d) => `${d}: জায়গাগুলো`, seeFood: (f) => `${f}: রেস্টুরেন্ট দেখুন`, have: (n) => `${n}টি নমুনা রেস্টুরেন্টে আছে`,
     noneTitle: "কিছু মেলেনি", noneText: "এই বাছাইয়ে কোনো নমুনা জায়গা নেই। অন্য জেলা বা খাবার দিয়ে দেখুন।", noSaved: "এখনো কিছু সেভ করেননি", noSavedText: "কোনো জায়গা ভালো লাগলে ছবির পাশের হার্টে চাপুন। এখানে জমা থাকবে।",
     soon: { login: "লগইন এখনো চালু হয়নি।", owner: "ব্যবসা যোগ করার পেজ এখনো চালু হয়নি।" },
   },
   en: {
     title: `${BRAND.en}: find restaurants and hotels in Bangladesh`, any: "All districts", sample: "Sample", open: "Open now", shut: "Closed now", person: "per person", night: "per night", rating: "Rating",
-    save: (n) => `Save ${n}`, unsave: (n) => `Remove ${n} from saved`, count: (n) => `${n} ${n === "1" ? "place" : "places"}`, savedTitle: "Saved places", inPlace: (d) => `Places in ${d}`, seeFood: (f) => `${f}: see restaurants`, have: (n) => `In ${n} sample ${n === "1" ? "restaurant" : "restaurants"}`, told: (n) => (n === "1" ? "1 place matches what you like." : `${n} places match what you like.`),
+    save: (n) => `Save ${n}`, unsave: (n) => `Remove ${n} from saved`, count: (n) => `${n} ${n === "1" ? "place" : "places"}`, savedTitle: "Saved places", inPlace: (d) => `Places in ${d}`, seeFood: (f) => `${f}: see restaurants`, have: (n) => `In ${n} sample ${n === "1" ? "restaurant" : "restaurants"}`,
     noneTitle: "Nothing matched", noneText: "No sample place fits this choice. Try another district or food.", noSaved: "Nothing saved yet", noSavedText: "Press the heart beside a photo you like. It will be kept here.",
     soon: { login: "Login is not ready yet.", owner: "The page for adding a business is not ready yet." },
   },
@@ -132,10 +133,6 @@ const CREDITS = [
   ["thala", "burmese chicken curry -  yummy!", "pengrin™", "CC BY 2.0", "https://www.flickr.com/photos/pengrin/166286799"],
   ["dheu", "DSC02465", "tamsomlao", "CC BY 2.0", "https://www.flickr.com/photos/79474454@N00/261332816"],
   ["uthan", "taro burger", "Janine", "CC BY 2.0", "https://www.flickr.com/photos/geishabot/1973833203"],
-  ["like-family", "Arlington Hotel Room", "susi.bsu", "CC BY 2.0", "https://www.flickr.com/photos/62517473@N06/6008824383"],
-  ["like-sea", "Curaçao Marriott", "Thomas van de Weerd", "CC BY 2.0", "https://www.flickr.com/photos/thms/3565623761"],
-  ["like-hill", "Terrace cultivation, Pfutsero, Nagaland", "Tewu", "CC BY 2.0", "https://www.flickr.com/photos/tewumero/6328134243"],
-  ["like-pool", "hh_150814_07-940x626", "jjandchris", "CC BY 2.0", "https://www.flickr.com/photos/26834393@N04/16359214158"],
   ["plate-biryani", "Kyrgyzstan 9/2007", "Thomas Depenbusch", "CC BY 2.0", "https://www.flickr.com/photos/depenbusch/2462342855"],
   ["plate-bangla", "Panang curry soup with rice", "Vee Satayamas", "CC BY 2.0", "https://www.flickr.com/photos/vscript/19357668058"],
   ["plate-kabab", "Cravings Chicken Tandoori", "Yvette  Tan", "CC BY 2.0", "https://www.flickr.com/photos/glossmania/8527994760"],
@@ -173,7 +170,6 @@ const plain = (s) => String(s).normalize("NFC").toLowerCase().replace(/[^\p{L}\p
 
 let lang = recall("lang", "bn") === "en" ? "en" : "bn";
 const now = { type: "", what: "", district: "", area: "", open: false, low: false, saved: false };
-const tastes = new Set(recall("tastes", []).filter((t) => TASTES.some((x) => x.id === t)));
 const saved = new Set(recall("saved", []).filter((id) => PLACES.some((p) => p.id === id)));
 
 const say = () => SAY[lang];
@@ -192,7 +188,6 @@ const wordsOf = (p) => plain([p.bn, p.en, ...p.area, DISTRICT[p.d].bn, DISTRICT[
 const fits = (p) =>
   (!now.type || p.type === now.type) && (!now.district || p.d === now.district) && (!now.open || isOpen(p)) && (!now.low || p.price <= LOW[p.type]) && (!now.saved || saved.has(p.id)) &&
   plain(now.what).split(/\s+/).every((w) => wordsOf(p).includes(w)) && (!now.area.trim() || plain(p.area.join(" ")).includes(plain(now.area)));
-const liking = (p) => p.likes.filter((l) => tastes.has(l)).length;
 
 /* ---------- how much movement this device can carry ---------- */
 
@@ -257,8 +252,8 @@ function fillCard(p) {
 function drawPlaces() {
   const box = $("[data-cards]"), s = say(), moves = motion() === "full" || motion() === "soft";
   const before = new Map([...cards].filter(([, el]) => el.isConnected).map(([id, el]) => [id, el.getBoundingClientRect()]));
-  const list = PLACES.filter(fits).sort((a, b) => liking(b) - liking(a));
-  PLACES.forEach((p) => { fillCard(p); cards.get(p.id).classList.toggle("fit", liking(p) > 0); });
+  const list = PLACES.filter(fits);
+  PLACES.forEach((p) => fillCard(p));
   const focused = document.activeElement;
   box.replaceChildren(...list.map((p, i) => { const el = cards.get(p.id); el.classList.toggle("first", i === 0); return el; }));
   if (focused?.isConnected && focused !== document.activeElement) focused.focus({ preventScroll: true });
@@ -280,33 +275,6 @@ function drawPlaces() {
 
 function drawSaved() {
   $$("[data-saved-n]").forEach((b) => { b.textContent = num(saved.size); b.hidden = !saved.size; });
-}
-
-/* ---------- interests ---------- */
-
-function drawTastes() {
-  const box = $("[data-plates]"), shown = TASTES.filter((t) => !now.type || t.type === now.type);
-  box.classList.toggle("few", shown.length < 9);
-  box.replaceChildren(...shown.map((t) => {
-    const b = make("button", { type: "button", className: "plate" },
-      make("span", { className: "dish" }, make("img", { loading: "lazy", src: `photos/${t.type === "hotel" ? `like-${t.id}.jpg` : `plate-${t.id}.webp`}`, alt: "", width: 520, height: 520 })),
-      make("span", { className: "name", textContent: t[lang] }));
-    b.setAttribute("aria-pressed", tastes.has(t.id));
-    b.addEventListener("click", () => {
-      if (!tastes.delete(t.id)) tastes.add(t.id);
-      b.setAttribute("aria-pressed", tastes.has(t.id));
-      keep("tastes", [...tastes]);
-      drawPlaces();
-      drawTold();
-    });
-    return b;
-  }));
-  drawTold();
-}
-function drawTold() {
-  const n = PLACES.filter((p) => (!now.type || p.type === now.type) && liking(p)).length;
-  $("[data-told]").textContent = n ? say().told(num(n)) : "";
-  $("[data-told-go]").hidden = !n;
 }
 
 /* ---------- cities and districts ---------- */
@@ -391,7 +359,7 @@ function fillForm() {
   drawAreas();
 }
 function drawAll() {
-  drawWords(); drawDistricts(); drawTastes(); drawSaved(); fillForm(); drawPlaces();
+  drawWords(); drawDistricts(); drawSaved(); fillForm(); drawPlaces();
   $$("[data-type]").forEach((b) => (b.dataset.type ? b.setAttribute("aria-pressed", b.dataset.type === now.type) : (b.hidden = !now.type)));
   drawTable();
 }
@@ -423,9 +391,9 @@ $$("[data-go]").forEach((a) => a.addEventListener("click", (e) => {
   const to = a.dataset.go;
   if (to === "home") { clear(); choose(""); return scrollTo({ top: 0, behavior: motion() === "none" ? "auto" : "smooth" }); }
   if (to === "saved") { clear(); now.saved = true; if (now.type) choose(""); }
+  if (to === "table" && now.type === "hotel") { clear(); choose("restaurant"); } // hotels have no food table
   if (to === "explore") clear();
-  if (to === "places") now.saved = false;
-  if (to === "saved" || to === "explore" || to === "places") { fillForm(); drawPlaces(); }
+  if (to === "saved" || to === "explore") { fillForm(); drawPlaces(); }
   jump({ explore: "places", saved: "places" }[to] || to);
 }));
 $$("[data-filter]").forEach((b) => b.addEventListener("click", () => {
@@ -472,6 +440,7 @@ const bowls = FOODS.map((t, i) => {
 const dishes = FOODS.map(() => make("div", {}, make("h3"), make("p"), make("p", { className: "have" })));
 round.append(...bowls);
 $("[data-menu]").append(...dishes);
+if (matchMedia("(hover: hover)").matches) feast.classList.add("hovers"); // on a phone "hover" stays after a touch
 let front = 0, turn = 0, goal = 0, speed = 0, drag = null, touched = false, frame = 0, last = 0, tableSeen = false;
 bowls[0].classList.add("on");
 dishes[0].classList.add("on");
@@ -525,14 +494,13 @@ const angle = (e) => {
 round.addEventListener("dragstart", (e) => e.preventDefault());
 round.addEventListener("pointerdown", (e) => {
   if (e.button) return;
-  touched = true;
   drag = { id: e.pointerId, last: angle(e), x: e.clientX, y: e.clientY, from: Math.round(turn / step), moved: false };
 });
 addEventListener("pointermove", (e) => {
   if (!drag || e.pointerId !== drag.id) return;
   if (!drag.moved) {
     if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 7) return;
-    drag.moved = true;
+    drag.moved = touched = true;
     drag.last = angle(e);
     round.classList.add("held"); // from here on it is a turn, not a press
     round.setPointerCapture(e.pointerId);
@@ -558,7 +526,7 @@ addEventListener("pointerup", drop);
 addEventListener("pointercancel", drop);
 // Until somebody touches it, the table turns by itself while it is in view
 new IntersectionObserver(([x]) => (tableSeen = x.isIntersecting), { threshold: 0.2 }).observe(round.parentElement);
-setInterval(() => { if (!touched && tableSeen && !document.hidden && motion() !== "none" && !feast.matches(":hover, :focus-within")) turnBy(1); }, 3800);
+setInterval(() => { if (!touched && tableSeen && !document.hidden && motion() !== "none" && !drag && !feast.matches(".hovers:hover, :has(:focus-visible)")) turnBy(1); }, 3800);
 
 /* ---------- movement that follows the scroll ---------- */
 
@@ -571,7 +539,6 @@ const depth = () => {
 };
 addEventListener("scroll", () => { if (!asked && motion() === "full") { asked = true; requestAnimationFrame(depth); } }, { passive: true });
 new IntersectionObserver(([x]) => (heroSeen = x.isIntersecting)).observe($(".hero"));
-new IntersectionObserver(([x]) => $("[data-plates]").classList.toggle("seen", x.isIntersecting)).observe($("[data-plates]"));
 
 /* ---------- start ---------- */
 
