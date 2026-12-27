@@ -29,14 +29,14 @@ const PLACES = [
 ];
 
 const TASTES = [
-  { id: "biryani", type: "restaurant", bn: "বিরিয়ানি", en: "Biryani" },
-  { id: "bangla", type: "restaurant", bn: "বাংলা খাবার", en: "Bangla food" },
-  { id: "kabab", type: "restaurant", bn: "কাবাব", en: "Kabab" },
-  { id: "seafood", type: "restaurant", bn: "সি-ফুড", en: "Seafood" },
-  { id: "chinese", type: "restaurant", bn: "চাইনিজ", en: "Chinese" },
-  { id: "fast", type: "restaurant", bn: "ফাস্ট ফুড", en: "Fast food" },
-  { id: "cafe", type: "restaurant", bn: "ক্যাফে", en: "Cafe" },
-  { id: "sweet", type: "restaurant", bn: "মিষ্টি", en: "Sweets" },
+  { id: "biryani", type: "restaurant", bn: "বিরিয়ানি", en: "Biryani", line: { bn: "কাচ্চি, তেহারি বা মোরগ পোলাও।", en: "Kacchi, tehari or morog polao." } },
+  { id: "bangla", type: "restaurant", bn: "বাংলা খাবার", en: "Bangla food", line: { bn: "গরম ভাত, ভর্তা, ডাল আর ঝোল।", en: "Hot rice, bhorta, dal and curry." } },
+  { id: "kabab", type: "restaurant", bn: "কাবাব", en: "Kabab", line: { bn: "কয়লার আগুনে শিক আর বটি, সাথে নান।", en: "Shik and boti from the coals, with naan." } },
+  { id: "seafood", type: "restaurant", bn: "সি-ফুড", en: "Seafood", line: { bn: "চিংড়ি, রূপচাঁদা, কোরাল। ভাজা বা ভুনা।", en: "Prawn, pomfret and coral fish, fried or bhuna." } },
+  { id: "chinese", type: "restaurant", bn: "চাইনিজ", en: "Chinese", line: { bn: "ফ্রাইড রাইস, চাউমিন আর গরম স্যুপ।", en: "Fried rice, chow mein and hot soup." } },
+  { id: "fast", type: "restaurant", bn: "ফাস্ট ফুড", en: "Fast food", line: { bn: "বার্গার, ফ্রাই, স্যান্ডউইচ।", en: "Burgers, fries and sandwiches." } },
+  { id: "cafe", type: "restaurant", bn: "ক্যাফে", en: "Cafe", line: { bn: "কফি, কেক আর একটু বসার জায়গা।", en: "Coffee, cake and a place to sit." } },
+  { id: "sweet", type: "restaurant", bn: "মিষ্টি", en: "Sweets", line: { bn: "রসগোল্লা, গোলাপজাম আর মিষ্টি দই।", en: "Rosogolla, golap jam and sweet curd." } },
   { id: "family", type: "hotel", bn: "ফ্যামিলি হোটেল", en: "Family hotel" },
   { id: "sea", type: "hotel", bn: "সমুদ্রের কাছে", en: "Near the sea" },
   { id: "hill", type: "hotel", bn: "পাহাড় ও সবুজ", en: "Hills and green" },
@@ -48,21 +48,21 @@ const CITIES = ["coxs-bazar", "dhaka", "sylhet", "chattogram", "rangamati", "khu
 // Everything that changes when someone chooses restaurant or hotel. "" is the page before any choice
 const WAYS = {
   "": {
-    shots: ["hero-1", "hero-2", "hero-3"], view: "view-1",
-    bn: { heading: "কোথায় খাবেন, কোথায় থাকবেন?", under: "আগে বলুন কী খুঁজছেন। পেজটা সেই অনুযায়ী সাজিয়ে দেব।", hint: "খাবার, হোটেল বা নাম", places: "জনপ্রিয় জায়গা", roundTitle: "যাওয়ার আগেই ভেতরটা দেখে নিন", tasteTitle: "আপনার কী পছন্দ?", cityTitle: "কোন শহরে যাচ্ছেন?" },
-    en: { heading: "Where to eat, where to stay?", under: "Tell us what you need first. The page will arrange itself around it.", hint: "Food, hotel or name", places: "Popular places", roundTitle: "See inside before you go", tasteTitle: "What do you like?", cityTitle: "Which city are you going to?" },
+    shots: ["hero-1", "hero-2", "hero-3"],
+    bn: { heading: "কোথায় খাবেন, কোথায় থাকবেন?", under: "আগে বলুন কী খুঁজছেন। পেজটা সেই অনুযায়ী সাজিয়ে দেব।", hint: "খাবার, হোটেল বা নাম", places: "জনপ্রিয় জায়গা", tasteTitle: "আপনার কী পছন্দ?", cityTitle: "কোন শহরে যাচ্ছেন?" },
+    en: { heading: "Where to eat, where to stay?", under: "Tell us what you need first. The page will arrange itself around it.", hint: "Food, hotel or name", places: "Popular places", tasteTitle: "What do you like?", cityTitle: "Which city are you going to?" },
     quick: [{ bn: "ঢাকায় বিরিয়ানি", en: "Biryani in Dhaka", type: "restaurant", what: { bn: "বিরিয়ানি", en: "Biryani" }, district: "dhaka" }, { bn: "কক্সবাজারে হোটেল", en: "Hotels in Cox's Bazar", type: "hotel", district: "coxs-bazar" }, { bn: "এখন খোলা রেস্টুরেন্ট", en: "Restaurants open now", type: "restaurant", open: true }],
   },
   restaurant: {
-    shots: ["food-1", "food-2", "food-3"], view: "view-2",
-    bn: { heading: "আজ কোথায় খাবেন?", under: "বিরিয়ানি, কাবাব, ভাত-মাছ বা এক কাপ কফি। এলাকা বেছে নিন।", hint: "যেমন: বিরিয়ানি", places: "জনপ্রিয় রেস্টুরেন্ট", roundTitle: "টেবিল নেওয়ার আগে ভেতরটা দেখুন", tasteTitle: "কী খেতে ইচ্ছে করছে?", cityTitle: "কোন শহরে খাবেন?" },
-    en: { heading: "Where will you eat today?", under: "Biryani, kabab, rice and fish, or a cup of coffee. Pick your area.", hint: "For example: biryani", places: "Popular restaurants", roundTitle: "See the room before you take a table", tasteTitle: "What do you feel like eating?", cityTitle: "Which city will you eat in?" },
+    shots: ["food-1", "food-2", "food-3"],
+    bn: { heading: "আজ কোথায় খাবেন?", under: "বিরিয়ানি, কাবাব, ভাত-মাছ বা এক কাপ কফি। এলাকা বেছে নিন।", hint: "যেমন: বিরিয়ানি", places: "জনপ্রিয় রেস্টুরেন্ট", tasteTitle: "কী খেতে ইচ্ছে করছে?", cityTitle: "কোন শহরে খাবেন?" },
+    en: { heading: "Where will you eat today?", under: "Biryani, kabab, rice and fish, or a cup of coffee. Pick your area.", hint: "For example: biryani", places: "Popular restaurants", tasteTitle: "What do you feel like eating?", cityTitle: "Which city will you eat in?" },
     quick: [{ bn: "বিরিয়ানি", en: "Biryani", what: { bn: "বিরিয়ানি", en: "Biryani" } }, { bn: "ঢাকার ক্যাফে", en: "Cafes in Dhaka", what: { bn: "ক্যাফে", en: "Cafe" }, district: "dhaka" }, { bn: "এখন খোলা", en: "Open now", open: true }, { bn: "কম দামে", en: "Low price", low: true }],
   },
   hotel: {
-    shots: ["stay-1", "stay-2", "stay-3"], view: "view-3",
-    bn: { heading: "আজ রাতে কোথায় থাকবেন?", under: "সমুদ্রের পাশে, পাহাড়ে বা শহরের মাঝে। দাম দেখে বেছে নিন।", hint: "যেমন: ফ্যামিলি হোটেল", places: "জনপ্রিয় হোটেল", roundTitle: "রুম নেওয়ার আগে ঘুরে দেখুন", tasteTitle: "কেমন জায়গায় থাকতে চান?", cityTitle: "কোন শহরে থাকবেন?" },
-    en: { heading: "Where will you stay tonight?", under: "By the sea, in the hills or in the middle of town. Choose by price.", hint: "For example: family hotel", places: "Popular hotels", roundTitle: "Look around the room before you take it", tasteTitle: "What kind of place do you want?", cityTitle: "Which city will you stay in?" },
+    shots: ["stay-1", "stay-2", "stay-3"],
+    bn: { heading: "আজ রাতে কোথায় থাকবেন?", under: "সমুদ্রের পাশে, পাহাড়ে বা শহরের মাঝে। দাম দেখে বেছে নিন।", hint: "যেমন: ফ্যামিলি হোটেল", places: "জনপ্রিয় হোটেল", tasteTitle: "কেমন জায়গায় থাকতে চান?", cityTitle: "কোন শহরে থাকবেন?" },
+    en: { heading: "Where will you stay tonight?", under: "By the sea, in the hills or in the middle of town. Choose by price.", hint: "For example: family hotel", places: "Popular hotels", tasteTitle: "What kind of place do you want?", cityTitle: "Which city will you stay in?" },
     quick: [{ bn: "কক্সবাজার", en: "Cox's Bazar", district: "coxs-bazar" }, { bn: "ফ্যামিলি হোটেল", en: "Family hotels", what: { bn: "ফ্যামিলি", en: "Family" } }, { bn: "পাহাড়ে থাকা", en: "Stay in the hills", what: { bn: "পাহাড়", en: "Hills" } }, { bn: "কম দামে", en: "Low price", low: true }],
   },
 };
@@ -74,7 +74,7 @@ const EN = {
   skip: "Go to the list of places", menu: "Menu", explore: "Explore", tastes: "Interests", saved: "Saved", list: "List your business", addShort: "Add business", login: "Login",
   pick: "What are you looking for", restaurant: "Restaurants", hotel: "Hotels", both: "Show both", what: "What are you looking for?", district: "District", area: "Upazila or area", areaHint: "Like: Dhanmondi", search: "Search", quick: "Quick search:",
   sampleNote: "Every place, price and rating here is a sample. They go away when real businesses join.", filters: "Filters", all: "All", restaurants: "Restaurants", hotels: "Hotels", openNow: "Open now", low: "Low price", showAll: "Show all places",
-  round: "Look around in 360°", tasteText: "Pick one or more. Places that match move to the top of the list.", seeThem: "See the list", allDistricts: "All 64 districts",
+  tableTitle: "What will you eat today?", tableTip: "Drag the table to turn it. Press a food to see restaurants that have it.", tasteText: "Pick one or more. Places that match move to the top of the list.", seeThem: "See the list", allDistricts: "All 64 districts",
   ownTitle: "Show your restaurant or hotel here", ownText: "Add photos, prices, address and phone number for a monthly fee. People who search in your area will see your business.",
   footText: "A place to find restaurants and hotels in Bangladesh.", contact: "Contact", language: "Language", credits: "Photo credits",
 };
@@ -82,15 +82,15 @@ const EN = {
 const SAY = {
   bn: {
     title: `${BRAND.bn}: বাংলাদেশের রেস্টুরেন্ট ও হোটেল খুঁজুন`, any: "সব জেলা", sample: "নমুনা", open: "এখন খোলা", shut: "এখন বন্ধ", person: "জনপ্রতি", night: "প্রতি রাত", rating: "রেটিং",
-    save: (n) => `${n} সেভ করুন`, unsave: (n) => `${n} সেভ থেকে সরান`, count: (n) => `${n}টি জায়গা`, savedTitle: "সেভ করা জায়গা", inPlace: (d) => `${d}: জায়গাগুলো`, told: (n) => `${n}টি জায়গা আপনার পছন্দের সাথে মিলেছে।`,
+    save: (n) => `${n} সেভ করুন`, unsave: (n) => `${n} সেভ থেকে সরান`, count: (n) => `${n}টি জায়গা`, savedTitle: "সেভ করা জায়গা", inPlace: (d) => `${d}: জায়গাগুলো`, seeFood: (f) => `${f}: রেস্টুরেন্ট দেখুন`, have: (n) => `${n}টি নমুনা রেস্টুরেন্টে আছে`, told: (n) => `${n}টি জায়গা আপনার পছন্দের সাথে মিলেছে।`,
     noneTitle: "কিছু মেলেনি", noneText: "এই বাছাইয়ে কোনো নমুনা জায়গা নেই। অন্য জেলা বা খাবার দিয়ে দেখুন।", noSaved: "এখনো কিছু সেভ করেননি", noSavedText: "কোনো জায়গা ভালো লাগলে ছবির পাশের হার্টে চাপুন। এখানে জমা থাকবে।",
-    soon: { login: "লগইন এখনো চালু হয়নি।", round: "৩৬০° ছবি এখনো যোগ হয়নি।", owner: "ব্যবসা যোগ করার পেজ এখনো চালু হয়নি।" },
+    soon: { login: "লগইন এখনো চালু হয়নি।", owner: "ব্যবসা যোগ করার পেজ এখনো চালু হয়নি।" },
   },
   en: {
     title: `${BRAND.en}: find restaurants and hotels in Bangladesh`, any: "All districts", sample: "Sample", open: "Open now", shut: "Closed now", person: "per person", night: "per night", rating: "Rating",
-    save: (n) => `Save ${n}`, unsave: (n) => `Remove ${n} from saved`, count: (n) => `${n} ${n === "1" ? "place" : "places"}`, savedTitle: "Saved places", inPlace: (d) => `Places in ${d}`, told: (n) => (n === "1" ? "1 place matches what you like." : `${n} places match what you like.`),
+    save: (n) => `Save ${n}`, unsave: (n) => `Remove ${n} from saved`, count: (n) => `${n} ${n === "1" ? "place" : "places"}`, savedTitle: "Saved places", inPlace: (d) => `Places in ${d}`, seeFood: (f) => `${f}: see restaurants`, have: (n) => `In ${n} sample ${n === "1" ? "restaurant" : "restaurants"}`, told: (n) => (n === "1" ? "1 place matches what you like." : `${n} places match what you like.`),
     noneTitle: "Nothing matched", noneText: "No sample place fits this choice. Try another district or food.", noSaved: "Nothing saved yet", noSavedText: "Press the heart beside a photo you like. It will be kept here.",
-    soon: { login: "Login is not ready yet.", round: "The 360° photos are not added yet.", owner: "The page for adding a business is not ready yet." },
+    soon: { login: "Login is not ready yet.", owner: "The page for adding a business is not ready yet." },
   },
 };
 
@@ -110,7 +110,7 @@ const DISTRICT = Object.fromEntries(DIVISIONS.flatMap((v) => v.list).map((d) => 
 // Who took each photo: file, title, person, licence, page
 const CREDITS = [
   ["hero-1", "Curaçao Marriott", "Thomas van de Weerd", "CC BY 2.0", "https://www.flickr.com/photos/thms/3565623761"],
-  ["hero-2", "Kyrgyzstan 9/2007", "Thomas Depenbusch", "CC BY 2.0", "https://www.flickr.com/photos/depenbusch/2462342855"],
+  ["hero-2", "Basmati Kacchi Biryani (2)", "Nahian", "CC BY 4.0", "https://commons.wikimedia.org/wiki/File:Basmati_Kacchi_Biryani_(2).jpg"],
   ["hero-3", "Vincci Selección Estrella del Mar Pool", "Nan Palmero", "CC BY 2.0", "https://flickr.com/97402086@N00/12162868025"],
   ["food-1", "Shish kebab", "Robert", "CC BY 2.0", "https://www.flickr.com/photos/mamonello/3399444978"],
   ["food-2", "Kyrgyzstan 9/2007", "Thomas Depenbusch", "CC BY 2.0", "https://www.flickr.com/photos/depenbusch/2462342855"],
@@ -118,11 +118,8 @@ const CREDITS = [
   ["stay-1", "Vincci Selección Estrella del Mar Pool", "Nan Palmero", "CC BY 2.0", "https://flickr.com/97402086@N00/12162868025"],
   ["stay-2", "Terrace cultivation, Pfutsero, Nagaland", "Tewu", "CC BY 2.0", "https://www.flickr.com/photos/tewumero/6328134243"],
   ["stay-3", "2008-1011 (7002) The Chedi, Chiangmai", "Jennifer", "CC BY 2.0", "https://www.flickr.com/photos/jenniferphoon/3043610388"],
-  ["view-1", "Lounge - SAPPORO PARK HOTEL.", "MIKI Yoshihito", "CC BY 2.0", "https://www.flickr.com/photos/mujitra/5129911427"],
-  ["view-2", "Interieur Chinees restaurant Azië", "Nederlands Openluchtmuseum", "CC BY 2.0", "https://www.flickr.com/photos/openluchtmuseum/4501884261"],
-  ["view-3", "8-20-morocco", "Tim Crowe", "CC BY 2.0", "https://www.flickr.com/photos/this_could_be_my_house/2802386018/"],
   ["owner", "Life in the Fishbowl - Nazareth College, Rochester, NY", "Nazareth College", "CC BY 2.0", "https://www.flickr.com/photos/nazareth_college/6260837606"],
-  ["nabanno", "Yum's Chinese Restaurant", "Rusty Clark - On the Air M-F 8am-noon", "CC BY 2.0", "https://www.flickr.com/photos/rusty_clark/20236827906"],
+  ["nabanno", "Basmati Kacchi Biryani (2)", "Nahian", "CC BY 4.0", "https://commons.wikimedia.org/wiki/File:Basmati_Kacchi_Biryani_(2).jpg"],
   ["mohona", "Grand Turk Swim-Up Bar", "Mark McElroy", "CC BY 2.0", "https://www.flickr.com/photos/madebymark/5471969983"],
   ["jhautola", "IMG_8756", "Hungry Dudes", "CC BY 2.0", "https://www.flickr.com/photos/twohungrydudes/5304930702"],
   ["megh", "Siladen Island Resort, Pulau Siladen, Sulawesi", "Fabio Achilli", "CC BY 2.0", "https://www.flickr.com/photos/travelourplanet/15193019566"],
@@ -396,8 +393,7 @@ function fillForm() {
 function drawAll() {
   drawWords(); drawDistricts(); drawTastes(); drawSaved(); fillForm(); drawPlaces();
   $$("[data-type]").forEach((b) => (b.dataset.type ? b.setAttribute("aria-pressed", b.dataset.type === now.type) : (b.hidden = !now.type)));
-  const view = $("[data-round]");
-  if (view.getAttribute("src") !== photo(way().view)) view.src = photo(way().view);
+  drawTable();
 }
 
 // Restaurant, hotel or neither. The address gets #restaurants or #hotels, so Back works and the link can be sent
@@ -459,19 +455,122 @@ $$("[data-soon]").forEach((b) => b.addEventListener("click", () => {
   toastOff = setTimeout(() => t.classList.remove("on"), 3000);
 }));
 
+/* ---------- the turning food table ---------- */
+
+const feast = $("[data-feast]"), round = $("[data-round]"), FOODS = TASTES.filter((t) => t.type === "restaurant");
+const step = 360 / FOODS.length;
+const bowls = FOODS.map((t, i) => {
+  const b = make("button", { type: "button", className: "bowl" }, make("img", { loading: "lazy", src: `photos/plate-${t.id}.webp`, alt: "", width: 520, height: 520, draggable: false }));
+  b.style.setProperty("--a", `${i * step}deg`);
+  b.addEventListener("click", () => {
+    Object.assign(now, { what: t[lang], district: "", area: "", open: false, low: false, saved: false });
+    choose("restaurant");
+    jump("places");
+  });
+  return b;
+});
+const dishes = FOODS.map(() => make("div", {}, make("h3"), make("p"), make("p", { className: "have" })));
+round.append(...bowls);
+$("[data-menu]").append(...dishes);
+let front = 0, turn = 0, goal = 0, speed = 0, drag = null, touched = false, frame = 0, last = 0, tableSeen = false;
+bowls[0].classList.add("on");
+dishes[0].classList.add("on");
+
+function drawTable() {
+  feast.hidden = now.type === "hotel";
+  FOODS.forEach((t, i) => {
+    const have = PLACES.filter((p) => p.likes.includes(t.id)).length;
+    bowls[i].setAttribute("aria-label", say().seeFood(t[lang]));
+    const [name, line, note] = dishes[i].children;
+    name.textContent = t[lang];
+    line.textContent = t.line[lang];
+    note.textContent = say().have(num(have));
+  });
+}
+function paintTable() {
+  round.style.transform = `rotate(${turn}deg)`;
+  const n = FOODS.length, to = ((Math.round(-turn / step) % n) + n) % n;
+  if (to === front) return;
+  [bowls, dishes].forEach((l) => { l[front].classList.remove("on"); l[to].classList.add("on"); });
+  front = to;
+}
+// The goal is always a whole step, so a plate always stops in the same place.
+// The pull is worked out from the time passed, so a slow phone gets there just as soon as a fast one
+function turning(t) {
+  frame = 0;
+  if (!drag) {
+    const dt = Math.min(0.1, last ? (t - last) / 1000 : 0.016), far = turn - goal, pull = (speed + 7 * far) * dt, less = Math.exp(-7 * dt);
+    last = t;
+    turn = goal + (far + pull) * less;
+    speed = (speed - 7 * pull) * less;
+    if (motion() === "none" || Math.abs(goal - turn) < 0.05) { turn = goal; speed = 0; }
+  }
+  paintTable();
+  if (!drag && turn !== goal) runTable(); else last = 0;
+}
+function runTable() { frame ||= requestAnimationFrame(turning); }
+const turnBy = (k) => { goal = (Math.round(goal / step) - k) * step; runTable(); };
+
+// Tab brings each plate to the front; a mouse press must not, or the plate would run away from it
+bowls.forEach((b, i) => b.addEventListener("focus", () => {
+  if (!b.matches(":focus-visible")) return;
+  const n = FOODS.length;
+  touched = true;
+  turnBy((((i - Math.round(-goal / step)) % n) + n + n / 2) % n - n / 2);
+}));
+const angle = (e) => {
+  const r = round.parentElement.getBoundingClientRect();
+  return Math.atan2(e.clientY - r.top - r.height / 2, e.clientX - r.left - r.width / 2) * 180 / Math.PI;
+};
+round.addEventListener("dragstart", (e) => e.preventDefault());
+round.addEventListener("pointerdown", (e) => {
+  if (e.button) return;
+  touched = true;
+  drag = { id: e.pointerId, last: angle(e), x: e.clientX, y: e.clientY, from: Math.round(turn / step), moved: false };
+});
+addEventListener("pointermove", (e) => {
+  if (!drag || e.pointerId !== drag.id) return;
+  if (!drag.moved) {
+    if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 7) return;
+    drag.moved = true;
+    drag.last = angle(e);
+    round.classList.add("held"); // from here on it is a turn, not a press
+    round.setPointerCapture(e.pointerId);
+  }
+  const a = angle(e);
+  turn += ((a - drag.last + 540) % 360) - 180;
+  drag.last = a;
+  runTable();
+});
+const drop = (e) => {
+  if (!drag || e.pointerId !== drag.id) return;
+  if (drag.moved) {
+    // Even a short pull brings the next plate to the front; a long one goes as far as it was pulled
+    const pulled = turn / step - drag.from;
+    goal = (drag.from + (Math.abs(pulled) < 0.05 ? 0 : Math.sign(pulled) * Math.max(1, Math.round(Math.abs(pulled))))) * step;
+    speed = 0;
+  }
+  drag = null;
+  runTable();
+  setTimeout(() => round.classList.remove("held"), 50);
+};
+addEventListener("pointerup", drop);
+addEventListener("pointercancel", drop);
+// Until somebody touches it, the table turns by itself while it is in view
+new IntersectionObserver(([x]) => (tableSeen = x.isIntersecting), { threshold: 0.2 }).observe(round.parentElement);
+setInterval(() => { if (!touched && tableSeen && !document.hidden && motion() !== "none" && !feast.matches(":hover, :focus-within")) turnBy(1); }, 3800);
+
 /* ---------- movement that follows the scroll ---------- */
 
-const shots = $("[data-shots]"), deep = $("[data-deep]"), view = $("[data-round]");
-let asked = false, deepSeen = false;
+const shots = $("[data-shots]");
+let asked = false;
 const depth = () => {
   asked = false;
   const on = motion() === "full";
   if (heroSeen) shots.style.transform = on ? `translateY(${Math.round(scrollY * 0.16)}px)` : "";
-  if (deepSeen) { const r = deep.getBoundingClientRect(); view.style.transform = on ? `translateY(${(((r.top + r.height / 2) / innerHeight - 0.5) * -7).toFixed(2)}%)` : ""; }
 };
 addEventListener("scroll", () => { if (!asked && motion() === "full") { asked = true; requestAnimationFrame(depth); } }, { passive: true });
 new IntersectionObserver(([x]) => (heroSeen = x.isIntersecting)).observe($(".hero"));
-new IntersectionObserver(([x]) => (deepSeen = x.isIntersecting)).observe(deep);
 new IntersectionObserver(([x]) => $("[data-plates]").classList.toggle("seen", x.isIntersecting)).observe($("[data-plates]"));
 
 /* ---------- start ---------- */
