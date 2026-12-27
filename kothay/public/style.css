@@ -355,7 +355,7 @@ progress::-moz-progress-bar { background: var(--clay); border-radius: 1rem; }
 .feast { --d: min(82vw, 980px); --at: 180deg; position: relative; overflow: hidden; background: var(--forest-deep) url(/dishes/cloth.webp) center / cover; color: #fff; isolation: isolate; }
 .feast > .wrap { position: relative; z-index: 1; min-height: 640px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding-block: 2.5rem; pointer-events: none; }
 .feast .crumbs { pointer-events: auto; }
-.feast h1 { font-size: 1.35rem; font-weight: 600; color: var(--sun); margin: 0 0 1rem; }
+.feast .q { font-size: 1.35rem; font-weight: 600; color: var(--sun); margin: 0 0 1rem; }
 .menu { display: grid; width: min(26rem, 40%); }
 .menu article { grid-area: 1 / 1; opacity: 0; visibility: hidden; transform: translateY(14px); transition: opacity .25s, transform .25s, visibility 0s .25s; }
 .menu article.on { opacity: 1; visibility: visible; transform: none; transition: opacity .5s .15s, transform .6s .15s var(--ease), visibility 0s; }
@@ -378,7 +378,7 @@ progress::-moz-progress-bar { background: var(--clay); border-radius: 1rem; }
 .plate:focus-visible { outline: 4px solid var(--sun); outline-offset: 10px; }
 /* hotels: one large photo at a time. The new slide fades in over the old one, which leaves when it is covered */
 .stays { position: relative; display: grid; overflow: hidden; background: var(--forest-deep); color: #fff; }
-.stays h1 { position: absolute; z-index: 2; top: 3.5rem; left: max(1.25rem, (100vw - 1160px) / 2); font-size: 1.35rem; font-weight: 600; color: var(--sun); pointer-events: none; }
+.stays .q { position: absolute; z-index: 2; top: 3.5rem; left: max(1.25rem, (100vw - 1160px) / 2); font-size: 1.35rem; font-weight: 600; color: var(--sun); pointer-events: none; }
 .inn { grid-area: 1 / 1; display: grid; grid-template-columns: minmax(0, 1fr) 60%; min-height: 580px; background: var(--forest-deep); color: #fff; text-decoration: none; visibility: hidden; transition: visibility 0s .7s; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
 .inn[hidden] { display: none; }
 .stays.held .inn { pointer-events: none; }
@@ -446,13 +446,13 @@ aside p { margin: 0; }
   .nearby .search { order: 2; }
   .inn { grid-template-columns: minmax(0, 1fr); grid-template-rows: 76vw auto; min-height: 0; }
   .view { order: -1; }
-  .stays h1 { position: static; padding: 1rem 1rem .8rem; font-size: 1.15rem; }
+  .stays .q { position: static; padding: 1rem 1rem .8rem; font-size: 1.15rem; }
   .inn { grid-row: 2; }
   .about { padding: 1.1rem 1rem 3rem; gap: .3rem; }
   .stays > .ticks { bottom: 1.5rem; left: 1rem; }
   .feast:not(.one) { --d: 138vw; --at: 90deg; padding-top: 63vw; }
   .feast:not(.one) > .wrap { min-height: 0; padding-block: 1.25rem 1.75rem; }
-  .feast:not(.one) h1 { font-size: 1.15rem; margin-bottom: .35rem; }
+  .feast .q { font-size: 1.15rem; margin-bottom: .35rem; }
   .menu h2 { margin-bottom: .4rem; }
   .menu p { font-size: 1.05rem; margin-bottom: 1rem; }
   .menu { width: 100%; }

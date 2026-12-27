@@ -29,15 +29,15 @@ npm run dev
 
 ব্রাউজারে http://localhost:8787 খুলুন। অ্যাডমিন: http://localhost:8787/admin। সাইট চালু রেখে অন্য জানালায় `npm test` দিলে পুরো নিয়মটা পরীক্ষা হয়।
 
-## লাইভ করা
+## লাইভ করা (ফোন থেকেও হয়)
 
-1. `npx wrangler login`
-2. `npx wrangler d1 create kothay`, তারপর পাওয়া id-টা `wrangler.jsonc`-এর `database_id`-তে বসান
-3. `wrangler.jsonc`-এ `BKASH_NUMBER` বা `NAGAD_NUMBER`, এবং ডোমেইন থাকলে `SITE_URL` দিন
-4. `npm run db:live`
-5. `npm run deploy`
-6. `npx wrangler secret put ADMIN_PASSWORD` (কমপক্ষে ১২ অক্ষর)
-7. Google Search Console-এ সাইট যোগ করে `/sitemap.xml` জমা দিন
+1. dash.cloudflare.com খুলে Workers & Pages-এ গিয়ে নতুন অ্যাপ বানান, GitHub থেকে `genio` রিপোজিটরি বাছুন
+2. Project name: `kothay`। Path (root directory): `kothay`। Deploy command: `npx wrangler deploy`
+3. প্রথম deploy-এ ডেটাবেস আর প্রথমবার সাইট খুললে টেবিলগুলো নিজে থেকে তৈরি হয়
+4. অ্যাপের Settings-এ Variables and Secrets-এ `ADMIN_PASSWORD` (Secret, কমপক্ষে ১২ অক্ষর) আর `BKASH_NUMBER` বা `NAGAD_NUMBER` দিন। নিজের ডোমেইন থাকলে `SITE_URL`
+5. Google Search Console-এ সাইট যোগ করে `/sitemap.xml` জমা দিন
+
+কম্পিউটার থেকে: `npx wrangler login`, তারপর `npm run deploy`।
 
 `demo.sql` কখনো লাইভ ডেটাবেসে চালাবেন না।
 

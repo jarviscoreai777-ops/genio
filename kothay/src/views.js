@@ -152,7 +152,8 @@ const crumbs = (ctx, items) => ({
 
 /* ---------- public pages ---------- */
 
-export const home = (ctx, featured) => page(ctx, {
+// counts and hotels fill the food table and the hotel photos, the same two that open /restaurants and /hotels
+export const home = (ctx, featured, counts, hotels) => page(ctx, {
   title: `${SITE.name}: বাংলাদেশের রেস্টুরেন্ট ও হোটেল খুঁজুন`,
   desc: "জেলা বা এলাকার নাম লিখে, অথবা নিজের লোকেশন দিয়ে কাছের রেস্টুরেন্ট ও হোটেল খুঁজুন। ফোন, ঠিকানা ও দাম দেখে সরাসরি যোগাযোগ করুন।",
   path: "/",
@@ -163,7 +164,9 @@ export const home = (ctx, featured) => page(ctx, {
     ${searchForm()}</div>
     ${bigMap()}
   </div></section>
+  ${foodTable(counts, true)}
   ${featured.length ? html`<section class="wrap block"><h2>ঘুরে দেখুন</h2>${cards(featured)}</section>` : ""}
+  ${hotelShow(hotels, true)}
   <section class="wrap block split">
     <div><h2>কোথায় থাকবেন</h2><p>জেলা ধরে হোটেল দেখুন।</p>${chips("hotels", POPULAR.map((s) => BY_SLUG[s]))}<a class="more" href="/hotels">সব জেলার হোটেল</a></div>
     <div><h2>কোথায় খাবেন</h2><p>জেলা ধরে রেস্টুরেন্ট দেখুন।</p>${chips("restaurants", POPULAR.map((s) => BY_SLUG[s]))}<a class="more" href="/restaurants">সব জেলার রেস্টুরেন্ট</a></div>
@@ -177,26 +180,29 @@ const foodPath = (f) => `/food/${f.slug}`;
 const plate = (f, attrs = "") => html`<img src="/dishes/${f.slug}.webp" alt="${f.name}" width="520" height="520" draggable="false"${raw(attrs)}>`;
 
 // Turned by hand only, no buttons. Each item: { to, name, line, note, label, img }
-const turning = ({ title, tip, items }) => html`<section class="feast" data-feast><div class="wrap">
-  <h1>${title}</h1>
+const turning = ({ head, tip, items }) => html`<section class="feast" data-feast><div class="wrap">
+  ${head}
   <div class="menu">${items.map((x, i) => html`<article${i ? "" : raw(' class="on"')} data-dish><h2>${x.name}</h2><p>${x.line}</p>${x.note ? html`<p class="note">${x.note}</p>` : ""}</article>`)}</div>
   <span class="ticks" aria-hidden="true">${items.map((x, i) => html`<i${i ? "" : raw(' class="on"')}></i>`)}</span>
   <p class="tip">${tip}</p>
 </div>
 <div class="stage" style="--n:${items.length}"><div class="round" data-round>${items.map((x, i) => html`<a class="plate${i ? "" : " on"}" style="--i:${i}" href="${x.to}" draggable="false" aria-label="${x.label}">${x.img}</a>`)}</div></div></section>`;
 
+// On the home page these two are sections, not the title of the page
+const ask = (words, inner) => (inner ? html`<h2 class="q">${words}</h2>` : html`<h1 class="q">${words}</h1>`);
+
 // counts: how many open restaurants have each food, by tag
-const foodTable = (counts) => turning({
-  title: "আজ কী খাবেন?", tip: "টেবিল টেনে ঘোরান। প্লেটে চাপলে ওই খাবারের রেস্টুরেন্ট দেখাবে।",
+const foodTable = (counts, inner) => turning({
+  head: ask("আজ কী খাবেন?", inner), tip: "টেবিল টেনে ঘোরান। প্লেটে চাপলে ওই খাবারের রেস্টুরেন্ট দেখাবে।",
   items: FOODS.map((f) => ({ to: foodPath(f), name: f.name, line: f.line, note: counts[f.tag] ? `${bnNum(counts[f.tag])}টি রেস্টুরেন্টে আছে` : "", label: `${f.name}: রেস্টুরেন্ট দেখুন`, img: plate(f) })),
 });
 
 // Hotels on their own page: one large photo at a time, a new one every two seconds. The whole slide is the link.
 // Slides after the second start hidden, so a phone loads each photo only when its turn is near
-const hotelShow = (list) => {
+const hotelShow = (list, inner) => {
   const some = list.filter((l) => l.photo).slice(0, 8);
   if (some.length < 2) return "";
-  return html`<section class="stays" data-stays><h1>কোথায় থাকবেন?</h1>
+  return html`<section class="stays" data-stays>${ask(inner ? "আজ রাতে কোথায় থাকবেন?" : "কোথায় থাকবেন?", inner)}
   ${some.map((l, i) => html`<a class="inn${i ? "" : " on"}" href="/place/${l.slug}" draggable="false"${i > 1 ? raw(" hidden") : ""}><span class="about"><b>${l.name}</b><span>${placeName(l)}</span>${l.price ? html`<em>${taka(l.price)} ${TYPES.hotel.priceUnit}</em>` : ""}</span><span class="view"><img src="/img/${l.photo}" alt="" width="1000" height="667" draggable="false"${i ? raw(' loading="lazy"') : ""}></span></a>`)}
   <span class="ticks" aria-hidden="true">${some.map((l, i) => html`<i${i ? "" : raw(' class="on"')}></i>`)}</span></section>`;
 };

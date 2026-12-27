@@ -2,6 +2,7 @@
 import { PLANS, PLAN_DAYS, TYPES, COLORS, FOODS, typeOfPath } from "./config.js";
 import { DISTRICTS, BY_SLUG, findDistrict, nearest, km } from "./districts.js";
 import * as view from "./views.js";
+import schema from "../schema.sql";
 import {
   now, randomHex, hashPassword, checkPassword, sameText, sha256, bnNum, tooMany,
   PERSON, newCode, hashCode, OWNER, ADMIN, startSession, endSession, currentUser, isAdmin,
@@ -150,6 +151,8 @@ async function foodPage(ctx, food) {
   const { results } = await ctx.db.prepare(`SELECT ${COLS} FROM listings l WHERE l.type = 'restaurant' AND ${LIVE} AND ${HAS} ORDER BY ${RANK} DESC, l.id DESC LIMIT 100`).bind(food.tag).all();
   return page(view.results(ctx, { type: "restaurant", list: results, food, heading: `${food.name}: কোথায় খাবেন` }));
 }
+
+const firstOf = async (db, type) => (await db.prepare(`SELECT ${COLS} FROM listings l WHERE l.type = ? AND ${LIVE} ORDER BY ${RANK} DESC, l.id DESC LIMIT 12`).bind(type).all()).results;
 
 async function foodCounts(db) {
   const row = await db.prepare(`SELECT ${FOODS.map((f, i) => `SUM(${HAS}) AS n${i}`).join(", ")} FROM listings l WHERE l.type = 'restaurant' AND ${LIVE}`).bind(...FOODS.map((f) => f.tag)).first();
@@ -585,7 +588,8 @@ async function handle(req, env, exec) {
     }
     if (!a) {
       const { results } = await db.prepare(`SELECT ${COLS} FROM listings l WHERE ${LIVE} AND l.plan = 'max' ORDER BY RANDOM() LIMIT 6`).all();
-      return page(view.home(ctx, results));
+      const [counts, hotels] = await Promise.all([foodCounts(db), firstOf(db, "hotel")]);
+      return page(view.home(ctx, results, counts, hotels));
     }
     if (a === "search") return search(ctx);
     if (a === "pricing") return page(view.pricing(ctx));
@@ -598,8 +602,7 @@ async function handle(req, env, exec) {
   }
   const type = typeOfPath(a);
   if (type && !post && parts.length === 1) {
-    const { results } = await db.prepare(`SELECT ${COLS} FROM listings l WHERE l.type = ? AND ${LIVE} ORDER BY ${RANK} DESC, l.id DESC LIMIT 12`).bind(type).all();
-    return page(view.typeIndex(ctx, type, results, type === "restaurant" && await foodCounts(db)));
+    return page(view.typeIndex(ctx, type, await firstOf(db, type), type === "restaurant" && await foodCounts(db)));
   }
   if (type && !post && parts.length === 2 && Object.hasOwn(BY_SLUG, b)) return districtPage(ctx, type, BY_SLUG[b]);
   const food = a === "food" && !post && parts.length === 2 && FOODS.find((f) => f.slug === b);
@@ -608,9 +611,17 @@ async function handle(req, env, exec) {
   return page(view.notFound(ctx), 404);
 }
 
+// A new site starts with an empty database: the first visit makes the tables. Existing tables are left alone
+let tables;
+const makeTables = async (db) => {
+  if (await db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'index' AND name = 'attempts_key'").first()) return;
+  await db.batch(schema.replace(/^\s*--.*$/gm, "").split(";").filter((s) => s.trim()).map((s) => db.prepare(s)));
+};
+
 export default {
   async fetch(req, env, exec) {
     try {
+      await (tables ||= makeTables(env.DB).catch((e) => { tables = null; throw e; }));
       return await handle(req, env, exec);
     } catch (e) {
       console.error(e);

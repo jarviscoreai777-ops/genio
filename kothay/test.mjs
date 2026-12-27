@@ -48,6 +48,12 @@ assert.doesNotMatch((await guest("/food/seafood")).text, /demo-r1/);
 assert.equal((await guest("/food/nothing")).status, 404);
 ok("food table");
 
+// home page: both sides together
+const front = (await guest("/")).text;
+assert.match(front, /data-map[\s\S]*data-feast/);
+assert.equal(front.match(/<h1/g).length, 1);
+assert.match(String(view.home({ url: new URL(BASE), origin: BASE, env: {} }, [], {}, [inn(1), inn(2)])), /data-feast[\s\S]*data-stays/);
+
 // SEO
 assert.match((await guest("/hotels/coxs-bazar")).text, /noindex/, "demo-only page stays out of Google");
 assert.doesNotMatch((await guest("/sitemap.xml")).text, /demo/);
