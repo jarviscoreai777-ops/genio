@@ -127,6 +127,7 @@
   <div class="wrap">
     <div><p class="logo"><svg aria-hidden="true"><use href="#i-pin"/></svg><span data-brand>কোথায়</span></p><p data-t="footText">বাংলাদেশের রেস্টুরেন্ট ও হোটেল খোঁজার জায়গা।</p><p class="demo" data-t="sampleNote">এখানকার সব জায়গা, দাম ও রেটিং নমুনা। আসল ব্যবসা যোগ হলে এগুলো সরে যাবে।</p></div>
     <div><h2 data-t="contact">যোগাযোগ</h2><p data-contact></p></div>
+    <div><h2 data-t="owners">ব্যবসার মালিক</h2><p><button class="plain" type="button" data-plan-open data-t="plans">প্ল্যান ও দাম</button></p></div>
     <div><h2 data-t="language">ভাষা</h2><p><button class="plain" type="button" data-lang="bn" lang="bn">বাংলা</button> <button class="plain" type="button" data-lang="en" lang="en">English</button></p></div>
     <details><summary data-t="credits">ছবির সূত্র</summary><ul data-credits></ul></details>
   </div>
@@ -246,7 +247,7 @@
   </div>
 </dialog>
 
-<!-- Account. The kind is asked first; a customer can turn the account into a business one later -->
+<!-- Account. The kind is asked first, the plan last; a customer can turn the account into a business one later -->
 <dialog class="account" data-account aria-labelledby="account-title">
   <button class="shut" type="button" data-shut data-t-label="close" aria-label="বন্ধ করুন"><svg aria-hidden="true"><use href="#i-shut"/></svg></button>
   <h2 id="account-title" tabindex="-1" data-account-title></h2>
@@ -260,15 +261,22 @@
     <fieldset data-business-part>
       <label><span data-t="shopName">ব্যবসার নাম</span><input name="shop" type="text" maxlength="60" required></label>
       <label><span data-t="shopKind">কী ধরনের ব্যবসা?</span><select name="kind"><option value="restaurant" data-t="restaurant">রেস্টুরেন্ট</option><option value="hotel" data-t="hotel">হোটেল</option></select></label>
-      <div class="plans" role="radiogroup" data-t-label="planTitle" aria-label="প্ল্যান বাছুন" data-plans></div>
-      <p class="demo" data-t="planNote">৩ মাস গোনা শুরু হবে যেদিন পেজ চালু হবে। শেষ হওয়ার ১৫ দিন আগে জানাব। নিজে থেকে কোনো টাকা কাটে না।</p>
     </fieldset>
     <button class="btn" data-form-go></button>
     <button class="plain" type="button" data-back data-t="back">পেছনে যান</button>
     <p class="demo" data-t="demo">এটা ডেমো। কিছু কোথাও পাঠানো হয় না, শুধু এই ব্রাউজারে থাকে।</p>
   </form>
+  <!-- The last step of a business account, and a page of its own: from the account and from the footer -->
+  <form data-panel="plan">
+    <p data-plan-say></p>
+    <div class="plans" role="radiogroup" aria-labelledby="account-title" data-plans></div>
+    <p class="demo" data-t="planNote">Normal-এর ৩ মাস গোনা শুরু হবে যেদিন পেজ চালু হবে। শেষ হওয়ার ১৫ দিন আগে জানাব। নিজে থেকে কোনো টাকা কাটে না।</p>
+    <button class="btn" data-plan-go></button>
+    <button class="plain" type="button" data-plan-back></button>
+  </form>
   <div data-panel="mine">
     <p data-mine></p>
+    <button class="option" type="button" data-plan-open data-plan-mine><b data-t="plan">প্ল্যান</b><span data-plan-now></span></button>
     <button class="btn" type="button" data-upgrade data-t="upgrade">ব্যবসা অ্যাকাউন্ট বানান</button>
     <button class="plain" type="button" data-leave data-t="leave">লগআউট</button>
   </div>

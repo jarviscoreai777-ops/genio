@@ -381,10 +381,10 @@ svg { width: 1.4rem; height: 1.4rem; flex: none; }
 .shut { position: absolute; top: .75rem; right: .75rem; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 50%; background: none; }
 @media (hover: hover) { .shut:hover { background: var(--box); } }
 .kinds { display: grid; gap: .75rem; }
-.kinds button { display: grid; gap: .2rem; padding: 1.1rem 1.2rem; border: 0; border-radius: 6px; background: var(--box); text-align: left; line-height: 1.45; }
-.kinds button + button { background: var(--brass); color: var(--green); }
-@media (hover: hover) { .kinds button:hover b { text-decoration: underline; text-underline-offset: .25em; } }
-.kinds b { font-size: 1.3rem; }
+.kinds button, .option { display: grid; gap: .2rem; padding: 1.1rem 1.2rem; border: 0; border-radius: 6px; background: var(--box); text-align: left; line-height: 1.45; }
+.kinds button + button, .option.todo { background: var(--brass); color: var(--green); }
+@media (hover: hover) { :is(.kinds button, .option):hover b { text-decoration: underline; text-underline-offset: .25em; } }
+.kinds b, .option b { font-size: 1.3rem; }
 .kinds p, .demo { margin-top: .5rem; color: var(--soft); font-size: 1rem; }
 .account label { display: block; margin-bottom: 1rem; }
 .account label span { display: block; font-weight: 600; }
@@ -402,7 +402,7 @@ svg { width: 1.4rem; height: 1.4rem; flex: none; }
 .account .plans input { width: 1.3rem; min-height: 1.3rem; margin: 0; accent-color: var(--brass); }
 .account .plans span { font-weight: 400; line-height: 1.4; }
 .plans i { display: block; font-style: normal; font-weight: 600; }
-.account fieldset .demo { margin-bottom: 1rem; }
+[data-panel=plan] :is(.demo, [data-plan-say]) { margin-bottom: 1rem; }
 .account fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
 .account form .btn, .account form .plain, [data-panel=mine] button { width: 100%; }
 [data-mine] { margin-bottom: 1.25rem; }
@@ -422,7 +422,7 @@ svg { width: 1.4rem; height: 1.4rem; flex: none; }
   .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 1.5rem; }
   .card.first { grid-column: 1 / -1; }
   .card.first .pic { aspect-ratio: 16 / 9; }
-  .foot .wrap { grid-template-columns: 2fr 1.4fr 1fr; }
+  .foot .wrap { grid-template-columns: 2fr 1.4fr 1fr 1fr; }
   .foot details { grid-column: 1 / -1; }
 }
 @media (min-width: 1000px) {

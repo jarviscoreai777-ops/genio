@@ -72,7 +72,7 @@ const WAYS = {
 const EN = {
   skip: "Go to the list of places", menu: "Menu", explore: "Explore", food: "Food", saved: "Saved",
   pick: "What are you looking for", restaurant: "Restaurants", hotel: "Hotels", both: "Restaurants and hotels", what: "What are you looking for?", district: "District", area: "Upazila or area", areaHint: "Dhanmondi", search: "Search", near: "Search near me", fromWhere: "Search from which district?", scanNote: "These are sample places. Distances are rough, by area.", quick: "Quick search",
-  sampleNote: "Every place, price and rating here is a sample. They go away when real businesses join.", filters: "Filters", all: "All", restaurants: "Restaurants", hotels: "Hotels", openNow: "Open now", low: "Low price", showAll: "Show all places", more: "Show more", account: "Account", close: "Close", asCustomer: "To find places", asCustomerText: "I will look for restaurants and hotels and save the ones I like. Free.", asBusiness: "To show my business", asBusinessText: "I will add my restaurant or hotel. The first 3 months are free.", later: "A customer account can be turned into a business account later.", yourName: "Your name", shopName: "Business name", shopKind: "What kind of business?", planTitle: "Choose a plan", planNote: "The 3 months start on the day your page goes live. We tell you 15 days before they end. Nothing is charged by itself.", reviews: "Reviews", writeReview: "Your review", starsLabel: "How many stars?", reviewText: "Write something (if you like)", send: "Add review", whereTitle: "Where it is", openMap: "Show the way", howFar: "How far from me?", fromMe: "Measure from which district?", measure: "Show the distance", samplePlace: "This is a sample place, so the map and the distance are for its area.", back: "Go back", demo: "This is a demo. Nothing is sent anywhere; it stays in this browser.", upgrade: "Make it a business account", leave: "Log out",
+  sampleNote: "Every place, price and rating here is a sample. They go away when real businesses join.", filters: "Filters", all: "All", restaurants: "Restaurants", hotels: "Hotels", openNow: "Open now", low: "Low price", showAll: "Show all places", more: "Show more", account: "Account", close: "Close", asCustomer: "To find places", asCustomerText: "I will look for restaurants and hotels and save the ones I like. Free.", asBusiness: "To show my business", asBusinessText: "I will add my restaurant or hotel. The first 3 months are free.", later: "A customer account can be turned into a business account later.", yourName: "Your name", shopName: "Business name", shopKind: "What kind of business?", plan: "Plan", plans: "Plans and prices", owners: "Business owners", planNote: "The 3 free months of Normal start on the day your page goes live. We tell you 15 days before they end. Nothing is charged by itself.", reviews: "Reviews", writeReview: "Your review", starsLabel: "How many stars?", reviewText: "Write something (if you like)", send: "Add review", whereTitle: "Where it is", openMap: "Show the way", howFar: "How far from me?", fromMe: "Measure from which district?", measure: "Show the distance", samplePlace: "This is a sample place, so the map and the distance are for its area.", back: "Go back", demo: "This is a demo. Nothing is sent anywhere; it stays in this browser.", upgrade: "Make it a business account", leave: "Log out",
   doorsTitle: "Which door will you open?",
   tableTitle: "What will you eat today?", findHint: "Type a district, food or name",
  
@@ -84,14 +84,14 @@ const SAY = {
     away: (d, unit) => `${d} ${unit === "m" ? "মিটার" : "কিমি"} দূরে`, arrived: "আপনি পৌঁছে গেছেন", straight: "সোজা পথে মাপা, রাস্তায় আরও বেশি হবে।", rough: "আপনার লোকেশন এখন মোটামুটি, তাই দূরত্বও আনুমানিক।", fromTown: (d) => `${d} থেকে, সোজা পথে।`, youAre: "আপনি", ring: (n) => (n < 1 ? `${num(n * 1000)} মিটার` : `${num(n)} কিমি`),
     title: `${BRAND.bn}: বাংলাদেশের রেস্টুরেন্ট ও হোটেল খুঁজুন`, any: "সব জেলা", sample: "নমুনা", open: "এখন খোলা", shut: "এখন বন্ধ", person: "জনপ্রতি", night: "প্রতি রাত", rating: "রেটিং",
     save: (n) => `${n} সেভ করুন`, unsave: (n) => `${n} সেভ থেকে সরান`, count: (n) => `${n}টি জায়গা`, savedTitle: "সেভ করা জায়গা", inPlace: (d) => `${d}: জায়গাগুলো`, seeStay: (t) => `${t}: হোটেল দেখুন`, haveStay: (n) => `${n}টি নমুনা হোটেল আছে`, ofFive: (n) => `৫-এর মধ্যে ${n} তারা`, priceWord: "দাম", hours: "সময়", always: "সারাদিন খোলা", goodFor: "সুবিধা", foods: "খাবার", saveWord: "সেভ করুন", savedWord: "সেভ করা আছে", you: "আপনি", oneReview: "১টি রিভিউ", noReview: "এখনো কোনো রিভিউ নেই। প্রথম রিভিউটা আপনি দিন।", dropReview: "রিভিউ মুছুন", needStars: "আগে তারা বাছুন।",
-    freeFirst: (n) => `৩ মাস ফ্রি, তারপর মাসে ৳${n}`, monthly: (n) => `মাসে ৳${n}`, planIs: (p) => `প্ল্যান: ${p.name}, ${planPrice(p)}।`, login: "লগইন", askKind: "কেন অ্যাকাউন্ট খুলছেন?", newCustomer: "কাস্টমার অ্যাকাউন্ট", newBusiness: "ব্যবসা অ্যাকাউন্ট", toBusiness: "ব্যবসা অ্যাকাউন্ট বানান", make: "অ্যাকাউন্ট খুলুন", makeBusiness: "ব্যবসা অ্যাকাউন্ট করুন", isBusiness: (n) => `ব্যবসা অ্যাকাউন্ট, মালিক: ${n}। ছবি, দাম ও ঠিকানা যোগ করার পেজ এখনো চালু হয়নি।`, isCustomer: (n) => `কাস্টমার অ্যাকাউন্ট। সেভ করা জায়গা: ${n}টি। আপনার রেস্টুরেন্ট বা হোটেল থাকলে এটাকেই ব্যবসা অ্যাকাউন্ট বানাতে পারবেন, সেভ করা জায়গা থেকে যাবে।`, seek: (t) => (t ? `${t === "hotel" ? "হোটেল" : "রেস্টুরেন্ট"} খুঁজুন` : "খুঁজুন"), around: (t) => (t === "hotel" ? "আশেপাশের হোটেল" : "আশেপাশের রেস্টুরেন্ট"), looking: "আপনি কোথায় আছেন দেখছি। ফোন জিজ্ঞেস করলে অনুমতি দিন। লোকেশন কোথাও পাঠানো হয় না।", noPlace: "আপনার লোকেশন পাওয়া যায়নি। জেলা বেছে নিন।", outside: "মনে হচ্ছে আপনি এখন বাংলাদেশের বাইরে। জেলা বেছে নিন।", around2: (n, t, from) => `${from ? `${from} থেকে` : "আপনার কাছ থেকে"} সবচেয়ে কাছের ${n}টি ${t === "hotel" ? "হোটেল" : "রেস্টুরেন্ট"}।`, km: (n) => `প্রায় ${n} কিমি`, close1: "১ কিমির মধ্যে", typeCount: (t, n) => `${t === "hotel" ? "হোটেল" : "রেস্টুরেন্ট"} ${n}`, nothingHere: (t) => `এই জেলায় কোনো নমুনা ${t === "hotel" ? "হোটেল" : t ? "রেস্টুরেন্ট" : "জায়গা"} নেই। সবচেয়ে কাছেরগুলো দেখুন।`, seeFood: (f) => `${f}: রেস্টুরেন্ট দেখুন`, have: (n) => `${n}টি নমুনা রেস্টুরেন্টে আছে`,
+    freeFirst: (n) => `৩ মাস ফ্রি, তারপর মাসে ৳${n}`, monthly: (n) => `মাসে ৳${n}`, planPick: "প্ল্যান বাছুন", plans: "প্ল্যান ও দাম", planLast: (n) => `“${n}” যোগ হয়েছে। শেষ ধাপে একটা প্ল্যান বাছুন।`, planTake: "এই প্ল্যান নিন", planLater: "পরে বাছব", planNone: "এখনো বাছা হয়নি। এখানে চাপুন।", back: "পেছনে যান", login: "লগইন", askKind: "কেন অ্যাকাউন্ট খুলছেন?", newCustomer: "কাস্টমার অ্যাকাউন্ট", newBusiness: "ব্যবসা অ্যাকাউন্ট", toBusiness: "ব্যবসা অ্যাকাউন্ট বানান", make: "অ্যাকাউন্ট খুলুন", makeBusiness: "ব্যবসা অ্যাকাউন্ট করুন", openBusiness: "ব্যবসা অ্যাকাউন্ট খুলুন", isBusiness: (n) => `ব্যবসা অ্যাকাউন্ট, মালিক: ${n}। ছবি, দাম ও ঠিকানা যোগ করার পেজ এখনো চালু হয়নি।`, isCustomer: (n) => `কাস্টমার অ্যাকাউন্ট। সেভ করা জায়গা: ${n}টি। আপনার রেস্টুরেন্ট বা হোটেল থাকলে এটাকেই ব্যবসা অ্যাকাউন্ট বানাতে পারবেন, সেভ করা জায়গা থেকে যাবে।`, seek: (t) => (t ? `${t === "hotel" ? "হোটেল" : "রেস্টুরেন্ট"} খুঁজুন` : "খুঁজুন"), around: (t) => (t === "hotel" ? "আশেপাশের হোটেল" : "আশেপাশের রেস্টুরেন্ট"), looking: "আপনি কোথায় আছেন দেখছি। ফোন জিজ্ঞেস করলে অনুমতি দিন। লোকেশন কোথাও পাঠানো হয় না।", noPlace: "আপনার লোকেশন পাওয়া যায়নি। জেলা বেছে নিন।", outside: "মনে হচ্ছে আপনি এখন বাংলাদেশের বাইরে। জেলা বেছে নিন।", around2: (n, t, from) => `${from ? `${from} থেকে` : "আপনার কাছ থেকে"} সবচেয়ে কাছের ${n}টি ${t === "hotel" ? "হোটেল" : "রেস্টুরেন্ট"}।`, km: (n) => `প্রায় ${n} কিমি`, close1: "১ কিমির মধ্যে", typeCount: (t, n) => `${t === "hotel" ? "হোটেল" : "রেস্টুরেন্ট"} ${n}`, nothingHere: (t) => `এই জেলায় কোনো নমুনা ${t === "hotel" ? "হোটেল" : t ? "রেস্টুরেন্ট" : "জায়গা"} নেই। সবচেয়ে কাছেরগুলো দেখুন।`, seeFood: (f) => `${f}: রেস্টুরেন্ট দেখুন`, have: (n) => `${n}টি নমুনা রেস্টুরেন্টে আছে`,
     noneTitle: "কিছু মেলেনি", noneText: "এই বাছাইয়ে কোনো নমুনা জায়গা নেই। অন্য জেলা বা খাবার দিয়ে দেখুন।", noSaved: "এখনো কিছু সেভ করেননি", noSavedText: "কোনো জায়গা ভালো লাগলে ছবির পাশের হার্টে চাপুন। এখানে জমা থাকবে।"
   },
   en: {
     away: (d, unit) => `${d} ${unit} away`, arrived: "You are there", straight: "In a straight line; the road is longer.", rough: "Your location is only roughly known now, so the distance is too.", fromTown: (d) => `From ${d}, in a straight line.`, youAre: "You", ring: (n) => (n < 1 ? `${num(n * 1000)} m` : `${num(n)} km`),
     title: `${BRAND.en}: find restaurants and hotels in Bangladesh`, any: "All districts", sample: "Sample", open: "Open now", shut: "Closed now", person: "per person", night: "per night", rating: "Rating",
     save: (n) => `Save ${n}`, unsave: (n) => `Remove ${n} from saved`, count: (n) => `${n} ${n === "1" ? "place" : "places"}`, savedTitle: "Saved places", inPlace: (d) => `Places in ${d}`, seeStay: (t) => `${t}: see hotels`, haveStay: (n) => `${n} sample ${n === "1" ? "hotel" : "hotels"}`, ofFive: (n) => `${n} out of 5 stars`, priceWord: "Price", hours: "Hours", always: "Open all day", goodFor: "Good for", foods: "Food", saveWord: "Save", savedWord: "Saved", you: "You", oneReview: "1 review", noReview: "No reviews yet. Write the first one.", dropReview: "Delete review", needStars: "Choose the stars first.",
-    freeFirst: (n) => `3 months free, then Tk ${n} a month`, monthly: (n) => `Tk ${n} a month`, planIs: (p) => `Plan: ${p.name}, ${planPrice(p)}.`, login: "Login", askKind: "Why are you opening an account?", newCustomer: "Customer account", newBusiness: "Business account", toBusiness: "Make it a business account", make: "Open account", makeBusiness: "Change to business", isBusiness: (n) => `Business account, owner: ${n}. The page for adding photos, prices and address is not ready yet.`, isCustomer: (n) => `Customer account. Saved places: ${n}. If you have a restaurant or hotel, you can make this a business account and keep your saved places.`, seek: (t) => (t ? `Search ${t === "hotel" ? "hotels" : "restaurants"}` : "Search"), around: (t) => (t === "hotel" ? "Hotels around you" : "Restaurants around you"), looking: "Finding where you are. Allow it if your phone asks. Your location is not sent anywhere.", noPlace: "Your location could not be found. Choose a district.", outside: "You seem to be outside Bangladesh. Choose a district.", around2: (n, t, from) => `The ${n} nearest ${t === "hotel" ? "hotels" : "restaurants"} from ${from || "where you are"}.`, km: (n) => `About ${n} km`, close1: "Within 1 km", typeCount: (t, n) => `${t === "hotel" ? "Hotels" : "Restaurants"} ${n}`, nothingHere: (t) => `No sample ${t === "hotel" ? "hotel" : t ? "restaurant" : "place"} in this district. Here are the nearest.`, seeFood: (f) => `${f}: see restaurants`, have: (n) => `In ${n} sample ${n === "1" ? "restaurant" : "restaurants"}`,
+    freeFirst: (n) => `3 months free, then Tk ${n} a month`, monthly: (n) => `Tk ${n} a month`, planPick: "Choose a plan", plans: "Plans and prices", planLast: (n) => `“${n}” is added. The last step is a plan.`, planTake: "Take this plan", planLater: "Choose later", planNone: "Not chosen yet. Press here.", back: "Go back", login: "Login", askKind: "Why are you opening an account?", newCustomer: "Customer account", newBusiness: "Business account", toBusiness: "Make it a business account", make: "Open account", makeBusiness: "Change to business", openBusiness: "Open a business account", isBusiness: (n) => `Business account, owner: ${n}. The page for adding photos, prices and address is not ready yet.`, isCustomer: (n) => `Customer account. Saved places: ${n}. If you have a restaurant or hotel, you can make this a business account and keep your saved places.`, seek: (t) => (t ? `Search ${t === "hotel" ? "hotels" : "restaurants"}` : "Search"), around: (t) => (t === "hotel" ? "Hotels around you" : "Restaurants around you"), looking: "Finding where you are. Allow it if your phone asks. Your location is not sent anywhere.", noPlace: "Your location could not be found. Choose a district.", outside: "You seem to be outside Bangladesh. Choose a district.", around2: (n, t, from) => `The ${n} nearest ${t === "hotel" ? "hotels" : "restaurants"} from ${from || "where you are"}.`, km: (n) => `About ${n} km`, close1: "Within 1 km", typeCount: (t, n) => `${t === "hotel" ? "Hotels" : "Restaurants"} ${n}`, nothingHere: (t) => `No sample ${t === "hotel" ? "hotel" : t ? "restaurant" : "place"} in this district. Here are the nearest.`, seeFood: (f) => `${f}: see restaurants`, have: (n) => `In ${n} sample ${n === "1" ? "restaurant" : "restaurants"}`,
     noneTitle: "Nothing matched", noneText: "No sample place fits this choice. Try another district or food.", noSaved: "Nothing saved yet", noSavedText: "Press the heart beside a photo you like. It will be kept here."
   },
 };
@@ -542,7 +542,7 @@ const planPrice = (p) => (p.free ? say().freeFirst(num(p.price)) : say().monthly
 
 // A demo without a server: only a name and a kind, kept in this browser. No password is asked for
 const box = $("[data-account]"), form = $("form", box);
-let me = recall("me", null), kind = "customer", panel = "";
+let me = recall("me", null), kind = "customer", panel = "", wanted = "normal"; // wanted: the plan marked in the list
 if (!me || typeof me.name !== "string" || !["customer", "business"].includes(me.role)) me = null;
 
 function drawAccount() {
@@ -551,22 +551,42 @@ function drawAccount() {
   if (!box.open) return;
   $$("[data-panel]", box).forEach((p) => (p.hidden = p.dataset.panel !== panel));
   $("[data-business-part]", box).hidden = $("[data-business-part]", box).disabled = kind !== "business";
-  $("[data-account-title]").textContent = { ask: s.askKind, form: me ? s.toBusiness : kind === "business" ? s.newBusiness : s.newCustomer, mine: me?.role === "business" ? me.shop : me?.name }[panel];
-  const picked = $("[data-plans] :checked")?.value || "normal";
-  $("[data-plans]").replaceChildren(...PLANS.map((p) => make("label", {}, make("input", { type: "radio", name: "plan", value: p.id, checked: p.id === picked }), make("span", {}, make("b", { textContent: p.name }), ` ${p[lang]}`, make("i", { textContent: planPrice(p) })))));
+  const owner = me?.role === "business", plan = owner && PLANS.find((p) => p.id === me.plan);
+  $("[data-account-title]").textContent = { ask: s.askKind, form: me ? s.toBusiness : kind === "business" ? s.newBusiness : s.newCustomer, plan: owner ? s.planPick : s.plans, mine: owner ? me.shop : me?.name }[panel];
+  $("[data-plan-say]").hidden = !owner || !!plan;
+  $("[data-plan-say]").textContent = owner ? s.planLast(me.shop) : "";
+  $("[data-plans]").replaceChildren(...PLANS.map((p) => make("label", {}, make("input", { type: "radio", name: "plan", value: p.id, checked: p.id === wanted }), make("span", {}, make("b", { textContent: p.name }), ` ${p[lang]}`, make("i", { textContent: planPrice(p) })))));
   $("[data-form-go]").textContent = me ? s.makeBusiness : s.make;
-  $("[data-mine]").textContent = me ? (me.role === "business" ? `${s.isBusiness(me.name)} ${s.planIs(PLANS.find((p) => p.id === me.plan) || PLANS[0])}` : s.isCustomer(num(saved.size))) : "";
-  $("[data-upgrade]").hidden = me?.role === "business";
+  $("[data-plan-go]").textContent = owner ? s.planTake : me ? s.toBusiness : s.openBusiness;
+  $("[data-plan-back]").textContent = plan ? s.back : s.planLater;
+  $("[data-plan-back]").hidden = !owner;
+  $("[data-mine]").textContent = me ? (owner ? s.isBusiness(me.name) : s.isCustomer(num(saved.size))) : "";
+  $("[data-plan-mine]").hidden = !owner;
+  $("[data-plan-mine]").classList.toggle("todo", !plan);
+  $("[data-plan-now]").textContent = plan ? `${plan.name}, ${planPrice(plan)}` : s.planNone;
+  $("[data-upgrade]").hidden = owner;
 }
 function openAccount(to) {
   panel = to;
   if (!box.open) box.showModal();
   drawAccount();
+  box.scrollTop = 0;
   $("[data-account-title]").focus({ preventScroll: true });
 }
 $$("[data-account-open]").forEach((b) => b.addEventListener("click", () => openAccount(me ? "mine" : "ask")));
 $$("[data-kind]").forEach((b) => b.addEventListener("click", () => { kind = b.dataset.kind; form.reset(); openAccount("form"); }));
-$("[data-upgrade]").addEventListener("click", () => { kind = "business"; form.reset(); form.elements.name.value = me.name; openAccount("form"); });
+const toBusiness = () => { kind = "business"; form.reset(); if (me) form.elements.name.value = me.name; openAccount("form"); };
+$("[data-upgrade]").addEventListener("click", toBusiness);
+$$("[data-plan-open]").forEach((b) => b.addEventListener("click", () => { wanted = me?.plan || "normal"; openAccount("plan"); }));
+$("[data-plans]").addEventListener("change", (e) => (wanted = e.target.value));
+$("[data-plan-back]").addEventListener("click", () => openAccount("mine"));
+$("[data-panel=plan]").addEventListener("submit", (e) => {
+  e.preventDefault();
+  if (me?.role !== "business") return toBusiness(); // the marked plan is still marked at the last step
+  me.plan = wanted;
+  keep("me", me);
+  openAccount("mine");
+});
 $("[data-back]").addEventListener("click", () => openAccount(me ? "mine" : "ask"));
 $("[data-shut]").addEventListener("click", () => box.close());
 box.addEventListener("click", (e) => { if (e.target === box) box.close(); }); // a press beside the box
@@ -575,9 +595,9 @@ form.addEventListener("submit", (e) => {
   e.preventDefault();
   const f = form.elements, name = f.name.value.trim(), shop = f.shop.value.trim();
   if (!name || (kind === "business" && !shop)) return (name ? f.shop : f.name).focus();
-  me = kind === "business" ? { role: "business", name, shop, kind: f.kind.value, plan: f.plan.value } : { role: "customer", name };
+  me = kind === "business" ? { role: "business", name, shop, kind: f.kind.value } : { role: "customer", name };
   keep("me", me);
-  openAccount("mine");
+  openAccount(kind === "business" ? "plan" : "mine");
 });
 
 /* ---------- one place: details and reviews ---------- */
