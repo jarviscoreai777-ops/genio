@@ -48,21 +48,20 @@
 <main id="home">
 
 <!-- 2. The first screen. Before a choice: the question, one search box and the map of Bangladesh, all in one.
-     After choosing restaurant or hotel: photos, and the full search box under them -->
+     After choosing restaurant or hotel: photos and one search button -->
 <section class="hero start" data-hero>
   <div class="shots" data-shots><img class="on" sizes="(max-width: 699px) 50vw, 100vw" srcset="photos/hero-1-s.webp 560w, photos/hero-1.webp 1000w" src="photos/hero-1.webp" alt="" width="1600" height="1000" fetchpriority="high"></div>
   <div class="wrap">
     <div class="say">
     <h1 data-w="heading">কোথায় খাবেন, কোথায় থাকবেন?</h1>
-    <p data-w="under">আগে বলুন কী খুঁজছেন। পেজটা সেই অনুযায়ী সাজিয়ে দেব।</p>
     <div class="pick" role="group" data-t-label="pick" aria-label="কী খুঁজছেন">
       <button type="button" data-type="restaurant" aria-pressed="false"><svg aria-hidden="true"><use href="#i-check"/></svg><span data-t="restaurant">রেস্টুরেন্ট</span></button>
       <button type="button" data-type="hotel" aria-pressed="false"><svg aria-hidden="true"><use href="#i-check"/></svg><span data-t="hotel">হোটেল</span></button>
-      <button class="undo" type="button" data-type="" data-t="both" hidden>দুটোই দেখুন</button>
     </div>
+    <button class="btn seek" type="button" data-ask-open data-seek hidden><svg aria-hidden="true"><use href="#i-find"/></svg><span data-seek-name></span></button>
       <form data-find role="search">
-        <label for="find" data-t="findTitle">জেলা, খাবার বা নাম লিখুন, কিংবা ম্যাপে চাপুন</label>
-        <div class="box"><input id="find" type="text" autocomplete="off" maxlength="60" data-t-hint="findHint" placeholder="যেমন: সিলেট"><button class="btn" data-t-label="search" aria-label="খুঁজুন"><svg aria-hidden="true"><use href="#i-find"/></svg></button></div>
+        <label class="unseen" for="find" data-t="findHint">জেলা, খাবার বা নাম লিখুন</label>
+        <div class="box"><input id="find" type="text" autocomplete="off" maxlength="60" data-t-hint="findHint" placeholder="জেলা, খাবার বা নাম লিখুন"><button class="btn" data-t-label="search" aria-label="খুঁজুন"><svg aria-hidden="true"><use href="#i-find"/></svg></button></div>
         <div class="hits" data-hits></div>
       </form>
     </div>
@@ -77,35 +76,19 @@
         <use class="line" href="#outline"/>
         <path class="route" pathLength="1" d=""/>
         <g data-dots></g>
+        <g class="names" data-names></g>
         <g class="bus"><rect x="-17" y="-19" width="34" height="17" rx="4"/><path class="glass" d="M-13-15h7v6h-7zM-4-15h7v6h-7zM5-15h8v6H5z"/><circle cx="-9" cy="-2" r="3.5"/><circle cx="9" cy="-2" r="3.5"/></g>
         <g class="pin"><g class="drop"><path d="M0 0C-5-9-15-17-15-28a15 15 0 0 1 30 0C15-17 5-9 0 0Z"/><circle cy="-28" r="5.5"/></g></g>
       </svg>
-      <span class="name" data-map-name aria-hidden="true"></span>
     </div>
   </div>
-</section>
-
-<!-- 3. Search -->
-<section class="wrap search" data-full-search hidden>
-  <form data-search role="search">
-    <label class="what"><span data-t="what">কী খুঁজছেন?</span><input name="what" type="text" autocomplete="off" maxlength="60" data-w-hint="hint" placeholder="খাবার, হোটেল বা নাম"></label>
-    <label><span data-t="district">জেলা</span><select name="district" data-districts><option value="">সব জেলা</option></select></label>
-    <label><span data-t="area">উপজেলা বা এলাকা</span><input name="area" type="text" autocomplete="off" maxlength="60" list="areas" data-t-hint="areaHint" placeholder="যেমন: ধানমন্ডি"></label>
-    <datalist id="areas" data-areas></datalist>
-    <div class="go">
-      <button class="btn"><svg aria-hidden="true"><use href="#i-find"/></svg><span data-t="search">খুঁজুন</span></button>
-      <button class="btn line" type="button" data-scan-open><svg aria-hidden="true"><use href="#i-radar"/></svg><span data-t="near">আশেপাশে</span></button>
-    </div>
-  </form>
-  <p class="quick"><span data-t="quick">সরাসরি খুঁজুন:</span> <span data-quick></span></p>
 </section>
 
 <!-- 4. The turning food table, only after someone chooses restaurants. Turned by hand; pressing a plate lists the restaurants with that food -->
 <section class="feast" id="table" tabindex="-1" data-feast hidden>
   <div class="wrap">
-    <h2 data-t="tableTitle">আজ কী খাবেন?</h2>
+    <h2 class="unseen" data-t="tableTitle">আজ কী খাবেন?</h2>
     <div class="menu" data-menu></div>
-    <p class="tip" data-t="tableTip">টেবিল টেনে ঘোরান। কোনো খাবারে চাপলে সেই খাবারের রেস্টুরেন্ট দেখাবে।</p>
   </div>
   <div class="stage"><div class="round" data-round></div></div>
 </section>
@@ -113,18 +96,16 @@
 <!-- 4b. The hotel doors, only after someone chooses hotels. The door in the middle opens by itself; pressing an open one lists the hotels of that kind -->
 <section class="doors" id="doors" tabindex="-1" data-doors hidden>
   <div class="wrap">
-    <h2 data-t="doorsTitle">কোন দরজাটা খুলবেন?</h2>
+    <h2 class="unseen" data-t="doorsTitle">কোন দরজাটা খুলবেন?</h2>
     <div class="menu" data-stays></div>
-    <p class="tip" data-t="doorsTip">একটা দরজা খুলুন। খোলা দরজায় চাপলে ওই রকম হোটেল দেখাবে।</p>
   </div>
   <div class="hall" data-hall></div>
 </section>
 
 <!-- 5. Popular places -->
 <section class="wrap places" id="places" tabindex="-1">
-  <div class="head">
+  <div class="head" data-places-head>
     <h2 data-places-title>জনপ্রিয় জায়গা</h2>
-    <p data-t="sampleNote">এখানকার সব জায়গা, দাম ও রেটিং নমুনা। আসল ব্যবসা যোগ হলে এগুলো সরে যাবে।</p>
   </div>
   <div class="filters" role="group" data-t-label="filters" aria-label="ফিল্টার">
     <button type="button" data-filter="all" data-t="all" aria-pressed="false">সব</button>
@@ -144,7 +125,7 @@
 <!-- 6. Footer -->
 <footer class="foot">
   <div class="wrap">
-    <div><p class="logo"><svg aria-hidden="true"><use href="#i-pin"/></svg><span data-brand>কোথায়</span></p><p data-t="footText">বাংলাদেশের রেস্টুরেন্ট ও হোটেল খোঁজার জায়গা।</p></div>
+    <div><p class="logo"><svg aria-hidden="true"><use href="#i-pin"/></svg><span data-brand>কোথায়</span></p><p data-t="footText">বাংলাদেশের রেস্টুরেন্ট ও হোটেল খোঁজার জায়গা।</p><p class="demo" data-t="sampleNote">এখানকার সব জায়গা, দাম ও রেটিং নমুনা। আসল ব্যবসা যোগ হলে এগুলো সরে যাবে।</p></div>
     <div><h2 data-t="contact">যোগাযোগ</h2><p data-contact></p></div>
     <div><h2 data-t="language">ভাষা</h2><p><button class="plain" type="button" data-lang="bn" lang="bn">বাংলা</button> <button class="plain" type="button" data-lang="en" lang="en">English</button></p></div>
     <details><summary data-t="credits">ছবির সূত্র</summary><ul data-credits></ul></details>
@@ -153,7 +134,7 @@
 
 <!-- Phone menu -->
 <nav class="dock" data-t-label="menu" aria-label="মেনু">
-  <a href="#places" data-go="explore"><svg aria-hidden="true"><use href="#i-find"/></svg><span data-t="explore">ঘুরে দেখুন</span></a>
+  <button type="button" data-ask-open><svg aria-hidden="true"><use href="#i-find"/></svg><span data-t="search">খুঁজুন</span></button>
   <a href="#table" data-go="table"><svg aria-hidden="true"><use href="#i-food"/></svg><span data-t="food">খাবার</span></a>
   <a href="#places" data-go="saved"><svg aria-hidden="true"><use href="#i-heart"/></svg><span data-t="saved">সেভ করা</span><b class="n" data-saved-n hidden></b></a>
   <button type="button" data-account-open><svg aria-hidden="true"><use href="#i-me"/></svg><span data-t="account">অ্যাকাউন্ট</span></button>
@@ -192,6 +173,24 @@
     <p data-land-have aria-live="polite"></p>
     <div class="found" data-land-found></div>
   </div>
+</dialog>
+
+<!-- 3. Search: everything about searching is in here, so the page itself stays clean -->
+<dialog class="account ask" data-ask aria-labelledby="ask-title">
+  <button class="shut" type="button" data-ask-shut data-t-label="close" aria-label="বন্ধ করুন"><svg aria-hidden="true"><use href="#i-shut"/></svg></button>
+  <h2 id="ask-title" tabindex="-1" data-ask-title></h2>
+  <form data-search role="search">
+    <label><span data-t="what">কী খুঁজছেন?</span><input name="what" type="text" autocomplete="off" maxlength="60" enterkeyhint="search" data-w-hint="hint" placeholder="খাবার, হোটেল বা নাম"></label>
+    <div class="two">
+      <label><span data-t="district">জেলা</span><select name="district" data-districts><option value="">সব জেলা</option></select></label>
+      <label><span data-t="area">উপজেলা বা এলাকা</span><input name="area" type="text" autocomplete="off" maxlength="60" enterkeyhint="search" list="areas" data-t-hint="areaHint" placeholder="যেমন: ধানমন্ডি"></label>
+    </div>
+    <datalist id="areas" data-areas></datalist>
+    <button class="btn"><svg aria-hidden="true"><use href="#i-find"/></svg><span data-t="search">খুঁজুন</span></button>
+    <button class="btn line" type="button" data-scan-open><svg aria-hidden="true"><use href="#i-radar"/></svg><span data-t="near">আমার আশেপাশে খুঁজুন</span></button>
+  </form>
+  <h3 data-t="quick">সরাসরি খুঁজুন</h3>
+  <p class="quick"><span data-quick></span><button type="button" data-type="" data-t="both" hidden>রেস্টুরেন্ট ও হোটেল দুটোই</button></p>
 </dialog>
 
 <!-- The radar: looks around the visitor and the names come up one after another -->
