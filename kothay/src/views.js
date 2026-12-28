@@ -1,5 +1,5 @@
 // Every page of the site, as functions that return HTML
-import { SITE, PLANS, PLAN_DAYS, FREE, REMIND_DAYS, TYPES, COLORS, FOODS, ORDER } from "./config.js";
+import { SITE, PLANS, TERMS, costOf, FREE, REMIND_DAYS, TYPES, COLORS, FOODS, ORDER } from "./config.js";
 import { mayLead } from "./order.js";
 import { DISTRICTS, BY_SLUG, POPULAR, project } from "./districts.js";
 import { OUTLINE } from "./outline.js";
@@ -353,7 +353,7 @@ export function place(ctx, l, { photos, reviews, own, saved, preview, note = {} 
   });
 }
 
-const planCards = (action) => html`<div class="plans">${Object.entries(PLANS).map(([k, p]) => html`<section class="plan ${k}"><h2>${p.name}</h2>${k === FREE.plan ? html`<p class="big"><b>${FREE.text} ফ্রি</b></p><p>তারপর মাসে ${taka(p.price)}</p>` : html`<p class="big"><b>${taka(p.price)}</b> মাসে</p>`}<ul>${p.points.map((x) => html`<li>${x}</li>`)}</ul>${action(k, p)}</section>`)}</div>`;
+const planCards = (action) => html`<div class="plans">${Object.entries(PLANS).map(([k, p]) => html`<section class="plan ${k}"><h2>${p.name}</h2>${k === FREE.plan ? html`<p class="big"><b>${FREE.text} ফ্রি</b></p><p>তারপর মাসে ${taka(p.price)}</p>` : html`<p class="big"><b>${taka(p.price)}</b> মাসে</p>`}<p>একবারে ${TERMS[12].name} নিলে ${taka(costOf(k, 12))}</p><ul>${p.points.map((x) => html`<li>${x}</li>`)}</ul>${action(k, p)}</section>`)}</div>`;
 
 // The same words for owners, before they pay, and for visitors
 const ranking = html`<p>টাকা দিয়ে শুধু প্রথম ${bnNum(ORDER.sponsored)}টা জায়গা পাওয়া যায়। সেটা Max প্ল্যানের, আর পাশে “স্পনসর্ড” লেখা থাকে। Max বেশি হলে ${bnNum(ORDER.minutes)} মিনিট পরপর পালা বদলায়। কাছের জায়গা খুঁজলে ${bnNum(ORDER.near)} কিমির মধ্যে থাকলেই উপরে আসে।</p>
@@ -363,7 +363,7 @@ const ranking = html`<p>টাকা দিয়ে শুধু প্রথ�
 export const pricing = (ctx) => page(ctx, {
   title: "রেস্টুরেন্ট ও হোটেল যোগ করুন: প্ল্যান ও দাম",
   desc: `আপনার রেস্টুরেন্ট বা হোটেল ${SITE.name}-এ যোগ করুন। মাসে ${taka(PLANS.normal.price)}, ${taka(PLANS.pro.price)} ও ${taka(PLANS.max.price)} টাকার তিনটি প্ল্যান। Normal প্রথম ${FREE.text} ফ্রি।`,
-  body: html`<div class="wrap head"><h1>আপনার ব্যবসা যোগ করুন</h1><p class="lead">প্রতিটি রেস্টুরেন্ট বা হোটেলের জন্য আলাদা প্ল্যান। ${bnNum(PLAN_DAYS)} দিন পর নিজে থেকে টাকা কাটে না, চাইলে আবার নেবেন।</p></div>
+  body: html`<div class="wrap head"><h1>আপনার ব্যবসা যোগ করুন</h1><p class="lead">প্রতিটি রেস্টুরেন্ট বা হোটেলের জন্য আলাদা প্ল্যান। ${TERMS[1].name} বা একবারে ${TERMS[12].name}ের জন্য নিন। নিজে থেকে কোনো টাকা কাটে না।</p></div>
   <div class="wrap block">${planCards((k, p) => html`<a class="btn ${k === "max" ? "sun" : "line"}" href="${ctx.user ? "/dashboard" : "/signup/business"}">${p.name} দিয়ে শুরু করুন</a>`)}
   <h2>যেভাবে কাজ করে</h2><ol class="steps"><li>বিজনেস অ্যাকাউন্ট খুলে ব্যবসার তথ্য ও ছবি দিন।</li><li>Normal ${FREE.text} ফ্রি নিন, অথবা Pro বা Max বেছে bKash বা Nagad-এ টাকা পাঠিয়ে TrxID দিন।</li><li>আমরা তথ্য মিলিয়ে চালু করে দেব। ফ্রি সময় গোনা শুরু হয় যেদিন পেজ চালু হয়, সেদিন থেকে।</li><li>ফ্রি সময় শেষ হওয়ার ${bnNum(REMIND_DAYS)} দিন আগে ড্যাশবোর্ডে জানাব। এরপর চালু রাখতে মাসে ${taka(PLANS[FREE.plan].price)}। না নিলে কোনো টাকা লাগবে না, পেজে শুধু নাম ও ঠিকানা থাকবে।</li></ol>
   <h2 class="gap">তালিকায় কে আগে</h2>${ranking}</div>`,
@@ -548,15 +548,16 @@ const term = (l) => { const days = Math.max(0, Math.ceil((l.paid_until - now()) 
 
 function billOf(l) {
   const p = PLANS[l.plan], { days, free } = term(l), soon = days <= REMIND_DAYS;
-  const say = days ? `আর ${bnNum(days)} দিন বাকি। পরের বিল ${bnDate(l.paid_until)}, ${taka(p.price)}।`
+  const bill = p && (l.months === 12 ? `${TERMS[12].name}ের ${taka(costOf(l.plan, 12))}` : taka(p.price));
+  const say = days ? `আর ${bnNum(days)} দিন বাকি। পরের বিল ${bnDate(l.paid_until)}, ${bill}।`
     : l.free === 1 ? `পেজ চালু হলে সেদিন থেকে ${FREE.text} ফ্রি।`
     : l.paid_until ? `মেয়াদ শেষ হয়েছে ${bnDate(l.paid_until)}। পেজে এখন শুধু নাম ও ঠিকানা দেখাচ্ছে।`
     : l.waiting ? "" : "প্ল্যান নেওয়া হয়নি, তাই পেজ চালু হয়নি।";
   return html`<section class="mine"><h2>${l.name}</h2>
 ${p ? html`<p class="costs"><b>${p.name}</b> <span>${free ? `এখন ফ্রি, তারপর মাসে ${taka(p.price)}` : `মাসে ${taka(p.price)}`}</span></p>` : ""}
-${days ? html`<span class="lasts${soon ? " soon" : ""}" style="--n:${Math.min(100, Math.round((days / (free ? FREE.days : PLAN_DAYS)) * 100))}%" aria-hidden="true"></span>` : ""}
+${days ? html`<span class="lasts${soon ? " soon" : ""}" style="--n:${Math.min(100, Math.round((days / (free ? FREE.days : TERMS[l.months].days)) * 100))}%" aria-hidden="true"></span>` : ""}
 ${say ? html`<p>${say}</p>` : ""}${l.waiting ? message("পেমেন্ট যাচাই চলছে। আবার টাকা পাঠাবেন না।", "info") // no button now, so that nobody pays twice
-    : html`<div class="acts"><a class="btn${soon && l.free !== 1 ? "" : " line"}" href="/dashboard/${l.id}/pay">${days ? `${bnNum(PLAN_DAYS)} দিন বাড়ান বা প্ল্যান বদলান` : l.paid_until ? "বিল দিয়ে আবার চালু করুন" : "প্ল্যান নিন"}</a></div>`}</section>`;
+    : html`<div class="acts"><a class="btn${soon && l.free !== 1 ? "" : " line"}" href="/dashboard/${l.id}/pay">${days ? "মেয়াদ বাড়ান বা প্ল্যান বদলান" : l.paid_until ? "বিল দিয়ে আবার চালু করুন" : "প্ল্যান নিন"}</a></div>`}</section>`;
 }
 
 const BILL = { pending: "যাচাই চলছে", approved: "টাকা পেয়েছি", rejected: "টাকা মেলেনি" };
@@ -567,8 +568,8 @@ export function billPage(ctx, list, paid, sum) {
   return priv(ctx, "প্ল্যান ও বিল", html`<h1>প্ল্যান ও বিল</h1>
 ${list.length ? html`<dl class="sums"><div><dt>এখন মাসে মোট</dt><dd>${taka(monthly)}</dd></div><div><dt>এ পর্যন্ত দিয়েছেন</dt><dd>${taka(sum)}</dd></div></dl>${list.map(billOf)}`
   : html`<div class="empty"><h2>এখনো কোনো ব্যবসা যোগ করেননি</h2><p>প্রতিটি রেস্টুরেন্ট বা হোটেলের প্ল্যান আলাদা। আগে ব্যবসা যোগ করুন।</p><a class="btn" href="/dashboard/new">ব্যবসা যোগ করুন</a></div>`}
-${paid.length ? html`<h2 class="gap">আগের বিল</h2><ul class="bills">${paid.map((p) => html`<li><p><b>${PLANS[p.plan]?.name ?? p.plan}, ${p.name || "মুছে ফেলা ব্যবসা"}</b><span>${bnDate(p.created_at)}</span><span>TrxID ${p.trxid}</span></p><p><b>${taka(p.amount)}</b><span class="${p.status}">${BILL[p.status]}</span></p>${p.status === "rejected" && p.listing_id ? html`<a href="/dashboard/${p.listing_id}/pay">TrxID মিলিয়ে আবার পাঠান</a>` : ""}</li>`)}</ul>` : ""}
-<p class="fine">এক বিলে ${bnNum(PLAN_DAYS)} দিন। নিজে থেকে কোনো টাকা কাটে না। শেষ হওয়ার ${bnNum(REMIND_DAYS)} দিন আগে এখানে ও ড্যাশবোর্ডে মনে করিয়ে দেব।</p>
+${paid.length ? html`<h2 class="gap">আগের বিল</h2><ul class="bills">${paid.map((p) => html`<li><p><b>${PLANS[p.plan]?.name ?? p.plan} ${TERMS[p.months].name}, ${p.name || "মুছে ফেলা ব্যবসা"}</b><span>${bnDate(p.created_at)}</span><span>TrxID ${p.trxid}</span></p><p><b>${taka(p.amount)}</b><span class="${p.status}">${BILL[p.status]}</span></p>${p.status === "rejected" && p.listing_id ? html`<a href="/dashboard/${p.listing_id}/pay">TrxID মিলিয়ে আবার পাঠান</a>` : ""}</li>`)}</ul>` : ""}
+<p class="fine">${TERMS[1].name} মানে ${bnNum(TERMS[1].days)} দিন, ${TERMS[12].name} মানে ${bnNum(TERMS[12].days)} দিন। নিজে থেকে কোনো টাকা কাটে না। শেষ হওয়ার ${bnNum(REMIND_DAYS)} দিন আগে এখানে ও ড্যাশবোর্ডে মনে করিয়ে দেব।</p>
 <p><a class="btn line" href="/dashboard">ড্যাশবোর্ড</a></p>`);
 }
 
@@ -607,8 +608,10 @@ export function payPage(ctx, l, missing, v = {}, err) {
   const offer = !l.free && !l.paid_until, freeNow = l.free_until > now();
   const nums = [["bKash", ctx.env.BKASH_NUMBER], ["Nagad", ctx.env.NAGAD_NUMBER]].filter((n) => n[1]);
   return priv(ctx, "প্ল্যান নিন", html`<h1>${l.name}: প্ল্যান</h1>${message(err)}${offer ? html`${freeOffer(l, missing)}<h2>অথবা টাকা দিয়ে নিন</h2>` : ""}
-${nums.length ? html`<form method="post"><fieldset class="pick rows"><legend>প্ল্যান (${bnNum(PLAN_DAYS)} দিন)</legend>${Object.entries(PLANS).map(([k, p]) => html`<label><input type="radio" name="plan" value="${k}" required${k === (v.plan || l.plan || (offer ? "pro" : "normal")) ? raw(" checked") : ""}> <b>${p.name}</b> ${taka(p.price)}</label>`)}</fieldset>
-<p>প্ল্যানের টাকা এই নম্বরে “Send Money” করুন:</p><ul class="nums">${nums.map(([n, x]) => html`<li>${n}: <b>${x}</b></li>`)}</ul>
+${nums.length ? html`<form method="post"><fieldset class="pick rows"><legend>প্ল্যান</legend>${Object.entries(PLANS).map(([k, p]) => html`<label><input type="radio" name="plan" value="${k}" required${k === (v.plan || l.plan || (offer ? "pro" : "normal")) ? raw(" checked") : ""}> <b>${p.name}</b> মাসে ${taka(p.price)}, ${TERMS[12].name}ে ${taka(costOf(k, 12))}</label>`)}</fieldset>
+<fieldset class="pick rows"><legend>কত দিনের জন্য?</legend>${Object.entries(TERMS).map(([k, t]) => html`<label><input type="radio" name="months" value="${k}" required${k === String(v.months || l.months) ? raw(" checked") : ""}> <b>${t.name}</b> ${bnNum(t.days)} দিন</label>`)}</fieldset>
+<p class="total" data-total="${JSON.stringify(Object.fromEntries(Object.keys(PLANS).map((k) => [k, Object.fromEntries(Object.keys(TERMS).map((m) => [m, taka(costOf(k, m))]))])))}" hidden>মোট পাঠাবেন: <b role="status"></b></p>
+<p>টাকা এই নম্বরে “Send Money” করুন:</p><ul class="nums">${nums.map(([n, x]) => html`<li>${n}: <b>${x}</b></li>`)}</ul>
 ${field("যে নম্বর থেকে পাঠিয়েছেন", "sender", v.sender, 'type="tel" required placeholder="01XXXXXXXXX"')}${field("TrxID", "trxid", v.trxid, 'required minlength="8" maxlength="20" autocapitalize="characters"', "টাকা পাঠানোর পর SMS-এ পাবেন")}
 <button class="btn">পেমেন্টের তথ্য পাঠান</button></form><p class="fine">মেয়াদ থাকতে প্ল্যান বদলালে বাকি দিনগুলো নতুন দামের হিসাবে যোগ হবে।${freeNow ? ` ফ্রি সময়ের মধ্যে ${PLANS[FREE.plan].name}-এর টাকা দিলে ফ্রি দিনগুলো থাকবে। Pro বা Max নিলে বাকি ফ্রি দিন থাকবে না।` : ""}</p>` : message("পেমেন্ট এখনো চালু হয়নি। আপনার তথ্য সেভ আছে, পরে এসে প্ল্যান নিতে পারবেন।", "info")}
 <p><a class="btn line" href="/dashboard">ড্যাশবোর্ড</a></p>`);
@@ -628,7 +631,7 @@ const DONE = {
 export const admin = (ctx, { payments, pending, ending, recent, reports, log, size, counts }, note) => priv(ctx, "অ্যাডমিন", html`<div class="bar"><h1>অ্যাডমিন</h1><form method="post" action="/admin/logout"><button class="btn line">লগআউট</button></form></div>${message(note, "ok")}
 <p>চালু ব্যবসা ${bnNum(counts.live)}টি। গত ৩০ দিনে অনুমোদিত পেমেন্ট ${taka(counts.money)}। সাধারণ অ্যাকাউন্ট ${bnNum(counts.customers)}টি, বিজনেস অ্যাকাউন্ট ${bnNum(counts.businesses)}টি।</p>
 ${size > FULL * 0.8e6 ? message(`ডেটাবেসে ${bnNum(Math.round(size / 1e6))} MB জমেছে। ফ্রি প্ল্যানে ${bnNum(FULL)} MB পর্যন্ত রাখা যায়। ছবি R2-তে সরানোর সময় হয়েছে।`) : ""}
-<h2>পেমেন্ট যাচাই (${bnNum(payments.length)})</h2>${payments.map((p) => html`<section class="mine"><p><b>${p.name || "মুছে ফেলা ব্যবসা"}</b>, ${PLANS[p.plan].name}, ${taka(p.amount)}</p><p>TrxID <b>${p.trxid}</b>, পাঠিয়েছে ${p.sender}, ${bnDate(p.created_at)}</p><div class="acts"><form method="post" action="/admin/payment/${p.id}/approve"><button class="btn">টাকা পেয়েছি</button></form><form method="post" action="/admin/payment/${p.id}/reject"><button class="btn line">পাইনি</button></form></div></section>`)}
+<h2>পেমেন্ট যাচাই (${bnNum(payments.length)})</h2>${payments.map((p) => html`<section class="mine"><p><b>${p.name || "মুছে ফেলা ব্যবসা"}</b>, ${PLANS[p.plan].name} ${TERMS[p.months].name}, ${taka(p.amount)}</p><p>TrxID <b>${p.trxid}</b>, পাঠিয়েছে ${p.sender}, ${bnDate(p.created_at)}</p><div class="acts"><form method="post" action="/admin/payment/${p.id}/approve"><button class="btn">টাকা পেয়েছি</button></form><form method="post" action="/admin/payment/${p.id}/reject"><button class="btn line">পাইনি</button></form></div></section>`)}
 <h2>নতুন ব্যবসা (${bnNum(pending.length)})</h2>${pending.map((l) => html`<section class="mine"><h3><a href="/place/${l.slug}">${l.name}</a></h3><p>${TYPES[l.type].bn}, ${placeName(l)}, +${l.phone}</p>${l.lat != null ? html`<p><a target="_blank" rel="noopener" href="https://www.google.com/maps?q=${l.lat},${l.lng}">লোকেশন ম্যাপে মিলিয়ে দেখুন</a></p>` : ""}<p>${l.about}</p><p>${l.free === 1 ? `${FREE.text} ফ্রি চেয়েছেন। অনুমোদন দিলে আজ থেকে শুরু।` : l.paid_until > now() ? "প্ল্যান নেওয়া আছে।" : "এখনো প্ল্যান বাছেননি।"}</p>${l.had ? message(`এই ফোন নম্বরে আগেও ফ্রি নেওয়া হয়েছে: ${l.had}`) : ""}<div class="acts"><form method="post" action="/admin/listing/${l.id}/approve"><button class="btn">অনুমোদন দিন</button></form><form class="inline" method="post" action="/admin/listing/${l.id}/reject"><input name="note" aria-label="ফেরত দেওয়ার কারণ" placeholder="কারণ" required maxlength="200"><button class="btn line">ফেরত দিন</button></form></div></section>`)}
 <h2>অভিযোগ (${bnNum(reports.length)})</h2>${reports.map((p) => html`<section class="mine"><h3><a href="/place/${p.slug}">${p.name}</a></h3><p>${p.why}</p>${p.review_id ? html`<p>যে রিভিউ নিয়ে: ${rated(p.stars)} ${p.text || "(লেখা নেই)"}</p>` : ""}<div class="acts">${p.review_id ? html`<form class="inline" method="post" action="/admin/review/${p.review_id}/hide"><input name="note" aria-label="রিভিউ সরানোর কারণ" placeholder="সরানোর কারণ" required maxlength="200"><button class="btn line">রিভিউ সরান</button></form>` : ""}<form method="post" action="/admin/report/${p.id}/done"><button class="btn line">দেখেছি, বাদ দিন</button></form></div></section>`)}
 <h2>মেয়াদ শেষ হচ্ছে (${bnNum(ending.length)})</h2><p>আগামী ${bnNum(REMIND_DAYS)} দিনে যাদের শেষ। ফোন করে জানান কতজন পেজ দেখেছে।</p>${ending.map((l) => html`<section class="mine"><h3><a href="/place/${l.slug}">${l.name}</a></h3><p>${PLANS[l.plan].name}${l.free_until === l.paid_until ? " (ফ্রি)" : ""}, ${bnDate(l.paid_until)} পর্যন্ত। ${bnNum(l.views)} বার দেখা, ${bnNum(l.contacts)} বার যোগাযোগ।</p><div class="acts"><a class="btn line" href="tel:+${l.phone}">ফোন করুন</a>${l.free === 2 && l.free_until > now() ? html`<form method="post" action="/admin/listing/${l.id}/more"><button class="btn line">আরও ${bnNum(FREE.moreDays)} দিন ফ্রি দিন</button></form>` : ""}</div></section>`)}

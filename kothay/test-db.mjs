@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { build } from "./src/tables.js";
 import { score, BEST, mayLead, arrange } from "./src/order.js";
 import { badPassword, network, tooMany, cleanUp, now } from "./src/lib.js";
-const steps = ["001", "002"].map((n) => readFileSync(new URL(`./sql/${n}.sql`, import.meta.url), "utf8"));
+const steps = ["001", "002", "003"].map((n) => readFileSync(new URL(`./sql/${n}.sql`, import.meta.url), "utf8"));
 const ok = (name) => console.log("ok  " + name);
 
 // The few calls of Cloudflare D1 that the site uses, over SQLite; a batch is one transaction, as it is there
@@ -31,7 +31,7 @@ const one = (d, q) => Object.values(d.db.prepare(q).get())[0];
 const fresh = d1();
 await build(fresh, steps);
 await build(fresh, steps);
-assert.equal(one(fresh, "SELECT COUNT(*) FROM steps"), 2, "every step once");
+assert.equal(one(fresh, "SELECT COUNT(*) FROM steps"), steps.length, "every step once");
 ok("a new database");
 
 // a site from before the steps, with people on it
@@ -46,12 +46,12 @@ ok("an older database is brought up to date");
 // two copies of the site at the same moment
 const both = d1();
 await Promise.all([build(both, steps), build(both, steps), build(both, steps)]);
-assert.equal(one(both, "SELECT COUNT(*) FROM steps"), 2);
+assert.equal(one(both, "SELECT COUNT(*) FROM steps"), steps.length);
 ok("two starts at once");
 
 // a step with a mistake in its last line changes nothing, and the repaired step then works
 await assert.rejects(build(old, [...steps, "ALTER TABLE users ADD COLUMN extra TEXT; INSERT INTO nowhere VALUES (1);"]));
-assert.equal(one(old, "SELECT COUNT(*) FROM steps"), 2);
+assert.equal(one(old, "SELECT COUNT(*) FROM steps"), steps.length);
 assert.throws(() => old.db.prepare("SELECT extra FROM users"));
 await build(old, [...steps, "ALTER TABLE users ADD COLUMN extra TEXT;"]);
 assert.equal(one(old, "SELECT COUNT(*) FROM pragma_table_info('users') WHERE name = 'extra'"), 1);
@@ -69,7 +69,7 @@ for (const q of [
   "SELECT * FROM reviews WHERE listing_id = 1 AND hidden = '' ORDER BY id DESC",
   "SELECT listing_id FROM reviews WHERE user_id = 1",
   "SELECT p.*, l.name FROM payments p LEFT JOIN listings l ON l.id = p.listing_id WHERE p.user_id = 1 ORDER BY p.created_at DESC, p.id DESC LIMIT 60",
-  "SELECT l.id, EXISTS (SELECT 1 FROM payments p WHERE p.listing_id = l.id AND p.status = 'pending') AS waiting FROM listings l WHERE l.user_id = 1 ORDER BY l.paid_until, l.id",
+  "SELECT l.id, EXISTS (SELECT 1 FROM payments p WHERE p.listing_id = l.id AND p.status = 'pending') AS waiting, (SELECT p.months FROM payments p WHERE p.listing_id = l.id AND p.status = 'approved' ORDER BY p.id DESC LIMIT 1) AS months FROM listings l WHERE l.user_id = 1 ORDER BY l.paid_until, l.id",
   "UPDATE tries SET n = 1 WHERE key = 'x'",
 ]) {
   const plan = fresh.db.prepare("EXPLAIN QUERY PLAN " + q).all().map((r) => r.detail).join("; ");

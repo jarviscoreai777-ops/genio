@@ -274,7 +274,8 @@
   <!-- The demo takes no money and asks for no number -->
   <form data-panel="pay">
     <ol class="steps"><li data-t="pay1">bKash বা Nagad থেকে আমাদের নম্বরে “Send Money” করবেন।</li><li data-t="pay2">SMS-এ আসা TrxID পাঠাবেন।</li><li data-t="pay3">আমরা মিলিয়ে দেখে প্ল্যান চালু করব।</li></ol>
-    <p data-pay-say></p>
+    <div class="plans terms" role="radiogroup" data-t-label="forHow" aria-label="কত দিনের জন্য?" data-terms></div>
+    <p data-pay-say role="status"></p>
     <p class="demo" data-t="payDemo">এটা ডেমো। এখানে কোনো টাকা পাঠাবেন না, কোনো নম্বরও লাগবে না।</p>
     <button class="btn" data-t="payGo">টাকা দিয়েছি ধরে নিন</button>
     <button class="plain" type="button" data-pay-back data-t="back">পেছনে যান</button>

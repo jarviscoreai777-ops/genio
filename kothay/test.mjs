@@ -3,7 +3,8 @@
 // .dev.vars must hold ADMIN_PASSWORD="local-admin-password" and BKASH_NUMBER="01700000000"
 import assert from "node:assert/strict";
 import * as view from "./src/views.js";
-import { PLANS, PLAN_DAYS } from "./src/config.js";
+import { PLANS, TERMS, costOf } from "./src/config.js";
+const PLAN_DAYS = TERMS[1].days;
 const BASE = process.env.BASE || "http://localhost:8787";
 assert.match(BASE, /localhost|127\.0\.0\.1/, "only for a local site");
 const uid = Date.now().toString(36);
@@ -282,11 +283,21 @@ pay.trxid += "D"; pay.plan = "pro";
 await fan(`/dashboard/${freeId}/pay`, pay);
 await admin(`/admin/payment/${await findPay()}/approve`, {});
 assert.ok((await fan("/dashboard")).text.includes(`Pro প্ল্যান, ${dayIn(after("pro"))}`), "free days do not turn into Pro, paid days do by their worth");
+// a whole year at once
+assert.equal((await fan(`/dashboard/${freeId}/pay`, { ...pay, months: 6 })).status, 422, "only the offered times");
+pay.trxid += "E"; pay.months = 12;
+await fan(`/dashboard/${freeId}/pay`, pay);
+assert.match((await admin("/admin")).text, new RegExp(`Pro ১ বছর, ${money(costOf("pro", 12))}`), "the admin sees what should have come");
+await admin(`/admin/payment/${await findPay()}/approve`, {});
+assert.ok((await bills(fan)).includes(`পরের বিল ${dayIn(after("pro") + TERMS[12].days)}, ১ বছরের ${money(costOf("pro", 12))}`), "365 days more, and the next bill is for a year too");
+assert.match((await fan(`/dashboard/${freeId}/pay`)).text, /name="months" value="12" required checked/);
+delete pay.months;
 await fan(`/dashboard/${freeId}/delete`, {});
 const againId = (await fan("/dashboard/new", cafe)).to.match(/dashboard\/(\d+)/)[1];
 assert.match((await admin("/admin")).text, /আগেও ফ্রি নেওয়া হয়েছে: Free Cafe/);
 await fan(`/dashboard/${againId}/delete`, {});
 assert.match((await guest("/pricing")).text, /৩ মাস ফ্রি/);
+assert.ok((await guest("/pricing")).text.includes(`একবারে ১ বছর নিলে ${money(costOf("normal", 12))}`));
 ok("free months");
 
 // reviews: customers only, one each, the total always right

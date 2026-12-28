@@ -40,6 +40,18 @@ if (form) {
   });
 }
 
+/* The sum of the chosen plan and time */
+const total = $("[data-total]");
+if (total) {
+  const sums = JSON.parse(total.dataset.total), of = total.closest("form"), show = () => {
+    const sum = sums[of.elements.plan.value]?.[of.elements.months.value];
+    total.hidden = !sum;
+    $("b", total).textContent = sum || "";
+  };
+  of.addEventListener("change", show);
+  show();
+}
+
 /* One food: the near ones first */
 $("[data-closer]")?.addEventListener("click", (e) => locate(e.currentTarget, (t) => ($("[data-closer-msg]").textContent = t.replace(" জায়গার নাম লিখে খুঁজুন।", "")), ({ latitude, longitude }) => {
   location.href = `${location.pathname}?lat=${latitude.toFixed(3)}&lng=${longitude.toFixed(3)}`;

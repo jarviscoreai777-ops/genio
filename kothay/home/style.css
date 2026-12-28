@@ -404,6 +404,9 @@ svg { width: 1.4rem; height: 1.4rem; flex: none; }
 .account .plans span { font-weight: 400; line-height: 1.4; }
 .plans i { display: block; font-style: normal; font-weight: 600; }
 [data-panel=plan] :is(.demo, [data-plan-say]) { margin-bottom: 1rem; }
+.terms { grid-template-columns: repeat(auto-fit, minmax(8.2rem, 1fr)); margin-bottom: 1rem; }
+.account .terms label { align-content: center; }
+.terms b { display: block; }
 .steps { margin: 0 0 1rem; padding-left: 1.3rem; }
 .steps li + li { margin-top: .35rem; }
 [data-panel=pay] .btn { margin-top: 1rem; }
@@ -418,7 +421,8 @@ svg { width: 1.4rem; height: 1.4rem; flex: none; }
 .bill dl { margin: .9rem 0 1.1rem; }
 .bill dl div, .bill li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; padding-block: .35rem; }
 .bill dt { color: var(--soft); }
-.bill dd { margin: 0; font-weight: 600; }
+.bill dd { margin: 0 0 0 auto; font-weight: 600; text-align: right; }
+.bill li span { flex-basis: 100%; color: var(--soft); }
 .bill ul { margin: .35rem 0 .5rem; padding: 0; list-style: none; }
 .account fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
 .account form .btn, .account form .plain, [data-panel=mine] button { width: 100%; }

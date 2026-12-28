@@ -1,17 +1,18 @@
 // Routes: reads the request, talks to the database, returns a page
-import { PLANS, PLAN_DAYS, FREE, REMIND_DAYS, TYPES, COLORS, FOODS, typeOfPath } from "./config.js";
+import { PLANS, TERMS, costOf, FREE, REMIND_DAYS, TYPES, COLORS, FOODS, typeOfPath } from "./config.js";
 import { DISTRICTS, BY_SLUG, findDistrict, nearest, km } from "./districts.js";
 import * as view from "./views.js";
 import { BEST, mayLead, arrange } from "./order.js";
 import { build } from "./tables.js";
 import step1 from "../sql/001.sql";
 import step2 from "../sql/002.sql";
+import step3 from "../sql/003.sql";
 import {
   now, randomHex, hashPassword, checkPassword, badPassword, sameText, sha256, bnNum, tooMany, network, cleanUp,
   Stop, readBody, readForm, clean, PERSON, newCode, hashCode, OWNER, ADMIN, startSession, endSession, currentUser, isAdmin,
 } from "./lib.js";
 
-const STEPS = [step1, step2];
+const STEPS = [step1, step2, step3];
 
 const HEADERS = {
   "content-type": "text/html; charset=utf-8",
@@ -367,6 +368,9 @@ function readLink(s, host) {
   } catch { return null; }
 }
 
+// Whether the last bill of a listing was for a month or a year
+const LAST_TERM = "COALESCE((SELECT p.months FROM payments p WHERE p.listing_id = l.id AND p.status = 'approved' ORDER BY p.id DESC LIMIT 1), 1)";
+
 async function account(ctx, [action, kind, extra], post) {
   const { db, user, req } = ctx;
   if (!user) return go("/login");
@@ -376,7 +380,7 @@ async function account(ctx, [action, kind, extra], post) {
     if (action === "bill" && !kind && user.role === "business") {
       const [mine, paid, sum] = await db.batch([
         db.prepare(`SELECT l.id, l.name, l.type, l.plan, l.status, l.paid_until, l.free, l.free_until,
-          EXISTS (SELECT 1 FROM payments p WHERE p.listing_id = l.id AND p.status = 'pending') AS waiting FROM listings l WHERE l.user_id = ? ORDER BY l.paid_until, l.id`).bind(user.id),
+          EXISTS (SELECT 1 FROM payments p WHERE p.listing_id = l.id AND p.status = 'pending') AS waiting, ${LAST_TERM} AS months FROM listings l WHERE l.user_id = ? ORDER BY l.paid_until, l.id`).bind(user.id),
         db.prepare("SELECT p.*, l.name FROM payments p LEFT JOIN listings l ON l.id = p.listing_id WHERE p.user_id = ? ORDER BY p.created_at DESC, p.id DESC LIMIT 60").bind(user.id),
         db.prepare("SELECT COALESCE(SUM(amount), 0) AS n FROM payments WHERE user_id = ? AND status = 'approved'").bind(user.id),
       ]);
@@ -610,6 +614,7 @@ async function owner(ctx, parts, post) {
 
   if (action === "pay") {
     const missing = await missingForFree(db, l);
+    l.months = (await db.prepare(`SELECT ${LAST_TERM} AS n FROM listings l WHERE l.id = ?`).bind(l.id).first()).n;
     if (!post) return page(view.payPage(ctx, l, missing));
     if (photoId === "free") {
       if (!canHaveFree(l)) return page(view.payPage(ctx, l, missing, {}, "এই ব্যবসার ফ্রি সময় আগেই নেওয়া হয়েছে।"), 422);
@@ -618,10 +623,11 @@ async function owner(ctx, parts, post) {
       return go("/dashboard");
     }
     const f = await readForm(req);
-    const v = { plan: String(f.get("plan")), sender: String(f.get("sender") || "").slice(0, 30), trxid: String(f.get("trxid") || "").trim().toUpperCase().slice(0, 20) };
+    const v = { plan: String(f.get("plan")), months: String(f.get("months") || 1), sender: String(f.get("sender") || "").slice(0, 30), trxid: String(f.get("trxid") || "").trim().toUpperCase().slice(0, 20) };
     const bad = (e) => page(view.payPage(ctx, l, missing, v, e), 422);
     if (!ctx.env.BKASH_NUMBER && !ctx.env.NAGAD_NUMBER) return bad("");
     if (!Object.hasOwn(PLANS, v.plan)) return bad("প্ল্যান বাছুন।");
+    if (!Object.hasOwn(TERMS, v.months)) return bad("কত দিনের জন্য নেবেন, বাছুন।");
     const sender = mobile(v.sender);
     if (!sender) return bad("যে নম্বর থেকে পাঠিয়েছেন সেটা ঠিক নেই।");
     if (!/^[A-Z0-9]{8,20}$/.test(v.trxid)) return bad("TrxID ঠিক নেই। SMS দেখে আবার লিখুন।");
@@ -629,10 +635,10 @@ async function owner(ctx, parts, post) {
     if (n >= 3) return bad("আপনার আগের পেমেন্টগুলোর যাচাই বাকি। একটু অপেক্ষা করুন।");
     // A rejected TrxID may be sent again (after a typing mistake by the admin or a late transfer)
     const row = await db.prepare(
-      `INSERT INTO payments (listing_id, user_id, plan, amount, sender, trxid, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)
-       ON CONFLICT (trxid) DO UPDATE SET listing_id = excluded.listing_id, user_id = excluded.user_id, plan = excluded.plan, amount = excluded.amount,
+      `INSERT INTO payments (listing_id, user_id, plan, months, amount, sender, trxid, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT (trxid) DO UPDATE SET listing_id = excluded.listing_id, user_id = excluded.user_id, plan = excluded.plan, months = excluded.months, amount = excluded.amount,
        sender = excluded.sender, status = 'pending', created_at = excluded.created_at WHERE payments.status = 'rejected' RETURNING id`,
-    ).bind(l.id, user.id, v.plan, PLANS[v.plan].price, sender, v.trxid, now()).first();
+    ).bind(l.id, user.id, v.plan, +v.months, costOf(v.plan, v.months), sender, v.trxid, now()).first();
     if (!row) return bad("এই TrxID আগেই জমা হয়েছে।");
     return go("/account/bill");
   }
@@ -652,7 +658,7 @@ async function approvePayment(db, id) {
       `UPDATE listings SET plan = ?2, free_until = free_until * ?4, free = CASE free WHEN 1 THEN 0 ELSE free END,
        paid_until = CAST(ROUND(?1 + ?3 + ?4 * MAX(0, free_until - ?1) + MAX(0, paid_until - MAX(?1, free_until)) * ${worth}) AS INTEGER)
        WHERE id = (SELECT listing_id FROM payments WHERE id = ?5 AND status = 'pending')`,
-    ).bind(now(), p.plan, PLAN_DAYS * 86400, p.plan === FREE.plan ? 1 : 0, id),
+    ).bind(now(), p.plan, TERMS[p.months].days * 86400, p.plan === FREE.plan ? 1 : 0, id),
     db.prepare("UPDATE payments SET status = 'approved' WHERE id = ? AND status = 'pending'").bind(id),
   ]);
   if (!done.meta.changes) return "এই পেমেন্ট আগেই দেখা হয়েছে।";

@@ -5,7 +5,12 @@ export const SITE = {
   tagline: "কাছের রেস্টুরেন্ট ও হোটেল খুঁজুন",
 };
 
-export const PLAN_DAYS = 30;
+// For how long a plan can be bought at once. pay: how many months' money it costs, so 10 for a year would give two months off
+export const TERMS = {
+  1: { name: "১ মাস", days: 30, pay: 1 },
+  12: { name: "১ বছর", days: 365, pay: 12 },
+};
+export const costOf = (plan, months) => PLANS[plan].price * TERMS[months].pay;
 
 // A new business gets this plan free, once, from the day its page goes live. The owner is told before it ends;
 // the admin may add one more stretch for a page that few people have seen
