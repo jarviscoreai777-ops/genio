@@ -889,7 +889,7 @@ setInterval(() => {
 const hero = $("[data-hero]"), mapBox = $("[data-map-box]"), map = $("[data-map]"), route = $(".route", map), bus = $(".bus", map), pin = $(".pin", map);
 const svg = (tag, attrs) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag); Object.entries(attrs).forEach(([k, v]) => e.setAttribute(k, v)); return e; };
 const dots = Object.fromEntries(Object.entries(AT).map(([slug, [x, y]]) => {
-  const g = svg("g", { transform: `translate(${x} ${y})` }), c = svg("circle", { class: "dot", r: 3.2 });
+  const g = svg("g", { transform: `translate(${x} ${y})` }), c = svg("circle", { class: "dot", r: 2.4 });
   c.style.animationDelay = `${Math.round(Math.hypot(x - AT.dhaka[0], y - AT.dhaka[1]) * 2.4) + 500}ms`; // they appear outwards from Dhaka
   g.append(c);
   $("[data-dots]").append(g);
@@ -898,8 +898,8 @@ const dots = Object.fromEntries(Object.entries(AT).map(([slug, [x, y]]) => {
 // Where each name stands beside its dot, in the order of AT: s = begins there, e = ends there, m = its middle is there.
 // Worked out once so that no name covers another one or a dot. A new district name needs a new place here
 const NAME_AT = {
-  bn: "e-4.4,0.8 m0,15 m0,-6.9 e-4.4,-2.5 s4.4,-2.5 s4.4,4.1 m-21.9,-6.9 s4.4,4.1 s4.4,0.8 e-4.4,7.3 e-4.4,4.1 e-4.4,7.3 e-4.4,4.1 e-4.4,0.8 s4.4,7.3 s4.4,-2.5 m12.8,-6.9 e-4.4,4.1 e-4.4,0.8 e-4.4,7.3 m0,15 s4.4,7.3 m-5.1,-6.9 m16.1,15 m-7.3,15 s4.4,4.1 s4.4,4.1 e-4.4,4.1 m0,15 m-7,15 m0,15 m14.7,-6.9 s4.4,4.1 e-4.4,7.3 s4.4,4.1 e-4.4,0.8 e-4.4,-2.5 e-4.4,0.8 e-4.4,7.3 m0,15 s4.4,4.1 m5.9,-6.9 s4.4,0.8 m0,15 s4.4,4.1 s4.4,4.1 e-4.4,7.3 s4.4,0.8 e-4.4,4.1 m0,15 s4.4,4.1 e-4.4,10.6 m-14.8,15 m0,-6.9 m0,15 e-4.4,4.1 e-4.4,4.1 m-16.8,-6.9 s4.4,0.8 s4.4,4.1 e-4.4,4.1 e-4.4,4.1 s4.4,4.1 s4.4,0.8",
-  en: "e-4.4,1.7 s4.4,4.4 m7.4,-5.4 e-4.4,-1 s4.4,-1 s4.4,4.4 s4.4,7.2 s4.4,4.4 s4.4,4.4 m21.6,-5.4 e-4.4,4.4 e-4.4,7.1 e-4.4,7.2 e-4.4,7.2 s4.4,4.4 s4.4,1.7 e-4.4,1.7 m0,14.3 s4.4,1.7 e-4.4,1.7 m0,14.3 s4.4,7.1 m0,-5.4 s4.4,9.9 m9.2,-5.4 s4.4,4.4 s4.4,4.4 m18.2,-5.4 e-4.4,4.4 s4.4,7.2 s4.4,4.4 e-4.4,4.4 s4.4,4.4 m9.2,14.3 m0,14.3 m0,-5.4 e-4.4,4.4 e-4.4,4.4 e-4.4,9.9 s4.4,4.4 e-4.4,4.4 s4.4,4.4 s4.4,1.7 m8.6,14.3 s4.4,4.4 s4.4,4.4 e-4.4,4.4 s4.4,1.7 m0,-5.4 e-4.4,9.9 m0,-5.4 e-4.4,7.2 e-4.4,4.4 m0,-5.4 m-9.6,-5.4 e-4.4,4.4 m14.7,-5.4 m-27.7,-5.4 s4.4,4.4 m7.8,-5.4 s4.4,4.4 m0,14.3 s4.4,4.4 m21.3,-5.4",
+  bn: "m0,-5.5 m0,11.6 m0,-5.5 m-15,-5.5 m7.4,11.6 s3.6,3.1 m-8.3,-5.5 s3.6,3.1 s3.6,3.1 e-3.6,8 s3.6,3.1 s3.6,-1.9 e-3.6,3.1 s3.6,3.1 m0,-5.5 e-3.6,3.1 m3.2,11.6 e-3.6,3.1 m0,-5.5 s3.6,3.1 s3.6,3.1 m0,11.6 m0,11.6 m6.1,11.6 m0,11.6 s3.6,3.1 m6.6,11.6 m0,-5.5 s3.6,3.1 m-5.3,11.6 s3.6,3.1 s3.6,0.6 m-16.7,11.6 e-3.6,3.1 s3.6,3.1 m0,-5.5 s3.6,3.1 m0,-5.5 e-3.6,5.6 s3.6,3.1 s3.6,3.1 m0,-5.5 s3.6,3.1 e-3.6,3.1 s3.6,3.1 s3.6,3.1 e-3.6,3.1 m0,11.6 s3.6,3.1 m0,11.6 m0,-5.5 e-3.6,5.6 s3.6,3.1 m0,-5.5 e-3.6,3.1 m0,11.6 s3.6,3.1 m-19.2,-5.5 s3.6,3.1 s3.6,3.1 s3.6,3.1 s3.6,3.1 s3.6,3.1 m0,-5.5",
+  en: "m-6,-4.4 m0,10.8 m0,-4.4 e-3.6,1.2 m7.4,10.8 s3.6,3.2 m-9.1,-4.4 s3.6,3.2 s3.6,3.2 e-3.6,5.2 s3.6,3.2 e-3.6,3.2 e-3.6,3.2 s3.6,3.2 s3.6,3.2 m0,-4.4 e-3.6,1.2 e-3.6,3.2 m0,-4.4 e-3.6,3.2 s3.6,3.2 s3.6,3.2 m0,-4.4 m6.7,10.8 m-6.7,10.8 s3.6,3.2 s3.6,3.2 s3.6,3.2 e-3.6,3.2 m-6,10.8 s3.6,3.2 s3.6,3.2 m-15.5,10.8 m0,10.8 s3.6,3.2 m0,10.8 s3.6,3.2 e-3.6,3.2 e-3.6,3.2 s3.6,3.2 e-3.6,3.2 s3.6,3.2 s3.6,3.2 e-3.6,3.2 s3.6,3.2 s3.6,3.2 s3.6,3.2 m0,10.8 s3.6,3.2 e-3.6,5.2 m0,-4.4 e-3.6,3.2 e-3.6,3.2 m0,-4.4 e-3.6,3.2 e-3.6,3.2 s3.6,3.2 m-13.5,-4.4 s3.6,3.2 s3.6,3.2 s3.6,3.2 s3.6,3.2 s3.6,3.2 s3.6,3.2",
 };
 const names = Object.fromEntries(Object.keys(AT).map((slug) => { const e = svg("text", { "data-town": slug }); $("[data-names]").append(e); return [slug, e]; }));
 function drawNames() {

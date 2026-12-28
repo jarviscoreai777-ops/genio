@@ -146,7 +146,7 @@ svg { width: 1.4rem; height: 1.4rem; flex: none; }
 .flag-green { fill: #005A40; animation: show .9s both; }
 .flag-red { fill: #AE2433; transform-box: fill-box; transform-origin: center; animation: grow 1s .7s var(--out) both; }
 .fold { animation: fold 5s 2s ease-in-out 5; }
-.line { fill: none; stroke: #fff; stroke-width: 1.5; stroke-dasharray: 1; animation: line 1.8s var(--out) both; }
+.line { fill: none; stroke: rgb(255 255 255 / .55); stroke-width: 1; stroke-dasharray: 1; animation: line 1.8s var(--out) both; }
 .dot { fill: #fff; animation: grow .5s var(--out) both; }
 .dot.on { fill: var(--brass); }
 .route { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
@@ -160,8 +160,8 @@ svg { width: 1.4rem; height: 1.4rem; flex: none; }
 .bus .glass { fill: var(--green); }
 .bus circle { fill: var(--green); stroke: #fff; stroke-width: 1.5; }
 .hero.wait .map * { animation-play-state: paused; }
-.names { fill: var(--cream); stroke: rgb(8 28 19 / .5); stroke-width: 2.5px; stroke-linejoin: round; paint-order: stroke; font: 600 14.5px var(--font); animation: show .8s 1.3s both; }
-:lang(en) .names { font-size: 13px; }
+.names { fill: var(--cream); font: 400 11px var(--font); animation: show .8s 1.3s both; }
+:lang(en) .names { font-size: 9.5px; }
 .names .on { fill: #FFD97F; }
 @keyframes show { from { opacity: 0; } }
 @keyframes grow { from { transform: scale(0); } }
