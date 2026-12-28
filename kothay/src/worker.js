@@ -2,6 +2,7 @@
 import { PLANS, PLAN_DAYS, FREE, REMIND_DAYS, TYPES, COLORS, FOODS, typeOfPath } from "./config.js";
 import { DISTRICTS, BY_SLUG, findDistrict, nearest, km } from "./districts.js";
 import * as view from "./views.js";
+import { BEST, mayLead, arrange } from "./order.js";
 import { build } from "./tables.js";
 import step1 from "../sql/001.sql";
 import step2 from "../sql/002.sql";
@@ -29,7 +30,6 @@ const text = (body, status = 200, type = "text/plain") => new Response(body, { s
 
 // A listing the public can see: approved, and its plan has not run out
 const LIVE = "l.status = 'approved' AND l.paid_until > unixepoch()";
-const RANK = `CASE l.plan ${Object.entries(PLANS).map(([k, p]) => `WHEN '${k}' THEN ${p.rank}`).join(" ")} ELSE 0 END`;
 const COLS = "l.*, (SELECT MIN(id) FROM photos WHERE listing_id = l.id) AS photo";
 
 // What many visitors ask for but changes slowly is read once in a while by each running copy of the site, not on every visit
@@ -41,6 +41,13 @@ async function memo(key, seconds, read) {
   if (kept.size >= 500) kept.clear();
   kept.set(key, { value, until: now() + seconds });
   return value;
+}
+
+// The best places first. When there are more than fit, the sponsored ones may be further down and are read as well
+async function best(db, where, args, limit) {
+  const read = async (more, n) => (await db.prepare(`SELECT ${COLS} FROM listings l WHERE ${LIVE} AND ${where}${more} ORDER BY ${BEST} LIMIT ${n}`).bind(...args).all()).results;
+  const list = await read("", limit);
+  return { list, more: list.length < limit ? [] : await read(" AND l.plan = 'max'", 60) };
 }
 
 const mobile = (s) => {
@@ -55,6 +62,11 @@ const anyPhone = (s) => {
   return /^0\d{7,10}$/.test(digits) ? "88" + digits : null;
 };
 
+// Where the visitor is, when the address of the page says so
+function spot(ctx) {
+  const lat = parseFloat(ctx.url.searchParams.get("lat")), lng = parseFloat(ctx.url.searchParams.get("lng"));
+  return Number.isFinite(lat) && Number.isFinite(lng) ? { lat, lng } : null;
+}
 const inCountry = (lat, lng) => lat > 20.4 && lat < 26.8 && lng > 87.9 && lng < 92.8;
 
 // "23.74, 90.37" or a full Google Maps link
@@ -119,9 +131,10 @@ async function search(ctx) {
   const p = ctx.url.searchParams, db = ctx.db;
   const type = TYPES[p.get("type")] ? p.get("type") : "restaurant";
   const t = TYPES[type];
-  const lat = parseFloat(p.get("lat")), lng = parseFloat(p.get("lng"));
+  const from = spot(ctx);
 
-  if (Number.isFinite(lat) && Number.isFinite(lng)) {
+  if (from) {
+    const { lat, lng } = from;
     if (!inCountry(lat, lng)) {
       return page(view.results(ctx, { type, list: [], heading: "আপনার লোকেশন বাংলাদেশের বাইরে দেখাচ্ছে" }));
     }
@@ -130,11 +143,8 @@ async function search(ctx) {
        ORDER BY (l.lat - ?) * (l.lat - ?) + (l.lng - ?) * (l.lng - ?) LIMIT 60`,
     ).bind(type, lat - 0.27, lat + 0.27, lng - 0.3, lng + 0.3, lat, lat, lng, lng).all();
     const list = results.map((l) => ({ ...l, km: km(lat, lng, l.lat, l.lng) })).filter((l) => l.km <= 30);
-    // Sponsored places go first only when they really are near (10 km)
-    const top = (l) => (l.plan === "max" && l.km <= 10 ? 0 : 1);
-    list.sort((a, b) => top(a) - top(b) || a.km - b.km);
     if (!list.length) return go(`/${t.path}/${nearest(lat, lng).slug}`);
-    return page(view.results(ctx, { type, list, heading: `আপনার কাছের ${t.bn}`, near: { lat, lng } }));
+    return page(view.results(ctx, { type, list: arrange(list), heading: `আপনার কাছের ${t.bn}`, near: from }));
   }
 
   const q = (p.get("q") || "").normalize("NFC").trim().slice(0, 80);
@@ -148,39 +158,40 @@ async function search(ctx) {
   const word = (inside && parts.find((s) => !findDistrict(s))) || q;
   const like = `%${word.replace(/[\\%_]/g, "\\$&")}%`;
   // Looking inside words means reading every place of that kind, so the same question is not asked twice in five minutes
-  const { results } = await memo(`find|${type}|${inside?.slug ?? ""}|${word.toLowerCase()}`, 300, () => db.prepare(
-    `SELECT ${COLS} FROM listings l WHERE l.type = ? AND ${LIVE} AND (? IS NULL OR l.district = ?)
-     AND (l.area LIKE ? ESCAPE '\\' OR l.address LIKE ? ESCAPE '\\' OR l.name LIKE ? ESCAPE '\\')
-     ORDER BY ${RANK} DESC, l.id DESC LIMIT 60`,
-  ).bind(type, inside?.slug ?? null, inside?.slug ?? null, like, like, like).all());
-  return page(view.results(ctx, { type, list: results, heading: `“${q}” এলাকার ${t.bn}`, q }));
+  const { list, more } = await memo(`find|${type}|${inside?.slug ?? ""}|${word.toLowerCase()}`, 300, () => best(db,
+    "l.type = ? AND (? IS NULL OR l.district = ?) AND (l.area LIKE ? ESCAPE '\\' OR l.address LIKE ? ESCAPE '\\' OR l.name LIKE ? ESCAPE '\\')",
+    [type, inside?.slug ?? null, inside?.slug ?? null, like, like, like], 60));
+  return page(view.results(ctx, { type, list: arrange(list, { more }), heading: `“${q}” এলাকার ${t.bn}`, q }));
 }
 
 async function districtPage(ctx, type, district) {
   const tag = TYPES[type].tags.find((t) => t === ctx.url.searchParams.get("tag")) || "";
   const max = parseInt(ctx.url.searchParams.get("max"), 10) || 0;
-  const { results } = await ctx.db.prepare(
-    `SELECT ${COLS} FROM listings l WHERE l.type = ? AND l.district = ? AND ${LIVE}
-     AND (? = '' OR '|' || l.tags || '|' LIKE '%|' || ? || '|%') AND (? = 0 OR l.price <= ?)
-     ORDER BY ${RANK} DESC, l.id DESC LIMIT 100`,
-  ).bind(type, district.slug, tag, tag, max, max).all();
-  return page(view.results(ctx, { type, list: results, district, heading: `${district.bn} জেলার ${TYPES[type].bn}`, q: district.bn, filter: { tag, max } }));
+  const { list, more } = await best(ctx.db, "l.type = ? AND l.district = ? AND (? = '' OR '|' || l.tags || '|' LIKE '%|' || ? || '|%') AND (? = 0 OR l.price <= ?)",
+    [type, district.slug, tag, tag, max, max], 100);
+  return page(view.results(ctx, { type, list: arrange(list, { more }), district, heading: `${district.bn} জেলার ${TYPES[type].bn}`, q: district.bn, filter: { tag, max } }));
 }
 
 const HAS = "'|' || l.tags || '|' LIKE '%|' || ? || '|%'";
 
 async function foodPage(ctx, food) {
-  const { results } = await ctx.db.prepare(`SELECT ${COLS} FROM listings l WHERE l.type = 'restaurant' AND ${LIVE} AND ${HAS} ORDER BY ${RANK} DESC, l.id DESC LIMIT 100`).bind(food.tag).all();
-  return page(view.results(ctx, { type: "restaurant", list: results, food, heading: `${food.name}: কোথায় খাবেন` }));
+  const from = spot(ctx), here = from && inCountry(from.lat, from.lng), show = (list) => page(view.results(ctx, { type: "restaurant", list, food, here, away: from && !here, heading: `${food.name}: কোথায় খাবেন` }));
+  if (here) {
+    // The nearest ones, wherever in the country they are
+    const { results } = await ctx.db.prepare(`SELECT ${COLS} FROM listings l WHERE l.type = 'restaurant' AND ${LIVE} AND ${HAS} AND l.lat IS NOT NULL
+      ORDER BY (l.lat - ?) * (l.lat - ?) + (l.lng - ?) * (l.lng - ?) LIMIT 60`).bind(food.tag, from.lat, from.lat, from.lng, from.lng).all();
+    return show(arrange(results.map((l) => ({ ...l, km: km(from.lat, from.lng, l.lat, l.lng) }))));
+  }
+  const { list, more } = await best(ctx.db, `l.type = 'restaurant' AND ${HAS}`, [food.tag], 100);
+  return show(arrange(list, { more }));
 }
 
-const firstOf = (db, type) => memo(`first|${type}`, 600, async () =>
-  (await db.prepare(`SELECT ${COLS} FROM listings l WHERE l.type = ? AND ${LIVE} ORDER BY ${RANK} DESC, l.id DESC LIMIT 12`).bind(type).all()).results);
+const firstOf = (db, type) => memo(`first|${type}`, 600, () => best(db, "l.type = ?", [type], 12));
 
 // The sponsored places on the home page: every visit shows six of them, taken by chance
 async function sponsored(db) {
   const all = await memo("max", 600, async () => (await db.prepare(`SELECT ${COLS} FROM listings l WHERE ${LIVE} AND l.plan = 'max' ORDER BY RANDOM() LIMIT 60`).all()).results);
-  return all.map((l) => [Math.random(), l]).sort((a, b) => a[0] - b[0]).slice(0, 6).map((x) => x[1]);
+  return all.filter(mayLead).map((l) => [Math.random(), l]).sort((a, b) => a[0] - b[0]).slice(0, 6).map((x) => ({ ...x[1], ad: true }));
 }
 
 const foodCounts = (db) => memo("foods", 600, async () => {
@@ -246,7 +257,7 @@ async function profilePicture(ctx, id) {
 async function businessPage(ctx, handle) {
   const u = await ctx.db.prepare(`SELECT ${PERSON} FROM users u WHERE u.handle = ? AND u.role = 'business'`).bind(handle).first();
   if (!u) return page(view.notFound(ctx), 404);
-  const { results } = await ctx.db.prepare(`SELECT ${COLS} FROM listings l WHERE l.user_id = ? AND ${LIVE} ORDER BY ${RANK} DESC, l.id DESC LIMIT 60`).bind(u.id).all();
+  const { results } = await ctx.db.prepare(`SELECT ${COLS} FROM listings l WHERE l.user_id = ? AND ${LIVE} ORDER BY ${BEST} LIMIT 60`).bind(u.id).all();
   // Nobody else sees a business before the admin has approved something of it
   if (!results.length && ctx.user?.id !== u.id) return page(view.notFound(ctx), 404);
   return page(view.business(ctx, u, results, results.length > 0));
@@ -761,7 +772,7 @@ async function handle(req, env, exec) {
     }
     if (!a) {
       const [featured, counts, hotels] = await Promise.all([sponsored(db), foodCounts(db), firstOf(db, "hotel")]);
-      return page(view.home(ctx, featured, counts, hotels));
+      return page(view.home(ctx, featured, counts, hotels.list)); // the large hotel photos are not for sale: best reviews first
     }
     if (a === "search") return search(ctx);
     if (a === "pricing") return page(view.pricing(ctx));
@@ -774,7 +785,8 @@ async function handle(req, env, exec) {
   }
   const type = typeOfPath(a);
   if (type && !post && parts.length === 1) {
-    return page(view.typeIndex(ctx, type, await firstOf(db, type), type === "restaurant" && await foodCounts(db)));
+    const { list, more } = await firstOf(db, type);
+    return page(view.typeIndex(ctx, type, list, arrange(list, { more }), type === "restaurant" && await foodCounts(db)));
   }
   if (type && !post && parts.length === 2 && Object.hasOwn(BY_SLUG, b)) return districtPage(ctx, type, BY_SLUG[b]);
   const food = a === "food" && !post && parts.length === 2 && FOODS.find((f) => f.slug === b);

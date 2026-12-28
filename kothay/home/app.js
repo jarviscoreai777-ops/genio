@@ -11,20 +11,20 @@ const CONTACT = { email: "hello@example.com" };
 // "Low price" means up to this much: one person's meal, or one night
 const LOW = { restaurant: 250, hotel: 3000 };
 
-// Made-up places, shown as samples. h: opening hours in 24-hour time; 26 means 2 at night. No h: always open
+// Made-up places, shown as samples. h: opening hours in 24-hour time; 26 means 2 at night. No h: always open. max: on the Max plan
 const PLACES = [
   { id: 1, type: "restaurant", bn: "নবান্ন হাঁড়ি", en: "Nabanno Hari", d: "dhaka", at: [23.746, 90.376], area: ["ধানমন্ডি", "Dhanmondi"], price: 320, rate: 4.6, h: [11, 23], likes: ["biryani", "bangla"], img: "nabanno" },
   { id: 2, type: "hotel", bn: "নীল মোহনা রিসোর্ট", en: "Neel Mohona Resort", d: "coxs-bazar", at: [21.415, 91.983], area: ["কলাতলী", "Kolatoli"], price: 4500, rate: 4.7, likes: ["sea", "pool", "family"], img: "mohona" },
   { id: 3, type: "restaurant", bn: "ঝাউতলা সি-ফুড", en: "Jhautola Seafood", d: "coxs-bazar", at: [21.415, 91.983], area: ["কলাতলী", "Kolatoli"], price: 450, rate: 4.4, h: [12, 24], likes: ["seafood"], img: "jhautola" },
   { id: 4, type: "hotel", bn: "মেঘছায়া কটেজ", en: "Meghchhaya Cottage", d: "rangamati", at: [23.382, 92.294], area: ["সাজেক", "Sajek"], price: 3500, rate: 4.5, likes: ["hill", "family"], img: "megh" },
-  { id: 5, type: "restaurant", bn: "কফি ও কাগজ", en: "Coffee O Kagoj", d: "dhaka", at: [23.794, 90.404], area: ["বনানী", "Banani"], price: 250, rate: 4.3, h: [8, 22], likes: ["cafe", "sweet"], img: "kagoj" },
+  { id: 5, type: "restaurant", bn: "কফি ও কাগজ", en: "Coffee O Kagoj", d: "dhaka", at: [23.794, 90.404], area: ["বনানী", "Banani"], price: 250, rate: 4.3, h: [8, 22], likes: ["cafe", "sweet"], img: "kagoj", max: true },
   { id: 6, type: "hotel", bn: "সবুজ টিলা লজ", en: "Sobuj Tila Lodge", d: "sylhet", at: [24.905, 91.87], area: ["আম্বরখানা", "Amberkhana"], price: 2800, rate: 4.4, likes: ["hill"], img: "tila" },
-  { id: 7, type: "restaurant", bn: "লাল চুলা কাবাব ঘর", en: "Lal Chula Kabab Ghor", d: "dhaka", at: [23.719, 90.388], area: ["লালবাগ", "Lalbagh"], price: 280, rate: 4.5, h: [16, 26], likes: ["kabab", "biryani"], img: "chula" },
+  { id: 7, type: "restaurant", bn: "লাল চুলা কাবাব ঘর", en: "Lal Chula Kabab Ghor", d: "dhaka", at: [23.719, 90.388], area: ["লালবাগ", "Lalbagh"], price: 280, rate: 4.5, h: [16, 26], likes: ["kabab", "biryani"], img: "chula", max: true },
   { id: 8, type: "hotel", bn: "গ্র্যান্ড বকুল", en: "Grand Bokul", d: "dhaka", at: [23.794, 90.404], area: ["বনানী", "Banani"], price: 6500, rate: 4.6, likes: ["pool", "family"], img: "bokul" },
   { id: 9, type: "restaurant", bn: "উইক অ্যান্ড নুডলস", en: "Wok and Noodles", d: "chattogram", at: [22.359, 91.821], area: ["জিইসি মোড়", "GEC Circle"], price: 380, rate: 4.2, h: [12, 23], likes: ["chinese"], img: "wok" },
-  { id: 10, type: "hotel", bn: "বন্দর ভিউ হোটেল", en: "Bondor View Hotel", d: "chattogram", at: [22.325, 91.812], area: ["আগ্রাবাদ", "Agrabad"], price: 5200, rate: 4.3, likes: ["family"], img: "bondor" },
+  { id: 10, type: "hotel", bn: "বন্দর ভিউ হোটেল", en: "Bondor View Hotel", d: "chattogram", at: [22.325, 91.812], area: ["আগ্রাবাদ", "Agrabad"], price: 5200, rate: 4.3, likes: ["family"], img: "bondor", max: true },
   { id: 11, type: "restaurant", bn: "মাটির থালা", en: "Matir Thala", d: "khulna", at: [22.82, 89.545], area: ["সোনাডাঙ্গা", "Sonadanga"], price: 180, rate: 4.5, h: [7, 22], likes: ["bangla", "sweet"], img: "thala" },
-  { id: 12, type: "hotel", bn: "ঢেউঘর হোটেল", en: "Dheughor Hotel", d: "coxs-bazar", at: [21.428, 91.975], area: ["লাবণী", "Laboni"], price: 2200, rate: 4.1, likes: ["sea", "family", "pool"], img: "dheu" },
+  { id: 12, type: "hotel", bn: "ঢেউঘর হোটেল", en: "Dheughor Hotel", d: "coxs-bazar", at: [21.428, 91.975], area: ["লাবণী", "Laboni"], price: 2200, rate: 4.1, likes: ["sea", "family", "pool"], img: "dheu", max: true },
   { id: 13, type: "restaurant", bn: "বার্গার উঠান", en: "Burger Uthan", d: "rajshahi", at: [24.364, 88.6], area: ["সাহেব বাজার", "Shaheb Bazar"], price: 220, rate: 4.2, h: [11, 23], likes: ["fast"], img: "uthan" },
 ];
 
@@ -82,14 +82,14 @@ const EN = {
 const SAY = {
   bn: {
     away: (d, unit) => `${d} ${unit === "m" ? "মিটার" : "কিমি"} দূরে`, arrived: "আপনি পৌঁছে গেছেন", straight: "সোজা পথে মাপা, রাস্তায় আরও বেশি হবে।", rough: "আপনার লোকেশন এখন মোটামুটি, তাই দূরত্বও আনুমানিক।", fromTown: (d) => `${d} থেকে, সোজা পথে।`, youAre: "আপনি", ring: (n) => (n < 1 ? `${num(n * 1000)} মিটার` : `${num(n)} কিমি`),
-    title: `${BRAND.bn}: বাংলাদেশের রেস্টুরেন্ট ও হোটেল খুঁজুন`, any: "সব জেলা", sample: "নমুনা", open: "এখন খোলা", shut: "এখন বন্ধ", person: "জনপ্রতি", night: "প্রতি রাত", rating: "রেটিং",
+    title: `${BRAND.bn}: বাংলাদেশের রেস্টুরেন্ট ও হোটেল খুঁজুন`, any: "সব জেলা", sample: "নমুনা", sponsored: "স্পনসর্ড", open: "এখন খোলা", shut: "এখন বন্ধ", person: "জনপ্রতি", night: "প্রতি রাত", rating: "রেটিং",
     save: (n) => `${n} সেভ করুন`, unsave: (n) => `${n} সেভ থেকে সরান`, count: (n) => `${n}টি জায়গা`, savedTitle: "সেভ করা জায়গা", inPlace: (d) => `${d}: জায়গাগুলো`, seeStay: (t) => `${t}: হোটেল দেখুন`, seeHotels: "হোটেল দেখুন", haveStay: (n) => `${n}টি নমুনা হোটেল আছে`, ofFive: (n) => `৫-এর মধ্যে ${n} তারা`, priceWord: "দাম", hours: "সময়", always: "সারাদিন খোলা", goodFor: "সুবিধা", foods: "খাবার", saveWord: "সেভ করুন", savedWord: "সেভ করা আছে", you: "আপনি", oneReview: "১টি রিভিউ", noReview: "এখনো কোনো রিভিউ নেই। প্রথম রিভিউটা আপনি দিন।", dropReview: "রিভিউ মুছুন", needStars: "আগে তারা বাছুন।",
     freeFirst: (n) => `৩ মাস ফ্রি, তারপর মাসে ৳${n}`, monthly: (n) => `মাসে ৳${n}`, planPick: "প্ল্যান বাছুন", plans: "প্ল্যান ও দাম", planLast: (n) => `“${n}” যোগ হয়েছে। শেষ ধাপে একটা প্ল্যান বাছুন।`, planTake: "এই প্ল্যান নিন", planLater: "পরে বাছব", planNone: "এখনো বাছা হয়নি। এখানে চাপুন।", back: "পেছনে যান", login: "লগইন", askKind: "কেন অ্যাকাউন্ট খুলছেন?", newCustomer: "কাস্টমার অ্যাকাউন্ট", newBusiness: "ব্যবসা অ্যাকাউন্ট", toBusiness: "ব্যবসা অ্যাকাউন্ট বানান", make: "অ্যাকাউন্ট খুলুন", makeBusiness: "ব্যবসা অ্যাকাউন্ট করুন", openBusiness: "ব্যবসা অ্যাকাউন্ট খুলুন", isBusiness: (n) => `ব্যবসা অ্যাকাউন্ট, মালিক: ${n}। ছবি, দাম ও ঠিকানা যোগ করার পেজ এখনো চালু হয়নি।`, isCustomer: (n) => `কাস্টমার অ্যাকাউন্ট। সেভ করা জায়গা: ${n}টি। আপনার রেস্টুরেন্ট বা হোটেল থাকলে এটাকেই ব্যবসা অ্যাকাউন্ট বানাতে পারবেন, সেভ করা জায়গা থেকে যাবে।`, seek: (t) => (t ? `${t === "hotel" ? "হোটেল" : "রেস্টুরেন্ট"} খুঁজুন` : "খুঁজুন"), around: (t) => (t === "hotel" ? "আশেপাশের হোটেল" : "আশেপাশের রেস্টুরেন্ট"), looking: "আপনি কোথায় আছেন দেখছি। ফোন জিজ্ঞেস করলে অনুমতি দিন। লোকেশন কোথাও পাঠানো হয় না।", noPlace: "আপনার লোকেশন পাওয়া যায়নি। জেলা বেছে নিন।", outside: "মনে হচ্ছে আপনি এখন বাংলাদেশের বাইরে। জেলা বেছে নিন।", around2: (n, t, from) => `${from ? `${from} থেকে` : "আপনার কাছ থেকে"} সবচেয়ে কাছের ${n}টি ${t === "hotel" ? "হোটেল" : "রেস্টুরেন্ট"}।`, km: (n) => `প্রায় ${n} কিমি`, close1: "১ কিমির মধ্যে", typeCount: (t, n) => `${t === "hotel" ? "হোটেল" : "রেস্টুরেন্ট"} ${n}`, nothingHere: (t) => `এই জেলায় কোনো নমুনা ${t === "hotel" ? "হোটেল" : t ? "রেস্টুরেন্ট" : "জায়গা"} নেই। সবচেয়ে কাছেরগুলো দেখুন।`, seeFood: (f) => `${f}: রেস্টুরেন্ট দেখুন`, have: (n) => `${n}টি নমুনা রেস্টুরেন্টে আছে`,
     noneTitle: "কিছু মেলেনি", noneText: "এই বাছাইয়ে কোনো নমুনা জায়গা নেই। অন্য জেলা বা খাবার দিয়ে দেখুন।", noSaved: "এখনো কিছু সেভ করেননি", noSavedText: "কোনো জায়গা ভালো লাগলে ছবির পাশের হার্টে চাপুন। এখানে জমা থাকবে।"
   },
   en: {
     away: (d, unit) => `${d} ${unit} away`, arrived: "You are there", straight: "In a straight line; the road is longer.", rough: "Your location is only roughly known now, so the distance is too.", fromTown: (d) => `From ${d}, in a straight line.`, youAre: "You", ring: (n) => (n < 1 ? `${num(n * 1000)} m` : `${num(n)} km`),
-    title: `${BRAND.en}: find restaurants and hotels in Bangladesh`, any: "All districts", sample: "Sample", open: "Open now", shut: "Closed now", person: "per person", night: "per night", rating: "Rating",
+    title: `${BRAND.en}: find restaurants and hotels in Bangladesh`, any: "All districts", sample: "Sample", sponsored: "Sponsored", open: "Open now", shut: "Closed now", person: "per person", night: "per night", rating: "Rating",
     save: (n) => `Save ${n}`, unsave: (n) => `Remove ${n} from saved`, count: (n) => `${n} ${n === "1" ? "place" : "places"}`, savedTitle: "Saved places", inPlace: (d) => `Places in ${d}`, seeStay: (t) => `${t}: see hotels`, seeHotels: "See hotels", haveStay: (n) => `${n} sample ${n === "1" ? "hotel" : "hotels"}`, ofFive: (n) => `${n} out of 5 stars`, priceWord: "Price", hours: "Hours", always: "Open all day", goodFor: "Good for", foods: "Food", saveWord: "Save", savedWord: "Saved", you: "You", oneReview: "1 review", noReview: "No reviews yet. Write the first one.", dropReview: "Delete review", needStars: "Choose the stars first.",
     freeFirst: (n) => `3 months free, then Tk ${n} a month`, monthly: (n) => `Tk ${n} a month`, planPick: "Choose a plan", plans: "Plans and prices", planLast: (n) => `“${n}” is added. The last step is a plan.`, planTake: "Take this plan", planLater: "Choose later", planNone: "Not chosen yet. Press here.", back: "Go back", login: "Login", askKind: "Why are you opening an account?", newCustomer: "Customer account", newBusiness: "Business account", toBusiness: "Make it a business account", make: "Open account", makeBusiness: "Change to business", openBusiness: "Open a business account", isBusiness: (n) => `Business account, owner: ${n}. The page for adding photos, prices and address is not ready yet.`, isCustomer: (n) => `Customer account. Saved places: ${n}. If you have a restaurant or hotel, you can make this a business account and keep your saved places.`, seek: (t) => (t ? `Search ${t === "hotel" ? "hotels" : "restaurants"}` : "Search"), around: (t) => (t === "hotel" ? "Hotels around you" : "Restaurants around you"), looking: "Finding where you are. Allow it if your phone asks. Your location is not sent anywhere.", noPlace: "Your location could not be found. Choose a district.", outside: "You seem to be outside Bangladesh. Choose a district.", around2: (n, t, from) => `The ${n} nearest ${t === "hotel" ? "hotels" : "restaurants"} from ${from || "where you are"}.`, km: (n) => `About ${n} km`, close1: "Within 1 km", typeCount: (t, n) => `${t === "hotel" ? "Hotels" : "Restaurants"} ${n}`, nothingHere: (t) => `No sample ${t === "hotel" ? "hotel" : t ? "restaurant" : "place"} in this district. Here are the nearest.`, seeFood: (f) => `${f}: see restaurants`, have: (n) => `In ${n} sample ${n === "1" ? "restaurant" : "restaurants"}`,
     noneTitle: "Nothing matched", noneText: "No sample place fits this choice. Try another district or food.", noSaved: "Nothing saved yet", noSavedText: "Press the heart beside a photo you like. It will be kept here."
@@ -243,7 +243,22 @@ const townAt = (slug) => [26.75 - AT[slug][1] / 100, 87.9 + AT[slug][0] / 91.3];
 const inCountry = ([a, b]) => a > 20.4 && a < 26.8 && b > 87.9 && b < 92.8;
 const distance = (km) => (km < 0.95 ? say().away(num(Math.max(50, Math.round(km * 20) * 50)), "m") : say().away(num(km < 10 ? Math.round(km * 10) / 10 : Math.round(km)), "km"));
 
+/* ---------- who comes first ---------- */
+
+// As in ../src/order.js: up to two places on the Max plan, marked as sponsored and taking turns every ten minutes; the rest by their
+// rating and, once the visitor's place is known, by distance: 10 km weigh as much as one star, and only a place within 10 km may be
+// sponsored. ads holds the ids of the marked ones
+const SHIFT = Math.floor(Date.now() / 600000);
+function arrange(list, paid = list.filter((p) => p.max && !(visitor && kmFrom(visitor.at, p.at) > 10))) {
+  const n = Math.min(2, paid.length), first = Array.from({ length: n }, (_, i) => paid[(SHIFT * n + i) % paid.length]);
+  const worth = (p) => p.rate - (visitor ? kmFrom(visitor.at, p.at) / 10 : 0);
+  return { ads: new Set(first.map((p) => p.id)), list: [...first, ...list.filter((p) => !first.includes(p)).sort((a, b) => worth(b) - worth(a))] };
+}
+const tagText = (ad) => (ad ? `${say().sponsored}, ${say().sample}` : say().sample);
+
 /* ---------- cards ---------- */
+
+let leading = new Set(); // the sponsored cards of the list that is shown
 
 const cards = new Map(PLACES.map((p) => {
   const heart = make("button", { type: "button", className: "save" }, icon("heart"));
@@ -265,7 +280,7 @@ const cards = new Map(PLACES.map((p) => {
 function fillCard(p) {
   const el = cards.get(p.id), s = say(), open = isOpen(p), on = saved.has(p.id), n = lang === "bn" ? 0 : 1;
   $("h3 button", el).textContent = p[lang];
-  $(".tag", el).textContent = s.sample;
+  $(".tag", el).textContent = tagText(leading.has(p.id));
   $(".where", el).textContent = `${p.area[n]}, ${DISTRICT[p.d][lang]}`;
   if (visitor && !visitor.town) $(".where", el).append(make("b", { textContent: `, ${distance(kmFrom(visitor.at, p.at))}` }));
   const rate = make("span", { className: "rate" }, icon("star"), num(p.rate));
@@ -274,7 +289,7 @@ function fillCard(p) {
   $(".facts", el).replaceChildren(rate, make("span", { textContent: price(p) }));
   const is = $(".is", el);
   is.textContent = open ? s.open : s.shut;
-  is.classList.toggle("shut", !open);
+  is.classList.toggle("closed", !open);
   const heart = $(".save", el);
   heart.setAttribute("aria-pressed", on);
   heart.setAttribute("aria-label", on ? s.unsave(p[lang]) : s.save(p[lang]));
@@ -290,9 +305,10 @@ $("[data-more] button").addEventListener("click", () => { showAll = true; drawPl
 function drawPlaces(slide = true) {
   const box = $("[data-cards]"), s = say(), moves = slide && motion() !== "none";
   const before = new Map((moves ? [...cards] : []).filter(([, el]) => el.isConnected).map(([id, el]) => [id, el.getBoundingClientRect()]));
-  const all = PLACES.filter(fits), key = JSON.stringify({ ...now, lang });
+  const { ads, list: all } = arrange(PLACES.filter(fits), now.saved ? [] : undefined), key = JSON.stringify({ ...now, lang });
   if (key !== shownFor) { shownFor = key; showAll = false; }
   const list = showAll ? all : all.slice(0, FIRST);
+  leading = ads;
   PLACES.forEach((p) => fillCard(p));
   const focused = document.activeElement;
   box.replaceChildren(...list.map((p, i) => { const el = cards.get(p.id); el.classList.toggle("first", i === 0); $("img", el).sizes = i ? CARD : FIRST_CARD; return el; }));
@@ -535,8 +551,8 @@ $("[data-districts]").addEventListener("change", (e) => { const was = now.distri
 // Prices as in ../src/config.js. Normal is free for the first 3 months
 const PLANS = [
   { id: "normal", name: "Normal", price: 150, free: true, bn: "সার্চে দেখাবে, ৩টি ছবি", en: "Shown in search, 3 photos" },
-  { id: "pro", name: "Pro", price: 500, bn: "Normal-এর উপরে, ৮টি ছবি", en: "Above Normal, 8 photos" },
-  { id: "max", name: "Max", price: 900, bn: "সবার উপরে, ১৫টি ছবি", en: "Above all, 15 photos" },
+  { id: "pro", name: "Pro", price: 500, bn: "৮টি ছবি, রিভিউ সমান হলে আগে", en: "8 photos, first between equal reviews" },
+  { id: "max", name: "Max", price: 900, bn: "১৫টি ছবি, পালা করে সবার উপরে", en: "15 photos, takes turns at the top" },
 ];
 const planPrice = (p) => (p.free ? say().freeFirst(num(p.price)) : say().monthly(num(p.price)));
 
@@ -626,7 +642,7 @@ function drawPlace() {
   const rows = [
     [s.rating, [starRow(p.rate), ` ${num(p.rate)} (${s.sample})`]],
     [s.priceWord, [price(p)]],
-    [s.hours, [p.h ? `${clockTime(p.h[0])} – ${clockTime(p.h[1])}, ` : `${s.always}, `, make("b", { className: open ? "is" : "is shut", textContent: open ? s.open : s.shut })]],
+    [s.hours, [p.h ? `${clockTime(p.h[0])} – ${clockTime(p.h[1])}, ` : `${s.always}, `, make("b", { className: open ? "is" : "is closed", textContent: open ? s.open : s.shut })]],
     [p.type === "hotel" ? s.goodFor : s.foods, [p.likes.map((l) => TASTES.find((t) => t.id === l)[lang]).join(", ")]],
   ];
   $("[data-place-facts]").replaceChildren(...rows.flatMap(([k, v]) => [make("dt", { textContent: k }), make("dd", {}, ...v)]));
@@ -689,7 +705,10 @@ const trailSay = (t) => { if (part("say").textContent !== t) part("say").textCon
 // A new place of the visitor. The cards are written again only when it makes a difference to them
 function meet(who) {
   visitor = who;
-  if (!who.town && (!cardsFrom || kmFrom(cardsFrom, who.at) > 0.1)) { cardsFrom = who.at; PLACES.forEach(fillCard); }
+  if (who.town || (cardsFrom && kmFrom(cardsFrom, who.at) <= 0.1)) return;
+  const first = !cardsFrom;
+  cardsFrom = who.at;
+  if (first) drawPlaces(false); else PLACES.forEach(fillCard); // sorted anew only once, not under the hand of someone who walks
 }
 function stopTrail() {
   clearTimeout(waiting);
@@ -816,9 +835,9 @@ const rise = $("[data-rise]"), lifted = $("[data-lifted]");
 let lifting = [], source = null, risePushed = false;
 
 // A place as a large photo that opens its details
-function foundButton(p) {
+function foundButton(p, ad) {
   const b = make("button", { type: "button" },
-    make("span", { className: "shot" }, make("img", { decoding: "async", alt: "", width: 900, height: 675, ...picture(p.img, "(min-width: 1000px) 380px, 100vw") }), make("span", { className: "tag", textContent: say().sample })),
+    make("span", { className: "shot" }, make("img", { decoding: "async", alt: "", width: 900, height: 675, ...picture(p.img, "(min-width: 1000px) 380px, 100vw") }), make("span", { className: "tag", textContent: tagText(ad) })),
     make("b", { textContent: p[lang] }),
     make("span", { textContent: `${p.area[lang === "bn" ? 0 : 1]}, ${DISTRICT[p.d][lang]}` }),
     make("span", {}, starRow(p.rate), ` ${num(p.rate)}, ${price(p)}`));
@@ -826,7 +845,7 @@ function foundButton(p) {
   return b;
 }
 function showTaste(t, from) {
-  const plate = t.type === "restaurant", list = PLACES.filter((p) => p.likes.includes(t.id)), s = say();
+  const plate = t.type === "restaurant", { ads, list } = arrange(PLACES.filter((p) => p.likes.includes(t.id))), s = say();
   lifting.forEach((a) => a.cancel());
   lifting = [];
   source?.classList.remove("gone");
@@ -835,7 +854,7 @@ function showTaste(t, from) {
   lifted.src = plate ? `photos/plate-${t.id}.webp` : photo(t.shot);
   $("[data-rise-name]").textContent = t[lang];
   $("[data-rise-have]").textContent = plate ? s.have(num(list.length)) : s.haveStay(num(list.length));
-  const found = list.map(foundButton);
+  const found = list.map((p) => foundButton(p, ads.has(p.id)));
   $("[data-found]").replaceChildren(...found);
   if (!rise.open) rise.showModal();
   rise.scrollTop = 0;
@@ -1197,8 +1216,8 @@ function drawLand() {
     b.setAttribute("aria-pressed", b.dataset.want === want);
   });
   $("[data-land-have]").textContent = mine.length ? "" : say().nothingHere(want);
-  const list = mine.length ? mine : kind(PLACES).sort((a, b) => far(a) - far(b)).slice(0, 4);
-  $("[data-land-found]").replaceChildren(...list.map(foundButton));
+  const { ads, list } = mine.length ? arrange(mine) : { ads: new Set(), list: kind(PLACES).sort((a, b) => far(a) - far(b)).slice(0, 4) };
+  $("[data-land-found]").replaceChildren(...list.map((p) => foundButton(p, ads.has(p.id))));
 }
 const comeUp = (els, delay) => still.matches || els.forEach((el, i) => el.animate([{ opacity: 0, transform: "translateY(60px)" }, { opacity: 1, transform: "none" }], { duration: 550, delay: delay + Math.min(i, 4) * 110, easing: "cubic-bezier(.2, .7, .2, 1)", fill: "backwards" }));
 async function showLand(slug, fromPage) {

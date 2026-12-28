@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import { readFileSync } from "node:fs";
 import { build } from "./src/tables.js";
+import { score, BEST, mayLead, arrange } from "./src/order.js";
 import { badPassword, network, tooMany, cleanUp, now } from "./src/lib.js";
 const steps = ["001", "002"].map((n) => readFileSync(new URL(`./sql/${n}.sql`, import.meta.url), "utf8"));
 const ok = (name) => console.log("ok  " + name);
@@ -74,6 +75,29 @@ for (const q of [
 }
 assert.match(fresh.db.prepare("EXPLAIN QUERY PLAN SELECT * FROM listings l WHERE l.type = 'hotel' AND l.status = 'approved' AND l.paid_until > 1 AND l.lat BETWEEN 23 AND 24").all()[0].detail, /listings_near/);
 ok("no slow questions");
+
+// who comes first in a list
+const spotOf = (id, plan, stars, reviews, km) => ({ id, plan, stars, reviews, ...(km != null && { km }) });
+const ids = (list) => list.map((l) => l.id).join(), ads = (list) => list.filter((l) => l.ad).map((l) => l.id).join();
+assert.ok(score(spotOf(1, "normal", 188, 40)) > score(spotOf(2, "normal", 5, 1)), "4.7 from forty people beats one 5");
+assert.ok(score(spotOf(1, "normal", 5, 1)) > score(spotOf(2, "normal", 0, 0)) && score(spotOf(2, "normal", 0, 0)) > score(spotOf(3, "normal", 10, 5)), "a new place starts in the middle");
+assert.equal(ids(arrange([spotOf(1, "normal", 188, 40), spotOf(2, "pro", 0, 0), spotOf(3, "normal", 0, 0), spotOf(4, "max", 0, 0), spotOf(5, "normal", 5, 5)])), "4,1,2,3,5", "sponsored, reviews, then plan between equals");
+assert.equal(ads(arrange([spotOf(1, "pro", 50, 10), spotOf(2, "max", 17, 5)])), "", "a bad place cannot lead");
+assert.equal(ids(arrange([spotOf(1, "pro", 50, 10), spotOf(2, "max", 17, 5)])), "1,2");
+assert.ok(mayLead(spotOf(1, "max", 4, 4)) && mayLead(spotOf(1, "max", 35, 10)) && !mayLead(spotOf(1, "pro", 50, 10)), "four reviews are too few to judge; exactly 3.5 is enough");
+for (const n of [1, 2, 3, 5, 8]) {
+  const many = Array.from({ length: n }, (_, i) => spotOf(i + 1, "max", 0, 0)), seen = {};
+  for (let t = 0; t < n * 6; t++) { const l = arrange(many, { at: t * 600 }); assert.equal(new Set(ids(l).split(",")).size, n, "nobody twice, nobody lost"); for (const id of ads(l).split(",")) seen[id] = (seen[id] || 0) + 1; }
+  assert.deepEqual([Object.keys(seen).length, new Set(Object.values(seen)).size], [n, 1], `${n} sponsored places take equal turns`);
+}
+assert.equal(ads(arrange([spotOf(1, "normal", 0, 0)], { more: [spotOf(9, "max", 0, 0)] })), "9", "a sponsored place that the list was too short for");
+assert.equal(ids(arrange([spotOf(1, "normal", 188, 40, 9), spotOf(2, "normal", 0, 0, 1), spotOf(3, "max", 0, 0, 25), spotOf(4, "max", 0, 0, 8)])), "4,2,1,3", "near: distance and reviews together, a far Max does not lead");
+const many = Array.from({ length: 300 }, (_, i) => { const n = (i * 7) % 23; return [["normal", "pro", "max"][i % 3], Math.round(n * (2.5 + ((i * 13) % 26) / 10)), n]; });
+const other = d1(); await build(other, steps);
+for (const [i, [plan, stars, n]] of many.entries()) other.db.prepare("INSERT INTO listings (type, slug, name, district, area, address, phone, about, status, plan, paid_until, stars, reviews, created_at, updated_at) VALUES ('hotel', ?, 'x', 'dhaka', 'x', 'x', '', '', 'approved', ?, 9e9, ?, ?, 1, 1)").run(`s${i}`, plan, stars, n);
+const byDb = other.db.prepare(`SELECT l.* FROM listings l ORDER BY ${BEST}`).all();
+assert.equal(ids(byDb), ids(arrange(byDb.map((l) => ({ ...l, km: 99 }))).map((l) => l)), "the database and the site sort alike");
+ok("the order of a list");
 
 // counting tries
 for (let i = 1; i <= 4; i++) assert.equal(await tooMany(fresh, "k", 3, 60), i > 3, `try ${i}`);

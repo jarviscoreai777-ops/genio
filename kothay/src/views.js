@@ -1,5 +1,6 @@
 // Every page of the site, as functions that return HTML
-import { SITE, PLANS, PLAN_DAYS, FREE, REMIND_DAYS, TYPES, COLORS, FOODS } from "./config.js";
+import { SITE, PLANS, PLAN_DAYS, FREE, REMIND_DAYS, TYPES, COLORS, FOODS, ORDER } from "./config.js";
+import { mayLead } from "./order.js";
 import { DISTRICTS, BY_SLUG, POPULAR, project } from "./districts.js";
 import { OUTLINE } from "./outline.js";
 import { html, raw, jsonLd, bnNum, taka, bnDate, bnTime, now } from "./lib.js";
@@ -152,10 +153,10 @@ const placeName = (l) => `${l.area}, ${BY_SLUG[l.district].bn}`;
 
 export const card = (l, i = 9, n = 0) => html`<li class="card"${n ? raw(` id="p${n}"`) : ""}><a href="/place/${l.slug}">
   <div class="pic">${l.photo ? html`<img src="/img/${l.photo}" alt="${l.name}" width="600" height="400"${i > 2 ? raw(' loading="lazy"') : ""}>` : mapCover(l)}
-  ${l.demo ? html`<span class="flag demo">নমুনা</span>` : l.plan === "max" ? html`<span class="flag">স্পনসর্ড</span>` : ""}${n ? html`<b class="nth">${bnNum(n)}</b>` : ""}</div>
+  ${l.demo || l.ad ? html`<span class="flag${l.demo ? " demo" : ""}">${[l.ad && "স্পনসর্ড", l.demo && "নমুনা"].filter(Boolean).join(", ")}</span>` : ""}${n ? html`<b class="nth">${bnNum(n)}</b>` : ""}</div>
   <h3>${l.name}</h3>
   <p>${placeName(l)}${l.km != null ? html` <b class="km">${l.km < 1 ? "১ কিমি-র কম" : `${bnNum(Math.round(l.km * 10) / 10)} কিমি দূরে`}</b>` : ""}</p>
-  ${l.reviews ? html`<p class="rate">${rated(average(l))} ${bnNum(average(l))} (${bnNum(l.reviews)})</p>` : ""}
+  ${l.reviews ? html`<p class="rate">${rated(average(l))} ${bnNum(average(l))} (${bnNum(l.reviews)})</p>` : html`<p class="rate">${l.created_at > now() - 90 * 86400 ? "নতুন" : "এখনো রিভিউ নেই"}</p>`}
   ${l.price ? html`<p class="price"><b>${taka(l.price)}</b> ${TYPES[l.type].priceUnit}</p>` : ""}
 </a></li>`;
 
@@ -164,6 +165,9 @@ const rated = (n) => html`<span class="stars" role="img" aria-label="৫-এ ${b
 const average = (l) => Math.round((l.stars / l.reviews) * 10) / 10;
 
 const cards = (list, numbered) => html`<ul class="cards">${list.map((l, i) => card(l, i, numbered && i < 12 ? i + 1 : 0))}</ul>`;
+
+// How the list is sorted, said under it
+const sorted = (list, near) => html`<p class="fine">${list.some((l) => l.ad) ? "“স্পনসর্ড” জায়গা টাকা দিয়ে উপরে থাকে, বাকিগুলো" : "জায়গাগুলো"} রিভিউ${near ? " ও দূরত্ব মিলিয়ে" : " দেখে"} সাজানো।</p>`;
 
 const chips = (path, list) => html`<ul class="chips">${list.map((d) => html`<li><a href="/${path}/${d.slug}">${d.bn}</a></li>`)}</ul>`;
 
@@ -229,8 +233,9 @@ const hotelShow = (list, inner) => {
   <span class="ticks" aria-hidden="true">${some.map((l, i) => html`<i${i ? "" : raw(' class="on"')}></i>`)}</span></section>`;
 };
 
-export function typeIndex(ctx, type, list, counts) {
-  const table = type === "hotel" ? hotelShow(list) : foodTable(counts);
+// best: by reviews alone, for the large photos; list: with the sponsored ones first
+export function typeIndex(ctx, type, best, list, counts) {
+  const table = type === "hotel" ? hotelShow(best) : foodTable(counts);
   const t = TYPES[type];
   const c = crumbs(ctx, [["হোম", "/"], [t.bn, `/${t.path}`]]);
   return page(ctx, {
@@ -240,12 +245,13 @@ export function typeIndex(ctx, type, list, counts) {
     body: html`${table
       ? html`${table}<div class="wrap head"><h2>${type === "hotel" ? "কোন জেলায় থাকবেন?" : "কোন জেলায় খাবেন?"}</h2>${searchForm({ type, only: true })}</div>`
       : html`<div class="wrap head">${c.view}<h1>সব জেলার ${t.bn}</h1>${searchForm({ type, only: true })}</div>`}
-    ${list.length ? html`<section class="wrap block">${cards(list)}<p class="fine">বড় প্ল্যানের ব্যবসা তালিকায় আগে দেখানো হয়।</p></section>` : ""}
+    ${list.length ? html`<section class="wrap block">${cards(list)}${sorted(list)}</section>` : ""}
     <section class="wrap block"><h2>জেলা বাছুন</h2>${chips(t.path, DISTRICTS)}</section>`,
   });
 }
 
-export function results(ctx, { type, list, heading, district, food, q = "", filter = {}, near }) {
+// here: the food list starts with what is near the visitor; away: the visitor is outside the country
+export function results(ctx, { type, list, heading, district, food, q = "", filter = {}, near, here, away }) {
   const t = TYPES[type];
   const c = (district || food) && crumbs(ctx, [["হোম", "/"], [t.bn, `/${t.path}`], district ? [district.bn, `/${t.path}/${district.slug}`] : [food.name, foodPath(food)]]);
   const real = list.filter((l) => !l.demo);
@@ -257,7 +263,7 @@ export function results(ctx, { type, list, heading, district, food, q = "", filt
       ? `${district.bn} জেলার ${t.bn}: ঠিকানা, ফোন নম্বর, দাম ও ছবি। ${t.en} in ${district.en}, Bangladesh.`
       : `${heading}: ঠিকানা, ফোন নম্বর ও দাম।`,
     // Empty and filtered pages stay out of Google: thin or repeated pages hurt the whole site
-    index: !!c && real.length > 0 && !filtered,
+    index: !!c && real.length > 0 && !filtered && !here && !away,
     ld: c && real.length ? [c.ld, { "@context": "https://schema.org", "@type": "ItemList", itemListElement: real.map((l, i) => ({ "@type": "ListItem", position: i + 1, url: `${ctx.origin}/place/${l.slug}`, name: l.name })) }] : [],
     body: html`${near
       ? html`<section class="hero nearby"><div class="wrap"><div class="ask"><h1>${heading}</h1><p>সবচেয়ে কাছেরটা ${bnNum(Math.round(Math.min(...list.map((l) => l.km)) * 10) / 10)} কিমি দূরে। মাঝের গোল বিন্দুটা আপনি, পিনে চাপলে সেই জায়গাটা দেখাবে।</p>${searchForm({ type, q })}</div>${radar(near, list)}</div></section>`
@@ -268,7 +274,7 @@ export function results(ctx, { type, list, heading, district, food, q = "", filt
     ${district ? html`<form class="filter"><label>সুবিধা বা ধরন <select name="tag"><option value="">সব</option>${t.tags.map((g) => html`<option${g === filter.tag ? raw(" selected") : ""}>${g}</option>`)}</select></label>
       <label>${t.priceLabel} (সর্বোচ্চ) <input name="max" type="number" min="1" inputmode="numeric" value="${filter.max || ""}" placeholder="টাকা"></label><button class="btn line">ফিল্টার করুন</button></form>` : ""}
     ${list.length
-      ? html`<p class="count">${bnNum(list.length)}টি ${t.bn} পাওয়া গেছে</p>${cards(list, !!near)}<p class="fine">${near ? "স্পনসর্ড ব্যবসা আগে, এরপর দূরত্ব অনুযায়ী সাজানো।" : "বড় প্ল্যানের ব্যবসা তালিকায় আগে দেখানো হয়।"}</p>`
+      ? html`<p class="count">${bnNum(list.length)}টি ${t.bn} পাওয়া গেছে</p>${food && (list.length > 1 || here || away) ? (here ? html`<p class="closer"><a class="more" href="${foodPath(food)}">দূরত্ব ছাড়া সাজান</a></p>` : html`<p class="closer"><button type="button" class="btn line" data-closer>আমার কাছেরগুলো আগে দেখান</button> <span role="status" data-closer-msg>${away ? "আপনার লোকেশন বাংলাদেশের বাইরে দেখাচ্ছে।" : ""}</span></p>`) : ""}${cards(list, !!near)}${sorted(list, near || here)}`
       : html`<div class="empty"><h2>${filtered ? "এই ফিল্টারে কিছু মেলেনি" : `এখানে এখনো কোনো ${t.bn} যোগ হয়নি`}</h2><p>${filtered ? "ফিল্টার বদলে দেখুন।" : food ? "টেবিল থেকে অন্য খাবার বেছে দেখুন। আপনার নিজের ব্যবসা থাকলে এখানে প্রথম হতে পারেন।" : "পাশের জেলা খুঁজে দেখুন। আপনার নিজের ব্যবসা থাকলে এখানে প্রথম হতে পারেন।"}</p>${filtered ? html`<a class="btn" href="${ctx.url.pathname}">ফিল্টার মুছুন</a>` : html`<a class="btn" href="/pricing">ব্যবসা যোগ করুন</a>`}</div>`}
     ${food ? html`<h2 class="gap">অন্য খাবার</h2><ul class="chips">${FOODS.filter((f) => f !== food).map((f) => html`<li><a href="${foodPath(f)}">${f.name}</a></li>`)}</ul>` : ""}
     ${district ? html`<p class="more-row"><a class="more" href="/${TYPES[other].path}/${district.slug}">${district.bn} জেলার ${TYPES[other].bn} দেখুন</a></p>` : ""}
@@ -349,22 +355,28 @@ export function place(ctx, l, { photos, reviews, own, saved, preview, note = {} 
 
 const planCards = (action) => html`<div class="plans">${Object.entries(PLANS).map(([k, p]) => html`<section class="plan ${k}"><h2>${p.name}</h2>${k === FREE.plan ? html`<p class="big"><b>${FREE.text} ফ্রি</b></p><p>তারপর মাসে ${taka(p.price)}</p>` : html`<p class="big"><b>${taka(p.price)}</b> মাসে</p>`}<ul>${p.points.map((x) => html`<li>${x}</li>`)}</ul>${action(k, p)}</section>`)}</div>`;
 
+// The same words for owners, before they pay, and for visitors
+const ranking = html`<p>টাকা দিয়ে শুধু প্রথম ${bnNum(ORDER.sponsored)}টা জায়গা পাওয়া যায়। সেটা Max প্ল্যানের, আর পাশে “স্পনসর্ড” লেখা থাকে। Max বেশি হলে ${bnNum(ORDER.minutes)} মিনিট পরপর পালা বদলায়। কাছের জায়গা খুঁজলে ${bnNum(ORDER.near)} কিমির মধ্যে থাকলেই উপরে আসে।</p>
+  <p>বাকি সবাই রিভিউ দেখে সাজানো। শুধু গড় তারা না, কতজন দিয়েছেন সেটাও ধরা হয়, তাই একজনের ৫ তারা দিয়ে প্রথম হওয়া যায় না। রিভিউ না থাকলে মাঝামাঝি থেকে শুরু। রিভিউ সমান হলে বড় প্ল্যান আগে।</p>
+  <p>অন্তত ${bnNum(ORDER.enough)}টা রিভিউ পেয়ে গড় ${bnNum(ORDER.lowest)} তারার নিচে থাকলে Max প্ল্যানেও “স্পনসর্ড” জায়গা পাওয়া যায় না। রেটিং উঠলে আবার পাওয়া যায়।</p>`;
+
 export const pricing = (ctx) => page(ctx, {
   title: "রেস্টুরেন্ট ও হোটেল যোগ করুন: প্ল্যান ও দাম",
   desc: `আপনার রেস্টুরেন্ট বা হোটেল ${SITE.name}-এ যোগ করুন। মাসে ${taka(PLANS.normal.price)}, ${taka(PLANS.pro.price)} ও ${taka(PLANS.max.price)} টাকার তিনটি প্ল্যান। Normal প্রথম ${FREE.text} ফ্রি।`,
   body: html`<div class="wrap head"><h1>আপনার ব্যবসা যোগ করুন</h1><p class="lead">প্রতিটি রেস্টুরেন্ট বা হোটেলের জন্য আলাদা প্ল্যান। ${bnNum(PLAN_DAYS)} দিন পর নিজে থেকে টাকা কাটে না, চাইলে আবার নেবেন।</p></div>
   <div class="wrap block">${planCards((k, p) => html`<a class="btn ${k === "max" ? "sun" : "line"}" href="${ctx.user ? "/dashboard" : "/signup/business"}">${p.name} দিয়ে শুরু করুন</a>`)}
-  <h2>যেভাবে কাজ করে</h2><ol class="steps"><li>বিজনেস অ্যাকাউন্ট খুলে ব্যবসার তথ্য ও ছবি দিন।</li><li>Normal ${FREE.text} ফ্রি নিন, অথবা Pro বা Max বেছে bKash বা Nagad-এ টাকা পাঠিয়ে TrxID দিন।</li><li>আমরা তথ্য মিলিয়ে চালু করে দেব। ফ্রি সময় গোনা শুরু হয় যেদিন পেজ চালু হয়, সেদিন থেকে।</li><li>ফ্রি সময় শেষ হওয়ার ${bnNum(REMIND_DAYS)} দিন আগে ড্যাশবোর্ডে জানাব। এরপর চালু রাখতে মাসে ${taka(PLANS[FREE.plan].price)}। না নিলে কোনো টাকা লাগবে না, পেজে শুধু নাম ও ঠিকানা থাকবে।</li></ol></div>`,
+  <h2>যেভাবে কাজ করে</h2><ol class="steps"><li>বিজনেস অ্যাকাউন্ট খুলে ব্যবসার তথ্য ও ছবি দিন।</li><li>Normal ${FREE.text} ফ্রি নিন, অথবা Pro বা Max বেছে bKash বা Nagad-এ টাকা পাঠিয়ে TrxID দিন।</li><li>আমরা তথ্য মিলিয়ে চালু করে দেব। ফ্রি সময় গোনা শুরু হয় যেদিন পেজ চালু হয়, সেদিন থেকে।</li><li>ফ্রি সময় শেষ হওয়ার ${bnNum(REMIND_DAYS)} দিন আগে ড্যাশবোর্ডে জানাব। এরপর চালু রাখতে মাসে ${taka(PLANS[FREE.plan].price)}। না নিলে কোনো টাকা লাগবে না, পেজে শুধু নাম ও ঠিকানা থাকবে।</li></ol>
+  <h2 class="gap">তালিকায় কে আগে</h2>${ranking}</div>`,
 });
 
 export const privacy = (ctx) => page(ctx, {
   title: "গোপনীয়তা ও নিয়ম", desc: `${SITE.name} কোন তথ্য রাখে এবং কীভাবে ব্যবহার করে।`, bare: true,
   body: html`<h1>গোপনীয়তা ও নিয়ম</h1>
-  <h2>যারা খোঁজেন</h2><p>খুঁজতে অ্যাকাউন্ট লাগে না। অ্যাকাউন্ট খুললে আপনার নাম, ইমেইল ও সেভ করা জায়গার তালিকা রাখা হয়, আর প্রোফাইলে দিলে ছবি, জেলা ও পরিচিতি। এগুলো অন্য কাউকে দেখানো হয় না। তবে রিভিউ দিলে তার সাথে আপনার নাম সবাই দেখে। “আমার কাছের জায়গা” চাপলে আপনার আনুমানিক লোকেশন শুধু ওই সার্চের ফল দেখাতে ব্যবহার হয়, আমাদের ডেটাবেসে রাখা হয় না। কোনো জায়গার পেজে “আমার থেকে কত দূরে?” চাপলে হিসাবটা আপনার ফোনেই হয়, লোকেশন আমাদের কাছে আসে না।</p>
+  <h2>যারা খোঁজেন</h2><p>খুঁজতে অ্যাকাউন্ট লাগে না। অ্যাকাউন্ট খুললে আপনার নাম, ইমেইল ও সেভ করা জায়গার তালিকা রাখা হয়, আর প্রোফাইলে দিলে ছবি, জেলা ও পরিচিতি। এগুলো অন্য কাউকে দেখানো হয় না। তবে রিভিউ দিলে তার সাথে আপনার নাম সবাই দেখে। “আমার কাছের জায়গা” বা “আমার কাছেরগুলো আগে” চাপলে আপনার আনুমানিক লোকেশন শুধু ওই সার্চের ফল দেখাতে ব্যবহার হয়, আমাদের ডেটাবেসে রাখা হয় না। কোনো জায়গার পেজে “আমার থেকে কত দূরে?” চাপলে হিসাবটা আপনার ফোনেই হয়, লোকেশন আমাদের কাছে আসে না।</p>
   <h2>যারা ব্যবসা যোগ করেন</h2><p>নাম, ইমেইল, ফোন, ব্যবসার তথ্য এবং পেমেন্টের TrxID রাখা হয়। একই ব্যবসা যেন বারবার ফ্রি সময় না নেয়, সেজন্য ফ্রি নেওয়া ব্যবসার নাম ও ফোন মুছে ফেলার পরেও রাখা হয়। ব্যবসার নাম, ঠিকানা, ফোন, ছবি এবং বিজনেস প্রোফাইলের লোগো, কভার, পরিচিতি ও লিংক সবাই দেখতে পায়। লগইনের ইমেইল দেখানো হয় না। পাসওয়ার্ড ও রিকভারি কোড সরাসরি রাখা হয় না, এমন রূপে রাখা হয় যা থেকে আসলটা পড়া যায় না।</p>
   <h2>রিভিউ</h2><p>রিভিউ দেন সাধারণ অ্যাকাউন্টের মানুষ, এক জায়গায় একজন একটাই। বিজনেস অ্যাকাউন্ট থেকে দেওয়া যায় না। মালিক উত্তর দিতে পারেন, মুছতে পারেন না। গালি, মিথ্যা বা অন্যের ব্যক্তিগত তথ্য থাকলে আমরা সরিয়ে দিই। কেউ সেখানে সত্যিই গেছেন কি না আমরা যাচাই করতে পারি না।</p>
   <h2>অ্যাকাউন্ট মুছে ফেলা</h2><p>“ইমেইল ও পাসওয়ার্ড” পেজ থেকে নিজেই মুছতে পারেন। আপনার প্রোফাইল, ব্যবসা, ছবি, রিভিউ ও সেভ করা তালিকা সাথে সাথে সাইট থেকে মুছে যায়। টাকার হিসাবের জন্য পেমেন্টের TrxID, পরিমাণ ও যে নম্বর থেকে টাকা এসেছে সেটা থাকে।</p>
-  <h2>তালিকার ক্রম</h2><p>বড় প্ল্যানের ব্যবসা আগে দেখানো হয়। Max প্ল্যানের ব্যবসায় “স্পনসর্ড” লেখা থাকে।</p>
+  <h2>তালিকার ক্রম</h2>${ranking}
   <h2>ভুল তথ্য</h2><p>ভুয়া তথ্য, অন্যের ছবি বা অন্যের ব্যবসা যোগ করলে তা সরিয়ে দেওয়া হবে। লগইন করে ওই পেজের নিচ থেকে জানাতে পারেন।</p>
   <h2>খাবারের টেবিলের ছবি</h2><p>ঘোরানো টেবিলের ছবিগুলো শুধু খাবারের ধরন বোঝাতে, কোনো নির্দিষ্ট রেস্টুরেন্টের নয়। ছবিগুলো <a rel="noopener" href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a> লাইসেন্সে নেওয়া, গোল করে কেটে প্লেটে বসানো হয়েছে।</p><ul>${FOODS.map(({ name, credit: [title, by, at] }) => html`<li>${name}: <a rel="nofollow noopener" href="${at}">${title || "ছবি"}</a>, ${by}</li>`)}</ul>`,
 });
@@ -524,7 +536,7 @@ const facebook = (ctx, l) => html`<a class="btn line" target="_blank" rel="noope
 export const dashboard = (ctx, list) => priv(ctx, "ড্যাশবোর্ড", html`<div class="bar"><div><h1>${ctx.user.business}</h1><p>${ctx.user.name}, বিজনেস অ্যাকাউন্ট</p></div>${logout}</div>
 ${progress(ctx.user)}<div class="acts"><a class="btn line" href="/account/edit">প্রোফাইল সাজান</a><a class="btn line" href="/business/${ctx.user.handle}">প্রোফাইল দেখুন</a></div>
 ${list.length ? html`<dl class="sums"><div><dt>চালু ব্যবসা</dt><dd>${bnNum(list.filter((l) => l.status === "approved" && l.paid_until > now()).length)}</dd></div><div><dt>মোট দেখা</dt><dd>${bnNum(list.reduce((n, l) => n + l.views, 0))}</dd></div><div><dt>মোট যোগাযোগ</dt><dd>${bnNum(list.reduce((n, l) => n + l.contacts, 0))}</dd></div></dl>` : ""}
-${list.length ? list.map((l) => { const [kind, text] = state(l); return html`<section class="mine"><h2><a href="/place/${l.slug}">${l.name}</a></h2><p>${TYPES[l.type].bn}, ${placeName(l)}</p>${message(text, kind)}
+${list.length ? list.map((l) => { const [kind, text] = state(l); return html`<section class="mine"><h2><a href="/place/${l.slug}">${l.name}</a></h2><p>${TYPES[l.type].bn}, ${placeName(l)}</p>${message(text, kind)}${l.plan === "max" && l.paid_until > now() && !mayLead(l) ? message(`রেটিং ${bnNum(average(l))}, তাই এখন “স্পনসর্ড” জায়গায় দেখাচ্ছে না। গড় ${bnNum(ORDER.lowest)} তারা বা বেশি হলে আবার দেখাবে।`, "bad") : ""}
 <p>${bnNum(l.views)} বার দেখা হয়েছে, ${bnNum(l.contacts)} বার যোগাযোগের বাটন চাপা হয়েছে</p>
 <div class="acts"><a class="btn line" href="/dashboard/${l.id}/edit">তথ্য বদলান</a><a class="btn line" href="/dashboard/${l.id}/photos">ছবি</a><a class="btn" href="/dashboard/${l.id}/pay">${l.paid_until > now() ? "মেয়াদ বাড়ান" : "প্ল্যান নিন"}</a>${l.status === "approved" && l.paid_until > now() ? facebook(ctx, l) : ""}</div></section>`; }) : html`<div class="empty"><h2>এখনো কোনো ব্যবসা যোগ করেননি</h2><p>নাম, ঠিকানা ও ফোন নম্বর হাতে নিয়ে শুরু করুন।</p></div>`}
 <p><a class="btn sun" href="/dashboard/new">নতুন ব্যবসা যোগ করুন</a></p>`);

@@ -40,6 +40,11 @@ if (form) {
   });
 }
 
+/* One food: the near ones first */
+$("[data-closer]")?.addEventListener("click", (e) => locate(e.currentTarget, (t) => ($("[data-closer-msg]").textContent = t.replace(" জায়গার নাম লিখে খুঁজুন।", "")), ({ latitude, longitude }) => {
+  location.href = `${location.pathname}?lat=${latitude.toFixed(3)}&lng=${longitude.toFixed(3)}`;
+}));
+
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* The map: a bus drives to the chosen district. Until the visitor does something, it tours the country once. */

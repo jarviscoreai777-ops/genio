@@ -12,7 +12,13 @@ export const PLAN_DAYS = 30;
 export const FREE = { plan: "normal", days: 90, text: "৩ মাস", moreDays: 30 };
 export const REMIND_DAYS = 15;
 
-// rank: higher is shown first in lists
+// The order of a list (src/order.js). The first `sponsored` places belong to Max and are marked; when more have paid they
+// take turns, a new turn every `minutes`. A place with at least `enough` reviews and less than `lowest` stars does not get one.
+// All others are sorted by reviews: each place starts as if `weight` people had given it `middle` stars.
+// For a visitor who gave a location: Max leads only within `near` km, and `kmPerStar` km weigh as much as one star
+export const ORDER = { sponsored: 2, minutes: 10, enough: 5, lowest: 3.5, middle: 4, weight: 10, near: 10, kmPerStar: 10 };
+
+// rank: between places with equal reviews the higher one is first
 export const PLANS = {
   normal: {
     name: "Normal", price: 150, photos: 3, rank: 1,
@@ -20,11 +26,11 @@ export const PLANS = {
   },
   pro: {
     name: "Pro", price: 500, photos: 8, rank: 2,
-    points: ["Normal-এর সবকিছু", "৮টি ছবি", "তালিকায় Normal-এর উপরে"],
+    points: ["Normal-এর সবকিছু", "৮টি ছবি", "রিভিউ সমান হলে Normal-এর আগে"],
   },
   max: {
     name: "Max", price: 900, photos: 15, rank: 3,
-    points: ["Pro-এর সবকিছু", "১৫টি ছবি", "তালিকায় সবার উপরে, “স্পনসর্ড” লেখাসহ", "হোম পেজে দেখানোর সুযোগ"],
+    points: ["Pro-এর সবকিছু", "১৫টি ছবি", "তালিকার প্রথম ২টা “স্পনসর্ড” জায়গায় পালা করে", "হোম পেজে দেখানোর সুযোগ"],
   },
 };
 

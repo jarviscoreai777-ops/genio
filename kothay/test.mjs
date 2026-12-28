@@ -38,7 +38,7 @@ assert.match(eat, /data-feast/);
 assert.doesNotMatch((await guest("/hotels")).text, /\/dishes\//, "no food on the hotel side");
 assert.doesNotMatch(eat.split("data-feast")[1].split("</section>")[0], /<button|class="btn/, "turned by hand only");
 const inn = (n) => ({ slug: `inn-${n}`, type: "hotel", name: `হোটেল ${n}`, district: "sylhet", area: "জিন্দাবাজার", photo: n, price: 2000 });
-const inns = (n) => String(view.typeIndex({ url: new URL(BASE + "/hotels"), origin: BASE, env: {} }, "hotel", Array.from({ length: n }, (_, i) => inn(i + 1))));
+const inns = (n) => String(view.typeIndex({ url: new URL(BASE + "/hotels"), origin: BASE, env: {} }, "hotel", Array.from({ length: n }, (_, i) => inn(i + 1)), []));
 assert.equal(inns(6).match(/class="inn[^>]*href="\/place\/inn-/g).length, 6, "hotel photos on their own page");
 assert.doesNotMatch(inns(6), /data-feast/, "the round table is for food only");
 assert.doesNotMatch(inns(1), /data-stays/);
@@ -47,6 +47,10 @@ for (const [, to] of eat.matchAll(/class="plate[^>]*href="([^"]+)"/g)) assert.eq
 assert.match((await guest("/food/biryani")).text, /demo-r1/);
 assert.doesNotMatch((await guest("/food/seafood")).text, /demo-r1/);
 assert.equal((await guest("/food/nothing")).status, 404);
+const closer = (await guest("/food/biryani?lat=23.745&lng=90.375")).text;
+assert.match(closer, /class="km"/, "one food, near me");
+assert.match(closer, /noindex/);
+assert.match((await guest("/food/biryani?lat=51.5&lng=0.1")).text, /বাংলাদেশের বাইরে/);
 ok("food table");
 
 // home page: both sides together
@@ -223,7 +227,11 @@ assert.match((await admin(`/admin/payment/${p2}/approve`, {})).text, /আগে�
 const after = (plan) => PLAN_DAYS + Math.round(PLAN_DAYS * PLANS.normal.price / PLANS[plan].price);
 const until = new Date(Date.now() + after("max") * 864e5).toLocaleDateString("bn-BD", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Dhaka" });
 assert.ok((await owner("/dashboard")).text.includes(until), "the new days and the worth of the old ones");
-ok("changing plan");
+assert.match((await guest("/hotels/bogura")).text, /class="flag">স্পনসর্ড</, "Max leads and is marked");
+assert.match((await guest("/hotels/bogura")).text, /“স্পনসর্ড” জায়গা টাকা দিয়ে উপরে থাকে/);
+assert.doesNotMatch((await guest(biz)).text, /স্পনসর্ড/, "no mark where nobody paid to be first");
+assert.match((await guest("/pricing")).text, /প্রথম ২টা জায়গা[^]*৩\.৫ তারার নিচে/, "owners read the rule before they pay");
+ok("changing plan, the sponsored place");
 
 // the free months: asked, counted from approval, once
 const cafe = { ...shop, name: `Free Cafe ${uid}`, phone: "01711" + String(Date.now()).slice(-6), type: "restaurant", tags: "ক্যাফে" };

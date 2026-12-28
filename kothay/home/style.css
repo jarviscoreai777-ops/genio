@@ -103,9 +103,10 @@ svg { width: 1.4rem; height: 1.4rem; flex: none; }
 .card .rate { display: inline-flex; align-items: center; gap: .25rem; font-weight: 600; }
 .card .rate svg { width: 1rem; height: 1rem; color: var(--brass); }
 .card .is { font-weight: 600; color: #8FD6AE; }
-.card .is.shut { color: #F5AE9B; }
+.card .is.closed { color: #F5AE9B; }
 .tag { position: absolute; left: .5rem; bottom: .5rem; padding: .1rem .5rem 0; border-radius: 4px; background: var(--wine); color: var(--cream); font-size: .85rem; font-weight: 600; }
 :lang(en) .tag { padding-bottom: .1rem; }
+@media (max-width: 374px) { .card .tag { left: .3rem; bottom: .3rem; padding-inline: .35rem; font-size: .75rem; } }
 .save { position: absolute; z-index: 1; right: -.5rem; top: -.25rem; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 50%; background: none; color: var(--cream); }
 .heart { fill: none; }
 .save[aria-pressed=true] { color: var(--brass); }
@@ -348,7 +349,7 @@ svg { width: 1.4rem; height: 1.4rem; flex: none; }
 .trail [data-trail-ask]:first-child, .trail [hidden] + [role=status]:empty + form[hidden] + .btn { margin-top: 0; }
 .trail .demo { font-size: .95rem; margin: .75rem 0 0; }
 .about .is { color: #8FD6AE; }
-.about .is.shut { color: #F5AE9B; }
+.about .is.closed { color: #F5AE9B; }
 .about > .btn { width: 100%; margin-top: 1rem; }
 [data-place-save][aria-pressed=true] .heart, [data-place-save][aria-pressed=true] svg { fill: currentColor; }
 .stars { display: inline-flex; vertical-align: -.15em; color: #5E8270; }

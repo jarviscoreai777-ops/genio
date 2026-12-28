@@ -249,6 +249,7 @@ main > .split.block { padding-top: 3rem; }
 .count { font-weight: 600; margin-bottom: 1rem; }
 .fine { font-size: .95rem; color: var(--soft); }
 .cards + .fine { margin-top: 1.5rem; }
+.closer { margin-bottom: 1.25rem; }
 .empty { background: var(--mist); padding: 2rem; border-radius: 10px; }
 .more-row { margin-top: 2rem; }
 .filter { display: flex; flex-wrap: wrap; gap: 1rem; align-items: end; margin-bottom: 1.5rem; }
