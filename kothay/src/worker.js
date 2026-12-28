@@ -2,28 +2,46 @@
 import { PLANS, PLAN_DAYS, FREE, REMIND_DAYS, TYPES, COLORS, FOODS, typeOfPath } from "./config.js";
 import { DISTRICTS, BY_SLUG, findDistrict, nearest, km } from "./districts.js";
 import * as view from "./views.js";
-import schema from "../schema.sql";
+import { build } from "./tables.js";
+import step1 from "../sql/001.sql";
+import step2 from "../sql/002.sql";
 import {
-  now, randomHex, hashPassword, checkPassword, sameText, sha256, bnNum, tooMany,
-  PERSON, newCode, hashCode, OWNER, ADMIN, startSession, endSession, currentUser, isAdmin,
+  now, randomHex, hashPassword, checkPassword, badPassword, sameText, sha256, bnNum, tooMany, network, cleanUp,
+  Stop, readBody, readForm, clean, PERSON, newCode, hashCode, OWNER, ADMIN, startSession, endSession, currentUser, isAdmin,
 } from "./lib.js";
+
+const STEPS = [step1, step2];
 
 const HEADERS = {
   "content-type": "text/html; charset=utf-8",
   "cache-control": "private, no-cache",
   "x-content-type-options": "nosniff",
   "referrer-policy": "strict-origin-when-cross-origin",
+  "strict-transport-security": "max-age=31536000",
+  "permissions-policy": "geolocation=(self), camera=(), microphone=(), payment=()",
+  "cross-origin-opener-policy": "same-origin",
   "content-security-policy":
     "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
 };
 const page = (body, status = 200, cookie) => new Response(body, { status, headers: { ...HEADERS, ...(cookie && { "set-cookie": cookie }) } });
 const go = (to, cookie) => new Response(null, { status: 303, headers: { location: to, ...(cookie && { "set-cookie": cookie }) } });
-const text = (body, status = 200, type = "text/plain") => new Response(body, { status, headers: { "content-type": `${type}; charset=utf-8` } });
+const text = (body, status = 200, type = "text/plain") => new Response(body, { status, headers: { "content-type": `${type}; charset=utf-8`, "x-content-type-options": "nosniff" } });
 
 // A listing the public can see: approved, and its plan has not run out
 const LIVE = "l.status = 'approved' AND l.paid_until > unixepoch()";
 const RANK = `CASE l.plan ${Object.entries(PLANS).map(([k, p]) => `WHEN '${k}' THEN ${p.rank}`).join(" ")} ELSE 0 END`;
 const COLS = "l.*, (SELECT MIN(id) FROM photos WHERE listing_id = l.id) AS photo";
+
+// What many visitors ask for but changes slowly is read once in a while by each running copy of the site, not on every visit
+const kept = new Map();
+async function memo(key, seconds, read) {
+  const old = kept.get(key);
+  if (old && old.until > now()) return old.value;
+  const value = await read();
+  if (kept.size >= 500) kept.clear();
+  kept.set(key, { value, until: now() + seconds });
+  return value;
+}
 
 const mobile = (s) => {
   const digits = String(s || "").replace(/[০-৯]/g, (c) => "০১২৩৪৫৬৭৮৯".indexOf(c)).replace(/\D/g, "").replace(/^(00)?88/, "");
@@ -48,7 +66,7 @@ function readLocation(s) {
 }
 
 function readListing(form) {
-  const s = (k, max) => String(form.get(k) || "").normalize("NFC").trim().slice(0, max);
+  const s = (k, max) => clean(form.get(k), max);
   const v = {
     type: s("type", 20), name: s("name", 80), district: s("district", 40), area: s("area", 60), address: s("address", 160),
     loc: s("loc", 600), phone: s("phone", 30), whatsapp: s("whatsapp", 30), price: s("price", 10), hours: s("hours", 60),
@@ -82,13 +100,10 @@ const imageType = (b) =>
     : b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47 ? "image/png"
       : String.fromCharCode(...b.slice(0, 4)) === "RIFF" && String.fromCharCode(...b.slice(8, 12)) === "WEBP" ? "image/webp" : null;
 
-// Reads an uploaded picture; gives { error } with the answer to send when it is not one
 async function readImage(req) {
-  if (+req.headers.get("content-length") > 700000) return { error: text("ছবিটি বেশি বড়।", 413) };
-  const data = await req.arrayBuffer();
+  const data = await readBody(req, 700000, "ছবিটি বেশি বড়।");
   const mime = data.byteLength > 12 && imageType(new Uint8Array(data, 0, 12));
-  if (!mime) return { error: text("এটা ছবি নয়।", 415) };
-  if (data.byteLength > 700000) return { error: text("ছবিটি বেশি বড়।", 413) };
+  if (!mime) throw new Stop(415, "এটা ছবি নয়।");
   return { mime, data };
 }
 
@@ -126,11 +141,12 @@ async function search(ctx) {
   const inside = parts.length > 1 ? parts.map(findDistrict).find(Boolean) : null;
   const word = (inside && parts.find((s) => !findDistrict(s))) || q;
   const like = `%${word.replace(/[\\%_]/g, "\\$&")}%`;
-  const { results } = await db.prepare(
+  // Looking inside words means reading every place of that kind, so the same question is not asked twice in five minutes
+  const { results } = await memo(`find|${type}|${inside?.slug ?? ""}|${word.toLowerCase()}`, 300, () => db.prepare(
     `SELECT ${COLS} FROM listings l WHERE l.type = ? AND ${LIVE} AND (? IS NULL OR l.district = ?)
      AND (l.area LIKE ? ESCAPE '\\' OR l.address LIKE ? ESCAPE '\\' OR l.name LIKE ? ESCAPE '\\')
      ORDER BY ${RANK} DESC, l.id DESC LIMIT 60`,
-  ).bind(type, inside?.slug ?? null, inside?.slug ?? null, like, like, like).all();
+  ).bind(type, inside?.slug ?? null, inside?.slug ?? null, like, like, like).all());
   return page(view.results(ctx, { type, list: results, heading: `“${q}” এলাকার ${t.bn}`, q }));
 }
 
@@ -152,45 +168,69 @@ async function foodPage(ctx, food) {
   return page(view.results(ctx, { type: "restaurant", list: results, food, heading: `${food.name}: কোথায় খাবেন` }));
 }
 
-const firstOf = async (db, type) => (await db.prepare(`SELECT ${COLS} FROM listings l WHERE l.type = ? AND ${LIVE} ORDER BY ${RANK} DESC, l.id DESC LIMIT 12`).bind(type).all()).results;
+const firstOf = (db, type) => memo(`first|${type}`, 600, async () =>
+  (await db.prepare(`SELECT ${COLS} FROM listings l WHERE l.type = ? AND ${LIVE} ORDER BY ${RANK} DESC, l.id DESC LIMIT 12`).bind(type).all()).results);
 
-async function foodCounts(db) {
-  const row = await db.prepare(`SELECT ${FOODS.map((f, i) => `SUM(${HAS}) AS n${i}`).join(", ")} FROM listings l WHERE l.type = 'restaurant' AND ${LIVE}`).bind(...FOODS.map((f) => f.tag)).first();
-  return Object.fromEntries(FOODS.map((f, i) => [f.tag, row[`n${i}`] || 0]));
+// The sponsored places on the home page: every visit shows six of them, taken by chance
+async function sponsored(db) {
+  const all = await memo("max", 600, async () => (await db.prepare(`SELECT ${COLS} FROM listings l WHERE ${LIVE} AND l.plan = 'max' ORDER BY RANDOM() LIMIT 60`).all()).results);
+  return all.map((l) => [Math.random(), l]).sort((a, b) => a[0] - b[0]).slice(0, 6).map((x) => x[1]);
 }
 
-async function placePage(ctx, slug) {
+const foodCounts = (db) => memo("foods", 600, async () => {
+  const row = await db.prepare(`SELECT ${FOODS.map((f, i) => `SUM(${HAS}) AS n${i}`).join(", ")} FROM listings l WHERE l.type = 'restaurant' AND ${LIVE}`).bind(...FOODS.map((f) => f.tag)).first();
+  return Object.fromEntries(FOODS.map((f, i) => [f.tag, row[`n${i}`] || 0]));
+});
+
+// A place that is not public yet, or not any more, is seen by its owner and the admin only
+const mayPreview = async (ctx, ownerId) => {
+  const user = ctx.user || await currentUser(ctx.req, ctx.db);
+  return (!!user && user.id === ownerId) || isAdmin(ctx.req, ctx.db);
+};
+
+async function placePage(ctx, slug, note, status = 200) {
   const l = await ctx.db.prepare("SELECT l.*, u.handle, u.business FROM listings l LEFT JOIN users u ON u.id = l.user_id WHERE l.slug = ?").bind(slug).first();
   if (!l) return page(view.notFound(ctx), 404);
   const live = l.status === "approved" && l.paid_until > now();
-  if (!live && !(ctx.user && ctx.user.id === l.user_id) && !(await isAdmin(ctx.req, ctx.db))) {
+  if (!live && !(await mayPreview(ctx, l.user_id))) {
     // When a plan runs out the address stays, so an old link still leads somewhere
     if (l.status === "approved" && l.paid_until) return page(view.restingPlace(ctx, l));
     return page(view.notFound(ctx), 404);
   }
-  const { results } = await ctx.db.prepare("SELECT id FROM photos WHERE listing_id = ? ORDER BY id").bind(l.id).all();
-  const saved = ctx.user && await ctx.db.prepare("SELECT 1 FROM saved WHERE user_id = ? AND listing_id = ?").bind(ctx.user.id, l.id).first();
-  // After a move to a smaller plan only that plan's number of photos is shown
-  return page(view.place(ctx, l, results.slice(0, PLANS[l.plan]?.photos ?? PLANS.max.photos), !live, !!saved));
+  const me = ctx.user?.id ?? 0;
+  const [photos, reviews, own, saved] = await ctx.db.batch([
+    ctx.db.prepare("SELECT id FROM photos WHERE listing_id = ? ORDER BY id").bind(l.id),
+    ctx.db.prepare("SELECT r.id, r.stars, r.text, r.reply, r.at, r.user_id, u.name FROM reviews r JOIN users u ON u.id = r.user_id WHERE r.listing_id = ? AND r.hidden = '' ORDER BY r.id DESC LIMIT 50").bind(l.id),
+    ctx.db.prepare("SELECT stars, text, hidden FROM reviews WHERE listing_id = ? AND user_id = ?").bind(l.id, me),
+    ctx.db.prepare("SELECT 1 FROM saved WHERE user_id = ? AND listing_id = ?").bind(me, l.id),
+  ]);
+  return page(view.place(ctx, l, {
+    // After a move to a smaller plan only that plan's number of photos is shown
+    photos: photos.results.slice(0, PLANS[l.plan]?.photos ?? PLANS.max.photos),
+    reviews: reviews.results, own: own.results[0], saved: saved.results.length > 0, preview: !live, note,
+  }), status);
 }
 
 async function image(ctx, id) {
   const cache = caches.default;
   const hit = await cache.match(ctx.req);
   if (hit) return hit;
-  const row = await ctx.db.prepare("SELECT mime, data FROM photos WHERE id = ?").bind(id).first();
-  if (!row) return text("Not found", 404);
+  const row = await ctx.db.prepare(`SELECT p.mime, p.data, l.user_id, ${LIVE} AS live FROM photos p JOIN listings l ON l.id = p.listing_id WHERE p.id = ?`).bind(id).first();
+  if (!row || (!row.live && !(await mayPreview(ctx, row.user_id)))) return text("Not found", 404);
   const res = new Response(new Uint8Array(row.data), {
-    headers: { "content-type": row.mime, "cache-control": "public, max-age=604800", "x-content-type-options": "nosniff" },
+    // A phone keeps a photo for a week; the shared cache only for an hour, so that a closed place soon loses its photos too
+    headers: { "content-type": row.mime, "cache-control": row.live ? "public, max-age=604800, s-maxage=3600" : "private, no-store", "x-content-type-options": "nosniff" },
   });
-  ctx.wait(cache.put(ctx.req, res.clone()));
+  if (row.live) ctx.wait(cache.put(ctx.req, res.clone()));
   return res;
 }
 
-// A business shows its pictures to everyone, a customer's pictures are for that customer alone
+// A business with something live shows its pictures to everyone; all other pictures are for their owner alone
 async function profilePicture(ctx, id) {
-  const row = await ctx.db.prepare("SELECT p.mime, p.data, p.user_id, u.role FROM pictures p JOIN users u ON u.id = p.user_id WHERE p.id = ?").bind(id).first();
-  const open = row?.role === "business";
+  const row = await ctx.db.prepare(
+    `SELECT p.mime, p.data, p.user_id, u.role = 'business' AND EXISTS (SELECT 1 FROM listings l WHERE l.user_id = u.id AND ${LIVE}) AS open FROM pictures p JOIN users u ON u.id = p.user_id WHERE p.id = ?`,
+  ).bind(id).first();
+  const open = !!row?.open;
   if (!row || (!open && (await currentUser(ctx.req, ctx.db))?.id !== row.user_id)) return text("Not found", 404);
   return new Response(new Uint8Array(row.data), {
     headers: { "content-type": row.mime, "cache-control": `${open ? "public" : "private"}, max-age=86400`, "x-content-type-options": "nosniff" },
@@ -224,13 +264,15 @@ async function sitemap(ctx) {
 }
 
 async function hit(ctx) {
-  const { id, kind } = await ctx.req.json().catch(() => ({}));
+  let id, kind;
+  try { ({ id, kind } = JSON.parse(new TextDecoder().decode(await readBody(ctx.req, 500)))); } catch { /* counted as nothing */ }
   const col = { view: "views", contact: "contacts" }[kind];
   if (col && Number.isInteger(id)) {
-    // Same visitor, same place, same day counts once. The address is only kept as a one-day hash.
-    const key = "hit:" + (await sha256([ctx.ip, id, kind, Math.floor(now() / 86400)].join("|")));
-    if (!(await tooMany(ctx.db, key, 1, 86400))) {
-      await ctx.db.prepare(`UPDATE listings SET ${col} = ${col} + 1 WHERE id = ?`).bind(id).run();
+    // The same phone, place and day count once. Many phones share one address with their mobile company, so the kind of phone
+    // is part of it; and one address can add only so many a day
+    const who = `hit:${ctx.ip}|${id}|${kind}`;
+    if (!(await tooMany(ctx.db, `${who}|${ctx.req.headers.get("user-agent")}`, 1, 86400)) && !(await tooMany(ctx.db, who, 60, 86400))) {
+      await ctx.db.prepare(`UPDATE listings AS l SET ${col} = ${col} + 1 WHERE id = ? AND ${LIVE}`).bind(id).run();
     }
   }
   return new Response(null, { status: 204 });
@@ -243,10 +285,10 @@ const safeNext = (s) => (/^\/place\/[a-z0-9-]+$/.test(s || "") ? s : "");
 const homeOf = (role) => (role === "business" ? "/dashboard" : "/account");
 const isEmail = (s) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
 const makeHandle = (name) => makeSlug(name, "business", "bd");
-const words = (f, k, max = 80) => String(f.get(k) || "").trim().slice(0, max);
+const words = (f, k, max = 80) => clean(f.get(k), max);
 
 async function signup(ctx, role) {
-  const f = await ctx.req.formData();
+  const f = await readForm(ctx.req);
   const v = { business: words(f, "business"), name: words(f, "name"), email: words(f, "email", 120).toLowerCase(), phone: words(f, "phone", 30), next: safeNext(f.get("next")) };
   const password = String(f.get("password") || ""), pro = role === "business";
   const bad = (e, status = 422) => page(view.signup(ctx, role, v, e), status);
@@ -255,8 +297,10 @@ async function signup(ctx, role) {
   if (!v.name) return bad("আপনার নাম লিখুন।");
   if (!isEmail(v.email)) return bad("ইমেইল ঠিক নেই।");
   if (phone === null) return bad("মোবাইল নম্বর ঠিক নেই। যেমন: 01712345678");
-  if (password.length < 8 || password.length > 100) return bad("পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের দিন।");
-  if (await tooMany(ctx.db, `signup:${ctx.ip}`, 10, 3600)) return bad("অনেকবার চেষ্টা হয়েছে। এক ঘণ্টা পর আবার করুন।", 429);
+  const weak = badPassword(password, v.email);
+  if (weak) return bad(weak);
+  // Generous, because thousands of phones can share one address with their mobile company
+  if (await tooMany(ctx.db, `signup:${ctx.ip}`, 30, 3600)) return bad("অনেকবার চেষ্টা হয়েছে। এক ঘণ্টা পর আবার করুন।", 429);
   const code = newCode();
   const row = await ctx.db.prepare("INSERT INTO users (role, email, name, phone, business, handle, recovery, pass, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (email) DO NOTHING RETURNING id")
     .bind(role, v.email, v.name, phone, pro ? v.business : "", pro ? makeHandle(v.business) : null, await hashCode(code), await hashPassword(password), now()).first();
@@ -267,10 +311,11 @@ async function signup(ctx, role) {
 
 // The recovery code stands in for a reset email. It works once: a new one is given each time.
 async function forgot(ctx) {
-  const f = await ctx.req.formData();
+  const f = await readForm(ctx.req);
   const v = { email: words(f, "email", 120).toLowerCase(), code: words(f, "code", 30) }, password = String(f.get("password") || "");
   const bad = (e, status = 422) => page(view.forgot(ctx, v, e), status);
-  if (password.length < 8 || password.length > 100) return bad("পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের দিন।");
+  const weak = badPassword(password, v.email);
+  if (weak) return bad(weak);
   if (await tooMany(ctx.db, `forgot:${ctx.ip}`, 10, 900)) return bad("অনেকবার চেষ্টা হয়েছে। ১৫ মিনিট পর আবার করুন।", 429);
   const code = newCode();
   const u = await ctx.db.prepare("UPDATE users SET pass = ?, recovery = ? WHERE email = ? AND recovery = ? RETURNING id, role")
@@ -282,9 +327,10 @@ async function forgot(ctx) {
 }
 
 async function login(ctx) {
-  const f = await ctx.req.formData();
+  const f = await readForm(ctx.req);
   const email = words(f, "email", 120).toLowerCase(), next = safeNext(f.get("next"));
-  if (await tooMany(ctx.db, `login:${email}:${ctx.ip}`, 8, 900) || await tooMany(ctx.db, `login:${ctx.ip}`, 40, 900)) {
+  // The third count is for one account being guessed at from many addresses
+  if (await tooMany(ctx.db, `login:${email}:${ctx.ip}`, 8, 900) || await tooMany(ctx.db, `login:${ctx.ip}`, 100, 900) || await tooMany(ctx.db, `login:${email}`, 50, 3600)) {
     return page(view.login(ctx, { email, next }, "অনেকবার চেষ্টা হয়েছে। ১৫ মিনিট পর আবার করুন।"), 429);
   }
   const u = await ctx.db.prepare("SELECT id, role, pass FROM users WHERE email = ?").bind(email).first();
@@ -321,24 +367,30 @@ async function account(ctx, [action, kind, extra], post) {
       return go("/account/edit");
     }
     if (await tooMany(db, `pic:${user.id}`, 30, 3600)) return text("অনেকবার ছবি বদলেছেন। এক ঘণ্টা পর আবার করুন।", 429);
-    const { mime, data, error } = await readImage(req);
-    if (error) return error;
+    const { mime, data } = await readImage(req);
     // REPLACE gives the new picture a new number, so no browser keeps showing the old one
     const row = await db.prepare("INSERT OR REPLACE INTO pictures (user_id, kind, mime, data) VALUES (?, ?, ?, ?) RETURNING id").bind(user.id, kind, mime, data).first();
     return text(`/pic/${row.id}`, 201);
   }
   if (kind) return page(view.notFound(ctx), 404);
-  const f = await req.formData();
+  const f = await readForm(req);
 
-  // These three ask for the password again, so a phone left open is not enough
-  if (["password", "email", "recovery"].includes(action)) {
+  // These ask for the password again, so a phone left open is not enough
+  if (["password", "email", "recovery", "delete"].includes(action)) {
     const bad = (e, status = 422) => page(view.security(ctx, "", e), status);
     if (await tooMany(db, `password:${user.id}`, 8, 900)) return bad("অনেকবার চেষ্টা হয়েছে। ১৫ মিনিট পর আবার করুন।", 429);
     const fresh = String(f.get("password") || ""), email = words(f, "email", 120).toLowerCase();
-    if (action === "password" && (fresh.length < 8 || fresh.length > 100)) return bad("নতুন পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের দিন।");
+    const weak = action === "password" && badPassword(fresh, user.email);
+    if (weak) return bad(weak);
     if (action === "email" && !isEmail(email)) return bad("নতুন ইমেইল ঠিক নেই।");
     const { pass } = await db.prepare("SELECT pass FROM users WHERE id = ?").bind(user.id).first();
     if (!(await checkPassword(String(f.get("old") || "").slice(0, 100), pass))) return bad("এখনকার পাসওয়ার্ড মেলেনি।");
+    if (action === "delete") {
+      const { results } = await db.prepare("SELECT listing_id FROM reviews WHERE user_id = ?").bind(user.id).all();
+      // The businesses, photos, reviews and sessions go with the account; payments stay for the accounts, without a name
+      await db.batch([db.prepare("DELETE FROM users WHERE id = ?").bind(user.id), recount(db, results.map((x) => x.listing_id))]);
+      return go("/", await endSession(req, db, OWNER));
+    }
     if (action === "recovery") {
       const code = newCode();
       await db.prepare("UPDATE users SET recovery = ? WHERE id = ?").bind(await hashCode(code), user.id).run();
@@ -385,10 +437,66 @@ async function save(ctx, id) {
   if (!ctx.user) return go("/login");
   const l = await ctx.db.prepare(`SELECT l.id, l.slug FROM listings l WHERE l.id = ? AND ${LIVE}`).bind(id).first();
   if (!l) return page(view.notFound(ctx), 404);
-  const on = (await ctx.req.formData()).get("on") === "1";
+  const on = (await readForm(ctx.req)).get("on") === "1";
   await ctx.db.prepare(on ? "INSERT OR IGNORE INTO saved (user_id, listing_id, at) VALUES (?, ?, unixepoch())" : "DELETE FROM saved WHERE user_id = ? AND listing_id = ?")
     .bind(ctx.user.id, l.id).run();
   return go(`/place/${l.slug}`);
+}
+
+/* ---------- reviews and reports ---------- */
+
+// Sets the star total and the number of reviews of these places again, always together with the change that made it necessary
+const recount = (db, ids) => db.prepare(
+  `UPDATE listings SET reviews = (SELECT COUNT(*) FROM reviews r WHERE r.listing_id = listings.id AND r.hidden = ''),
+   stars = (SELECT COALESCE(SUM(r.stars), 0) FROM reviews r WHERE r.listing_id = listings.id AND r.hidden = '') WHERE id IN (SELECT value FROM json_each(?))`,
+).bind(JSON.stringify(ids));
+
+const liveById = (db, id) => db.prepare(`SELECT l.id, l.slug, l.user_id FROM listings l WHERE l.id = ? AND ${LIVE}`).bind(id).first();
+
+async function review(ctx, id, remove) {
+  const { db, user } = ctx;
+  if (!user) return go("/login");
+  const l = await liveById(db, id);
+  if (!l) return page(view.notFound(ctx), 404);
+  const f = await readForm(ctx.req), stars = +f.get("stars"), said = words(f, "text", 600);
+  const bad = (e, status = 422) => placePage(ctx, l.slug, { bad: e }, status);
+  if (!remove) {
+    // Otherwise a business could praise itself, or mark down the place next door
+    if (user.role !== "customer") return bad("বিজনেস অ্যাকাউন্ট থেকে রিভিউ দেওয়া যায় না।", 403);
+    if (![1, 2, 3, 4, 5].includes(stars)) return bad("কত তারা দেবেন সেটা বাছুন।");
+    if (await tooMany(db, `review:${user.id}`, 20, 86400) || await tooMany(db, `review:${ctx.ip}|${l.id}`, 10, 86400)) return bad("আজ অনেক রিভিউ দেওয়া হয়েছে। কাল আবার চেষ্টা করুন।", 429);
+  }
+  await db.batch([
+    remove ? db.prepare("DELETE FROM reviews WHERE listing_id = ? AND user_id = ? AND hidden = ''").bind(l.id, user.id)
+      : db.prepare("INSERT INTO reviews (listing_id, user_id, stars, text, at) VALUES (?, ?, ?, ?, ?) ON CONFLICT (listing_id, user_id) DO UPDATE SET stars = excluded.stars, text = excluded.text, at = excluded.at WHERE hidden = ''")
+        .bind(l.id, user.id, stars, said, now()),
+    recount(db, [l.id]),
+  ]);
+  return go(`/place/${l.slug}#reviews`);
+}
+
+// The owner of the place answers under a review; an empty answer takes it away
+async function reply(ctx, id) {
+  if (!ctx.user) return go("/login");
+  const said = words(await readForm(ctx.req), "text", 600);
+  const r = await ctx.db.prepare(
+    "UPDATE reviews SET reply = ? WHERE id = ? AND hidden = '' AND listing_id IN (SELECT id FROM listings WHERE user_id = ?) RETURNING (SELECT slug FROM listings WHERE id = listing_id) AS slug",
+  ).bind(said, id, ctx.user.id).first();
+  return r ? go(`/place/${r.slug}#reviews`) : page(view.notFound(ctx), 404);
+}
+
+async function report(ctx, id) {
+  const { db, user } = ctx;
+  if (!user) return go("/login");
+  const l = await liveById(db, id);
+  if (!l) return page(view.notFound(ctx), 404);
+  const f = await readForm(ctx.req), why = words(f, "why", 300), about = +f.get("review") || null;
+  if (why.length < 5) return placePage(ctx, l.slug, { bad: "কী ভুল আছে একটু লিখুন।" }, 422);
+  if (await tooMany(db, `report:${user.id}`, 10, 86400)) return placePage(ctx, l.slug, { bad: "আজ অনেকবার জানিয়েছেন। কাল আবার চেষ্টা করুন।" }, 429);
+  // A review of another place is not taken as one of this place
+  await db.prepare("INSERT OR IGNORE INTO reports (listing_id, review_id, user_id, why, at) SELECT ?1, ?2, ?3, ?4, ?5 WHERE ?2 IS NULL OR EXISTS (SELECT 1 FROM reviews WHERE id = ?2 AND listing_id = ?1)")
+    .bind(l.id, about, user.id, why, now()).run();
+  return placePage(ctx, l.slug, { ok: "ধন্যবাদ। আমরা দেখে ব্যবস্থা নেব।" });
 }
 
 /* ---------- owner ---------- */
@@ -401,13 +509,10 @@ async function missingForFree(db, l) {
   return [!n && "photo", !l.price && "price", l.lat == null && "place"].filter(Boolean);
 }
 // Counted from the day the page goes live: it does nothing until the business is approved, and only once
-async function startFree(db, id) {
-  const until = now() + FREE.days * 86400;
-  const l = await db.prepare(
-    "UPDATE listings SET free = 2, plan = ?, paid_until = ?, free_until = ? WHERE id = ? AND free = 1 AND status = 'approved' RETURNING phone, name",
-  ).bind(FREE.plan, until, until, id).first();
-  if (l) await db.prepare("INSERT INTO free_given (phone, name, at) VALUES (?, ?, ?)").bind(l.phone, l.name, now()).run();
-}
+const startFree = (db, id) => [
+  db.prepare("INSERT INTO free_given (phone, name, at) SELECT phone, name, ? FROM listings WHERE id = ? AND free = 1 AND status = 'approved'").bind(now(), id),
+  db.prepare("UPDATE listings SET free = 2, plan = ?2, paid_until = ?3, free_until = ?3 WHERE id = ?1 AND free = 1 AND status = 'approved'").bind(id, FREE.plan, now() + FREE.days * 86400),
+];
 
 async function owner(ctx, parts, post) {
   const { db, user, req } = ctx;
@@ -424,7 +529,7 @@ async function owner(ctx, parts, post) {
 
   if (id === "new") {
     if (!post) return page(view.listingForm(ctx, { phone: user.phone.slice(2) }));
-    const { v, row, error } = readListing(await req.formData());
+    const { v, row, error } = readListing(await readForm(req));
     if (error) return page(view.listingForm(ctx, v, error), 422);
     const { n } = await db.prepare("SELECT COUNT(*) AS n FROM listings WHERE user_id = ? AND paid_until = 0").bind(user.id).first();
     if (n >= 5) return page(view.listingForm(ctx, v, "আপনার ৫টি ব্যবসার প্ল্যান নেওয়া বাকি। আগে সেগুলো শেষ করুন।"), 422);
@@ -443,7 +548,7 @@ async function owner(ctx, parts, post) {
     if (!post) {
       return page(view.listingForm(ctx, { ...l, phone: l.phone.slice(2), whatsapp: l.whatsapp.slice(2), tags: l.tags.split("|"), loc: l.lat != null ? `${l.lat}, ${l.lng}` : "" }, "", l.id));
     }
-    const { v, row, error } = readListing(await req.formData());
+    const { v, row, error } = readListing(await readForm(req));
     if (error) return page(view.listingForm(ctx, v, error, l.id), 422);
     await db.prepare(
       `UPDATE listings SET type = ?, name = ?, district = ?, area = ?, address = ?, lat = ?, lng = ?, phone = ?, whatsapp = ?, about = ?, tags = ?, price = ?, hours = ?,
@@ -464,8 +569,8 @@ async function owner(ctx, parts, post) {
       return go(`/dashboard/${l.id}/photos`);
     }
     if (post) {
-      const { mime, data, error } = await readImage(req);
-      if (error) return error;
+      if (await tooMany(db, `photo:${user.id}`, 60, 3600)) return text("অনেক ছবি দিয়েছেন। এক ঘণ্টা পর আবার করুন।", 429);
+      const { mime, data } = await readImage(req);
       // Count and insert in one statement, so parallel uploads cannot pass the limit
       const res = await db.prepare("INSERT INTO photos (listing_id, mime, data) SELECT ?, ?, ? WHERE (SELECT COUNT(*) FROM photos WHERE listing_id = ?) < ?")
         .bind(l.id, mime, data, l.id, limit).run();
@@ -483,11 +588,10 @@ async function owner(ctx, parts, post) {
     if (photoId === "free") {
       if (!canHaveFree(l)) return page(view.payPage(ctx, l, missing, {}, "এই ব্যবসার ফ্রি সময় আগেই নেওয়া হয়েছে।"), 422);
       if (missing.length) return page(view.payPage(ctx, l, missing), 422);
-      await db.prepare("UPDATE listings SET free = 1, updated_at = ? WHERE id = ? AND free = 0 AND paid_until = 0").bind(now(), l.id).run();
-      await startFree(db, l.id);
+      await db.batch([db.prepare("UPDATE listings SET free = 1, updated_at = ? WHERE id = ? AND free = 0 AND paid_until = 0").bind(now(), l.id), ...startFree(db, l.id)]);
       return go("/dashboard");
     }
-    const f = await req.formData();
+    const f = await readForm(req);
     const v = { plan: String(f.get("plan")), sender: String(f.get("sender") || "").slice(0, 30), trxid: String(f.get("trxid") || "").trim().toUpperCase().slice(0, 20) };
     const bad = (e) => page(view.payPage(ctx, l, missing, v, e), 422);
     if (!ctx.env.BKASH_NUMBER && !ctx.env.NAGAD_NUMBER) return bad("");
@@ -512,26 +616,33 @@ async function owner(ctx, parts, post) {
 /* ---------- admin ---------- */
 
 async function approvePayment(db, id) {
-  // Only the first click changes the row, so one payment can never add two months
-  const p = await db.prepare("UPDATE payments SET status = 'approved' WHERE id = ? AND status = 'pending' RETURNING *").bind(id).first();
+  const p = await db.prepare("SELECT * FROM payments WHERE id = ? AND status = 'pending'").bind(id).first();
   if (!p) return "এই পেমেন্ট আগেই দেখা হয়েছে।";
-  const l = p.listing_id && await db.prepare("SELECT plan, paid_until, free_until FROM listings WHERE id = ?").bind(p.listing_id).first();
-  if (!l) return "পেমেন্ট অনুমোদিত, তবে ব্যবসাটি মালিক মুছে ফেলেছেন।";
   // Days left on another plan are worth what was paid for them. Free days cost nothing, so they stay only with the free plan
-  const free = Math.max(0, l.free_until - now()), paid = Math.max(0, l.paid_until - now() - free), keep = p.plan === FREE.plan;
-  const left = (keep ? free : 0) + paid * (l.plan ? PLANS[l.plan].price / PLANS[p.plan].price : 1);
-  await db.prepare("UPDATE listings SET plan = ?, paid_until = ?, free_until = ?, free = CASE free WHEN 1 THEN 0 ELSE free END WHERE id = ?")
-    .bind(p.plan, Math.round(now() + left + PLAN_DAYS * 86400), keep ? l.free_until : 0, p.listing_id).run();
-  return "পেমেন্ট অনুমোদিত। প্ল্যান চালু হয়েছে।";
+  const worth = `CASE plan ${Object.entries(PLANS).map(([k, x]) => `WHEN '${k}' THEN ${x.price / PLANS[p.plan].price}`).join(" ")} ELSE 1 END`;
+  // Both changes or neither: money is never marked as received without its days, and a second click finds nothing to do
+  const [days, done] = await db.batch([
+    db.prepare(
+      `UPDATE listings SET plan = ?2, free_until = free_until * ?4, free = CASE free WHEN 1 THEN 0 ELSE free END,
+       paid_until = CAST(ROUND(?1 + ?3 + ?4 * MAX(0, free_until - ?1) + MAX(0, paid_until - MAX(?1, free_until)) * ${worth}) AS INTEGER)
+       WHERE id = (SELECT listing_id FROM payments WHERE id = ?5 AND status = 'pending')`,
+    ).bind(now(), p.plan, PLAN_DAYS * 86400, p.plan === FREE.plan ? 1 : 0, id),
+    db.prepare("UPDATE payments SET status = 'approved' WHERE id = ? AND status = 'pending'").bind(id),
+  ]);
+  if (!done.meta.changes) return "এই পেমেন্ট আগেই দেখা হয়েছে।";
+  return days.meta.changes ? "পেমেন্ট অনুমোদিত। প্ল্যান চালু হয়েছে।" : "পেমেন্ট অনুমোদিত, তবে ব্যবসাটি মালিক মুছে ফেলেছেন।";
 }
+
+const logged = (db, what, target) => db.prepare("INSERT INTO log (at, what, target) VALUES (?, ?, ?)").bind(now(), what, String(target ?? "")).run();
 
 async function adminArea(ctx, parts, post) {
   const { db, req, env } = ctx;
   if (parts[0] === "login" && post) {
     if (!env.ADMIN_PASSWORD || env.ADMIN_PASSWORD.length < 12) return page(view.adminLogin(ctx, "ADMIN_PASSWORD সেট করা নেই, বা ১২ অক্ষরের কম। README দেখুন।"), 503);
     if (await tooMany(db, `admin:${ctx.ip}`, 8, 900)) return page(view.adminLogin(ctx, "অনেকবার চেষ্টা হয়েছে। ১৫ মিনিট পর আবার করুন।"), 429);
-    const given = String((await req.formData()).get("password") || "");
+    const given = String((await readForm(req)).get("password") || "");
     if (!sameText(await sha256(given), await sha256(env.ADMIN_PASSWORD))) return page(view.adminLogin(ctx, "পাসওয়ার্ড মেলেনি।"), 401);
+    await logged(db, "login", ctx.ip);
     return go("/admin", await startSession(req, db, ADMIN, null));
   }
   if (!(await isAdmin(req, db))) return parts.length ? go("/admin") : page(view.adminLogin(ctx));
@@ -539,13 +650,15 @@ async function adminArea(ctx, parts, post) {
   if (post) {
     const [what, id, action] = parts;
     if (what === "logout") return go("/admin", await endSession(req, db, ADMIN));
+    // Read before the change; written down after it. A new password never goes into the log
+    let target = what === "listing" ? (await db.prepare("SELECT name FROM listings WHERE id = ?").bind(+id).first())?.name
+      : what === "payment" ? (await db.prepare("SELECT trxid FROM payments WHERE id = ?").bind(+id).first())?.trxid : "";
     if (what === "payment" && action === "approve") note = await approvePayment(db, +id);
     else if (what === "payment" && action === "reject") {
       await db.prepare("UPDATE payments SET status = 'rejected' WHERE id = ? AND status = 'pending'").bind(+id).run();
       note = "পেমেন্ট বাতিল করা হয়েছে।";
     } else if (what === "listing" && action === "approve") {
-      await db.prepare("UPDATE listings SET status = 'approved', note = '' WHERE id = ?").bind(+id).run();
-      await startFree(db, +id);
+      await db.batch([db.prepare("UPDATE listings SET status = 'approved', note = '' WHERE id = ?").bind(+id), ...startFree(db, +id)]);
       note = "ব্যবসা অনুমোদিত। প্ল্যান চালু থাকলে এখনই দেখাবে।";
     } else if (what === "listing" && action === "more") {
       // Once for each business, and only while it is still in its free time
@@ -553,19 +666,30 @@ async function adminArea(ctx, parts, post) {
       const l = await db.prepare("UPDATE listings SET free = 3, free_until = free_until + ?, paid_until = paid_until + ? WHERE id = ? AND free = 2 AND free_until > ? RETURNING id").bind(more, more, +id, now()).first();
       note = l ? `আরও ${bnNum(FREE.moreDays)} দিন ফ্রি দেওয়া হয়েছে।` : "আর বাড়ানো যাবে না: আগেই বাড়ানো হয়েছে, বা ফ্রি সময় শেষ।";
     } else if (what === "listing" && action === "reject") {
-      const why = String((await req.formData()).get("note") || "").slice(0, 200);
+      const why = words(await readForm(req), "note", 200);
       await db.prepare("UPDATE listings SET status = 'rejected', note = ? WHERE id = ?").bind(why, +id).run();
       note = "ব্যবসা বন্ধ করা হয়েছে। মালিক কারণটা দেখতে পাবেন।";
+    } else if (what === "review" && action === "hide") {
+      const why = words(await readForm(req), "note", 200) || "নিয়মের বাইরে";
+      const r = await db.prepare("SELECT r.listing_id, l.name FROM reviews r JOIN listings l ON l.id = r.listing_id WHERE r.id = ?").bind(+id).first();
+      if (r) await db.batch([db.prepare("UPDATE reviews SET hidden = ? WHERE id = ?").bind(why, +id), db.prepare("DELETE FROM reports WHERE review_id = ?").bind(+id), recount(db, [r.listing_id])]);
+      target = r?.name;
+      note = r ? "রিভিউ সরানো হয়েছে।" : "রিভিউটি আর নেই।";
+    } else if (what === "report" && action === "done") {
+      await db.prepare("DELETE FROM reports WHERE id = ?").bind(+id).run();
+      note = "অভিযোগটি তালিকা থেকে সরানো হয়েছে।";
     } else if (what === "reset") {
-      const email = String((await req.formData()).get("email") || "").trim().toLowerCase();
+      const email = target = words(await readForm(req), "email", 120).toLowerCase();
       const fresh = randomHex(6);
       const u = await db.prepare("UPDATE users SET pass = ?, recovery = '' WHERE email = ? RETURNING id").bind(await hashPassword(fresh), email).first();
       if (u) await db.prepare("DELETE FROM sessions WHERE user_id = ?").bind(u.id).run();
       note = u ? `নতুন পাসওয়ার্ড: ${fresh} (একবারই দেখাবে, মালিককে ফোনে জানান)` : "এই ইমেইলে কোনো অ্যাকাউন্ট নেই।";
     }
+    if (note) await logged(db, action ? `${what} ${action}` : what, target);
+    kept.clear();
   } else if (parts.length) return go("/admin");
 
-  const [pay, pend, rec, live, money, people, ending] = await db.batch([
+  const [pay, pend, rec, live, money, people, ending, told, log] = await db.batch([
     db.prepare("SELECT p.*, l.name FROM payments p LEFT JOIN listings l ON l.id = p.listing_id WHERE p.status = 'pending' ORDER BY p.id LIMIT 50"),
     db.prepare("SELECT l.*, (SELECT GROUP_CONCAT(name, ', ') FROM free_given g WHERE g.phone = l.phone) AS had FROM listings l WHERE status = 'pending' ORDER BY id LIMIT 50"),
     db.prepare("SELECT * FROM listings WHERE status = 'approved' AND demo = 0 ORDER BY updated_at DESC LIMIT 20"),
@@ -573,8 +697,10 @@ async function adminArea(ctx, parts, post) {
     db.prepare("SELECT COALESCE(SUM(amount), 0) AS n FROM payments WHERE status = 'approved' AND created_at > ?").bind(now() - 30 * 86400),
     db.prepare("SELECT COUNT(*) FILTER (WHERE role = 'customer') AS customers, COUNT(*) FILTER (WHERE role = 'business') AS businesses FROM users"),
     db.prepare(`SELECT * FROM listings l WHERE ${LIVE} AND l.demo = 0 AND l.paid_until < ? ORDER BY l.paid_until LIMIT 50`).bind(now() + REMIND_DAYS * 86400),
+    db.prepare("SELECT p.*, l.name, l.slug, r.text, r.stars FROM reports p JOIN listings l ON l.id = p.listing_id LEFT JOIN reviews r ON r.id = p.review_id ORDER BY p.id LIMIT 50"),
+    db.prepare("SELECT * FROM log ORDER BY id DESC LIMIT 30"),
   ]);
-  return page(view.admin(ctx, { payments: pay.results, pending: pend.results, ending: ending.results, recent: rec.results, counts: { live: live.results[0].n, money: money.results[0].n, ...people.results[0] } }, note));
+  return page(view.admin(ctx, { payments: pay.results, pending: pend.results, ending: ending.results, recent: rec.results, reports: told.results, log: log.results, size: pay.meta.size_after, counts: { live: live.results[0].n, money: money.results[0].n, ...people.results[0] } }, note));
 }
 
 /* ---------- entry ---------- */
@@ -584,7 +710,7 @@ async function handle(req, env, exec) {
   const ctx = {
     req, env, db, url, user: null,
     origin: (env.SITE_URL || url.origin).replace(/\/+$/, ""),
-    ip: req.headers.get("cf-connecting-ip") || "local",
+    ip: network(req.headers.get("cf-connecting-ip") || "local"),
     wait: (p) => exec.waitUntil(p),
   };
   const post = req.method === "POST";
@@ -610,7 +736,12 @@ async function handle(req, env, exec) {
   if (a === "account") return account(ctx, parts.slice(1), post);
   if (a === "business" && !post && parts.length === 2) return businessPage(ctx, b);
   if (a === "forgot" && parts.length === 1) return post ? forgot(ctx) : page(view.forgot(ctx));
-  if (a === "save" && post && /^\d+$/.test(b || "")) return save(ctx, +b);
+  if (post && /^\d+$/.test(b || "")) {
+    if (a === "save") return save(ctx, +b);
+    if (a === "review") return review(ctx, +b, parts[2] === "delete");
+    if (a === "reply") return reply(ctx, +b);
+    if (a === "report") return report(ctx, +b);
+  }
   if (a === "signup" && (b === "customer" || b === "business") && parts.length === 2) {
     if (ctx.user) return go(homeOf(ctx.user.role));
     return post ? signup(ctx, b) : page(view.signup(ctx, b, { next: safeNext(url.searchParams.get("next")) }));
@@ -623,9 +754,8 @@ async function handle(req, env, exec) {
       return page(view.notFound(ctx), 404);
     }
     if (!a) {
-      const { results } = await db.prepare(`SELECT ${COLS} FROM listings l WHERE ${LIVE} AND l.plan = 'max' ORDER BY RANDOM() LIMIT 6`).all();
-      const [counts, hotels] = await Promise.all([foodCounts(db), firstOf(db, "hotel")]);
-      return page(view.home(ctx, results, counts, hotels));
+      const [featured, counts, hotels] = await Promise.all([sponsored(db), foodCounts(db), firstOf(db, "hotel")]);
+      return page(view.home(ctx, featured, counts, hotels));
     }
     if (a === "search") return search(ctx);
     if (a === "pricing") return page(view.pricing(ctx));
@@ -647,21 +777,30 @@ async function handle(req, env, exec) {
   return page(view.notFound(ctx), 404);
 }
 
-// A new site starts with an empty database: the first visit makes the tables. Existing tables are left alone
+// The first visit to a new site makes the tables, the first visit after an update changes them
 let tables;
-const makeTables = async (db) => {
-  if (await db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'index' AND name = 'attempts_key'").first()) return;
-  await db.batch(schema.replace(/^\s*--.*$/gm, "").split(";").filter((s) => s.trim()).map((s) => db.prepare(s)));
-};
+const ready = (db) => (tables ||= build(db, STEPS).catch((e) => { tables = null; throw e; }));
+
+// Shown when something breaks. The number is also in the log, so that a message from a visitor leads to the cause
+function broken(req, e) {
+  const id = randomHex(3);
+  console.error(JSON.stringify({ id, method: req.method, path: new URL(req.url).pathname, error: String(e?.stack || e) }));
+  const res = (req.headers.get("accept") || "").includes("text/html") ? page(view.broken(id), 503) : text(`একটা সমস্যা হয়েছে। একটু পর আবার চেষ্টা করুন। (${id})`, 503);
+  res.headers.set("retry-after", "60");
+  return res;
+}
 
 export default {
   async fetch(req, env, exec) {
     try {
-      await (tables ||= makeTables(env.DB).catch((e) => { tables = null; throw e; }));
+      await ready(env.DB);
       return await handle(req, env, exec);
     } catch (e) {
-      console.error(e);
-      return text("একটা সমস্যা হয়েছে। একটু পর আবার চেষ্টা করুন।", 500);
+      return e instanceof Stop ? text(e.words, e.status) : broken(req, e);
     }
+  },
+  async scheduled(event, env) {
+    await ready(env.DB);
+    await cleanUp(env.DB);
   },
 };

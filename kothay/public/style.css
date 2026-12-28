@@ -281,6 +281,15 @@ form .f { display: grid; gap: .3rem; margin-block: 1.1rem; font-weight: 600; }
 .msg.ok { background: #dfe5bd; color: var(--ink); }
 .bar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1rem; }
 .mine { border-top: 2px solid var(--line); padding-block: 1.5rem; }
+.stars { background: linear-gradient(90deg, #96430f calc(var(--n) * 20%), #96430f4d 0); -webkit-background-clip: text; background-clip: text; color: transparent; }
+#reviews { margin-top: 2.5rem; }
+#reviews .drop { margin-top: .75rem; }
+.said { border-top: 1px solid var(--line); padding-block: 1rem; }
+.said h3, .said p { margin-block: 0 .35rem; }
+p.about { padding: 0; }
+.said blockquote { margin: .5rem 0; padding-left: 1rem; border-left: 3px solid var(--line); }
+.tell { margin-block: .5rem; }
+.tell summary { cursor: pointer; padding-block: .6rem; color: var(--soft); }
 .acts { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1rem; }
 .inline { display: inline-flex; flex-wrap: wrap; gap: .4rem; }
 .narrow > h2 { margin-top: 2rem; }

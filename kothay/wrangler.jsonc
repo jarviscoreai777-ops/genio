@@ -5,6 +5,10 @@
   "assets": { "directory": "./public" },
   // No database_id: the first deploy makes the database, the first visit makes its tables
   "d1_databases": [{ "binding": "DB", "database_name": "kothay" }],
+  // Every night at 02:17 in Dhaka: old sessions, counts and log lines are cleared
+  "triggers": { "crons": ["17 20 * * *"] },
+  // Errors are kept so that a problem number leads to its cause. Addresses of visits are not: they can hold somebody's location
+  "observability": { "enabled": true, "logs": { "invocation_logs": false } },
   // Set in the Cloudflare dashboard (Settings, Variables and Secrets), so that a new deploy keeps them:
   //   ADMIN_PASSWORD  secret, at least 12 characters. The admin page stays closed without it
   //   BKASH_NUMBER, NAGAD_NUMBER  the numbers owners send money to. The payment form stays closed without one

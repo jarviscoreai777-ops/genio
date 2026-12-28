@@ -1,4 +1,4 @@
-// Small helpers: safe HTML, passwords, sessions, throttling
+// Small helpers: safe HTML, reading requests, passwords, sessions, throttling
 
 const ESC = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ESC[c]);
@@ -26,10 +26,52 @@ export const taka = (n) => `৳${bnNum(n)}`;
 export const bnDate = (t) =>
   new Date(t * 1000).toLocaleDateString("bn-BD", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Dhaka" });
 
+export const bnTime = (t) =>
+  new Date(t * 1000).toLocaleString("bn-BD", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Dhaka" });
+
 const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
 const unhex = (s) => Uint8Array.from(s.match(/../g), (h) => parseInt(h, 16));
 export const randomHex = (n) => hex(crypto.getRandomValues(new Uint8Array(n)));
 export const sha256 = async (s) => hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)));
+
+// Thrown anywhere below the router to answer at once
+export class Stop {
+  constructor(status, words) { Object.assign(this, { status, words }); }
+}
+
+// A request body, but never more of it than max bytes, whatever its headers say
+export async function readBody(req, max, tooBig = "যা পাঠিয়েছেন তা বেশি বড়।") {
+  if (+req.headers.get("content-length") > max) throw new Stop(413, tooBig);
+  const parts = [];
+  let size = 0;
+  if (req.body) for await (const part of req.body) {
+    size += part.byteLength;
+    if (size > max) throw new Stop(413, tooBig);
+    parts.push(part);
+  }
+  return new Blob(parts).arrayBuffer();
+}
+
+// The largest form is a business with 1,500 letters about itself; 64 KB is several times that
+export async function readForm(req) {
+  const body = await readBody(req, 65536);
+  try {
+    return await new Response(body, { headers: { "content-type": req.headers.get("content-type") || "" } }).formData();
+  } catch { throw new Stop(400, "ফর্মটা পড়া যায়নি। আবার চেষ্টা করুন।"); }
+}
+
+// One field as plain text: no control characters, no outer spaces, not longer than max
+export const clean = (value, max = 80) => String(value ?? "").normalize("NFC").replace(/[\0-\x08\x0b\x0c\x0e-\x1f\x7f]/g, "").trim().slice(0, max);
+
+// Why a new password will not do, or "". Digits alone (a phone number, a birthday) and well-known words are what others try first
+const COMMON = /^(password|passw0rd|qwerty|asdfgh|iloveyou|bangladesh|abcd?|admin|welcome|kothay)[\W\d]*$/i;
+export function badPassword(p, email = "") {
+  if (p.length < 8 || p.length > 100) return "পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের দিন।";
+  if (/^[\p{Nd}\s+-]+$/u.test(p) || new Set(p).size < 4 || COMMON.test(p) || p.toLowerCase() === email || p.toLowerCase() === email.split("@")[0]) {
+    return "এই পাসওয়ার্ড সহজে অনুমান করা যায়। শুধু সংখ্যা, চেনা শব্দ বা নিজের ইমেইল দেবেন না।";
+  }
+  return "";
+}
 
 export async function hashPassword(password, salt = randomHex(16)) {
   const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]);
@@ -52,20 +94,21 @@ export const OWNER = "k_owner";
 export const ADMIN = "k_admin";
 const DAYS = { [OWNER]: 30, [ADMIN]: 1 };
 
-export const readCookie = (req, name) =>
-  (req.headers.get("cookie") || "").split(/;\s*/).find((c) => c.startsWith(name + "="))?.slice(name.length + 1);
+// On https the __Host- name makes the browser refuse this cookie from any other address, a subdomain included
+const secure = (req) => new URL(req.url).protocol === "https:";
+const label = (req, name) => (secure(req) ? `__Host-${name}` : name);
+
+const readCookie = (req, name) =>
+  (req.headers.get("cookie") || "").split(/;\s*/).find((c) => c.startsWith(label(req, name) + "="))?.slice(label(req, name).length + 1);
 
 const cookie = (req, name, value, age) =>
-  `${name}=${value}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${age}${new URL(req.url).protocol === "https:" ? "; Secure" : ""}`;
+  `${label(req, name)}=${value}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${age}${secure(req) ? "; Secure" : ""}`;
 
 // Only a hash of the token is stored, so a leaked database gives nobody a session
 export async function startSession(req, db, name, userId) {
   const token = randomHex(32);
   const age = DAYS[name] * 86400;
-  await db.batch([
-    db.prepare("DELETE FROM sessions WHERE expires < ?").bind(now()),
-    db.prepare("INSERT INTO sessions (token, user_id, expires) VALUES (?, ?, ?)").bind(await sha256(token), userId, now() + age),
-  ]);
+  await db.prepare("INSERT INTO sessions (token, user_id, expires) VALUES (?, ?, ?)").bind(await sha256(token), userId, now() + age).run();
   return cookie(req, name, token, age);
 }
 
@@ -99,13 +142,26 @@ export async function isAdmin(req, db) {
     .bind(await sha256(token), now()).first());
 }
 
-// Records one try; true when there have been more than `max` in the window
-export async function tooMany(db, key, max, seconds) {
-  const t = now();
-  const res = await db.batch([
-    db.prepare("DELETE FROM attempts WHERE at < ?").bind(t - 86400),
-    db.prepare("INSERT INTO attempts (key, at) VALUES (?, ?)").bind(key, t),
-    db.prepare("SELECT COUNT(*) AS n FROM attempts WHERE key = ? AND at > ?").bind(key, t - seconds),
-  ]);
-  return res[2].results[0].n > max;
+// Who is asking, for counting tries. One phone line can use any address of its IPv6 /64, so that whole block counts as one
+export function network(ip) {
+  if (!ip.includes(":") || ip.includes(".")) return ip;
+  const [a, b] = ip.split("::").map((s) => s.split(":").filter(Boolean));
+  return (b ? [...a, ...Array(Math.max(0, 8 - a.length - b.length)).fill("0"), ...b] : a).slice(0, 4).join(":");
 }
+
+// Counts one try; true when there have been more than `max` since the window opened.
+// It touches one row, however many visitors there are. Emails and addresses are kept only as a hash, for a day at most
+export async function tooMany(db, key, max, seconds) {
+  const { n } = await db.prepare(
+    `INSERT INTO tries (key, n, until) VALUES (?1, 1, ?2) ON CONFLICT (key) DO UPDATE SET
+     n = CASE WHEN until > ?3 THEN n + 1 ELSE 1 END, until = CASE WHEN until > ?3 THEN until ELSE ?2 END RETURNING n`,
+  ).bind(await sha256(key), now() + seconds, now()).first();
+  return n > max;
+}
+
+// Runs every night, so that no visitor has to wait for it
+export const cleanUp = (db) => db.batch([
+  db.prepare("DELETE FROM sessions WHERE expires < ?").bind(now()),
+  db.prepare("DELETE FROM tries WHERE until < ?").bind(now()),
+  db.prepare("DELETE FROM log WHERE at < ?").bind(now() - 365 * 86400),
+]);

@@ -1,5 +1,5 @@
 // Walks through the whole business flow against a running local site:
-//   npm run db:local && npm run demo:local && npm run dev     then, in another window:  npm test
+//   npm run dev     then, in another window:  open the site once, npm run demo:local, npm test
 // .dev.vars must hold ADMIN_PASSWORD="local-admin-password" and BKASH_NUMBER="01700000000"
 import assert from "node:assert/strict";
 import * as view from "./src/views.js";
@@ -15,7 +15,7 @@ function browser() {
     const isForm = body && !(body instanceof Uint8Array) && typeof body === "object";
     const res = await fetch(BASE + path, { method: body !== undefined ? "POST" : "GET", headers, redirect: "manual", body: isForm ? new URLSearchParams(body) : body });
     for (const c of res.headers.getSetCookie()) { const [k, v] = c.split(";")[0].split("="); jar[k] = v; }
-    return { status: res.status, to: res.headers.get("location"), type: res.headers.get("content-type"), text: await res.text() };
+    return { status: res.status, to: res.headers.get("location"), type: res.headers.get("content-type"), headers: res.headers, text: await res.text() };
   };
 }
 const guest = browser(), owner = browser(), rival = browser(), admin = browser();
@@ -169,7 +169,11 @@ for (let i = 0; i < 3; i++) assert.equal((await owner(`/dashboard/${id}/photos`,
 assert.equal((await owner(`/dashboard/${id}/photos`, png)).status, 409);
 assert.equal((await owner(`/dashboard/${id}/photos`, new TextEncoder().encode("<svg onload=alert(1)>"))).status, 415);
 const img = (await owner(`/dashboard/${id}/photos`)).text.match(/\/img\/\d+/)[0];
-assert.equal((await guest(img)).type, "image/png");
+assert.equal((await owner(img)).type, "image/png");
+assert.equal((await guest(img)).status, 404, "nobody else sees a photo before the place is live");
+assert.equal((await rival(img)).status, 404);
+assert.equal((await owner(`/dashboard/${id}/photos`, new Uint8Array(700001))).status, 413);
+assert.equal((await guest(logoAt)).status, 404, "nor the logo");
 ok("listing and photos");
 
 // payment
@@ -185,6 +189,8 @@ await admin(`/admin/payment/${p1}/approve`, {});
 assert.equal((await guest("/place/" + slug)).status, 404, "paid but not yet approved");
 await admin(`/admin/listing/${id}/approve`, {});
 const live = (await guest("/place/" + slug)).text;
+assert.equal((await guest(img)).type, "image/png");
+assert.match((await guest(img)).headers.get("cache-control"), /public/);
 assert.match(live, /"@type":"Hotel"/);
 assert.doesNotMatch(live, /<script>alert|<b>Test/);
 assert.doesNotMatch(live, /noindex/);
@@ -256,12 +262,96 @@ await fan(`/dashboard/${againId}/delete`, {});
 assert.match((await guest("/pricing")).text, /৩ মাস ফ্রি/);
 ok("free months");
 
+// reviews: customers only, one each, the total always right
+const eater = browser(), eater2 = browser(), at = "/place/" + slug, eatMail = `eater-${uid}@example.com`;
+await eater("/signup/customer", { name: "<i>Eater", email: eatMail, password: "secret-pass-1" });
+await eater2("/signup/customer", { name: "Second", email: "2" + eatMail, password: "secret-pass-1" });
+assert.equal((await guest(`/review/${id}`, { stars: 5 })).to, "/login");
+assert.equal((await owner(`/review/${id}`, { stars: 5 })).status, 403, "not of your own place");
+assert.equal((await rival(`/review/${id}`, { stars: 1 })).status, 403, "not by another business");
+for (const stars of ["", "0", "6", "4.5", "x"]) assert.equal((await eater(`/review/${id}`, { stars })).status, 422, `stars: ${stars}`);
+assert.equal((await eater("/review/999999", { stars: 5 })).status, 404);
+assert.equal((await eater(`/review/${id}`, { stars: 1, text: "first" })).to, at + "#reviews");
+await eater(`/review/${id}`, { stars: 5, text: "<script>alert(2)</script>ভালো" });
+await eater2(`/review/${id}`, { stars: 4 });
+const talk = (await guest(at)).text;
+assert.match(talk, /৪\.৫<\/b> \(২টি রিভিউ\)/);
+assert.match(talk, /&lt;i&gt;Eater/);
+assert.doesNotMatch(talk, /<script>alert|first/);
+assert.deepEqual(JSON.parse(talk.match(/ld\+json">(.*?)<\/script>/s)[1]).aggregateRating, { "@type": "AggregateRating", ratingValue: 4.5, reviewCount: 2, bestRating: 5, worstRating: 1 });
+assert.match((await guest("/hotels/bogura")).text, /৪\.৫ \(২\)/, "stars in the list");
+
+// the owner answers, nobody else can
+const said = talk.split('class="said"').length - 1, own = (await owner(at)).text, ofEater = own.split('class="said"').find((x) => x.includes("Eater")).match(/\/reply\/(\d+)/)[1];
+assert.equal(said, 2);
+assert.equal((await rival(`/reply/${ofEater}`, { text: "bad" })).status, 404);
+assert.equal((await owner(`/reply/${ofEater}`, { text: "ধন্যবাদ, আবার আসবেন" })).to, at + "#reviews");
+assert.match((await guest(at)).text, /মালিকের উত্তর[^]*আবার আসবেন/);
+
+// a report goes to the admin, who may take the review away; its writer cannot put it back
+assert.equal((await guest(`/report/${id}`, { why: "ভুল ঠিকানা" })).to, "/login");
+assert.equal((await rival(`/report/${id}`, { why: "x" })).status, 422);
+assert.match((await rival(`/report/${id}`, { why: `ঠিকানা ভুল ${uid}` })).text, /ব্যবস্থা নেব/);
+await rival(`/report/${id}`, { why: `আবার ${uid}` });
+await owner(`/report/${id}`, { why: `মিথ্যা কথা ${uid}`, review: ofEater });
+const desk = (await admin("/admin")).text;
+assert.ok(desk.includes(`ঠিকানা ভুল ${uid}`) && desk.includes(`মিথ্যা কথা ${uid}`));
+assert.ok(!desk.includes(`আবার ${uid}`), "one report each");
+assert.equal((await rival(`/admin/review/${ofEater}/hide`, { note: "x" })).to, "/admin");
+await admin(`/admin/review/${ofEater}/hide`, { note: "গালি" });
+assert.ok(!(await admin("/admin")).text.includes(`মিথ্যা কথা ${uid}`), "the report is done with");
+assert.match((await guest(at)).text, /৪<\/b> \(১টি রিভিউ\)/);
+assert.match((await eater(at)).text, /সরানো হয়েছে। কারণ: গালি/);
+await eater(`/review/${id}`, { stars: 5, text: "again" });
+await eater(`/review/${id}/delete`, {});
+await eater(`/review/${id}`, { stars: 5, text: "again" });
+assert.match((await guest(at)).text, /\(১টি রিভিউ\)/);
+
+// someone who opens a business later cannot review any more, but can still take the old review back
+const turned = browser();
+await turned("/signup/customer", { name: "Turned", email: `turned-${uid}@example.com`, password: "secret-pass-1" });
+await turned(`/review/${id}`, { stars: 1 });
+await turned("/account/upgrade", { business: "Turned Hotel", phone: "01912345678" });
+const page2 = (await turned(at)).text;
+assert.ok(!page2.includes(`action="/review/${id}"`) && page2.includes(`action="/review/${id}/delete"`));
+await turned(`/review/${id}/delete`, {});
+assert.match((await guest(at)).text, /\(১টি রিভিউ\)/);
+
+// an account can be deleted by its owner; its review and stars go with it
+assert.equal((await eater2("/account/delete", { old: "wrong" })).status, 422);
+assert.equal((await eater2("/account/delete", { old: "secret-pass-1" })).to, "/");
+assert.equal((await eater2("/account")).to, "/login");
+assert.equal((await guest("/login", { email: "2" + eatMail, password: "secret-pass-1" })).status, 401);
+assert.match((await guest(at)).text, /এখনো কেউ রিভিউ দেননি/);
+assert.doesNotMatch((await guest(at)).text, /aggregateRating/);
+ok("reviews, answers, reports, deleting an account");
+
+// what a stranger can send
+const raw = (path, body, type) => guest(path, new TextEncoder().encode(body), { "content-type": type });
+assert.equal((await raw("/login", "x".repeat(70000), "application/x-www-form-urlencoded")).status, 413);
+assert.equal((await raw("/login", "{}", "application/json")).status, 400);
+assert.equal((await raw("/login", "--broken", "multipart/form-data; boundary=x")).status, 400);
+assert.equal((await raw("/api/hit", "[".repeat(5000), "application/json")).status, 204);
+assert.equal((await raw("/api/hit", "null", "application/json")).status, 204);
+for (const password of ["short", "01712345678", "password123"]) assert.equal((await guest("/signup/customer", { name: "W", email: `w-${uid}@example.com`, password })).status, 422, password);
+const front2 = (await guest("/")).headers;
+for (const [k, v] of [["x-content-type-options", /nosniff/], ["strict-transport-security", /max-age/], ["permissions-policy", /geolocation=\(self\)/], ["content-security-policy", /frame-ancestors 'none'/]]) assert.match(front2.get(k), v);
+assert.equal((await guest("/style.css")).headers.get("x-content-type-options"), "nosniff");
+const guesses = [];
+for (let i = 0; i < 9; i++) guesses.push((await guest("/login", { email: `nobody-${uid}@example.com`, password: "wrong" })).status);
+assert.deepEqual(guesses, [...Array(8).fill(401), 429], "guessing stops after eight");
+ok("hostile requests");
+
 // counters, closing, password reset, delete
 for (let i = 0; i < 3; i++) await guest("/api/hit", JSON.stringify({ id: +id, kind: "view" }));
 assert.match((await owner("/dashboard")).text, /১ বার দেখা/);
 await admin(`/admin/listing/${id}/reject`, { note: "পরীক্ষা" });
 assert.equal((await guest("/place/" + slug)).status, 404);
+assert.equal((await owner(img)).status, 200);
 const fresh = (await admin("/admin/reset", { email: person("owner").email })).text.match(/পাসওয়ার্ড: (\w+)/)[1];
+const book = (await admin("/admin")).text.split("শেষ ৩০টি কাজ")[1];
+assert.match(book, /পাসওয়ার্ড রিসেট: owner-[^]*ব্যবসা বন্ধ বা ফেরত: &lt;b&gt;Test[^]*রিভিউ সরানো[^]*পেমেন্ট অনুমোদন: TRX[^]*লগইন: /, "the log, newest first");
+assert.ok(!book.includes(fresh), "without the new password");
 assert.equal((await owner("/dashboard")).to, "/login", "old sessions end");
 assert.equal((await guest(biz)).status, 404, "nothing live any more");
 assert.equal((await guest("/forgot", { email: person("owner").email, code: ownerCode, password: "third-pass-3" })).status, 401, "a reset cancels the code");

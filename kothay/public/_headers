@@ -1,2 +1,7 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
 /fonts/*
   Cache-Control: public, max-age=31536000, immutable
+/dishes/*
+  Cache-Control: public, max-age=604800
