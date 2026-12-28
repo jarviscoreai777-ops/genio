@@ -82,8 +82,14 @@ function readListing(form) {
   const whatsapp = v.whatsapp ? mobile(v.whatsapp) : "";
   if (whatsapp === null) return fail("WhatsApp নম্বর ঠিক নেই। না থাকলে খালি রাখুন।");
   if (v.about.length < 40) return fail("ব্যবসা সম্পর্কে অন্তত ৪০ অক্ষর লিখুন।");
-  const loc = v.loc ? readLocation(v.loc) : [null, null];
-  if (!loc) return fail("লোকেশন পড়া যায়নি। 23.7465, 90.3760 এভাবে দুটি সংখ্যা দিন, অথবা খালি রাখুন।");
+  // The map of the page, the distance and the search around a visitor all come from this
+  if (!v.loc) return fail("ম্যাপের লোকেশন দিন। ব্যবসার জায়গায় থাকলে শুধু বাটনটা চাপলেই হবে।");
+  const loc = readLocation(v.loc);
+  if (!loc && /goo\.gl/.test(v.loc)) return fail("Google Maps-এর ছোট লিংক থেকে লোকেশন পড়া যায় না। ম্যাপে জায়গাটা চেপে ধরুন, তারপর যে দুটি সংখ্যা দেখাবে সেগুলো দিন।");
+  if (!loc) return fail("লোকেশন পড়া যায়নি। 23.7465, 90.3760 এভাবে দুটি সংখ্যা দিন।");
+  const d = BY_SLUG[v.district];
+  // No district reaches this far from its middle, islands and hills included
+  if (km(loc[0], loc[1], d.lat, d.lng) > 130) return fail(`লোকেশনটা ${d.bn} জেলা থেকে অনেক দূরে, ${nearest(loc[0], loc[1]).bn} জেলার কাছে। জেলা বা লোকেশন ঠিক করুন।`);
   const price = v.price ? parseInt(v.price, 10) : null;
   if (v.price && !(price > 0 && price <= 1000000)) return fail("দাম শুধু সংখ্যায় লিখুন।");
   const tags = TYPES[v.type].tags.filter((t) => v.tags.includes(t)).join("|");
@@ -506,7 +512,7 @@ const canHaveFree = (l) => !l.free && !l.paid_until;
 async function missingForFree(db, l) {
   if (!canHaveFree(l)) return [];
   const { n } = await db.prepare("SELECT COUNT(*) AS n FROM photos WHERE listing_id = ?").bind(l.id).first();
-  return [!n && "photo", !l.price && "price", l.lat == null && "place"].filter(Boolean);
+  return [!n && "photo", !l.price && "price"].filter(Boolean);
 }
 // Counted from the day the page goes live: it does nothing until the business is approved, and only once
 const startFree = (db, id) => [

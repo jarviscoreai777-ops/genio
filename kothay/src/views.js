@@ -59,6 +59,23 @@ const message = (text, kind = "bad") => text ? html`<p class="msg ${kind}" role=
 
 const [HX, HY] = project(BY_SLUG.dhaka.lat, BY_SLUG.dhaka.lng);
 
+// The place on the map, and how far it is from whoever looks. app.js moves the view and adds the visitor, live
+const wayPart = (l) => {
+  if (l.lat == null) return "";
+  const [x, y] = project(l.lat, l.lng);
+  return html`<section class="way" data-way="${l.lat},${l.lng}"><h2>লোকেশন</h2>
+<svg viewBox="${x - 85} ${y - 62} 170 120" role="img" aria-label="ম্যাপে ${l.name}, ${placeName(l)}"><path class="land" d="${OUTLINE}"/>
+<path class="dots" d="${DISTRICTS.map((o) => { const [a, b] = project(o.lat, o.lng); return `M${a} ${b}h.01`; }).join("")}"/>
+<g class="towns">${DISTRICTS.map((o) => {
+    // names that are seen whole in the first view and do not stand behind the pin
+    const [a, b] = project(o.lat, o.lng), dx = Math.abs(a - x), dy = b - y;
+    return dx > 66 || dy < -52 || dy > 54 || (dx < 24 && dy > -14 && dy < 6) ? "" : html`<text x="${a}" y="${b - 3}">${o.bn}</text>`;
+  })}</g>
+<circle class="blur"/><circle class="ring"/><text class="size"></text><line/><g class="me"><circle class="wave" r="9"/><circle r="8"/><text y="-15">আপনি</text></g>
+<g class="here" transform="translate(${x} ${y}) scale(.5)"><path d="M0 0C-5-9-15-17-15-28a15 15 0 0 1 30 0C15-17 5-9 0 0Z"/><circle cy="-28" r="5.500"/></g></svg>
+<p class="big" data-way-km hidden></p><p role="status" data-way-say></p><button type="button" class="btn line" data-way-ask hidden>আমার থেকে কত দূরে?</button></section>`;
+};
+
 const bigMap = () => html`<div class="map" aria-hidden="true">
 <svg viewBox="-6 -4 462 628" data-map>
   <defs><clipPath id="country"><path d="${OUTLINE}"/></clipPath>
@@ -311,6 +328,7 @@ export function place(ctx, l, { photos, reviews, own, saved, preview, note = {} 
     ${l.handle ? html`<p class="by">পরিচালনায় <a href="/business/${l.handle}">${l.business}</a></p>` : ""}
     ${photos.length ? html`<div class="shots n${Math.min(photos.length, 3)}">${photos.map((p, i) => html`<img src="/img/${p.id}" alt="${l.name}, ছবি ${bnNum(i + 1)}"${i > 2 ? raw(' loading="lazy"') : ""}>`)}</div>` : html`<div class="shots n0">${mapCover(l, true)}</div>`}
     <div class="cols"><div>
+      ${wayPart(l)}
       <h2>${t.bn} সম্পর্কে</h2><p class="about">${l.about}</p>
       ${tags.length ? html`<h2>যা যা আছে</h2><ul class="has">${tags.map((g) => { const f = l.type === "restaurant" && FOODS.find((x) => x.tag === g); return html`<li>${f ? html`<a href="${foodPath(f)}">${g}</a>` : g}</li>`; })}</ul>` : ""}
       ${reviewPart(ctx, l, { reviews, own }, !preview)}
@@ -342,7 +360,7 @@ export const pricing = (ctx) => page(ctx, {
 export const privacy = (ctx) => page(ctx, {
   title: "গোপনীয়তা ও নিয়ম", desc: `${SITE.name} কোন তথ্য রাখে এবং কীভাবে ব্যবহার করে।`, bare: true,
   body: html`<h1>গোপনীয়তা ও নিয়ম</h1>
-  <h2>যারা খোঁজেন</h2><p>খুঁজতে অ্যাকাউন্ট লাগে না। অ্যাকাউন্ট খুললে আপনার নাম, ইমেইল ও সেভ করা জায়গার তালিকা রাখা হয়, আর প্রোফাইলে দিলে ছবি, জেলা ও পরিচিতি। এগুলো অন্য কাউকে দেখানো হয় না। তবে রিভিউ দিলে তার সাথে আপনার নাম সবাই দেখে। “আমার কাছের জায়গা” চাপলে আপনার আনুমানিক লোকেশন শুধু ওই সার্চের ফল দেখাতে ব্যবহার হয়, আমাদের ডেটাবেসে রাখা হয় না।</p>
+  <h2>যারা খোঁজেন</h2><p>খুঁজতে অ্যাকাউন্ট লাগে না। অ্যাকাউন্ট খুললে আপনার নাম, ইমেইল ও সেভ করা জায়গার তালিকা রাখা হয়, আর প্রোফাইলে দিলে ছবি, জেলা ও পরিচিতি। এগুলো অন্য কাউকে দেখানো হয় না। তবে রিভিউ দিলে তার সাথে আপনার নাম সবাই দেখে। “আমার কাছের জায়গা” চাপলে আপনার আনুমানিক লোকেশন শুধু ওই সার্চের ফল দেখাতে ব্যবহার হয়, আমাদের ডেটাবেসে রাখা হয় না। কোনো জায়গার পেজে “আমার থেকে কত দূরে?” চাপলে হিসাবটা আপনার ফোনেই হয়, লোকেশন আমাদের কাছে আসে না।</p>
   <h2>যারা ব্যবসা যোগ করেন</h2><p>নাম, ইমেইল, ফোন, ব্যবসার তথ্য এবং পেমেন্টের TrxID রাখা হয়। একই ব্যবসা যেন বারবার ফ্রি সময় না নেয়, সেজন্য ফ্রি নেওয়া ব্যবসার নাম ও ফোন মুছে ফেলার পরেও রাখা হয়। ব্যবসার নাম, ঠিকানা, ফোন, ছবি এবং বিজনেস প্রোফাইলের লোগো, কভার, পরিচিতি ও লিংক সবাই দেখতে পায়। লগইনের ইমেইল দেখানো হয় না। পাসওয়ার্ড ও রিকভারি কোড সরাসরি রাখা হয় না, এমন রূপে রাখা হয় যা থেকে আসলটা পড়া যায় না।</p>
   <h2>রিভিউ</h2><p>রিভিউ দেন সাধারণ অ্যাকাউন্টের মানুষ, এক জায়গায় একজন একটাই। বিজনেস অ্যাকাউন্ট থেকে দেওয়া যায় না। মালিক উত্তর দিতে পারেন, মুছতে পারেন না। গালি, মিথ্যা বা অন্যের ব্যক্তিগত তথ্য থাকলে আমরা সরিয়ে দিই। কেউ সেখানে সত্যিই গেছেন কি না আমরা যাচাই করতে পারি না।</p>
   <h2>অ্যাকাউন্ট মুছে ফেলা</h2><p>“ইমেইল ও পাসওয়ার্ড” পেজ থেকে নিজেই মুছতে পারেন। আপনার প্রোফাইল, ব্যবসা, ছবি, রিভিউ ও সেভ করা তালিকা সাথে সাথে সাইট থেকে মুছে যায়। টাকার হিসাবের জন্য পেমেন্টের TrxID, পরিমাণ ও যে নম্বর থেকে টাকা এসেছে সেটা থাকে।</p>
@@ -521,7 +539,7 @@ ${field("ব্যবসার নাম", "name", v.name, 'required maxlength="
 <label class="f">জেলা<select name="district" required><option value="">বাছুন</option>${DISTRICTS.map((d) => html`<option value="${d.slug}"${d.slug === v.district ? raw(" selected") : ""}>${d.bn} (${d.en})</option>`)}</select></label>
 ${field("এলাকা", "area", v.area, 'required maxlength="60" placeholder="যেমন: ধানমন্ডি"')}
 ${field("ঠিকানা", "address", v.address, 'required maxlength="160" placeholder="বাড়ি, রোড, কাছের পরিচিত জায়গা"')}
-<div class="f"><label for="loc">ম্যাপের লোকেশন</label><input id="loc" name="loc" value="${v.loc || ""}" placeholder="23.7465, 90.3760" maxlength="600"><button type="button" class="btn line" data-here>এখন ব্যবসায় আছি, লোকেশন নিন</button><small data-here-msg role="status">লোকেশন না দিলে “আমার কাছের জায়গা” সার্চে ব্যবসাটি দেখাবে না। Google Maps-এ জায়গাটা চেপে ধরলে সংখ্যা দুটি পাবেন।</small></div>
+<div class="f"><label for="loc">ম্যাপের লোকেশন</label><button type="button" class="btn line" data-here>এখন ব্যবসায় আছি, লোকেশন নিন</button><input id="loc" name="loc" value="${v.loc || ""}" required placeholder="23.7465, 90.3760" maxlength="600"><small data-here-msg role="status">ব্যবসার জায়গায় দাঁড়িয়ে বাটনটা চাপুন। দূরে থাকলে Google Maps-এ জায়গাটা চেপে ধরুন, দুটি সংখ্যা পাবেন, সেগুলো লিখুন।</small><a data-here-map hidden target="_blank" rel="noopener">ম্যাপে দেখে নিন ঠিক আছে কি না</a><small>এটা দিলেই আপনার পেজে ম্যাপ, আর গ্রাহকের থেকে কত দূরে সেটা নিজে থেকে দেখাবে।</small></div>
 ${field("ফোন নম্বর", "phone", v.phone, 'type="tel" required placeholder="01XXXXXXXXX"', "সবাই দেখতে পাবে")}
 ${field("WhatsApp নম্বর (থাকলে)", "whatsapp", v.whatsapp, 'type="tel" placeholder="01XXXXXXXXX"')}
 ${field("দাম (টাকা)", "price", v.price, 'type="number" min="1" max="1000000" inputmode="numeric"', "রেস্টুরেন্ট: জনপ্রতি আনুমানিক খরচ। হোটেল: এক রাতের সর্বনিম্ন ভাড়া।")}
@@ -537,7 +555,7 @@ export const photosPage = (ctx, l, photos, limit) => priv(ctx, "ছবি", html
 ${photos.length < limit ? html`<label class="btn upload">ছবি বাছুন<input type="file" accept="image/*" multiple data-upload="/dashboard/${l.id}/photos" data-left="${limit - photos.length}"></label><p data-upload-msg role="status"></p>` : html`<p>আরও ছবি দিতে বড় প্ল্যান নিন।</p>`}
 <p><a class="btn" href="/dashboard/${l.id}/pay">প্ল্যান বাছুন</a> <a class="btn line" href="/dashboard">ড্যাশবোর্ড</a></p>`);
 
-const NEEDED = { photo: ["photos", "অন্তত একটা আসল ছবি দিন"], price: ["edit", "দাম লিখুন"], place: ["edit", "ম্যাপের লোকেশন দিন"] };
+const NEEDED = { photo: ["photos", "অন্তত একটা আসল ছবি দিন"], price: ["edit", "দাম লিখুন"] };
 const freeOffer = (l, missing) => html`<section class="plan pro"><h2>${PLANS[FREE.plan].name}: প্রথম ${FREE.text} ফ্রি</h2><p>পেজ চালু হওয়ার দিন থেকে ${FREE.text}। তারপর চালু রাখতে মাসে ${taka(PLANS[FREE.plan].price)}। নিজে থেকে কোনো টাকা কাটে না।</p>${missing.length
     ? html`<p>ফ্রি নিতে আগে এগুলো দিন:</p><ul>${missing.map((m) => html`<li><a href="/dashboard/${l.id}/${NEEDED[m][0]}">${NEEDED[m][1]}</a></li>`)}</ul>`
     : html`<form method="post" action="/dashboard/${l.id}/pay/free"><button class="btn">${FREE.text} ফ্রি নিন</button></form>`}</section>`;
@@ -568,7 +586,7 @@ export const admin = (ctx, { payments, pending, ending, recent, reports, log, si
 <p>চালু ব্যবসা ${bnNum(counts.live)}টি। গত ৩০ দিনে অনুমোদিত পেমেন্ট ${taka(counts.money)}। সাধারণ অ্যাকাউন্ট ${bnNum(counts.customers)}টি, বিজনেস অ্যাকাউন্ট ${bnNum(counts.businesses)}টি।</p>
 ${size > FULL * 0.8e6 ? message(`ডেটাবেসে ${bnNum(Math.round(size / 1e6))} MB জমেছে। ফ্রি প্ল্যানে ${bnNum(FULL)} MB পর্যন্ত রাখা যায়। ছবি R2-তে সরানোর সময় হয়েছে।`) : ""}
 <h2>পেমেন্ট যাচাই (${bnNum(payments.length)})</h2>${payments.map((p) => html`<section class="mine"><p><b>${p.name || "মুছে ফেলা ব্যবসা"}</b>, ${PLANS[p.plan].name}, ${taka(p.amount)}</p><p>TrxID <b>${p.trxid}</b>, পাঠিয়েছে ${p.sender}, ${bnDate(p.created_at)}</p><div class="acts"><form method="post" action="/admin/payment/${p.id}/approve"><button class="btn">টাকা পেয়েছি</button></form><form method="post" action="/admin/payment/${p.id}/reject"><button class="btn line">পাইনি</button></form></div></section>`)}
-<h2>নতুন ব্যবসা (${bnNum(pending.length)})</h2>${pending.map((l) => html`<section class="mine"><h3><a href="/place/${l.slug}">${l.name}</a></h3><p>${TYPES[l.type].bn}, ${placeName(l)}, +${l.phone}</p><p>${l.about}</p><p>${l.free === 1 ? `${FREE.text} ফ্রি চেয়েছেন। অনুমোদন দিলে আজ থেকে শুরু।` : l.paid_until > now() ? "প্ল্যান নেওয়া আছে।" : "এখনো প্ল্যান বাছেননি।"}</p>${l.had ? message(`এই ফোন নম্বরে আগেও ফ্রি নেওয়া হয়েছে: ${l.had}`) : ""}<div class="acts"><form method="post" action="/admin/listing/${l.id}/approve"><button class="btn">অনুমোদন দিন</button></form><form class="inline" method="post" action="/admin/listing/${l.id}/reject"><input name="note" aria-label="ফেরত দেওয়ার কারণ" placeholder="কারণ" required maxlength="200"><button class="btn line">ফেরত দিন</button></form></div></section>`)}
+<h2>নতুন ব্যবসা (${bnNum(pending.length)})</h2>${pending.map((l) => html`<section class="mine"><h3><a href="/place/${l.slug}">${l.name}</a></h3><p>${TYPES[l.type].bn}, ${placeName(l)}, +${l.phone}</p>${l.lat != null ? html`<p><a target="_blank" rel="noopener" href="https://www.google.com/maps?q=${l.lat},${l.lng}">লোকেশন ম্যাপে মিলিয়ে দেখুন</a></p>` : ""}<p>${l.about}</p><p>${l.free === 1 ? `${FREE.text} ফ্রি চেয়েছেন। অনুমোদন দিলে আজ থেকে শুরু।` : l.paid_until > now() ? "প্ল্যান নেওয়া আছে।" : "এখনো প্ল্যান বাছেননি।"}</p>${l.had ? message(`এই ফোন নম্বরে আগেও ফ্রি নেওয়া হয়েছে: ${l.had}`) : ""}<div class="acts"><form method="post" action="/admin/listing/${l.id}/approve"><button class="btn">অনুমোদন দিন</button></form><form class="inline" method="post" action="/admin/listing/${l.id}/reject"><input name="note" aria-label="ফেরত দেওয়ার কারণ" placeholder="কারণ" required maxlength="200"><button class="btn line">ফেরত দিন</button></form></div></section>`)}
 <h2>অভিযোগ (${bnNum(reports.length)})</h2>${reports.map((p) => html`<section class="mine"><h3><a href="/place/${p.slug}">${p.name}</a></h3><p>${p.why}</p>${p.review_id ? html`<p>যে রিভিউ নিয়ে: ${rated(p.stars)} ${p.text || "(লেখা নেই)"}</p>` : ""}<div class="acts">${p.review_id ? html`<form class="inline" method="post" action="/admin/review/${p.review_id}/hide"><input name="note" aria-label="রিভিউ সরানোর কারণ" placeholder="সরানোর কারণ" required maxlength="200"><button class="btn line">রিভিউ সরান</button></form>` : ""}<form method="post" action="/admin/report/${p.id}/done"><button class="btn line">দেখেছি, বাদ দিন</button></form></div></section>`)}
 <h2>মেয়াদ শেষ হচ্ছে (${bnNum(ending.length)})</h2><p>আগামী ${bnNum(REMIND_DAYS)} দিনে যাদের শেষ। ফোন করে জানান কতজন পেজ দেখেছে।</p>${ending.map((l) => html`<section class="mine"><h3><a href="/place/${l.slug}">${l.name}</a></h3><p>${PLANS[l.plan].name}${l.free_until === l.paid_until ? " (ফ্রি)" : ""}, ${bnDate(l.paid_until)} পর্যন্ত। ${bnNum(l.views)} বার দেখা, ${bnNum(l.contacts)} বার যোগাযোগ।</p><div class="acts"><a class="btn line" href="tel:+${l.phone}">ফোন করুন</a>${l.free === 2 && l.free_until > now() ? html`<form method="post" action="/admin/listing/${l.id}/more"><button class="btn line">আরও ${bnNum(FREE.moreDays)} দিন ফ্রি দিন</button></form>` : ""}</div></section>`)}
 <h2>সম্প্রতি বদলানো</h2><ul>${recent.map((l) => html`<li><a href="/place/${l.slug}">${l.name}</a>, ${bnDate(l.updated_at)} <form class="inline" method="post" action="/admin/listing/${l.id}/reject"><input name="note" aria-label="বন্ধ করার কারণ" placeholder="বন্ধের কারণ" required maxlength="200"><button class="btn line">বন্ধ করুন</button></form></li>`)}</ul>

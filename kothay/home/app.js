@@ -72,7 +72,7 @@ const WAYS = {
 const EN = {
   skip: "Go to the list of places", menu: "Menu", explore: "Explore", food: "Food", saved: "Saved",
   pick: "What are you looking for", restaurant: "Restaurants", hotel: "Hotels", both: "Restaurants and hotels", what: "What are you looking for?", district: "District", area: "Upazila or area", areaHint: "Dhanmondi", search: "Search", near: "Search near me", fromWhere: "Search from which district?", scanNote: "These are sample places. Distances are rough, by area.", quick: "Quick search",
-  sampleNote: "Every place, price and rating here is a sample. They go away when real businesses join.", filters: "Filters", all: "All", restaurants: "Restaurants", hotels: "Hotels", openNow: "Open now", low: "Low price", showAll: "Show all places", more: "Show more", account: "Account", close: "Close", asCustomer: "To find places", asCustomerText: "I will look for restaurants and hotels and save the ones I like. Free.", asBusiness: "To show my business", asBusinessText: "I will add my restaurant or hotel. The first 3 months are free.", later: "A customer account can be turned into a business account later.", yourName: "Your name", shopName: "Business name", shopKind: "What kind of business?", planTitle: "Choose a plan", planNote: "The 3 months start on the day your page goes live. We tell you 15 days before they end. Nothing is charged by itself.", reviews: "Reviews", writeReview: "Your review", starsLabel: "How many stars?", reviewText: "Write something (if you like)", send: "Add review", whereTitle: "Where it is", openMap: "Open the map", samplePlace: "This is a sample place, so the map shows only its area.", back: "Go back", demo: "This is a demo. Nothing is sent anywhere; it stays in this browser.", upgrade: "Make it a business account", leave: "Log out",
+  sampleNote: "Every place, price and rating here is a sample. They go away when real businesses join.", filters: "Filters", all: "All", restaurants: "Restaurants", hotels: "Hotels", openNow: "Open now", low: "Low price", showAll: "Show all places", more: "Show more", account: "Account", close: "Close", asCustomer: "To find places", asCustomerText: "I will look for restaurants and hotels and save the ones I like. Free.", asBusiness: "To show my business", asBusinessText: "I will add my restaurant or hotel. The first 3 months are free.", later: "A customer account can be turned into a business account later.", yourName: "Your name", shopName: "Business name", shopKind: "What kind of business?", planTitle: "Choose a plan", planNote: "The 3 months start on the day your page goes live. We tell you 15 days before they end. Nothing is charged by itself.", reviews: "Reviews", writeReview: "Your review", starsLabel: "How many stars?", reviewText: "Write something (if you like)", send: "Add review", whereTitle: "Where it is", openMap: "Show the way", howFar: "How far from me?", fromMe: "Measure from which district?", measure: "Show the distance", samplePlace: "This is a sample place, so the map and the distance are for its area.", back: "Go back", demo: "This is a demo. Nothing is sent anywhere; it stays in this browser.", upgrade: "Make it a business account", leave: "Log out",
   doorsTitle: "Which door will you open?",
   tableTitle: "What will you eat today?", findHint: "Type a district, food or name",
  
@@ -81,12 +81,14 @@ const EN = {
 // Words that app.js puts on the page itself
 const SAY = {
   bn: {
+    away: (d, unit) => `${d} ${unit === "m" ? "মিটার" : "কিমি"} দূরে`, arrived: "আপনি পৌঁছে গেছেন", straight: "সোজা পথে মাপা, রাস্তায় আরও বেশি হবে।", rough: "আপনার লোকেশন এখন মোটামুটি, তাই দূরত্বও আনুমানিক।", fromTown: (d) => `${d} থেকে, সোজা পথে।`, youAre: "আপনি", ring: (n) => (n < 1 ? `${num(n * 1000)} মিটার` : `${num(n)} কিমি`),
     title: `${BRAND.bn}: বাংলাদেশের রেস্টুরেন্ট ও হোটেল খুঁজুন`, any: "সব জেলা", sample: "নমুনা", open: "এখন খোলা", shut: "এখন বন্ধ", person: "জনপ্রতি", night: "প্রতি রাত", rating: "রেটিং",
     save: (n) => `${n} সেভ করুন`, unsave: (n) => `${n} সেভ থেকে সরান`, count: (n) => `${n}টি জায়গা`, savedTitle: "সেভ করা জায়গা", inPlace: (d) => `${d}: জায়গাগুলো`, seeStay: (t) => `${t}: হোটেল দেখুন`, haveStay: (n) => `${n}টি নমুনা হোটেল আছে`, ofFive: (n) => `৫-এর মধ্যে ${n} তারা`, priceWord: "দাম", hours: "সময়", always: "সারাদিন খোলা", goodFor: "সুবিধা", foods: "খাবার", saveWord: "সেভ করুন", savedWord: "সেভ করা আছে", you: "আপনি", oneReview: "১টি রিভিউ", noReview: "এখনো কোনো রিভিউ নেই। প্রথম রিভিউটা আপনি দিন।", dropReview: "রিভিউ মুছুন", needStars: "আগে তারা বাছুন।",
     freeFirst: (n) => `৩ মাস ফ্রি, তারপর মাসে ৳${n}`, monthly: (n) => `মাসে ৳${n}`, planIs: (p) => `প্ল্যান: ${p.name}, ${planPrice(p)}।`, login: "লগইন", askKind: "কেন অ্যাকাউন্ট খুলছেন?", newCustomer: "কাস্টমার অ্যাকাউন্ট", newBusiness: "ব্যবসা অ্যাকাউন্ট", toBusiness: "ব্যবসা অ্যাকাউন্ট বানান", make: "অ্যাকাউন্ট খুলুন", makeBusiness: "ব্যবসা অ্যাকাউন্ট করুন", isBusiness: (n) => `ব্যবসা অ্যাকাউন্ট, মালিক: ${n}। ছবি, দাম ও ঠিকানা যোগ করার পেজ এখনো চালু হয়নি।`, isCustomer: (n) => `কাস্টমার অ্যাকাউন্ট। সেভ করা জায়গা: ${n}টি। আপনার রেস্টুরেন্ট বা হোটেল থাকলে এটাকেই ব্যবসা অ্যাকাউন্ট বানাতে পারবেন, সেভ করা জায়গা থেকে যাবে।`, seek: (t) => (t ? `${t === "hotel" ? "হোটেল" : "রেস্টুরেন্ট"} খুঁজুন` : "খুঁজুন"), around: (t) => (t === "hotel" ? "আশেপাশের হোটেল" : "আশেপাশের রেস্টুরেন্ট"), looking: "আপনি কোথায় আছেন দেখছি। ফোন জিজ্ঞেস করলে অনুমতি দিন। লোকেশন কোথাও পাঠানো হয় না।", noPlace: "আপনার লোকেশন পাওয়া যায়নি। জেলা বেছে নিন।", outside: "মনে হচ্ছে আপনি এখন বাংলাদেশের বাইরে। জেলা বেছে নিন।", around2: (n, t, from) => `${from ? `${from} থেকে` : "আপনার কাছ থেকে"} সবচেয়ে কাছের ${n}টি ${t === "hotel" ? "হোটেল" : "রেস্টুরেন্ট"}।`, km: (n) => `প্রায় ${n} কিমি`, close1: "১ কিমির মধ্যে", typeCount: (t, n) => `${t === "hotel" ? "হোটেল" : "রেস্টুরেন্ট"} ${n}`, nothingHere: (t) => `এই জেলায় কোনো নমুনা ${t === "hotel" ? "হোটেল" : t ? "রেস্টুরেন্ট" : "জায়গা"} নেই। সবচেয়ে কাছেরগুলো দেখুন।`, seeFood: (f) => `${f}: রেস্টুরেন্ট দেখুন`, have: (n) => `${n}টি নমুনা রেস্টুরেন্টে আছে`,
     noneTitle: "কিছু মেলেনি", noneText: "এই বাছাইয়ে কোনো নমুনা জায়গা নেই। অন্য জেলা বা খাবার দিয়ে দেখুন।", noSaved: "এখনো কিছু সেভ করেননি", noSavedText: "কোনো জায়গা ভালো লাগলে ছবির পাশের হার্টে চাপুন। এখানে জমা থাকবে।"
   },
   en: {
+    away: (d, unit) => `${d} ${unit} away`, arrived: "You are there", straight: "In a straight line; the road is longer.", rough: "Your location is only roughly known now, so the distance is too.", fromTown: (d) => `From ${d}, in a straight line.`, youAre: "You", ring: (n) => (n < 1 ? `${num(n * 1000)} m` : `${num(n)} km`),
     title: `${BRAND.en}: find restaurants and hotels in Bangladesh`, any: "All districts", sample: "Sample", open: "Open now", shut: "Closed now", person: "per person", night: "per night", rating: "Rating",
     save: (n) => `Save ${n}`, unsave: (n) => `Remove ${n} from saved`, count: (n) => `${n} ${n === "1" ? "place" : "places"}`, savedTitle: "Saved places", inPlace: (d) => `Places in ${d}`, seeStay: (t) => `${t}: see hotels`, haveStay: (n) => `${n} sample ${n === "1" ? "hotel" : "hotels"}`, ofFive: (n) => `${n} out of 5 stars`, priceWord: "Price", hours: "Hours", always: "Open all day", goodFor: "Good for", foods: "Food", saveWord: "Save", savedWord: "Saved", you: "You", oneReview: "1 review", noReview: "No reviews yet. Write the first one.", dropReview: "Delete review", needStars: "Choose the stars first.",
     freeFirst: (n) => `3 months free, then Tk ${n} a month`, monthly: (n) => `Tk ${n} a month`, planIs: (p) => `Plan: ${p.name}, ${planPrice(p)}.`, login: "Login", askKind: "Why are you opening an account?", newCustomer: "Customer account", newBusiness: "Business account", toBusiness: "Make it a business account", make: "Open account", makeBusiness: "Change to business", isBusiness: (n) => `Business account, owner: ${n}. The page for adding photos, prices and address is not ready yet.`, isCustomer: (n) => `Customer account. Saved places: ${n}. If you have a restaurant or hotel, you can make this a business account and keep your saved places.`, seek: (t) => (t ? `Search ${t === "hotel" ? "hotels" : "restaurants"}` : "Search"), around: (t) => (t === "hotel" ? "Hotels around you" : "Restaurants around you"), looking: "Finding where you are. Allow it if your phone asks. Your location is not sent anywhere.", noPlace: "Your location could not be found. Choose a district.", outside: "You seem to be outside Bangladesh. Choose a district.", around2: (n, t, from) => `The ${n} nearest ${t === "hotel" ? "hotels" : "restaurants"} from ${from || "where you are"}.`, km: (n) => `About ${n} km`, close1: "Within 1 km", typeCount: (t, n) => `${t === "hotel" ? "Hotels" : "Restaurants"} ${n}`, nothingHere: (t) => `No sample ${t === "hotel" ? "hotel" : t ? "restaurant" : "place"} in this district. Here are the nearest.`, seeFood: (f) => `${f}: see restaurants`, have: (n) => `In ${n} sample ${n === "1" ? "restaurant" : "restaurants"}`,
@@ -228,6 +230,19 @@ function chooseMotion() {
 still.addEventListener("change", chooseMotion);
 chooseMotion();
 
+/* ---------- distances ---------- */
+
+// Where the visitor is: { at: [lat, lng], acc: metres } from the phone, or { at, town } when a district was chosen. It never leaves this page
+let visitor = null;
+const kmFrom = ([a, b], [c, d]) => {
+  const r = Math.PI / 180, h = Math.sin(((c - a) * r) / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin(((d - b) * r) / 2) ** 2;
+  return 12742 * Math.asin(Math.sqrt(h));
+};
+const onMap = ([a, b]) => [(b - 87.9) * 91.3, (26.75 - a) * 100], PER_KM = 0.898; // the map drawing: its units, and how many make a kilometre
+const townAt = (slug) => [26.75 - AT[slug][1] / 100, 87.9 + AT[slug][0] / 91.3]; // back from the map drawing to the earth
+const inCountry = ([a, b]) => a > 20.4 && a < 26.8 && b > 87.9 && b < 92.8;
+const distance = (km) => (km < 0.95 ? say().away(num(Math.max(50, Math.round(km * 20) * 50)), "m") : say().away(num(km < 10 ? Math.round(km * 10) / 10 : Math.round(km)), "km"));
+
 /* ---------- cards ---------- */
 
 const cards = new Map(PLACES.map((p) => {
@@ -252,6 +267,7 @@ function fillCard(p) {
   $("h3 button", el).textContent = p[lang];
   $(".tag", el).textContent = s.sample;
   $(".where", el).textContent = `${p.area[n]}, ${DISTRICT[p.d][lang]}`;
+  if (visitor && !visitor.town) $(".where", el).append(make("b", { textContent: `, ${distance(kmFrom(visitor.at, p.at))}` }));
   const rate = make("span", { className: "rate" }, icon("star"), num(p.rate));
   rate.setAttribute("aria-label", `${s.rating} ${num(p.rate)}, ${s.sample}`);
   rate.setAttribute("role", "img");
@@ -594,10 +610,9 @@ function drawPlace() {
     [p.type === "hotel" ? s.goodFor : s.foods, [p.likes.map((l) => TASTES.find((t) => t.id === l)[lang]).join(", ")]],
   ];
   $("[data-place-facts]").replaceChildren(...rows.flatMap(([k, v]) => [make("dt", { textContent: k }), make("dd", {}, ...v)]));
+  drawTrail();
   // A real business gives its exact spot; a sample has only its area
-  $("[data-spot]").setAttribute("transform", `translate(${AT[p.d]}) scale(2.4)`);
-  $("[data-spot-name]").textContent = $("[data-place-where]").textContent;
-  $("[data-spot-link]").href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${p.area[1]}, ${DISTRICT[p.d].en}, Bangladesh`)}`;
+  $("[data-spot-link]").href = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${p.area[1]}, ${DISTRICT[p.d].en}, Bangladesh`)}`;
   const heart = $("[data-place-save]");
   heart.setAttribute("aria-pressed", on);
   $("span", heart).textContent = on ? s.savedWord : s.saveWord;
@@ -615,6 +630,7 @@ function showPlace(id) {
   rating.reset();
   $("[data-need]").textContent = "";
   if (!sheet.open) sheet.showModal();
+  startTrail();
   drawPlace();
   sheet.scrollTop = 0;
   $("[data-place-name]").focus({ preventScroll: true });
@@ -643,6 +659,136 @@ rating.addEventListener("submit", (e) => {
   drawPlace();
   $("[data-reviews]").scrollIntoView({ block: "nearest" });
 });
+
+/* ---------- how far is it: the place and the visitor on one map, live while the details are open ---------- */
+
+const trail = $("[data-trail]"), trailMap = $("[data-trail-map]"), trailFrom = $("[data-trail-from]"), part = (n) => $(`[data-trail-${n}]`);
+let watching = null, waiting = 0, eyeNow = null, eyeRun = 0, cardsFrom = null;
+
+const trailSay = (t) => { if (part("say").textContent !== t) part("say").textContent = t; };
+// A new place of the visitor. The cards are written again only when it makes a difference to them
+function meet(who) {
+  visitor = who;
+  if (!who.town && (!cardsFrom || kmFrom(cardsFrom, who.at) > 0.1)) { cardsFrom = who.at; PLACES.forEach(fillCard); }
+}
+function stopTrail() {
+  clearTimeout(waiting);
+  if (watching !== null) navigator.geolocation.clearWatch(watching);
+  watching = null;
+  trail.classList.remove("live");
+}
+// Without a location from the phone, the distance is measured from a chosen district
+function askStart(why) {
+  trailSay(why);
+  const box = part("town"), was = box.value || "dhaka";
+  box.replaceChildren(...Object.values(DISTRICT).sort((a, b) => a[lang].localeCompare(b[lang], lang)).map((d) => make("option", { value: d.slug, textContent: d[lang], selected: d.slug === was })));
+  trailFrom.hidden = false;
+}
+function follow() {
+  if (watching !== null) return;
+  part("ask").hidden = true;
+  if (!navigator.geolocation) return askStart(say().noPlace);
+  if (!visitor) trailSay(say().looking);
+  waiting = setTimeout(() => { if (!visitor) askStart(say().looking); }, 7000); // the question may stand unanswered
+  watching = navigator.geolocation.watchPosition(({ coords: { latitude: a, longitude: b, accuracy } }) => {
+    clearTimeout(waiting);
+    if (!inCountry([a, b])) { stopTrail(); if (!visitor) askStart(say().outside); return; }
+    const first = !visitor || visitor.town;
+    meet({ at: [a, b], acc: accuracy });
+    trail.classList.add("live");
+    trailFrom.hidden = true;
+    drawTrail(first);
+  }, (e) => {
+    if (visitor && !visitor.town && e.code !== 1) return; // the signal is gone for a moment: the last place stays
+    stopTrail();
+    if (!visitor || !visitor.town) { visitor = null; drawTrail(); askStart(say().noPlace); }
+  }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 5000 });
+}
+// Opening a place: someone who has already said yes is not asked again
+function startTrail() {
+  stopTrail();
+  eyeNow = null;
+  trailSay("");
+  trailFrom.hidden = true;
+  part("ask").hidden = !!visitor;
+  if (visitor && !visitor.town) follow();
+  else navigator.permissions?.query({ name: "geolocation" }).then((p) => { if (p.state === "granted" && sheet.open) follow(); }).catch(() => {});
+}
+
+// moving: the map draws back from the place until the visitor is on it too
+function drawTrail(moving = false) {
+  if (!sheet.open || !shownPlace) return;
+  const s = say(), w = trailMap.parentNode.clientWidth, h = Math.round(Math.min(w * 0.72, 330)), to = onMap(shownPlace.at), from = visitor && onMap(visitor.at), km = visitor && kmFrom(visitor.at, shownPlace.at);
+  trailMap.setAttribute("viewBox", `0 0 ${w} ${h}`);
+  // Room on every side for the pin, the names and the rings; never closer than about 1.5 km across
+  const aim = from ? { x: (to[0] + from[0]) / 2, y: (to[1] + from[1]) / 2, s: Math.min((w - 110) / Math.abs(to[0] - from[0] || 0.001), (h - 116) / Math.abs(to[1] - from[1] || 0.001), w / 1.35) } : { x: to[0], y: to[1], s: w / 150 };
+  part("km").hidden = !visitor;
+  if (visitor) {
+    const there = !visitor.town && visitor.acc <= 100 && km <= 0.1;
+    part("km").textContent = there ? s.arrived : distance(km);
+    trailSay(visitor.town ? s.fromTown(DISTRICT[visitor.town][lang]) : there ? "" : visitor.acc > 1000 ? s.rough : s.straight);
+  }
+  part("you").textContent = visitor?.town ? DISTRICT[visitor.town][lang] : s.youAre;
+  ["me", "line", "blur", "ring", "ringname"].forEach((n) => part(n).toggleAttribute("hidden", !visitor));
+  const mine = ++eyeRun, old = eyeNow;
+  const put = (eye, done) => {
+    eyeNow = eye;
+    const at = ([x, y]) => [w / 2 + (x - eye.x) * eye.s, h / 2 + 12 + (y - eye.y) * eye.s], [px, py] = at(to), ground = part("ground");
+    ground.setAttribute("transform", `translate(${w / 2 - eye.x * eye.s} ${h / 2 + 12 - eye.y * eye.s}) scale(${eye.s})`);
+    ground.setAttribute("stroke-width", 1.6 / eye.s);
+    $("[data-spot]").setAttribute("transform", `translate(${px} ${py})`);
+    let mx, my;
+    if (from) {
+      [mx, my] = at(from);
+      part("me").setAttribute("transform", `translate(${mx} ${my})`);
+      Object.entries({ x1: mx, y1: my, x2: px, y2: py }).forEach(([k, v]) => part("line").setAttribute(k, v));
+      const r = visitor.town ? 0 : (visitor.acc / 1000) * PER_KM * eye.s;
+      Object.entries({ cx: mx, cy: my, r: r > 12 ? r : 0 }).forEach(([k, v]) => part("blur").setAttribute(k, v));
+      // One circle around the visitor with a round number of kilometres, to read the map by
+      const ring = [200, 100, 50, 20, 10, 5, 2, 1, 0.5, 0.2].find((k) => k * PER_KM * eye.s < h * 0.4) || 0.1, size = ring * PER_KM * eye.s;
+      Object.entries({ cx: mx, cy: my, r: size }).forEach(([k, v]) => part("ring").setAttribute(k, v));
+      // the number stands on the side of the circle where the line does not pass, if it can be seen there
+      const low = my + size + 4, high = my - size + 4, up = (py > my && high > 14) || low > h - 4;
+      part("ringname").setAttribute("x", mx);
+      part("ringname").setAttribute("y", up ? high : low);
+      part("you").toggleAttribute("hidden", Math.hypot(px - mx, py - my) < 60);
+      part("ringname").textContent = s.ring(ring);
+    }
+    part("towns").replaceChildren();
+    if (!done) return;
+    // District names where there is room for them
+    const besideLine = (x, y) => { if (!from) return true; const dx = px - mx, dy = py - my, k = Math.min(1, Math.max(0, ((x - mx) * dx + (y - my) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(x - mx - dx * k, (y - my - dy * k) * 2) > 34; };
+    const taken = [[px - 22, py - 50, px + 22, py + 6], ...(from ? [[mx - 34, my - 34, mx + 34, my + 14], [mx - 34, +part("ringname").getAttribute("y") - 14, mx + 34, +part("ringname").getAttribute("y") + 5]] : [])];
+    part("towns").replaceChildren(...Object.entries(AT).map(([d, xy]) => [d, ...at(xy)]).filter(([, x, y]) => x > 0 && x < w && y > 0 && y < h).sort((a, b) => Math.hypot(a[1] - px, a[2] - py) - Math.hypot(b[1] - px, b[2] - py)).flatMap(([d, x, y]) => {
+      const half = DISTRICT[d][lang].length * 3.6 + 4, b = [x - half, y - 17, x + half, y + 4];
+      if (b[0] < 0 || b[2] > w || b[1] < 0 || b[3] > h || !besideLine(x, y - 7) || taken.some((t) => b[0] < t[2] && b[2] > t[0] && b[1] < t[3] && b[3] > t[1])) return [];
+      taken.push(b);
+      const name = svg("text", { x, y: y - 6, class: "town" });
+      name.textContent = DISTRICT[d][lang];
+      return [svg("circle", { class: "dot", cx: x, cy: y, r: 2.2 }), name];
+    }));
+  };
+  if (!moving || !old || still.matches) return put(aim, true);
+  const start = performance.now(), step = (t) => {
+    if (mine !== eyeRun) return;
+    const k = Math.min(1, Math.max(0, (t - start) / 1100)), e = k < 0.5 ? 4 * k ** 3 : 1 - (2 - 2 * k) ** 3 / 2;
+    // zoom by steps of the same ratio, so that far and near feel the same
+    put({ x: old.x + (aim.x - old.x) * e, y: old.y + (aim.y - old.y) * e, s: old.s * (aim.s / old.s) ** e }, k === 1);
+    if (k < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+part("ask").addEventListener("click", follow);
+trailFrom.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const slug = part("town").value;
+  stopTrail();
+  visitor = { at: townAt(slug), town: slug };
+  drawTrail(true);
+});
+sheet.addEventListener("close", stopTrail);
+document.addEventListener("visibilitychange", () => { if (document.hidden) stopTrail(); else if (sheet.open && visitor && !visitor.town) follow(); }); // no battery is spent on a page nobody sees
+addEventListener("resize", () => drawTrail());
 
 /* ---------- a food rises from the table, a photo comes out of the door; then the places come ---------- */
 
@@ -1128,12 +1274,7 @@ addEventListener("resize", () => { if (land.open) fly(landTown, rest(), 0).then(
 const scan = $("[data-scan]"), sweep = $("[data-sweep]"), scanFrom = $("[data-scan-from]"), TURN = 2600;
 let scanPushed = false, scanRun = 0, whirl = null;
 
-const kmFrom = ([a, b], [c, d]) => {
-  const r = Math.PI / 180, h = Math.sin(((c - a) * r) / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin(((d - b) * r) / 2) ** 2;
-  return 12742 * Math.asin(Math.sqrt(h));
-};
 const bearing = ([a, b], [c, d]) => (Math.atan2((d - b) * Math.cos((a * Math.PI) / 180), c - a) * 180) / Math.PI; // 0 is north, clockwise
-const townAt = (slug) => [26.75 - AT[slug][1] / 100, 87.9 + AT[slug][0] / 91.3]; // back from the map drawing to the earth
 const tell = (t) => { $("[data-scan-say]").textContent = t; };
 function spin(on) {
   whirl?.cancel();
@@ -1203,11 +1344,12 @@ function lookAround(here, from) {
   tell(say().looking);
   if (!navigator.geolocation) return no(say().noPlace);
   const slow = setTimeout(() => { if (mine === scanRun) { askTown(say().looking); spin(true); } }, 7000); // the question may stand unanswered
-  navigator.geolocation.getCurrentPosition(({ coords: { latitude: a, longitude: b } }) => {
+  navigator.geolocation.getCurrentPosition(({ coords: { latitude: a, longitude: b, accuracy } }) => {
     clearTimeout(slow);
     if (mine !== scanRun) return;
-    if (a < 20.4 || a > 26.8 || b < 87.9 || b > 92.8) return no(say().outside);
+    if (!inCountry([a, b])) return no(say().outside);
     scanFrom.hidden = true;
+    meet({ at: [a, b], acc: accuracy });
     ready([a, b]);
   }, () => { clearTimeout(slow); no(say().noPlace); }, { timeout: 12000, maximumAge: 120000 });
 }

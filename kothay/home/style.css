@@ -285,7 +285,7 @@ svg { width: 1.4rem; height: 1.4rem; flex: none; }
 .around [role=status] { margin-top: .4rem; color: var(--soft); min-height: 1.6em; }
 .around form { margin-top: 1rem; }
 .around form label { display: block; margin-bottom: .35rem; font-weight: 600; }
-.around select { min-height: 3.25rem; min-width: 0; padding: .4rem 1rem; border: 1.5px solid #7E9F8D; border-right: 0; border-radius: 6px 0 0 6px; background: var(--box); color: var(--cream); font-size: 1.15rem; }
+.around select, .trail select { min-height: 3.25rem; min-width: 0; padding: .4rem 1rem; border: 1.5px solid #7E9F8D; border-right: 0; border-radius: 6px 0 0 6px; background: var(--box); color: var(--cream); font-size: 1.15rem; }
 .around form .btn { border: 0; background: var(--brass); color: var(--green); }
 .around ol { margin: 1rem 0 0; padding: 0; list-style: none; }
 .around li + li { border-top: 1px solid var(--rule); }
@@ -322,14 +322,31 @@ svg { width: 1.4rem; height: 1.4rem; flex: none; }
 .about dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .5rem 1.25rem; margin: 1.25rem 0 1.5rem; }
 .about dt { color: var(--soft); }
 .about dd { margin: 0; font-weight: 500; }
-.spot { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: 1.25rem; align-items: center; margin-top: .75rem; padding: 1.1rem; border-radius: 6px; background: var(--box); }
-.spot > svg { width: 100%; height: auto; overflow: visible; }
-.spot .ground { fill: #005A40; stroke: var(--cream); stroke-width: 5; }
-.spot .sun { fill: #AE2433; }
-.spot .pin .drop { animation: none; }
-.spot p { font-weight: 600; font-size: 1.15rem; line-height: 1.35; }
-.spot .btn { margin: .6rem 0 .5rem; padding-inline: 1rem; text-decoration: none; }
-.spot .demo { font-weight: 400; font-size: .95rem; margin: 0; }
+.trail { margin-top: .75rem; border-radius: 6px; background: var(--box); overflow: hidden; }
+.trail > svg { display: block; width: 100%; height: auto; background: var(--green); }
+
+.trail > div { padding: 1.1rem; }
+.trail .land { fill: #005A40; stroke: var(--cream); }
+.trail text { fill: var(--cream); font: 600 13px var(--font); text-anchor: middle; paint-order: stroke; stroke: #0B2519; stroke-width: 3px; stroke-linejoin: round; }
+.trail .town { font-weight: 400; font-size: 11.5px; stroke: #005A40; }
+.trail .dot { fill: var(--cream); opacity: .6; }
+.trail .ring { fill: none; stroke: var(--cream); stroke-opacity: .28; }
+.trail .ringname { font-weight: 400; font-size: 11.5px; stroke: #005A40; }
+.trail .blur { fill: #9CC8F2; fill-opacity: .16; }
+.trail line { stroke: var(--cream); stroke-width: 2.5; stroke-dasharray: 1 8; stroke-linecap: round; }
+.trail .me circle { fill: #9CC8F2; stroke: var(--green); stroke-width: 2.5; }
+.trail .me .wave { stroke: none; opacity: 0; transform-box: fill-box; transform-origin: center; }
+.trail.live .me .wave { animation: wave 2.2s ease-out infinite; }
+@keyframes wave { from { opacity: .7; transform: scale(1); } to { opacity: 0; transform: scale(3.4); } }
+.trail .km { font-size: 1.9rem; font-weight: 700; line-height: 1.2; }
+.trail [role=status] { color: var(--soft); }
+.trail [role=status]:empty { display: none; }
+.trail form { margin-top: .75rem; }
+.trail form label { display: block; margin-bottom: .35rem; font-weight: 600; }
+.trail form .btn { width: 3.75rem; margin: 0; }
+.trail .btn { width: 100%; margin-top: .75rem; text-decoration: none; }
+.trail [data-trail-ask]:first-child, .trail [hidden] + [role=status]:empty + form[hidden] + .btn { margin-top: 0; }
+.trail .demo { font-size: .95rem; margin: .75rem 0 0; }
 .about .is { color: #8FD6AE; }
 .about .is.shut { color: #F5AE9B; }
 .about > .btn { width: 100%; margin-top: 1rem; }

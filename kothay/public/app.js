@@ -172,16 +172,92 @@ if (hit?.dataset.hit) {
   $$("[data-contact]", hit).forEach((a) => a.addEventListener("click", () => send("contact")));
 }
 
+/* How far the place is, live while the page is seen. The visitor's location stays in this phone */
+const way = $("[data-way]");
+if (way && navigator.geolocation) {
+  const map = $("svg", way), [lat, lng] = way.dataset.way.split(",").map(Number), rad = Math.PI / 180, PER_KM = 0.898; // units of the drawing in a kilometre
+  const bn = (n) => n.toLocaleString("bn-BD", { maximumFractionDigits: 1 });
+  const words = (km) => (km < 0.95 ? `${bn(Math.max(50, Math.round(km * 20) * 50))} মিটার` : `${bn(km < 10 ? Math.round(km * 10) / 10 : Math.round(km))} কিমি`);
+  const say = (t) => { if ($("[data-way-say]").textContent !== t) $("[data-way-say]").textContent = t; };
+  const set = (s, all) => Object.entries(all).forEach(([k, v]) => $(s, map).setAttribute(k, v));
+  const to = [(lng - 87.9) * 91.3, (26.75 - lat) * 100];
+  let watch = null, last = null, run = 0, eye = map.getAttribute("viewBox").split(" ").map(Number);
+
+  // eye is the part of the drawing that is seen: x, y, width, height. Marks keep their size on the screen
+  function put(from, acc) {
+    const u = eye[2] / map.clientWidth, [mx, my] = from, up = to[1] > my;
+    map.setAttribute("viewBox", eye.join(" "));
+    map.style.setProperty("--u", u);
+    $(".towns", map).classList.toggle("far", u > 0.8 || u < 0.1);
+    set(".here", { transform: `translate(${to}) scale(${u})` });
+    set(".me", { transform: `translate(${from}) scale(${u})` });
+    set("line", { x1: mx, y1: my, x2: to[0], y2: to[1] });
+    set(".blur", { cx: mx, cy: my, r: (acc / 1000) * PER_KM });
+    const ring = [200, 100, 50, 20, 10, 5, 2, 1, 0.5, 0.2].find((k) => k * PER_KM < eye[3] * 0.4) || 0.1, r = ring * PER_KM;
+    set(".ring", { cx: mx, cy: my, r });
+    set(".size", { transform: `translate(${mx} ${(up && my - r > eye[1] + 14 * u ? my - r : my + r) + 4 * u}) scale(${u})` });
+    $(".size", map).textContent = ring < 1 ? `${bn(ring * 1000)} মিটার` : `${bn(ring)} কিমি`;
+    way.classList.toggle("beside", Math.hypot(to[0] - mx, to[1] - my) < 60 * u);
+  }
+  function show({ latitude: a, longitude: b, accuracy: acc }) {
+    if (a < 20.4 || a > 26.8 || b < 87.9 || b > 92.8) { stop(); return say("মনে হচ্ছে আপনি এখন বাংলাদেশের বাইরে।"); }
+    const h = Math.sin(((lat - a) * rad) / 2) ** 2 + Math.cos(a * rad) * Math.cos(lat * rad) * Math.sin(((lng - b) * rad) / 2) ** 2;
+    const km = 12742 * Math.asin(Math.sqrt(h)), from = [(b - 87.9) * 91.3, (26.75 - a) * 100], there = acc <= 100 && km <= 0.1, first = !last;
+    last = from;
+    $("[data-way-km]").hidden = false;
+    $("[data-way-km]").textContent = there ? "আপনি পৌঁছে গেছেন" : `${words(km)} দূরে`;
+    say(there ? "" : acc > 1000 ? "আপনার লোকেশন এখন মোটামুটি, তাই দূরত্বও আনুমানিক।" : "সোজা পথে মাপা, রাস্তায় আরও বেশি হবে।");
+    way.classList.add("live");
+    // Both on the map, with room for the pin and the names; never closer than about 1.5 km across
+    const w = map.clientWidth, tall = map.clientHeight, s = Math.min((w - 110) / Math.abs(to[0] - from[0] || 0.001), (tall - 116) / Math.abs(to[1] - from[1] || 0.001), w / 1.35);
+    const aim = [(to[0] + from[0]) / 2 - w / s / 2, (to[1] + from[1]) / 2 - (tall / 2 + 12) / s, w / s, tall / s], old = eye, mine = ++run, start = performance.now();
+    if (!first || calm) { eye = aim; return put(from, acc); }
+    requestAnimationFrame(function step(t) {
+      if (mine !== run) return;
+      const k = Math.min(1, Math.max(0, (t - start) / 1100)), e = k < 0.5 ? 4 * k ** 3 : 1 - (2 - 2 * k) ** 3 / 2, size = old[2] * (aim[2] / old[2]) ** e, mid = (i, j) => old[i] + old[j] / 2 + (aim[i] + aim[j] / 2 - old[i] - old[j] / 2) * e;
+      eye = [mid(0, 2) - size / 2, mid(1, 3) - (size * tall) / w / 2, size, (size * tall) / w];
+      put(from, acc);
+      if (k < 1) requestAnimationFrame(step);
+    });
+  }
+  const stop = () => { if (watch !== null) navigator.geolocation.clearWatch(watch); watch = null; way.classList.remove("live"); };
+  const follow = () => {
+    if (watch !== null) return;
+    $("[data-way-ask]").hidden = true;
+    if (!last) say("আপনি কোথায় আছেন দেখছি। ফোন জিজ্ঞেস করলে অনুমতি দিন।");
+    watch = navigator.geolocation.watchPosition((p) => show(p.coords), (e) => {
+      if (last && e.code !== 1) return; // the signal is gone for a moment: the last place stays
+      stop();
+      $("[data-way-ask]").hidden = false;
+      say(e.code === 1 ? "লোকেশনের অনুমতি দেওয়া হয়নি। ব্রাউজারের সেটিংস থেকে অনুমতি দিয়ে আবার চাপুন।" : "লোকেশন পাওয়া যায়নি। ফোনের লোকেশন চালু করে আবার চাপুন।");
+    }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 5000 });
+  };
+  $("[data-way-ask]").hidden = false;
+  $("[data-way-ask]").addEventListener("click", follow);
+  document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); else if (last) follow(); });
+  // Someone who has already said yes is not asked again
+  navigator.permissions?.query({ name: "geolocation" }).then((p) => { if (p.state === "granted") follow(); }).catch(() => {});
+}
+
 /* Owner forms */
 const listing = $("[data-listing]");
 if (listing) {
   const show = () => $$("[data-for]", listing).forEach((f) => (f.hidden = f.disabled = f.dataset.for !== listing.elements.type.value));
   listing.addEventListener("change", show);
   show();
+  const look = () => {
+    const at = $("#loc").value.match(/^\s*(\d+\.\d+)\s*,\s*(\d+\.\d+)\s*$/), link = $("[data-here-map]");
+    link.hidden = !at;
+    if (at) link.href = `https://www.google.com/maps?q=${at[1]},${at[2]}`;
+  };
+  $("#loc").addEventListener("input", look);
+  look();
   $("[data-here]").addEventListener("click", (e) =>
-    locate(e.currentTarget, (t) => ($("[data-here-msg]").textContent = t), ({ latitude, longitude }) => {
+    locate(e.currentTarget, (t) => ($("[data-here-msg]").textContent = t), ({ latitude, longitude, accuracy }) => {
       $("#loc").value = `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`;
-      $("[data-here-msg]").textContent = "লোকেশন নেওয়া হয়েছে।";
+      look();
+      $("[data-here-msg]").textContent = accuracy > 100
+        ? `লোকেশন নেওয়া হয়েছে, তবে ${Math.round(accuracy).toLocaleString("bn-BD")} মিটার পর্যন্ত ভুল হতে পারে। ঘরের বাইরে গিয়ে আবার চাপলে ঠিক হবে।` : "লোকেশন নেওয়া হয়েছে।";
     }));
 }
 

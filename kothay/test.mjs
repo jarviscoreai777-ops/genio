@@ -154,6 +154,8 @@ ok("customer accounts");
 // a listing, with hostile text
 const shop = { type: "hotel", name: `<b>Test</b> Hotel ${uid}`, district: "bogura", area: "সাতমাথা", address: "Road 1", loc: "https://www.google.com/maps/place/x/@24.8481,89.3730,17z", phone: "০১৭১২৩৪৫৬৭৮", whatsapp: "", price: "1200", hours: "", about: "</script><script>alert(1)</script> একটা পরীক্ষার হোটেল, দেখার জন্য বানানো হয়েছে।", tags: "এসি রুম" };
 assert.equal((await owner("/dashboard/new", { ...shop, phone: "12" })).status, 422);
+for (const loc of ["", "somewhere", "51.5, 0.1", "https://maps.app.goo.gl/abc123", "22.36, 91.80"]) assert.equal((await owner("/dashboard/new", { ...shop, loc })).status, 422, `location: ${loc}`);
+assert.match((await owner("/dashboard/new", { ...shop, loc: "22.36, 91.80" })).text, /চট্টগ্রাম জেলার কাছে/, "a place far from its district");
 const id = (await owner("/dashboard/new", shop)).to.match(/dashboard\/(\d+)\/photos/)[1];
 const slug = (await owner("/dashboard")).text.match(/\/place\/([^"]+)/)[1];
 assert.equal((await guest("/place/" + slug)).status, 404, "hidden before payment and approval");
@@ -192,6 +194,7 @@ const live = (await guest("/place/" + slug)).text;
 assert.equal((await guest(img)).type, "image/png");
 assert.match((await guest(img)).headers.get("cache-control"), /public/);
 assert.match(live, /"@type":"Hotel"/);
+assert.match(live, /data-way="24\.8481,89\.373"/, "its map is there by itself");
 assert.doesNotMatch(live, /<script>alert|<b>Test/);
 assert.doesNotMatch(live, /noindex/);
 JSON.parse(live.match(/ld\+json">(.*?)<\/script>/s)[1]);
@@ -224,9 +227,9 @@ ok("changing plan");
 
 // the free months: asked, counted from approval, once
 const cafe = { ...shop, name: `Free Cafe ${uid}`, phone: "01711" + String(Date.now()).slice(-6), type: "restaurant", tags: "ক্যাফে" };
-const freeId = (await fan("/dashboard/new", { ...cafe, price: "", loc: "" })).to.match(/dashboard\/(\d+)/)[1];
+const freeId = (await fan("/dashboard/new", { ...cafe, price: "" })).to.match(/dashboard\/(\d+)/)[1];
 const offer = (await fan(`/dashboard/${freeId}/pay`)).text;
-assert.match(offer, /আসল ছবি[^]*দাম লিখুন[^]*লোকেশন দিন/, "says what is missing");
+assert.match(offer, /আসল ছবি[^]*দাম লিখুন/, "says what is missing");
 assert.doesNotMatch(offer, /pay\/free/);
 await fan(`/dashboard/${freeId}/photos`, png);
 await fan(`/dashboard/${freeId}/edit`, cafe);

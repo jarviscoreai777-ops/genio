@@ -218,11 +218,17 @@
     <p data-place-where></p>
     <dl data-place-facts></dl>
     <h3 data-t="whereTitle">জায়গাটা কোথায়</h3>
-    <div class="spot">
-      <svg aria-hidden="true" viewBox="-6 -4 462 628"><use class="ground" href="#outline"/><circle class="sun" cx="206" cy="292" r="104"/><g class="pin" data-spot><g class="drop"><path d="M0 0C-5-9-15-17-15-28a15 15 0 0 1 30 0C15-17 5-9 0 0Z"/><circle cy="-28" r="5.5"/></g></g></svg>
+    <div class="trail" data-trail>
+      <svg aria-hidden="true" data-trail-map><g class="land" data-trail-ground><use href="#outline"/></g><g data-trail-towns></g><circle class="ring" data-trail-ring/><text class="ringname" data-trail-ringname></text><circle class="blur" data-trail-blur/><line data-trail-line/><g class="me" data-trail-me><circle class="wave" r="9"/><circle r="8"/><text y="-15" data-trail-you></text></g><g class="pin" data-spot><path d="M0 0C-5-9-15-17-15-28a15 15 0 0 1 30 0C15-17 5-9 0 0Z"/><circle cy="-28" r="5.5"/></g></svg>
       <div>
-        <p data-spot-name></p>
-        <a class="btn" target="_blank" rel="noopener" data-spot-link><svg aria-hidden="true"><use href="#i-pin"/></svg><span data-t="openMap">ম্যাপে দেখুন</span></a>
+        <p class="km" data-trail-km hidden></p>
+        <p role="status" data-trail-say></p>
+        <form data-trail-from hidden>
+          <label for="start" data-t="fromMe">কোন জেলা থেকে মাপব?</label>
+          <div class="box"><select id="start" data-trail-town></select><button class="btn" data-t-label="measure" aria-label="দূরত্ব দেখুন"><svg aria-hidden="true"><use href="#i-radar"/></svg></button></div>
+        </form>
+        <button class="btn" type="button" data-trail-ask><svg aria-hidden="true"><use href="#i-radar"/></svg><span data-t="howFar">আমার থেকে কত দূরে?</span></button>
+        <a class="btn line" target="_blank" rel="noopener" data-spot-link><svg aria-hidden="true"><use href="#i-pin"/></svg><span data-t="openMap">রাস্তা দেখুন</span></a>
         <p class="demo" data-t="samplePlace">এটা নমুনা জায়গা, তাই ম্যাপে শুধু এলাকাটা দেখাবে।</p>
       </div>
     </div>
