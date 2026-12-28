@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>কোথায়: বাংলাদেশের রেস্টুরেন্ট ও হোটেল খুঁজুন</title>
-<meta name="claude:search" content="Home page of a restaurant and hotel finder for Bangladesh, in Bangla and English. A person chooses restaurants or hotels, searches by district or on an animated map, turns a round food table, saves places, and opens one to see its details and add a star review. Large food and room photos with teal, tomato red and butter yellow. A travel and food directory with sample places.">
+<meta name="claude:search" content="Home page of a restaurant and hotel finder for Bangladesh, in Bangla and English. A person chooses restaurants or hotels, searches by district or on an animated map, turns a round food table for restaurants, opens hotel room doors for hotels, saves places, and opens one to see its details and add a star review. Large food and room photos with teal, tomato red and butter yellow. A travel and food directory with sample places.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="বাংলাদেশের ৬৪ জেলার রেস্টুরেন্ট ও হোটেল খুঁজুন: এলাকা, দাম, আর এখন খোলা কি না দেখে।">
 <meta name="theme-color" content="#0F4541">
@@ -107,6 +107,16 @@
     <p class="tip" data-t="tableTip">টেবিল টেনে ঘোরান। কোনো খাবারে চাপলে সেই খাবারের রেস্টুরেন্ট দেখাবে।</p>
   </div>
   <div class="stage"><div class="round" data-round></div></div>
+</section>
+
+<!-- 4b. The hotel doors, only after someone chooses hotels. The door in the middle opens by itself; pressing an open one lists the hotels of that kind -->
+<section class="doors" id="doors" tabindex="-1" data-doors hidden>
+  <div class="wrap">
+    <h2 data-t="doorsTitle">কোন দরজাটা খুলবেন?</h2>
+    <div class="menu" data-stays></div>
+    <p class="tip" data-t="doorsTip">একটা দরজা খুলুন। খোলা দরজায় চাপলে ওই রকম হোটেল দেখাবে।</p>
+  </div>
+  <div class="hall" data-hall></div>
 </section>
 
 <!-- 5. Popular places -->
