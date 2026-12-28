@@ -211,9 +211,9 @@ await owner(`/dashboard/${id}/pay`, pay);
 const p2 = await findPay();
 await admin(`/admin/payment/${p2}/approve`, {});
 assert.match((await admin(`/admin/payment/${p2}/approve`, {})).text, /আগেই দেখা/);
-const total = PLAN_DAYS + Math.round(PLAN_DAYS * PLANS.normal.price / PLANS.max.price);
-const until = new Date(Date.now() + total * 864e5).toLocaleDateString("bn-BD", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Dhaka" });
-assert.ok((await owner("/dashboard")).text.includes(until), `${total} days in total`);
+const after = (plan) => PLAN_DAYS + Math.round(PLAN_DAYS * PLANS.normal.price / PLANS[plan].price);
+const until = new Date(Date.now() + after("max") * 864e5).toLocaleDateString("bn-BD", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Dhaka" });
+assert.ok((await owner("/dashboard")).text.includes(until), "the new days and the worth of the old ones");
 ok("changing plan");
 
 // the free months: asked, counted from approval, once
@@ -248,7 +248,7 @@ assert.ok((await fan("/dashboard")).text.includes(dayIn(150)), "Normal is added 
 pay.trxid += "D"; pay.plan = "pro";
 await fan(`/dashboard/${freeId}/pay`, pay);
 await admin(`/admin/payment/${await findPay()}/approve`, {});
-assert.ok((await fan("/dashboard")).text.includes(`Pro প্ল্যান, ${dayIn(48)}`), "free days do not turn into Pro; 30 paid days are worth 18");
+assert.ok((await fan("/dashboard")).text.includes(`Pro প্ল্যান, ${dayIn(after("pro"))}`), "free days do not turn into Pro, paid days do by their worth");
 await fan(`/dashboard/${freeId}/delete`, {});
 const againId = (await fan("/dashboard/new", cafe)).to.match(/dashboard\/(\d+)/)[1];
 assert.match((await admin("/admin")).text, /আগেও ফ্রি নেওয়া হয়েছে: Free Cafe/);
