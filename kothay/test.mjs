@@ -3,6 +3,7 @@
 // .dev.vars must hold ADMIN_PASSWORD="local-admin-password" and BKASH_NUMBER="01700000000"
 import assert from "node:assert/strict";
 import * as view from "./src/views.js";
+import { PLANS, PLAN_DAYS } from "./src/config.js";
 const BASE = process.env.BASE || "http://localhost:8787";
 assert.match(BASE, /localhost|127\.0\.0\.1/, "only for a local site");
 const uid = Date.now().toString(36);
@@ -204,14 +205,15 @@ assert.ok((await guest("/sitemap.xml")).text.includes(biz));
 assert.doesNotMatch((await guest("/sitemap.xml")).text, /\/food\//, "only foods that a real restaurant has");
 ok("payment, approval, going live and business profile");
 
-// 30 days of Normal are worth 10 days of Max; approving twice adds nothing
+// What is left of Normal becomes days of Max of the same worth; approving twice adds nothing
 pay.trxid += "B"; pay.plan = "max";
 await owner(`/dashboard/${id}/pay`, pay);
 const p2 = await findPay();
 await admin(`/admin/payment/${p2}/approve`, {});
 assert.match((await admin(`/admin/payment/${p2}/approve`, {})).text, /আগেই দেখা/);
-const until = new Date(Date.now() + 40 * 864e5).toLocaleDateString("bn-BD", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Dhaka" });
-assert.ok((await owner("/dashboard")).text.includes(until), "40 days in total");
+const total = PLAN_DAYS + Math.round(PLAN_DAYS * PLANS.normal.price / PLANS.max.price);
+const until = new Date(Date.now() + total * 864e5).toLocaleDateString("bn-BD", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Dhaka" });
+assert.ok((await owner("/dashboard")).text.includes(until), `${total} days in total`);
 ok("changing plan");
 
 // the free months: asked, counted from approval, once

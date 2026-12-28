@@ -2,7 +2,9 @@
 :root {
   color-scheme: light;
   /* The three colours of the site: emerald for words and night, olive for buttons and the table, cream for the page.
-     White is for boxes on the cream, brass (as on the doors) only for the marks on the map */
+     White is for boxes on the cream.
+     One filled button per screen, so it is what you see when you squint: brass (as on the doors) on dark, olive on light.
+     Every other button is an outline */
   --emerald: #02110C; --olive: #1A422F; --cream: #F3EBD6; --brass: #D9B25A; --rule: #DDD1B3; --soft: #4B594F; --bad: #A52D18;
   --font: "Hind Siliguri", "Noto Sans Bengali", sans-serif;
   --edge: 1.25rem; --gap: 5rem; --out: cubic-bezier(.2, .7, .2, 1);
@@ -25,6 +27,8 @@ svg { width: 1.4rem; height: 1.4rem; flex: none; }
 .wrap { width: min(1240px, 100% - 2 * var(--edge)); margin-inline: auto; }
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 3.25rem; padding: .5rem 1.6rem; border: 0; border-radius: 6px; background: var(--olive); color: var(--cream); font-weight: 600; font-size: 1.1rem; text-decoration: none; transition: background .2s; }
 .btn:hover { background: #26593F; }
+.btn.line { background: none; box-shadow: inset 0 0 0 1.5px var(--olive); color: var(--olive); }
+.btn.line:hover { background: #fff; }
 .plain { min-height: 44px; padding: .4rem .6rem; border: 0; background: none; font-weight: 600; }
 .plain:hover { text-decoration: underline; text-underline-offset: .3em; }
 .skip { position: absolute; left: -999px; top: 0; z-index: 30; padding: .8rem 1rem; background: #fff; }
@@ -40,26 +44,26 @@ svg { width: 1.4rem; height: 1.4rem; flex: none; }
 .links { display: none; }
 .lang { display: flex; border: 1.5px solid var(--emerald); border-radius: 6px; overflow: hidden; }
 .lang button { min-width: 44px; min-height: 44px; padding: .2rem .55rem; border: 0; background: none; font-size: .95rem; font-weight: 600; }
-.lang [aria-pressed=true] { background: var(--olive); color: var(--cream); }
+.lang [aria-pressed=true] { background: var(--rule); box-shadow: inset 0 -3px 0 var(--olive); }
 .lang button:focus-visible { outline-offset: -4px; }
 .n { display: inline-grid; place-items: center; min-width: 1.4rem; height: 1.4rem; padding: 0 .3rem; border-radius: 99px; background: var(--olive); color: var(--cream); font-size: .85rem; line-height: 1; }
 
 /* 2. Hero */
-.hero { position: relative; display: grid; align-items: end; min-height: min(40rem, 82svh); background: var(--emerald); color: var(--cream); overflow: hidden; }
+.hero { position: relative; display: grid; align-items: end; min-height: min(40rem, 100svh - 21.5rem - env(safe-area-inset-bottom)); /* leaves room for the whole search box above the menu */ background: var(--emerald); color: var(--cream); overflow: hidden; }
 .shots { position: absolute; inset: -6% 0 0; }
 .shots img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1.8s; }
 .shots img.on { opacity: 1; }
-.hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgb(2 17 12 / .94) 8%, rgb(2 17 12 / .72) 42%, rgb(2 17 12 / .12) 78%); }
-.hero .wrap { position: relative; z-index: 1; padding-block: 9rem 6.5rem; }
+.hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgb(2 17 12 / .94) 8%, rgb(2 17 12 / .74) 60%, rgb(2 17 12 / .5)); }
+.hero .wrap { position: relative; z-index: 1; padding-block: 2rem 5rem; }
 .hero h1 { font-size: clamp(2.4rem, 1.5rem + 4.6vw, 5rem); max-width: 13em; }
 .hero p { margin-top: .75rem; font-size: 1.15rem; max-width: 34em; }
 .pick { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.5rem; }
-.pick button { flex: 1 1 8rem; display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 3.75rem; padding: .5rem 1rem; border: 0; border-radius: 6px; background: var(--cream); color: var(--emerald); font-weight: 700; font-size: 1.25rem; transition: background .25s; }
-.pick button:hover { background: #fff; }
-.pick [aria-pressed=true], .pick [aria-pressed=true]:hover { background: var(--olive); color: var(--cream); box-shadow: inset 0 0 0 2px var(--cream); }
+.pick button { flex: 1 1 8rem; display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 3.75rem; padding: .5rem 1rem; border: 1.5px solid var(--cream); border-radius: 6px; background: rgb(2 17 12 / .55); color: var(--cream); font-weight: 700; font-size: 1.25rem; transition: background .25s; }
+.pick button:hover { background: var(--olive); }
+.pick [aria-pressed=true], .pick [aria-pressed=true]:hover { background: var(--olive); color: var(--cream); }
 .pick svg { display: none; }
 .pick [aria-pressed=true] svg { display: block; }
-.pick .undo { flex: 1 1 100%; min-height: 44px; background: none; color: #fff; font-size: 1.05rem; font-weight: 600; text-decoration: underline; text-underline-offset: .3em; }
+.pick .undo { flex: 1 1 100%; min-height: 44px; border: 0; background: none; color: #fff; font-size: 1.05rem; font-weight: 600; text-decoration: underline; text-underline-offset: .3em; }
 .pick .undo:hover { background: none; text-decoration-thickness: 2px; }
 .hero :focus-visible { outline-color: #fff; }
 
@@ -127,13 +131,15 @@ svg { width: 1.4rem; height: 1.4rem; flex: none; }
 .start h1 { font-size: clamp(1.9rem, 8.4vw, 2.4rem); }
 .start p { display: none; }
 .start .pick { margin-top: 1rem; }
-.start .pick button { min-height: 3.25rem; }
+.start .pick button { min-height: 3.5rem; border: 0; background: var(--brass); color: var(--emerald); }
+.start .pick button:hover { background: #E8C878; }
 .hero form { position: relative; margin-top: .9rem; }
 .hero form label { display: block; margin-bottom: .35rem; font-size: 1rem; }
 .box { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
-.box input { min-height: 3.25rem; min-width: 0; padding: .4rem 1rem; border: 0; border-radius: 6px 0 0 6px; background: #fff; color: var(--emerald); font-size: 1.15rem; }
-.box input::placeholder { color: var(--soft); opacity: 1; }
-.box .btn { width: 3.75rem; padding: 0; border-radius: 0 6px 6px 0; }
+.box input { min-height: 3.25rem; min-width: 0; padding: .4rem 1rem; border: 1.5px solid #8FA096; border-right: 0; border-radius: 6px 0 0 6px; background: rgb(2 17 12 / .6); color: var(--cream); font-size: 1.15rem; }
+.box input::placeholder { color: #B9C2B4; opacity: 1; }
+.box .btn { width: 3.75rem; padding: 0; border: 1.5px solid #8FA096; border-left: 0; border-radius: 0 6px 6px 0; background: rgb(2 17 12 / .6); }
+.box .btn:hover { background: var(--olive); }
 .hits { position: absolute; z-index: 3; left: 0; right: 0; top: calc(100% + .35rem); display: grid; border-radius: 6px; overflow: hidden; background: #fff; box-shadow: 0 14px 40px rgb(0 0 0 / .4); }
 .hits button { min-height: 46px; padding: .3rem 1rem; border: 0; background: none; color: var(--emerald); text-align: left; }
 .hits button + button { border-top: 1px solid var(--rule); }
@@ -141,10 +147,10 @@ svg { width: 1.4rem; height: 1.4rem; flex: none; }
 .hits button:focus-visible { outline-offset: -4px; outline-color: var(--emerald); }
 .map { position: relative; flex: 1; min-height: 0; aspect-ratio: 462 / 628; align-self: center; }
 .map svg { display: block; width: 100%; height: 100%; overflow: visible; cursor: pointer; }
-.map .btn { background: var(--cream); color: var(--emerald); position: absolute; z-index: 2; left: 50%; bottom: .25rem; transform: translateX(-50%); white-space: nowrap; box-shadow: 0 8px 24px rgb(0 0 0 / .4); }
+.map .btn { background: var(--brass); color: var(--emerald); position: absolute; z-index: 2; left: 50%; bottom: .25rem; transform: translateX(-50%); white-space: nowrap; box-shadow: 0 8px 24px rgb(0 0 0 / .4); }
 /* The national flag in deeper tones, inside the outline of the country */
-.flag-green { fill: #00694c; animation: show .9s both; }
-.flag-red { fill: #c8283a; transform-box: fill-box; transform-origin: center; animation: grow 1s .7s var(--out) both; }
+.flag-green { fill: #005A40; animation: show .9s both; }
+.flag-red { fill: #AE2433; transform-box: fill-box; transform-origin: center; animation: grow 1s .7s var(--out) both; }
 .fold { animation: fold 5s 2s ease-in-out 5; }
 .line { fill: none; stroke: #fff; stroke-width: 1.5; stroke-dasharray: 1; animation: line 1.8s var(--out) both; }
 .dot { fill: #fff; animation: grow .5s var(--out) both; }
@@ -268,15 +274,15 @@ svg { width: 1.4rem; height: 1.4rem; flex: none; }
 .about dd { margin: 0; font-weight: 500; }
 .spot { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: 1.25rem; align-items: center; margin-top: .75rem; padding: 1.1rem; border-radius: 6px; background: #fff; }
 .spot > svg { width: 100%; height: auto; overflow: visible; }
-.spot .ground { fill: #00694c; }
-.spot .sun { fill: #c8283a; }
+.spot .ground { fill: #005A40; }
+.spot .sun { fill: #AE2433; }
 .spot .pin .drop { animation: none; }
 .spot p { font-weight: 600; font-size: 1.15rem; line-height: 1.35; }
 .spot .btn { margin: .6rem 0 .5rem; padding-inline: 1rem; text-decoration: none; }
 .spot .demo { font-weight: 400; font-size: .95rem; margin: 0; }
 .about .is { color: #1C6B4A; }
 .about .is.shut { color: #8E2A17; }
-.about > .btn { width: 100%; }
+.about > .btn { width: 100%; margin-top: 1rem; }
 [data-place-save][aria-pressed=true] .heart, [data-place-save][aria-pressed=true] svg { fill: currentColor; }
 .stars { display: inline-flex; vertical-align: -.15em; color: #CDC2A4; }
 .stars svg { width: 1.15rem; height: 1.15rem; }
@@ -318,8 +324,8 @@ svg { width: 1.4rem; height: 1.4rem; flex: none; }
 .account :is(input, select) { width: 100%; min-height: 3.25rem; padding: .4rem .9rem; border: 1.5px solid #7F8A7C; border-radius: 6px; background: #fff; }
 .plans { display: grid; gap: .5rem; }
 .account .plans label { display: grid; grid-template-columns: auto 1fr; gap: .8rem; align-items: center; margin: 0; padding: .7rem .9rem; border-radius: 6px; background: #fff; cursor: pointer; }
-.account .plans label:has(:checked) { background: var(--olive); color: var(--cream); accent-color: var(--brass); }
-.account .plans input { width: 1.3rem; min-height: 1.3rem; margin: 0; accent-color: inherit; }
+.account .plans label:has(:checked) { box-shadow: inset 0 0 0 2.5px var(--olive); }
+.account .plans input { width: 1.3rem; min-height: 1.3rem; margin: 0; accent-color: var(--olive); }
 .account .plans span { font-weight: 400; line-height: 1.4; }
 .plans i { display: block; font-style: normal; font-weight: 600; }
 .account fieldset .demo { margin-bottom: 1rem; }
@@ -362,8 +368,9 @@ svg { width: 1.4rem; height: 1.4rem; flex: none; }
   .links { display: flex; gap: .25rem; }
   .links a { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; padding: 0 .8rem; color: var(--emerald); font-weight: 500; text-decoration: none; }
   .links a:hover { text-decoration: underline; text-underline-offset: .4em; text-decoration-color: var(--olive); text-decoration-thickness: 2px; }
-  .hero { min-height: min(47rem, 88svh); }
-  .hero .wrap { padding-bottom: 8rem; }
+  .hero { min-height: min(47rem, 100svh - 8.5rem); }
+  .hero:not(.start)::after { background: linear-gradient(to top, rgb(2 17 12 / .94) 8%, rgb(2 17 12 / .72) 42%, rgb(2 17 12 / .12) 78%); }
+  .hero .wrap { padding-block: 9rem 6.5rem; }
   .hero.start { height: auto; min-height: min(46rem, 100svh - 4.75rem); display: grid; align-items: center; }
   .start .wrap { height: auto; display: grid; grid-template-columns: 1.1fr 1fr; gap: 4rem; align-items: center; padding-block: 2.5rem; }
   .start h1 { font-size: clamp(3rem, 4.6vw, 4.6rem); }

@@ -311,7 +311,7 @@ const planCards = (action) => html`<div class="plans">${Object.entries(PLANS).ma
 
 export const pricing = (ctx) => page(ctx, {
   title: "রেস্টুরেন্ট ও হোটেল যোগ করুন: প্ল্যান ও দাম",
-  desc: `আপনার রেস্টুরেন্ট বা হোটেল ${SITE.name}-এ যোগ করুন। মাসে ${taka(300)}, ${taka(500)} ও ${taka(900)} টাকার তিনটি প্ল্যান। Normal প্রথম ${FREE.text} ফ্রি।`,
+  desc: `আপনার রেস্টুরেন্ট বা হোটেল ${SITE.name}-এ যোগ করুন। মাসে ${taka(PLANS.normal.price)}, ${taka(PLANS.pro.price)} ও ${taka(PLANS.max.price)} টাকার তিনটি প্ল্যান। Normal প্রথম ${FREE.text} ফ্রি।`,
   body: html`<div class="wrap head"><h1>আপনার ব্যবসা যোগ করুন</h1><p class="lead">প্রতিটি রেস্টুরেন্ট বা হোটেলের জন্য আলাদা প্ল্যান। ${bnNum(PLAN_DAYS)} দিন পর নিজে থেকে টাকা কাটে না, চাইলে আবার নেবেন।</p></div>
   <div class="wrap block">${planCards((k, p) => html`<a class="btn ${k === "max" ? "sun" : "line"}" href="${ctx.user ? "/dashboard" : "/signup/business"}">${p.name} দিয়ে শুরু করুন</a>`)}
   <h2>যেভাবে কাজ করে</h2><ol class="steps"><li>বিজনেস অ্যাকাউন্ট খুলে ব্যবসার তথ্য ও ছবি দিন।</li><li>Normal ${FREE.text} ফ্রি নিন, অথবা Pro বা Max বেছে bKash বা Nagad-এ টাকা পাঠিয়ে TrxID দিন।</li><li>আমরা তথ্য মিলিয়ে চালু করে দেব। ফ্রি সময় গোনা শুরু হয় যেদিন পেজ চালু হয়, সেদিন থেকে।</li><li>ফ্রি সময় শেষ হওয়ার ${bnNum(REMIND_DAYS)} দিন আগে ড্যাশবোর্ডে জানাব। এরপর চালু রাখতে মাসে ${taka(PLANS[FREE.plan].price)}। না নিলে কোনো টাকা লাগবে না, পেজে শুধু নাম ও ঠিকানা থাকবে।</li></ol></div>`,

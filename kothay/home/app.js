@@ -477,7 +477,7 @@ $("[data-districts]").addEventListener("change", (e) => { const was = now.distri
 
 // Prices as in ../src/config.js. Normal is free for the first 3 months
 const PLANS = [
-  { id: "normal", name: "Normal", price: 300, free: true, bn: "সার্চে দেখাবে, ৩টি ছবি", en: "Shown in search, 3 photos" },
+  { id: "normal", name: "Normal", price: 150, free: true, bn: "সার্চে দেখাবে, ৩টি ছবি", en: "Shown in search, 3 photos" },
   { id: "pro", name: "Pro", price: 500, bn: "Normal-এর উপরে, ৮টি ছবি", en: "Above Normal, 8 photos" },
   { id: "max", name: "Max", price: 900, bn: "সবার উপরে, ১৫টি ছবি", en: "Above all, 15 photos" },
 ];

@@ -15,7 +15,7 @@ export const REMIND_DAYS = 15;
 // rank: higher is shown first in lists
 export const PLANS = {
   normal: {
-    name: "Normal", price: 300, photos: 3, rank: 1,
+    name: "Normal", price: 150, photos: 3, rank: 1,
     points: ["সার্চে ও জেলার পেজে দেখাবে", "৩টি ছবি", "কল, WhatsApp ও ম্যাপ বাটন", "কতজন দেখল, কতজন যোগাযোগ করল"],
   },
   pro: {
