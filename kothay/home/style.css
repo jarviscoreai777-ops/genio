@@ -169,44 +169,44 @@ svg { width: 1.4rem; height: 1.4rem; flex: none; }
 @keyframes line { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes drop { from { transform: translateY(-60px); opacity: 0; } 60% { transform: translateY(4px); opacity: 1; } to { transform: none; } }
 
-/* 4. The turning table. --at is where the chosen plate stops: the top on a phone, the left on a computer */
-.feast { --d: 172vw; --at: -90deg; position: relative; height: max(34rem, 100svh - 8rem - env(safe-area-inset-bottom)); /* one phone screen between the header and the menu */ overflow: clip; background: var(--wine); color: var(--cream); }
-.feast { margin-top: 2.5rem; }
-.feast .wrap { padding-top: clamp(1.25rem, 4svh, 3rem); text-align: center; }
+/* 4. The turning table: its upper half; the section ends where the middle of the table is */
+.feast { --d: 94vw; display: flow-root; margin-top: 2.5rem; overflow: clip; background: var(--wine); color: var(--cream); }
+.feast .wrap { padding-top: 2rem; text-align: center; }
 .menu { display: grid; }
 .menu div { grid-area: 1 / 1; opacity: 0; visibility: hidden; transition: opacity .25s, visibility 0s .25s; }
 .menu .on { opacity: 1; visibility: visible; transition: opacity .5s .15s, visibility 0s; }
 .menu h3 { font-size: clamp(2.6rem, 1.6rem + 4vw, 5rem); line-height: 1.15; }
-.stage { position: relative; width: var(--d); height: var(--d); left: 50%; margin: clamp(1rem, 3.5svh, 2.25rem) 0 0 calc(var(--d) / -2); border-radius: 50%; box-shadow: 0 14px 44px rgb(60 30 5 / .45); }
+.stage { position: relative; width: var(--d); height: var(--d); left: 50%; margin: 1.5rem 0 calc(var(--d) / -2) calc(var(--d) / -2); border-radius: 50%; box-shadow: 0 0 44px rgb(60 30 5 / .45); }
 .round { position: absolute; inset: 0; border-radius: 50%; background: url(photos/table.webp) center / 100% 100%; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; will-change: transform; }
 .round.held { cursor: grabbing; }
 .round.held .bowl { pointer-events: none; }
-.bowl { position: absolute; width: 24%; height: 24%; left: 38%; top: 38%; padding: 0; border: 0; border-radius: 50%; background: none; -webkit-tap-highlight-color: transparent; transform: rotate(calc(var(--at) + var(--a))) translateX(calc(var(--d) * .345)) rotate(calc(var(--at) * -1)); }
+.bowl { position: absolute; width: 24%; height: 24%; left: 38%; top: 38%; padding: 0; border: 0; border-radius: 50%; background: none; -webkit-tap-highlight-color: transparent; transform: rotate(var(--a)) translateY(calc(var(--d) * -.345)); }
 .bowl img { width: 100%; height: 100%; border-radius: 50%; box-shadow: 0 0 5px 2px rgb(0 0 0 / .5), 0 0 24px 6px rgb(0 0 0 / .42); transition: transform .5s var(--out); }
 .bowl.on img { transform: scale(1.12); }
 @media (hover: hover) { .bowl:hover img { transform: scale(1.08); } }
 @media (hover: hover) { .bowl.on:hover img { transform: scale(1.17); } }
 .bowl:focus-visible { outline-offset: 10px; outline-color: var(--cream); }
 
-/* 4b. The hotel doors: a hall at night. A door opens inwards on its hinges and the light falls on the floor */
-.doors { --floor: 3.25rem; margin-top: 2.5rem; height: max(34rem, 100svh - 8rem - env(safe-area-inset-bottom)); display: flex; flex-direction: column; overflow: clip; background: var(--green); color: var(--cream); }
-.doors .wrap { padding-block: clamp(1.25rem, 4svh, 3rem) 1rem; text-align: center; }
-.hall { position: relative; flex: 1; min-height: 0; display: flex; gap: 9vw; padding-inline: calc(50% - 29vw); overflow: auto hidden; scroll-snap-type: x mandatory; scrollbar-width: none; background: linear-gradient(to top, var(--wine) var(--floor), var(--box) var(--floor), var(--box) calc(var(--floor) + .6rem), transparent 0); }
-.hall::-webkit-scrollbar { display: none; }
-.door { position: relative; flex: 0 0 58vw; padding: 0 0 var(--floor); border: 0; background: none; scroll-snap-align: center; -webkit-tap-highlight-color: transparent; }
-.way { position: relative; display: block; height: 100%; overflow: hidden; border: .7rem solid #5B3A22; border-bottom: 0; border-radius: 5px 5px 0 0; background: #0B2519; perspective: 900px; box-shadow: 0 0 0 2px rgb(0 0 0 / .25); }
-.way img { width: 100%; height: 100%; object-fit: cover; }
-.leaf { position: absolute; inset: 0; transform-origin: 0 50%; background: url(photos/door.webp) center / cover; transition: transform 1s cubic-bezier(.3, .1, .2, 1); backface-visibility: hidden; }
-/* two sunk panels, and the handle */
-.leaf::before { content: ""; position: absolute; inset: 6% 13%; background:
-  linear-gradient(rgb(0 0 0 / .2) 0 0) top / 100% 36% no-repeat,
-  linear-gradient(rgb(0 0 0 / .2) 0 0) bottom / 100% 40% no-repeat; }
-.leaf::after { content: ""; position: absolute; right: 5%; top: 53%; width: 1.5rem; height: .5rem; border-radius: 1rem; background: linear-gradient(#FBE6A8, #B98B33); box-shadow: 0 3px 5px rgb(0 0 0 / .5); }
-.plate { position: absolute; left: 50%; top: 20%; max-width: 88%; width: max-content; padding: .25rem .8rem; border-radius: 3px; background: linear-gradient(#F8E0A0, #D9B25A); color: var(--green); font-size: 1rem; font-weight: 600; line-height: 1.3; transform: translateX(-50%); box-shadow: 0 2px 5px rgb(0 0 0 / .45); }
-.seen .door.on .leaf { transform: rotateY(80deg); }
-.glow { position: absolute; left: -9%; right: -9%; bottom: 0; height: var(--floor); clip-path: polygon(8% 0, 92% 0, 100% 100%, 0 100%); background: linear-gradient(#F6E3AC, rgb(246 227 172 / .15)); opacity: 0; transition: opacity .7s; }
-.seen .door.on .glow { opacity: .75; }
-.door:focus-visible { outline-color: var(--cream); outline-offset: -4px; }
+/* 4b. Kinds of hotel. Every sheet is as tall as the open one; the next sheet lies over the rest of it, so opening only slides them */
+.stays { --strip: clamp(4rem, 9.5svh, 5.5rem); --all: max(27rem, 100svh - 13rem - env(safe-area-inset-bottom)); --open: calc(var(--all) - 3 * var(--strip)); margin-top: 2.5rem; }
+.stays h2 { padding-block: 1rem; }
+.sheets { position: relative; height: var(--all); overflow: clip; }
+.sheet, .sheet :is(img, b, i), .sheet::after { transition: transform .9s cubic-bezier(.3, .1, .2, 1), opacity .6s; }
+.sheet { --push: 0px; position: absolute; inset: 0 0 auto; height: var(--open); padding: 0; border: 0; background: var(--green); color: var(--cream); text-align: left; box-shadow: 0 -3px 0 var(--green); transform: translateY(calc(var(--i) * var(--strip) + var(--push))); -webkit-tap-highlight-color: transparent; }
+.sheet.after { --push: calc(var(--open) - var(--strip)); }
+.way { position: absolute; inset: 0; overflow: hidden; }
+.way img { width: 100%; height: 100%; object-fit: cover; transform: translateY(calc((var(--strip) - var(--open)) * var(--part))); }
+.sheet.on img { transform: none; }
+.sheet::before, .sheet::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.sheet::before { bottom: auto; height: calc(var(--strip) * 1.8); background: linear-gradient(rgb(8 28 19 / .85), transparent); }
+.sheet::after { background: rgb(8 28 19 / .3); }
+.sheet.on::after { opacity: 0; }
+.sheet b { position: absolute; z-index: 2; left: var(--edge); top: 0; height: var(--strip); display: flex; align-items: center; font-size: 1.4rem; line-height: 1.2; transform-origin: 0 50%; }
+.sheet.on b { transform: scale(1.4); }
+.sheet i { position: absolute; z-index: 2; left: var(--edge); bottom: 1.25rem; padding: .6rem 1.1rem; border-radius: 6px; background: var(--green); font-style: normal; font-weight: 600; opacity: 0; }
+.sheet.on i { opacity: 1; transition-delay: .35s; }
+@media (hover: hover) { .sheet.on:hover i { text-decoration: underline; text-underline-offset: .3em; } }
+.sheet:focus-visible { outline-color: var(--cream); outline-offset: -6px; }
 
 /* 6. Footer */
 .top [data-account-open] { display: none; } /* on a phone it is in the menu below */
@@ -226,7 +226,7 @@ svg { width: 1.4rem; height: 1.4rem; flex: none; }
 .dock .n { position: absolute; top: .35rem; left: calc(50% + .45rem); min-width: 1.15rem; height: 1.15rem; font-size: .75rem; }
 .dock :is(a, button):focus-visible { outline-offset: -4px; }
 
-/* A food lifted from the table (wine), or a photo out of a hotel door (green, .night) */
+/* A food lifted from the table (wine), or one of the hotel photos (green, .night) */
 .bowl.gone img, .gone .way img { visibility: hidden; }
 .rise { width: 100vw; max-width: none; height: 100dvh; max-height: none; padding: 0; border: 0; background: none; color: var(--cream); overflow: hidden auto; overscroll-behavior: contain; }
 .rise::backdrop { background: none; }
@@ -413,9 +413,6 @@ svg { width: 1.4rem; height: 1.4rem; flex: none; }
 [data-motion=none] *, [data-motion=none] ::before, [data-motion=none] ::after { animation: none !important; transition: none !important; }
 
 @media (min-width: 700px) {
-  .feast { --d: 110vw; }
-  .hall { gap: 2.5rem; padding-inline: calc(50% - 9.5rem); }
-  .door { flex-basis: 19rem; }
   :root { --edge: 2rem; --gap: 7rem; }
   .pick button { flex: 0 1 13rem; }
   .seek { width: 26.75rem; max-width: 100%; }
@@ -467,14 +464,13 @@ svg { width: 1.4rem; height: 1.4rem; flex: none; }
   .card.first .pic { aspect-ratio: auto; min-height: 24rem; }
   .card.first h3 { font-size: 2rem; }
   html { scroll-padding-top: 4.75rem; }
-  .feast { --d: min(78vw, 1050px); --at: 180deg; height: auto; }
-  .feast .wrap { position: relative; z-index: 1; min-height: 44rem; display: flex; flex-direction: column; justify-content: center; padding-block: 3rem; text-align: left; pointer-events: none; }
-  .menu { width: min(27rem, 38%); }
-  .doors { --floor: 5rem; height: auto; position: relative; }
-  .doors .wrap { min-height: min(42rem, 100svh - 4.75rem); display: flex; flex-direction: column; justify-content: center; text-align: left; }
-  .doors .menu { width: min(23rem, 32%); }
-  .doors .menu h3 { font-size: clamp(2.4rem, 3.4vw, 3.6rem); }
-  .hall { position: absolute; inset: 0; overflow: hidden; justify-content: flex-end; align-items: flex-end; gap: 1.5rem; padding-inline: 38% max(var(--edge), 50% - 38.75rem); pointer-events: none; }
-  .door { flex: 0 1 13rem; height: 82%; pointer-events: auto; }
-  .stage { position: absolute; top: 50%; left: 46%; margin: calc(var(--d) / -2) 0 0; }
+  .feast { --d: min(92vw, 1300px, 200svh - 28rem); }
+  .stays { --strip: 15cqw; --all: min(36rem, 100svh - 14rem); --open: calc(100cqw - 3 * var(--strip)); }
+  .sheets { container-type: inline-size; width: min(77.5rem, 100% - 2 * var(--edge)); margin-inline: auto; border-radius: 6px; }
+  .sheet { inset: 0 auto 0 0; width: var(--open); height: 100%; box-shadow: -3px 0 0 var(--green); transform: translateX(calc(var(--i) * var(--strip) + var(--push))); }
+  .way img { transform: translateX(calc((var(--strip) - var(--open)) * var(--part))); }
+  .sheet::before { height: 9rem; }
+  .sheet b { left: 1.25rem; right: 0; max-width: calc(var(--strip) - 1.5rem); height: 5.5rem; }
+  .sheet.on b { max-width: none; transform: scale(1.7); }
+  .sheet i { left: 1.25rem; }
 }

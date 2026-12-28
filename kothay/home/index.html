@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>কোথায়: বাংলাদেশের রেস্টুরেন্ট ও হোটেল খুঁজুন</title>
-<meta name="claude:search" content="Home page of a restaurant and hotel finder for Bangladesh, in Bangla and English. A person chooses restaurants or hotels, searches by district, by pressing a place on an animated map that zooms in, or with a radar that finds places nearby, turns a round food table for restaurants, opens hotel room doors for hotels, saves places, and opens one to see its details, where it is on the map, and add a star review. Large food and room photos on deep green and wine red, with brass buttons. A travel and food directory with sample places.">
+<meta name="claude:search" content="Home page of a restaurant and hotel finder for Bangladesh, in Bangla and English. A person chooses restaurants or hotels, searches by district, by pressing a place on an animated map that zooms in, or with a radar that finds places nearby, turns a round food table for restaurants, slides large hotel photos over each other for hotels, saves places, and opens one to see its details, where it is on the map, and add a star review. Large food and room photos on deep green and wine red, with brass buttons. A travel and food directory with sample places.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="বাংলাদেশের ৬৪ জেলার রেস্টুরেন্ট ও হোটেল খুঁজুন: এলাকা, দাম, আর এখন খোলা কি না দেখে।">
 <meta name="theme-color" content="#0B2519">
@@ -93,13 +93,10 @@
   <div class="stage"><div class="round" data-round></div></div>
 </section>
 
-<!-- 4b. The hotel doors, only after someone chooses hotels. The door in the middle opens by itself; pressing an open one lists the hotels of that kind -->
-<section class="doors" id="doors" tabindex="-1" data-doors hidden>
-  <div class="wrap">
-    <h2 class="unseen" data-t="doorsTitle">কোন দরজাটা খুলবেন?</h2>
-    <div class="menu" data-stays></div>
-  </div>
-  <div class="hall" data-hall></div>
+<!-- 4b. Four kinds of hotel, only after someone chooses hotels: photos that lie over each other. One is open; pressing it lists the hotels of that kind -->
+<section class="stays" id="stays" tabindex="-1" data-stays hidden>
+  <h2 class="wrap" data-t="staysTitle">কেমন হোটেলে থাকবেন?</h2>
+  <div class="sheets" data-sheets></div>
 </section>
 
 <!-- 5. Popular places -->
@@ -141,7 +138,7 @@
   <button type="button" data-account-open><svg aria-hidden="true"><use href="#i-me"/></svg><span data-t="account">অ্যাকাউন্ট</span></button>
 </nav>
 
-<!-- A food lifted off the table, or a photo coming out of a hotel door, and the places that have it -->
+<!-- A food lifted off the table, or one of the hotel photos, and the places that have it -->
 <dialog class="rise" data-rise aria-labelledby="rise-name">
   <div class="cloth" data-cloth></div>
   <button class="shut" type="button" data-rise-shut data-t-label="close" aria-label="বন্ধ করুন"><svg aria-hidden="true"><use href="#i-shut"/></svg></button>
