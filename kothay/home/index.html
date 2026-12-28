@@ -271,9 +271,27 @@
     <button class="btn" data-plan-go></button>
     <button class="plain" type="button" data-plan-back></button>
   </form>
+  <!-- The demo takes no money and asks for no number -->
+  <form data-panel="pay">
+    <ol class="steps"><li data-t="pay1">bKash বা Nagad থেকে আমাদের নম্বরে “Send Money” করবেন।</li><li data-t="pay2">SMS-এ আসা TrxID পাঠাবেন।</li><li data-t="pay3">আমরা মিলিয়ে দেখে প্ল্যান চালু করব।</li></ol>
+    <p data-pay-say></p>
+    <p class="demo" data-t="payDemo">এটা ডেমো। এখানে কোনো টাকা পাঠাবেন না, কোনো নম্বরও লাগবে না।</p>
+    <button class="btn" data-t="payGo">টাকা দিয়েছি ধরে নিন</button>
+    <button class="plain" type="button" data-pay-back data-t="back">পেছনে যান</button>
+  </form>
   <div data-panel="mine">
     <p data-mine></p>
-    <button class="option" type="button" data-plan-open data-plan-mine><b data-t="plan">প্ল্যান</b><span data-plan-now></span></button>
+    <section class="bill" data-bill aria-labelledby="bill-title">
+      <h3 id="bill-title" data-t="bill">প্ল্যান ও বিল</h3>
+      <p class="costs"><b data-bill-plan></b> <span data-bill-price></span></p>
+      <span class="lasts" data-bill-lasts aria-hidden="true"><i></i></span>
+      <p data-bill-say></p>
+      <dl><div><dt data-t="nextBill">পরের বিল</dt><dd data-bill-next></dd></div><div><dt data-t="paidSoFar">এ পর্যন্ত দিয়েছেন</dt><dd data-bill-paid></dd></div></dl>
+      <button class="btn" type="button" data-bill-more></button>
+      <button class="plain" type="button" data-plan-open data-t="planChange">প্ল্যান বদলান</button>
+      <div data-bills-part><h4 data-t="oldBills">আগের বিল</h4><ul data-bills></ul></div>
+    </section>
+    <button class="option todo" type="button" data-plan-open data-plan-mine><b data-t="plan">প্ল্যান</b><span data-plan-now></span></button>
     <button class="btn" type="button" data-upgrade data-t="upgrade">ব্যবসা অ্যাকাউন্ট বানান</button>
     <button class="plain" type="button" data-leave data-t="leave">লগআউট</button>
   </div>

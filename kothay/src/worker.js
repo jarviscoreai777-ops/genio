@@ -373,6 +373,15 @@ async function account(ctx, [action, kind, extra], post) {
   if (!post) {
     if (action === "edit" && !kind) return page(view.profileForm(ctx));
     if (action === "security" && !kind) return page(view.security(ctx));
+    if (action === "bill" && !kind && user.role === "business") {
+      const [mine, paid, sum] = await db.batch([
+        db.prepare(`SELECT l.id, l.name, l.type, l.plan, l.status, l.paid_until, l.free, l.free_until,
+          EXISTS (SELECT 1 FROM payments p WHERE p.listing_id = l.id AND p.status = 'pending') AS waiting FROM listings l WHERE l.user_id = ? ORDER BY l.paid_until, l.id`).bind(user.id),
+        db.prepare("SELECT p.*, l.name FROM payments p LEFT JOIN listings l ON l.id = p.listing_id WHERE p.user_id = ? ORDER BY p.created_at DESC, p.id DESC LIMIT 60").bind(user.id),
+        db.prepare("SELECT COALESCE(SUM(amount), 0) AS n FROM payments WHERE user_id = ? AND status = 'approved'").bind(user.id),
+      ]);
+      return page(view.billPage(ctx, mine.results, paid.results, sum.results[0].n));
+    }
     if (action) return go("/account");
     const { results } = await db.prepare(`SELECT ${COLS} FROM saved s JOIN listings l ON l.id = s.listing_id WHERE s.user_id = ? AND ${LIVE} ORDER BY s.at DESC LIMIT 100`).bind(user.id).all();
     return page(view.account(ctx, results));
@@ -625,7 +634,7 @@ async function owner(ctx, parts, post) {
        sender = excluded.sender, status = 'pending', created_at = excluded.created_at WHERE payments.status = 'rejected' RETURNING id`,
     ).bind(l.id, user.id, v.plan, PLANS[v.plan].price, sender, v.trxid, now()).first();
     if (!row) return bad("এই TrxID আগেই জমা হয়েছে।");
-    return go("/dashboard");
+    return go("/account/bill");
   }
   return page(view.notFound(ctx), 404);
 }

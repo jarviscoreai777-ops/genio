@@ -404,9 +404,26 @@ svg { width: 1.4rem; height: 1.4rem; flex: none; }
 .account .plans span { font-weight: 400; line-height: 1.4; }
 .plans i { display: block; font-style: normal; font-weight: 600; }
 [data-panel=plan] :is(.demo, [data-plan-say]) { margin-bottom: 1rem; }
+.steps { margin: 0 0 1rem; padding-left: 1.3rem; }
+.steps li + li { margin-top: .35rem; }
+[data-panel=pay] .btn { margin-top: 1rem; }
+.bill { padding: 1.1rem 1.2rem .6rem; border-radius: 6px; background: var(--box); }
+.bill h3 { font-size: 1.15rem; }
+.bill h4 { margin-top: .75rem; padding-top: 1rem; border-top: 1px solid var(--rule); margin-bottom: 0; font-size: 1.05rem; }
+.costs { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .6rem; margin-top: .4rem; line-height: 1.4; }
+.costs b { font-size: 1.75rem; }
+.lasts { display: block; height: 8px; margin-block: .6rem .5rem; border-radius: 4px; background: var(--green); overflow: hidden; }
+.lasts i { display: block; height: 100%; border-radius: 4px; background: #9CC7AC; transform-origin: left; }
+.lasts.soon i { background: #F5AE9B; }
+.bill dl { margin: .9rem 0 1.1rem; }
+.bill dl div, .bill li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; padding-block: .35rem; }
+.bill dt { color: var(--soft); }
+.bill dd { margin: 0; font-weight: 600; }
+.bill ul { margin: .35rem 0 .5rem; padding: 0; list-style: none; }
 .account fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
 .account form .btn, .account form .plain, [data-panel=mine] button { width: 100%; }
 [data-mine] { margin-bottom: 1.25rem; }
+[data-panel=mine] > .bill + .option[hidden] ~ [data-leave] { margin-top: .5rem; }
 
 /* Movement. app.js puts data-motion="full", "soft" or "none" on <html>; only opacity and transform ever move */
 [data-motion=full] .shots img.on { animation: near 14s linear both; }

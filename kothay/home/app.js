@@ -76,6 +76,7 @@ const EN = {
   staysTitle: "What kind of hotel?",
   tableTitle: "What will you eat today?", findHint: "Type a district, food or name",
  
+  bill: "Plan and bills", nextBill: "Next bill", paidSoFar: "Paid so far", planChange: "Change plan", oldBills: "Earlier bills", pay1: "Send the money to our number with “Send Money” in bKash or Nagad.", pay2: "Send us the TrxID from the SMS.", pay3: "We check it and start the plan.", payDemo: "This is a demo. Send no money; no number is needed either.", payGo: "Pretend it is paid",
   footText: "A place to find restaurants and hotels in Bangladesh.", contact: "Contact", language: "Language", credits: "Photo credits",
 };
 // Words that app.js puts on the page itself
@@ -84,14 +85,14 @@ const SAY = {
     away: (d, unit) => `${d} ${unit === "m" ? "মিটার" : "কিমি"} দূরে`, arrived: "আপনি পৌঁছে গেছেন", straight: "সোজা পথে মাপা, রাস্তায় আরও বেশি হবে।", rough: "আপনার লোকেশন এখন মোটামুটি, তাই দূরত্বও আনুমানিক।", fromTown: (d) => `${d} থেকে, সোজা পথে।`, youAre: "আপনি", ring: (n) => (n < 1 ? `${num(n * 1000)} মিটার` : `${num(n)} কিমি`),
     title: `${BRAND.bn}: বাংলাদেশের রেস্টুরেন্ট ও হোটেল খুঁজুন`, any: "সব জেলা", sample: "নমুনা", sponsored: "স্পনসর্ড", open: "এখন খোলা", shut: "এখন বন্ধ", person: "জনপ্রতি", night: "প্রতি রাত", rating: "রেটিং",
     save: (n) => `${n} সেভ করুন`, unsave: (n) => `${n} সেভ থেকে সরান`, count: (n) => `${n}টি জায়গা`, savedTitle: "সেভ করা জায়গা", inPlace: (d) => `${d}: জায়গাগুলো`, seeStay: (t) => `${t}: হোটেল দেখুন`, seeHotels: "হোটেল দেখুন", haveStay: (n) => `${n}টি নমুনা হোটেল আছে`, ofFive: (n) => `৫-এর মধ্যে ${n} তারা`, priceWord: "দাম", hours: "সময়", always: "সারাদিন খোলা", goodFor: "সুবিধা", foods: "খাবার", saveWord: "সেভ করুন", savedWord: "সেভ করা আছে", you: "আপনি", oneReview: "১টি রিভিউ", noReview: "এখনো কোনো রিভিউ নেই। প্রথম রিভিউটা আপনি দিন।", dropReview: "রিভিউ মুছুন", needStars: "আগে তারা বাছুন।",
-    freeFirst: (n) => `৩ মাস ফ্রি, তারপর মাসে ৳${n}`, monthly: (n) => `মাসে ৳${n}`, planPick: "প্ল্যান বাছুন", plans: "প্ল্যান ও দাম", planLast: (n) => `“${n}” যোগ হয়েছে। শেষ ধাপে একটা প্ল্যান বাছুন।`, planTake: "এই প্ল্যান নিন", planLater: "পরে বাছব", planNone: "এখনো বাছা হয়নি। এখানে চাপুন।", back: "পেছনে যান", login: "লগইন", askKind: "কেন অ্যাকাউন্ট খুলছেন?", newCustomer: "কাস্টমার অ্যাকাউন্ট", newBusiness: "ব্যবসা অ্যাকাউন্ট", toBusiness: "ব্যবসা অ্যাকাউন্ট বানান", make: "অ্যাকাউন্ট খুলুন", makeBusiness: "ব্যবসা অ্যাকাউন্ট করুন", openBusiness: "ব্যবসা অ্যাকাউন্ট খুলুন", isBusiness: (n) => `ব্যবসা অ্যাকাউন্ট, মালিক: ${n}। ছবি, দাম ও ঠিকানা যোগ করার পেজ এখনো চালু হয়নি।`, isCustomer: (n) => `কাস্টমার অ্যাকাউন্ট। সেভ করা জায়গা: ${n}টি। আপনার রেস্টুরেন্ট বা হোটেল থাকলে এটাকেই ব্যবসা অ্যাকাউন্ট বানাতে পারবেন, সেভ করা জায়গা থেকে যাবে।`, seek: (t) => (t ? `${t === "hotel" ? "হোটেল" : "রেস্টুরেন্ট"} খুঁজুন` : "খুঁজুন"), around: (t) => (t === "hotel" ? "আশেপাশের হোটেল" : "আশেপাশের রেস্টুরেন্ট"), looking: "আপনি কোথায় আছেন দেখছি। ফোন জিজ্ঞেস করলে অনুমতি দিন। লোকেশন কোথাও পাঠানো হয় না।", noPlace: "আপনার লোকেশন পাওয়া যায়নি। জেলা বেছে নিন।", outside: "মনে হচ্ছে আপনি এখন বাংলাদেশের বাইরে। জেলা বেছে নিন।", around2: (n, t, from) => `${from ? `${from} থেকে` : "আপনার কাছ থেকে"} সবচেয়ে কাছের ${n}টি ${t === "hotel" ? "হোটেল" : "রেস্টুরেন্ট"}।`, km: (n) => `প্রায় ${n} কিমি`, close1: "১ কিমির মধ্যে", typeCount: (t, n) => `${t === "hotel" ? "হোটেল" : "রেস্টুরেন্ট"} ${n}`, nothingHere: (t) => `এই জেলায় কোনো নমুনা ${t === "hotel" ? "হোটেল" : t ? "রেস্টুরেন্ট" : "জায়গা"} নেই। সবচেয়ে কাছেরগুলো দেখুন।`, seeFood: (f) => `${f}: রেস্টুরেন্ট দেখুন`, have: (n) => `${n}টি নমুনা রেস্টুরেন্টে আছে`,
+    freeFirst: (n) => `৩ মাস ফ্রি, তারপর মাসে ৳${n}`, monthly: (n) => `মাসে ৳${n}`, date: (d) => bnDay.format(d), taka: (n) => `৳${num(n)}`, daysLeft: (n) => `আর ${num(n)} দিন বাকি`, planOver: "মেয়াদ শেষ। পেজে এখন শুধু নাম ও ঠিকানা দেখাবে।", freeNow: (n) => `এখন ফ্রি, তারপর মাসে ৳${n}`, planMine: "এখন চালু", billNow: "এখন", planMore: "৩০ দিন বাড়ান", planAgain: "আবার চালু করুন", payFor: (n, t) => `${n}: ${t}`, payUntil: (d) => `প্ল্যান চলবে ${d} পর্যন্ত।`, payLose: (n) => ` বাকি ${num(n)}টি ফ্রি দিন থাকবে না।`, planPick: "প্ল্যান বাছুন", plans: "প্ল্যান ও দাম", planLast: (n) => `“${n}” যোগ হয়েছে। শেষ ধাপে একটা প্ল্যান বাছুন।`, planTake: "এই প্ল্যান নিন", planLater: "পরে বাছব", planNone: "এখনো বাছা হয়নি। এখানে চাপুন।", back: "পেছনে যান", login: "লগইন", askKind: "কেন অ্যাকাউন্ট খুলছেন?", newCustomer: "কাস্টমার অ্যাকাউন্ট", newBusiness: "ব্যবসা অ্যাকাউন্ট", toBusiness: "ব্যবসা অ্যাকাউন্ট বানান", make: "অ্যাকাউন্ট খুলুন", makeBusiness: "ব্যবসা অ্যাকাউন্ট করুন", openBusiness: "ব্যবসা অ্যাকাউন্ট খুলুন", isBusiness: (n) => `ব্যবসা অ্যাকাউন্ট, মালিক: ${n}। ছবি, দাম ও ঠিকানা যোগ করার পেজ এখনো চালু হয়নি।`, isCustomer: (n) => `কাস্টমার অ্যাকাউন্ট। সেভ করা জায়গা: ${n}টি। আপনার রেস্টুরেন্ট বা হোটেল থাকলে এটাকেই ব্যবসা অ্যাকাউন্ট বানাতে পারবেন, সেভ করা জায়গা থেকে যাবে।`, seek: (t) => (t ? `${t === "hotel" ? "হোটেল" : "রেস্টুরেন্ট"} খুঁজুন` : "খুঁজুন"), around: (t) => (t === "hotel" ? "আশেপাশের হোটেল" : "আশেপাশের রেস্টুরেন্ট"), looking: "আপনি কোথায় আছেন দেখছি। ফোন জিজ্ঞেস করলে অনুমতি দিন। লোকেশন কোথাও পাঠানো হয় না।", noPlace: "আপনার লোকেশন পাওয়া যায়নি। জেলা বেছে নিন।", outside: "মনে হচ্ছে আপনি এখন বাংলাদেশের বাইরে। জেলা বেছে নিন।", around2: (n, t, from) => `${from ? `${from} থেকে` : "আপনার কাছ থেকে"} সবচেয়ে কাছের ${n}টি ${t === "hotel" ? "হোটেল" : "রেস্টুরেন্ট"}।`, km: (n) => `প্রায় ${n} কিমি`, close1: "১ কিমির মধ্যে", typeCount: (t, n) => `${t === "hotel" ? "হোটেল" : "রেস্টুরেন্ট"} ${n}`, nothingHere: (t) => `এই জেলায় কোনো নমুনা ${t === "hotel" ? "হোটেল" : t ? "রেস্টুরেন্ট" : "জায়গা"} নেই। সবচেয়ে কাছেরগুলো দেখুন।`, seeFood: (f) => `${f}: রেস্টুরেন্ট দেখুন`, have: (n) => `${n}টি নমুনা রেস্টুরেন্টে আছে`,
     noneTitle: "কিছু মেলেনি", noneText: "এই বাছাইয়ে কোনো নমুনা জায়গা নেই। অন্য জেলা বা খাবার দিয়ে দেখুন।", noSaved: "এখনো কিছু সেভ করেননি", noSavedText: "কোনো জায়গা ভালো লাগলে ছবির পাশের হার্টে চাপুন। এখানে জমা থাকবে।"
   },
   en: {
     away: (d, unit) => `${d} ${unit} away`, arrived: "You are there", straight: "In a straight line; the road is longer.", rough: "Your location is only roughly known now, so the distance is too.", fromTown: (d) => `From ${d}, in a straight line.`, youAre: "You", ring: (n) => (n < 1 ? `${num(n * 1000)} m` : `${num(n)} km`),
     title: `${BRAND.en}: find restaurants and hotels in Bangladesh`, any: "All districts", sample: "Sample", sponsored: "Sponsored", open: "Open now", shut: "Closed now", person: "per person", night: "per night", rating: "Rating",
     save: (n) => `Save ${n}`, unsave: (n) => `Remove ${n} from saved`, count: (n) => `${n} ${n === "1" ? "place" : "places"}`, savedTitle: "Saved places", inPlace: (d) => `Places in ${d}`, seeStay: (t) => `${t}: see hotels`, seeHotels: "See hotels", haveStay: (n) => `${n} sample ${n === "1" ? "hotel" : "hotels"}`, ofFive: (n) => `${n} out of 5 stars`, priceWord: "Price", hours: "Hours", always: "Open all day", goodFor: "Good for", foods: "Food", saveWord: "Save", savedWord: "Saved", you: "You", oneReview: "1 review", noReview: "No reviews yet. Write the first one.", dropReview: "Delete review", needStars: "Choose the stars first.",
-    freeFirst: (n) => `3 months free, then Tk ${n} a month`, monthly: (n) => `Tk ${n} a month`, planPick: "Choose a plan", plans: "Plans and prices", planLast: (n) => `“${n}” is added. The last step is a plan.`, planTake: "Take this plan", planLater: "Choose later", planNone: "Not chosen yet. Press here.", back: "Go back", login: "Login", askKind: "Why are you opening an account?", newCustomer: "Customer account", newBusiness: "Business account", toBusiness: "Make it a business account", make: "Open account", makeBusiness: "Change to business", openBusiness: "Open a business account", isBusiness: (n) => `Business account, owner: ${n}. The page for adding photos, prices and address is not ready yet.`, isCustomer: (n) => `Customer account. Saved places: ${n}. If you have a restaurant or hotel, you can make this a business account and keep your saved places.`, seek: (t) => (t ? `Search ${t === "hotel" ? "hotels" : "restaurants"}` : "Search"), around: (t) => (t === "hotel" ? "Hotels around you" : "Restaurants around you"), looking: "Finding where you are. Allow it if your phone asks. Your location is not sent anywhere.", noPlace: "Your location could not be found. Choose a district.", outside: "You seem to be outside Bangladesh. Choose a district.", around2: (n, t, from) => `The ${n} nearest ${t === "hotel" ? "hotels" : "restaurants"} from ${from || "where you are"}.`, km: (n) => `About ${n} km`, close1: "Within 1 km", typeCount: (t, n) => `${t === "hotel" ? "Hotels" : "Restaurants"} ${n}`, nothingHere: (t) => `No sample ${t === "hotel" ? "hotel" : t ? "restaurant" : "place"} in this district. Here are the nearest.`, seeFood: (f) => `${f}: see restaurants`, have: (n) => `In ${n} sample ${n === "1" ? "restaurant" : "restaurants"}`,
+    freeFirst: (n) => `3 months free, then Tk ${n} a month`, monthly: (n) => `Tk ${n} a month`, date: (d) => enDay.format(d), taka: (n) => `Tk\u00a0${num(n)}`, daysLeft: (n) => `${num(n)} ${n === 1 ? "day" : "days"} left`, planOver: "The plan has ended. Your page now shows only the name and address.", freeNow: (n) => `Free now, then Tk ${n} a month`, planMine: "running now", billNow: "Now", planMore: "Add 30 days", planAgain: "Start again", payFor: (n, t) => `${n}: ${t}`, payUntil: (d) => `The plan will run until ${d}.`, payLose: (n) => ` The ${num(n)} free days that are left will be lost.`, planPick: "Choose a plan", plans: "Plans and prices", planLast: (n) => `“${n}” is added. The last step is a plan.`, planTake: "Take this plan", planLater: "Choose later", planNone: "Not chosen yet. Press here.", back: "Go back", login: "Login", askKind: "Why are you opening an account?", newCustomer: "Customer account", newBusiness: "Business account", toBusiness: "Make it a business account", make: "Open account", makeBusiness: "Change to business", openBusiness: "Open a business account", isBusiness: (n) => `Business account, owner: ${n}. The page for adding photos, prices and address is not ready yet.`, isCustomer: (n) => `Customer account. Saved places: ${n}. If you have a restaurant or hotel, you can make this a business account and keep your saved places.`, seek: (t) => (t ? `Search ${t === "hotel" ? "hotels" : "restaurants"}` : "Search"), around: (t) => (t === "hotel" ? "Hotels around you" : "Restaurants around you"), looking: "Finding where you are. Allow it if your phone asks. Your location is not sent anywhere.", noPlace: "Your location could not be found. Choose a district.", outside: "You seem to be outside Bangladesh. Choose a district.", around2: (n, t, from) => `The ${n} nearest ${t === "hotel" ? "hotels" : "restaurants"} from ${from || "where you are"}.`, km: (n) => `About ${n} km`, close1: "Within 1 km", typeCount: (t, n) => `${t === "hotel" ? "Hotels" : "Restaurants"} ${n}`, nothingHere: (t) => `No sample ${t === "hotel" ? "hotel" : t ? "restaurant" : "place"} in this district. Here are the nearest.`, seeFood: (f) => `${f}: see restaurants`, have: (n) => `In ${n} sample ${n === "1" ? "restaurant" : "restaurants"}`,
     noneTitle: "Nothing matched", noneText: "No sample place fits this choice. Try another district or food.", noSaved: "Nothing saved yet", noSavedText: "Press the heart beside a photo you like. It will be kept here."
   },
 };
@@ -554,12 +555,39 @@ const PLANS = [
   { id: "pro", name: "Pro", price: 500, bn: "৮টি ছবি, রিভিউ সমান হলে আগে", en: "8 photos, first between equal reviews" },
   { id: "max", name: "Max", price: 900, bn: "১৫টি ছবি, পালা করে সবার উপরে", en: "15 photos, takes turns at the top" },
 ];
-const planPrice = (p) => (p.free ? say().freeFirst(num(p.price)) : say().monthly(num(p.price)));
+const planPrice = (p) => (p.free && !me?.until ? say().freeFirst(num(p.price)) : say().monthly(num(p.price)));
+const [bnDay, enDay] = ["bn-BD", "en-GB"].map((l) => new Intl.DateTimeFormat(l, { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Dhaka" }));
+
+// The time and the bills of the demo owner: me.until and me.free (the end of the free days) in ms, me.bills what was "paid".
+// The same sums as approvePayment in ../src/worker.js: a bill is 30 days, days left on another plan count for what was paid for them,
+// and free days stay only with Normal
+const DAY = 864e5, TERM = 30, FREE_DAYS = 90, planOf = (id) => PLANS.find((p) => p.id === id);
+function afterPaying(plan, t = Date.now()) {
+  const free = Math.max(0, (me.free || 0) - t), paid = Math.max(0, (me.until || 0) - Math.max(t, me.free || 0));
+  return { until: t + TERM * DAY + (plan.free ? free : 0) + (paid * (planOf(me.plan)?.price ?? 0)) / plan.price, free: plan.free ? me.free : 0, lost: plan.free ? 0 : Math.ceil(free / DAY) };
+}
 
 // A demo without a server: only a name and a kind, kept in this browser. No password is asked for
 const box = $("[data-account]"), form = $("form", box);
 let me = recall("me", null), kind = "customer", panel = "", wanted = "normal"; // wanted: the plan marked in the list
 if (!me || typeof me.name !== "string" || !["customer", "business"].includes(me.role)) me = null;
+if (me && !(planOf(me.plan) && me.until > 0 && Array.isArray(me.bills))) for (const k of ["plan", "until", "free", "bills"]) delete me[k];
+
+function drawBill(plan) {
+  $("[data-bill]").hidden = !plan;
+  if (!plan) return;
+  const s = say(), days = Math.max(0, Math.ceil((me.until - Date.now()) / DAY)), free = days > 0 && me.free === me.until, soon = days <= 15;
+  $("[data-bill-plan]").textContent = plan.name;
+  $("[data-bill-price]").textContent = free ? s.freeNow(num(plan.price)) : s.monthly(num(plan.price));
+  $("[data-bill-lasts]").classList.toggle("soon", soon);
+  $("[data-bill-lasts] i").style.transform = `scaleX(${Math.min(1, days / (free ? FREE_DAYS : TERM))})`;
+  $("[data-bill-say]").textContent = days ? s.daysLeft(days) : s.planOver;
+  $("[data-bill-next]").textContent = `${days ? s.date(me.until) : s.billNow}, ${s.taka(plan.price)}`;
+  $("[data-bill-paid]").textContent = s.taka(me.bills.reduce((n, b) => n + b.amount, 0));
+  $("[data-bill-more]").textContent = `${days ? s.planMore : s.planAgain}, ${s.taka(plan.price)}`;
+  $("[data-bills-part]").hidden = !me.bills.length;
+  $("[data-bills]").replaceChildren(...me.bills.map((b) => make("li", {}, make("span", { textContent: s.date(b.at) }), make("b", { textContent: `${planOf(b.plan)?.name}, ${s.taka(b.amount)}` }))));
+}
 
 function drawAccount() {
   const s = say();
@@ -567,19 +595,21 @@ function drawAccount() {
   if (!box.open) return;
   $$("[data-panel]", box).forEach((p) => (p.hidden = p.dataset.panel !== panel));
   $("[data-business-part]", box).hidden = $("[data-business-part]", box).disabled = kind !== "business";
-  const owner = me?.role === "business", plan = owner && PLANS.find((p) => p.id === me.plan);
-  $("[data-account-title]").textContent = { ask: s.askKind, form: me ? s.toBusiness : kind === "business" ? s.newBusiness : s.newCustomer, plan: owner ? s.planPick : s.plans, mine: owner ? me.shop : me?.name }[panel];
+  const owner = me?.role === "business", plan = owner && planOf(me.plan), next = planOf(wanted);
+  $("[data-account-title]").textContent = { ask: s.askKind, form: me ? s.toBusiness : kind === "business" ? s.newBusiness : s.newCustomer, plan: owner ? s.planPick : s.plans, pay: s.payFor(next.name, s.taka(next.price)), mine: owner ? me.shop : me?.name }[panel];
   $("[data-plan-say]").hidden = !owner || !!plan;
   $("[data-plan-say]").textContent = owner ? s.planLast(me.shop) : "";
-  $("[data-plans]").replaceChildren(...PLANS.map((p) => make("label", {}, make("input", { type: "radio", name: "plan", value: p.id, checked: p.id === wanted }), make("span", {}, make("b", { textContent: p.name }), ` ${p[lang]}`, make("i", { textContent: planPrice(p) })))));
+  $("[data-plans]").replaceChildren(...PLANS.map((p) => make("label", {}, make("input", { type: "radio", name: "plan", value: p.id, checked: p.id === wanted }), make("span", {}, make("b", { textContent: p.name }), ` ${p[lang]}`, make("i", { textContent: p === plan ? `${planPrice(p)}, ${s.planMine}` : planPrice(p) })))));
   $("[data-form-go]").textContent = me ? s.makeBusiness : s.make;
   $("[data-plan-go]").textContent = owner ? s.planTake : me ? s.toBusiness : s.openBusiness;
   $("[data-plan-back]").textContent = plan ? s.back : s.planLater;
   $("[data-plan-back]").hidden = !owner;
   $("[data-mine]").textContent = me ? (owner ? s.isBusiness(me.name) : s.isCustomer(num(saved.size))) : "";
-  $("[data-plan-mine]").hidden = !owner;
-  $("[data-plan-mine]").classList.toggle("todo", !plan);
-  $("[data-plan-now]").textContent = plan ? `${plan.name}, ${planPrice(plan)}` : s.planNone;
+  $("[data-plan-mine]").hidden = !owner || !!plan; // a plan that runs has its own section
+  $("[data-plan-now]").textContent = s.planNone;
+  drawBill(plan);
+  const pay = panel === "pay" && afterPaying(next);
+  if (pay) $("[data-pay-say]").textContent = s.payUntil(s.date(pay.until)) + (pay.lost ? s.payLose(pay.lost) : "");
   $("[data-upgrade]").hidden = owner;
 }
 function openAccount(to) {
@@ -599,7 +629,20 @@ $("[data-plan-back]").addEventListener("click", () => openAccount("mine"));
 $("[data-panel=plan]").addEventListener("submit", (e) => {
   e.preventDefault();
   if (me?.role !== "business") return toBusiness(); // the marked plan is still marked at the last step
-  me.plan = wanted;
+  payFrom = "plan";
+  if (wanted !== "normal" || me.until) return openAccount("pay"); // only the first months of Normal cost nothing
+  const end = Date.now() + FREE_DAYS * DAY;
+  Object.assign(me, { plan: wanted, until: end, free: end, bills: [] });
+  keep("me", me);
+  openAccount("mine");
+});
+let payFrom = "plan"; // where the way back leads
+$("[data-bill-more]").addEventListener("click", () => { wanted = me.plan; payFrom = "mine"; openAccount("pay"); });
+$("[data-pay-back]").addEventListener("click", () => openAccount(payFrom));
+$("[data-panel=pay]").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const plan = planOf(wanted), { until, free } = afterPaying(plan);
+  Object.assign(me, { plan: plan.id, until, free, bills: [{ at: Date.now(), plan: plan.id, amount: plan.price }, ...(me.bills || [])].slice(0, 24) });
   keep("me", me);
   openAccount("mine");
 });

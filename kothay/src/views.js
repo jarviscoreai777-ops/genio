@@ -447,7 +447,7 @@ export function account(ctx, saved, note) {
     ${profileHead(u, `${pro ? "বিজনেস অ্যাকাউন্ট" : "সাধারণ অ্যাকাউন্ট"}${u.district ? `, ${BY_SLUG[u.district].bn}` : ""}`, logout)}
     ${u.about ? html`<p class="about">${u.about}</p>` : ""}
     ${pro ? progress(u) : ""}
-    <div class="acts"><a class="btn" href="/account/edit">প্রোফাইল সাজান</a>${pro ? html`<a class="btn line" href="/business/${u.handle}">সবাই যেমন দেখবে</a>` : ""}<a class="btn line" href="/account/security">ইমেইল ও পাসওয়ার্ড</a></div>
+    <div class="acts"><a class="btn" href="/account/edit">প্রোফাইল সাজান</a>${pro ? html`<a class="btn line" href="/account/bill">প্ল্যান ও বিল</a><a class="btn line" href="/business/${u.handle}">সবাই যেমন দেখবে</a>` : ""}<a class="btn line" href="/account/security">ইমেইল ও পাসওয়ার্ড</a></div>
     <h2>সেভ করা জায়গা</h2>
     ${saved.length ? cards(saved) : html`<div class="empty"><h3>এখনো কিছু সেভ করেননি</h3><p>কোনো রেস্টুরেন্ট বা হোটেলের পেজে “সেভ করে রাখুন” চাপলে এখানে জমা হবে।</p><a class="btn" href="/">জায়গা খুঁজুন</a></div>`}</div>
     ${pro ? "" : html`<section class="band"><div class="wrap"><div><h2>আপনার রেস্টুরেন্ট বা হোটেল আছে?</h2><p>এই অ্যাকাউন্টকেই বিজনেস অ্যাকাউন্ট বানাতে পারেন। সেভ করা জায়গা থেকে যাবে।</p></div><a class="btn sun" href="/dashboard">বিজনেস অ্যাকাউন্ট করুন</a></div></section>`}`,
@@ -534,12 +534,43 @@ function state(l) {
 const facebook = (ctx, l) => html`<a class="btn line" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(`${ctx.origin}/place/${l.slug}`)}">Facebook-এ শেয়ার করুন</a>`;
 
 export const dashboard = (ctx, list) => priv(ctx, "ড্যাশবোর্ড", html`<div class="bar"><div><h1>${ctx.user.business}</h1><p>${ctx.user.name}, বিজনেস অ্যাকাউন্ট</p></div>${logout}</div>
-${progress(ctx.user)}<div class="acts"><a class="btn line" href="/account/edit">প্রোফাইল সাজান</a><a class="btn line" href="/business/${ctx.user.handle}">প্রোফাইল দেখুন</a></div>
+${progress(ctx.user)}<div class="acts"><a class="btn line" href="/account/bill">প্ল্যান ও বিল</a><a class="btn line" href="/account/edit">প্রোফাইল সাজান</a><a class="btn line" href="/business/${ctx.user.handle}">প্রোফাইল দেখুন</a></div>
 ${list.length ? html`<dl class="sums"><div><dt>চালু ব্যবসা</dt><dd>${bnNum(list.filter((l) => l.status === "approved" && l.paid_until > now()).length)}</dd></div><div><dt>মোট দেখা</dt><dd>${bnNum(list.reduce((n, l) => n + l.views, 0))}</dd></div><div><dt>মোট যোগাযোগ</dt><dd>${bnNum(list.reduce((n, l) => n + l.contacts, 0))}</dd></div></dl>` : ""}
 ${list.length ? list.map((l) => { const [kind, text] = state(l); return html`<section class="mine"><h2><a href="/place/${l.slug}">${l.name}</a></h2><p>${TYPES[l.type].bn}, ${placeName(l)}</p>${message(text, kind)}${l.plan === "max" && l.paid_until > now() && !mayLead(l) ? message(`রেটিং ${bnNum(average(l))}, তাই এখন “স্পনসর্ড” জায়গায় দেখাচ্ছে না। গড় ${bnNum(ORDER.lowest)} তারা বা বেশি হলে আবার দেখাবে।`, "bad") : ""}
 <p>${bnNum(l.views)} বার দেখা হয়েছে, ${bnNum(l.contacts)} বার যোগাযোগের বাটন চাপা হয়েছে</p>
 <div class="acts"><a class="btn line" href="/dashboard/${l.id}/edit">তথ্য বদলান</a><a class="btn line" href="/dashboard/${l.id}/photos">ছবি</a><a class="btn" href="/dashboard/${l.id}/pay">${l.paid_until > now() ? "মেয়াদ বাড়ান" : "প্ল্যান নিন"}</a>${l.status === "approved" && l.paid_until > now() ? facebook(ctx, l) : ""}</div></section>`; }) : html`<div class="empty"><h2>এখনো কোনো ব্যবসা যোগ করেননি</h2><p>নাম, ঠিকানা ও ফোন নম্বর হাতে নিয়ে শুরু করুন।</p></div>`}
 <p><a class="btn sun" href="/dashboard/new">নতুন ব্যবসা যোগ করুন</a></p>`);
+
+/* ---------- the monthly plan and its bills ---------- */
+
+// Days left, and whether they are free ones
+const term = (l) => { const days = Math.max(0, Math.ceil((l.paid_until - now()) / 86400)); return { days, free: days > 0 && l.free_until === l.paid_until }; };
+
+function billOf(l) {
+  const p = PLANS[l.plan], { days, free } = term(l), soon = days <= REMIND_DAYS;
+  const say = days ? `আর ${bnNum(days)} দিন বাকি। পরের বিল ${bnDate(l.paid_until)}, ${taka(p.price)}।`
+    : l.free === 1 ? `পেজ চালু হলে সেদিন থেকে ${FREE.text} ফ্রি।`
+    : l.paid_until ? `মেয়াদ শেষ হয়েছে ${bnDate(l.paid_until)}। পেজে এখন শুধু নাম ও ঠিকানা দেখাচ্ছে।`
+    : l.waiting ? "" : "প্ল্যান নেওয়া হয়নি, তাই পেজ চালু হয়নি।";
+  return html`<section class="mine"><h2>${l.name}</h2>
+${p ? html`<p class="costs"><b>${p.name}</b> <span>${free ? `এখন ফ্রি, তারপর মাসে ${taka(p.price)}` : `মাসে ${taka(p.price)}`}</span></p>` : ""}
+${days ? html`<span class="lasts${soon ? " soon" : ""}" style="--n:${Math.min(100, Math.round((days / (free ? FREE.days : PLAN_DAYS)) * 100))}%" aria-hidden="true"></span>` : ""}
+${say ? html`<p>${say}</p>` : ""}${l.waiting ? message("পেমেন্ট যাচাই চলছে। আবার টাকা পাঠাবেন না।", "info") // no button now, so that nobody pays twice
+    : html`<div class="acts"><a class="btn${soon && l.free !== 1 ? "" : " line"}" href="/dashboard/${l.id}/pay">${days ? `${bnNum(PLAN_DAYS)} দিন বাড়ান বা প্ল্যান বদলান` : l.paid_until ? "বিল দিয়ে আবার চালু করুন" : "প্ল্যান নিন"}</a></div>`}</section>`;
+}
+
+const BILL = { pending: "যাচাই চলছে", approved: "টাকা পেয়েছি", rejected: "টাকা মেলেনি" };
+
+// list: the soonest to end comes first; paid: every payment sent, the newest first; sum: what was really received
+export function billPage(ctx, list, paid, sum) {
+  const monthly = list.reduce((n, l) => { const t = term(l); return n + (t.days && !t.free ? PLANS[l.plan].price : 0); }, 0);
+  return priv(ctx, "প্ল্যান ও বিল", html`<h1>প্ল্যান ও বিল</h1>
+${list.length ? html`<dl class="sums"><div><dt>এখন মাসে মোট</dt><dd>${taka(monthly)}</dd></div><div><dt>এ পর্যন্ত দিয়েছেন</dt><dd>${taka(sum)}</dd></div></dl>${list.map(billOf)}`
+  : html`<div class="empty"><h2>এখনো কোনো ব্যবসা যোগ করেননি</h2><p>প্রতিটি রেস্টুরেন্ট বা হোটেলের প্ল্যান আলাদা। আগে ব্যবসা যোগ করুন।</p><a class="btn" href="/dashboard/new">ব্যবসা যোগ করুন</a></div>`}
+${paid.length ? html`<h2 class="gap">আগের বিল</h2><ul class="bills">${paid.map((p) => html`<li><p><b>${PLANS[p.plan]?.name ?? p.plan}, ${p.name || "মুছে ফেলা ব্যবসা"}</b><span>${bnDate(p.created_at)}</span><span>TrxID ${p.trxid}</span></p><p><b>${taka(p.amount)}</b><span class="${p.status}">${BILL[p.status]}</span></p>${p.status === "rejected" && p.listing_id ? html`<a href="/dashboard/${p.listing_id}/pay">TrxID মিলিয়ে আবার পাঠান</a>` : ""}</li>`)}</ul>` : ""}
+<p class="fine">এক বিলে ${bnNum(PLAN_DAYS)} দিন। নিজে থেকে কোনো টাকা কাটে না। শেষ হওয়ার ${bnNum(REMIND_DAYS)} দিন আগে এখানে ও ড্যাশবোর্ডে মনে করিয়ে দেব।</p>
+<p><a class="btn line" href="/dashboard">ড্যাশবোর্ড</a></p>`);
+}
 
 export function listingForm(ctx, v = {}, err, id) {
   const type = TYPES[v.type] ? v.type : "restaurant";

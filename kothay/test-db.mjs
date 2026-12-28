@@ -68,6 +68,8 @@ for (const q of [
   "SELECT * FROM listings WHERE status = 'pending' ORDER BY id LIMIT 50",
   "SELECT * FROM reviews WHERE listing_id = 1 AND hidden = '' ORDER BY id DESC",
   "SELECT listing_id FROM reviews WHERE user_id = 1",
+  "SELECT p.*, l.name FROM payments p LEFT JOIN listings l ON l.id = p.listing_id WHERE p.user_id = 1 ORDER BY p.created_at DESC, p.id DESC LIMIT 60",
+  "SELECT l.id, EXISTS (SELECT 1 FROM payments p WHERE p.listing_id = l.id AND p.status = 'pending') AS waiting FROM listings l WHERE l.user_id = 1 ORDER BY l.paid_until, l.id",
   "UPDATE tries SET n = 1 WHERE key = 'x'",
 ]) {
   const plan = fresh.db.prepare("EXPLAIN QUERY PLAN " + q).all().map((r) => r.detail).join("; ");
