@@ -72,7 +72,7 @@ const WAYS = {
 const EN = {
   skip: "Go to the list of places", menu: "Menu", explore: "Explore", food: "Food", saved: "Saved",
   pick: "What are you looking for", restaurant: "Restaurants", hotel: "Hotels", both: "Show both", what: "What are you looking for?", district: "District", area: "Upazila or area", areaHint: "Like: Dhanmondi", search: "Search", quick: "Quick search:",
-  sampleNote: "Every place, price and rating here is a sample. They go away when real businesses join.", filters: "Filters", all: "All", restaurants: "Restaurants", hotels: "Hotels", openNow: "Open now", low: "Low price", showAll: "Show all places", more: "Show more", account: "Account", close: "Close", asCustomer: "To find places", asCustomerText: "I will look for restaurants and hotels and save the ones I like. Free.", asBusiness: "To show my business", asBusinessText: "I will add my restaurant or hotel. There is a monthly fee.", later: "A customer account can be turned into a business account later.", yourName: "Your name", shopName: "Business name", shopKind: "What kind of business?", reviews: "Reviews", writeReview: "Your review", starsLabel: "How many stars?", reviewText: "Write something (if you like)", send: "Add review", whereTitle: "Where it is", openMap: "Open the map", samplePlace: "This is a sample place, so the map shows only its area.", back: "Go back", demo: "This is a demo. Nothing is sent anywhere; it stays in this browser.", upgrade: "Make it a business account", leave: "Log out",
+  sampleNote: "Every place, price and rating here is a sample. They go away when real businesses join.", filters: "Filters", all: "All", restaurants: "Restaurants", hotels: "Hotels", openNow: "Open now", low: "Low price", showAll: "Show all places", more: "Show more", account: "Account", close: "Close", asCustomer: "To find places", asCustomerText: "I will look for restaurants and hotels and save the ones I like. Free.", asBusiness: "To show my business", asBusinessText: "I will add my restaurant or hotel. The first 3 months are free.", later: "A customer account can be turned into a business account later.", yourName: "Your name", shopName: "Business name", shopKind: "What kind of business?", planTitle: "Choose a plan", planNote: "The 3 months start on the day your page goes live. We tell you 15 days before they end. Nothing is charged by itself.", reviews: "Reviews", writeReview: "Your review", starsLabel: "How many stars?", reviewText: "Write something (if you like)", send: "Add review", whereTitle: "Where it is", openMap: "Open the map", samplePlace: "This is a sample place, so the map shows only its area.", back: "Go back", demo: "This is a demo. Nothing is sent anywhere; it stays in this browser.", upgrade: "Make it a business account", leave: "Log out",
   doorsTitle: "Which door will you open?", doorsTip: "Open a door. Press the open door to see hotels like that.",
   tableTitle: "What will you eat today?", tableTip: "Drag the table to turn it. Press a food to see restaurants that have it.", findTitle: "Type a district, food or name, or press the map", findHint: "Like: Sylhet",
  
@@ -83,13 +83,13 @@ const SAY = {
   bn: {
     title: `${BRAND.bn}: বাংলাদেশের রেস্টুরেন্ট ও হোটেল খুঁজুন`, any: "সব জেলা", sample: "নমুনা", open: "এখন খোলা", shut: "এখন বন্ধ", person: "জনপ্রতি", night: "প্রতি রাত", rating: "রেটিং",
     save: (n) => `${n} সেভ করুন`, unsave: (n) => `${n} সেভ থেকে সরান`, count: (n) => `${n}টি জায়গা`, savedTitle: "সেভ করা জায়গা", inPlace: (d) => `${d}: জায়গাগুলো`, seeStay: (t) => `${t}: হোটেল দেখুন`, haveStay: (n) => `${n}টি নমুনা হোটেল আছে`, ofFive: (n) => `৫-এর মধ্যে ${n} তারা`, priceWord: "দাম", hours: "সময়", always: "সারাদিন খোলা", goodFor: "সুবিধা", foods: "খাবার", saveWord: "সেভ করুন", savedWord: "সেভ করা আছে", you: "আপনি", oneReview: "১টি রিভিউ", noReview: "এখনো কোনো রিভিউ নেই। প্রথম রিভিউটা আপনি দিন।", dropReview: "রিভিউ মুছুন", needStars: "আগে তারা বাছুন।",
-    login: "লগইন", askKind: "কেন অ্যাকাউন্ট খুলছেন?", newCustomer: "কাস্টমার অ্যাকাউন্ট", newBusiness: "ব্যবসা অ্যাকাউন্ট", toBusiness: "ব্যবসা অ্যাকাউন্ট বানান", make: "অ্যাকাউন্ট খুলুন", makeBusiness: "ব্যবসা অ্যাকাউন্ট করুন", isBusiness: (n) => `ব্যবসা অ্যাকাউন্ট, মালিক: ${n}। ছবি, দাম ও ঠিকানা যোগ করার পেজ এখনো চালু হয়নি।`, isCustomer: (n) => `কাস্টমার অ্যাকাউন্ট। সেভ করা জায়গা: ${n}টি। আপনার রেস্টুরেন্ট বা হোটেল থাকলে এটাকেই ব্যবসা অ্যাকাউন্ট বানাতে পারবেন, সেভ করা জায়গা থেকে যাবে।`, seeMap: (d) => `${d}: জায়গা দেখুন`, seeFood: (f) => `${f}: রেস্টুরেন্ট দেখুন`, have: (n) => `${n}টি নমুনা রেস্টুরেন্টে আছে`,
+    freeFirst: (n) => `৩ মাস ফ্রি, তারপর মাসে ৳${n}`, monthly: (n) => `মাসে ৳${n}`, planIs: (p) => `প্ল্যান: ${p.name}, ${planPrice(p)}।`, login: "লগইন", askKind: "কেন অ্যাকাউন্ট খুলছেন?", newCustomer: "কাস্টমার অ্যাকাউন্ট", newBusiness: "ব্যবসা অ্যাকাউন্ট", toBusiness: "ব্যবসা অ্যাকাউন্ট বানান", make: "অ্যাকাউন্ট খুলুন", makeBusiness: "ব্যবসা অ্যাকাউন্ট করুন", isBusiness: (n) => `ব্যবসা অ্যাকাউন্ট, মালিক: ${n}। ছবি, দাম ও ঠিকানা যোগ করার পেজ এখনো চালু হয়নি।`, isCustomer: (n) => `কাস্টমার অ্যাকাউন্ট। সেভ করা জায়গা: ${n}টি। আপনার রেস্টুরেন্ট বা হোটেল থাকলে এটাকেই ব্যবসা অ্যাকাউন্ট বানাতে পারবেন, সেভ করা জায়গা থেকে যাবে।`, seeMap: (d) => `${d}: জায়গা দেখুন`, seeFood: (f) => `${f}: রেস্টুরেন্ট দেখুন`, have: (n) => `${n}টি নমুনা রেস্টুরেন্টে আছে`,
     noneTitle: "কিছু মেলেনি", noneText: "এই বাছাইয়ে কোনো নমুনা জায়গা নেই। অন্য জেলা বা খাবার দিয়ে দেখুন।", noSaved: "এখনো কিছু সেভ করেননি", noSavedText: "কোনো জায়গা ভালো লাগলে ছবির পাশের হার্টে চাপুন। এখানে জমা থাকবে।"
   },
   en: {
     title: `${BRAND.en}: find restaurants and hotels in Bangladesh`, any: "All districts", sample: "Sample", open: "Open now", shut: "Closed now", person: "per person", night: "per night", rating: "Rating",
     save: (n) => `Save ${n}`, unsave: (n) => `Remove ${n} from saved`, count: (n) => `${n} ${n === "1" ? "place" : "places"}`, savedTitle: "Saved places", inPlace: (d) => `Places in ${d}`, seeStay: (t) => `${t}: see hotels`, haveStay: (n) => `${n} sample ${n === "1" ? "hotel" : "hotels"}`, ofFive: (n) => `${n} out of 5 stars`, priceWord: "Price", hours: "Hours", always: "Open all day", goodFor: "Good for", foods: "Food", saveWord: "Save", savedWord: "Saved", you: "You", oneReview: "1 review", noReview: "No reviews yet. Write the first one.", dropReview: "Delete review", needStars: "Choose the stars first.",
-    login: "Login", askKind: "Why are you opening an account?", newCustomer: "Customer account", newBusiness: "Business account", toBusiness: "Make it a business account", make: "Open account", makeBusiness: "Change to business", isBusiness: (n) => `Business account, owner: ${n}. The page for adding photos, prices and address is not ready yet.`, isCustomer: (n) => `Customer account. Saved places: ${n}. If you have a restaurant or hotel, you can make this a business account and keep your saved places.`, seeMap: (d) => `See places in ${d}`, seeFood: (f) => `${f}: see restaurants`, have: (n) => `In ${n} sample ${n === "1" ? "restaurant" : "restaurants"}`,
+    freeFirst: (n) => `3 months free, then Tk ${n} a month`, monthly: (n) => `Tk ${n} a month`, planIs: (p) => `Plan: ${p.name}, ${planPrice(p)}.`, login: "Login", askKind: "Why are you opening an account?", newCustomer: "Customer account", newBusiness: "Business account", toBusiness: "Make it a business account", make: "Open account", makeBusiness: "Change to business", isBusiness: (n) => `Business account, owner: ${n}. The page for adding photos, prices and address is not ready yet.`, isCustomer: (n) => `Customer account. Saved places: ${n}. If you have a restaurant or hotel, you can make this a business account and keep your saved places.`, seeMap: (d) => `See places in ${d}`, seeFood: (f) => `${f}: see restaurants`, have: (n) => `In ${n} sample ${n === "1" ? "restaurant" : "restaurants"}`,
     noneTitle: "Nothing matched", noneText: "No sample place fits this choice. Try another district or food.", noSaved: "Nothing saved yet", noSavedText: "Press the heart beside a photo you like. It will be kept here."
   },
 };
@@ -475,6 +475,14 @@ $("[data-districts]").addEventListener("change", (e) => { const was = now.distri
 
 /* ---------- account ---------- */
 
+// Prices as in ../src/config.js. Normal is free for the first 3 months
+const PLANS = [
+  { id: "normal", name: "Normal", price: 300, free: true, bn: "সার্চে দেখাবে, ৩টি ছবি", en: "Shown in search, 3 photos" },
+  { id: "pro", name: "Pro", price: 500, bn: "Normal-এর উপরে, ৮টি ছবি", en: "Above Normal, 8 photos" },
+  { id: "max", name: "Max", price: 900, bn: "সবার উপরে, ১৫টি ছবি", en: "Above all, 15 photos" },
+];
+const planPrice = (p) => (p.free ? say().freeFirst(num(p.price)) : say().monthly(num(p.price)));
+
 // A demo without a server: only a name and a kind, kept in this browser. No password is asked for
 const box = $("[data-account]"), form = $("form", box);
 let me = recall("me", null), kind = "customer", panel = "";
@@ -487,8 +495,10 @@ function drawAccount() {
   $$("[data-panel]", box).forEach((p) => (p.hidden = p.dataset.panel !== panel));
   $("[data-business-part]", box).hidden = $("[data-business-part]", box).disabled = kind !== "business";
   $("[data-account-title]").textContent = { ask: s.askKind, form: me ? s.toBusiness : kind === "business" ? s.newBusiness : s.newCustomer, mine: me?.role === "business" ? me.shop : me?.name }[panel];
+  const picked = $("[data-plans] :checked")?.value || "normal";
+  $("[data-plans]").replaceChildren(...PLANS.map((p) => make("label", {}, make("input", { type: "radio", name: "plan", value: p.id, checked: p.id === picked }), make("span", {}, make("b", { textContent: p.name }), ` ${p[lang]}`, make("i", { textContent: planPrice(p) })))));
   $("[data-form-go]").textContent = me ? s.makeBusiness : s.make;
-  $("[data-mine]").textContent = me ? (me.role === "business" ? s.isBusiness(me.name) : s.isCustomer(num(saved.size))) : "";
+  $("[data-mine]").textContent = me ? (me.role === "business" ? `${s.isBusiness(me.name)} ${s.planIs(PLANS.find((p) => p.id === me.plan) || PLANS[0])}` : s.isCustomer(num(saved.size))) : "";
   $("[data-upgrade]").hidden = me?.role === "business";
 }
 function openAccount(to) {
@@ -508,7 +518,7 @@ form.addEventListener("submit", (e) => {
   e.preventDefault();
   const f = form.elements, name = f.name.value.trim(), shop = f.shop.value.trim();
   if (!name || (kind === "business" && !shop)) return (name ? f.shop : f.name).focus();
-  me = kind === "business" ? { role: "business", name, shop, kind: f.kind.value } : { role: "customer", name };
+  me = kind === "business" ? { role: "business", name, shop, kind: f.kind.value, plan: f.plan.value } : { role: "customer", name };
   keep("me", me);
   openAccount("mine");
 });

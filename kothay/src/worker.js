@@ -1,5 +1,5 @@
 // Routes: reads the request, talks to the database, returns a page
-import { PLANS, PLAN_DAYS, TYPES, COLORS, FOODS, typeOfPath } from "./config.js";
+import { PLANS, PLAN_DAYS, FREE, REMIND_DAYS, TYPES, COLORS, FOODS, typeOfPath } from "./config.js";
 import { DISTRICTS, BY_SLUG, findDistrict, nearest, km } from "./districts.js";
 import * as view from "./views.js";
 import schema from "../schema.sql";
@@ -163,7 +163,11 @@ async function placePage(ctx, slug) {
   const l = await ctx.db.prepare("SELECT l.*, u.handle, u.business FROM listings l LEFT JOIN users u ON u.id = l.user_id WHERE l.slug = ?").bind(slug).first();
   if (!l) return page(view.notFound(ctx), 404);
   const live = l.status === "approved" && l.paid_until > now();
-  if (!live && !(ctx.user && ctx.user.id === l.user_id) && !(await isAdmin(ctx.req, ctx.db))) return page(view.notFound(ctx), 404);
+  if (!live && !(ctx.user && ctx.user.id === l.user_id) && !(await isAdmin(ctx.req, ctx.db))) {
+    // When a plan runs out the address stays, so an old link still leads somewhere
+    if (l.status === "approved" && l.paid_until) return page(view.restingPlace(ctx, l));
+    return page(view.notFound(ctx), 404);
+  }
   const { results } = await ctx.db.prepare("SELECT id FROM photos WHERE listing_id = ? ORDER BY id").bind(l.id).all();
   const saved = ctx.user && await ctx.db.prepare("SELECT 1 FROM saved WHERE user_id = ? AND listing_id = ?").bind(ctx.user.id, l.id).first();
   // After a move to a smaller plan only that plan's number of photos is shown
@@ -389,6 +393,22 @@ async function save(ctx, id) {
 
 /* ---------- owner ---------- */
 
+// The free months are only for a page with something real on it
+const canHaveFree = (l) => !l.free && !l.paid_until;
+async function missingForFree(db, l) {
+  if (!canHaveFree(l)) return [];
+  const { n } = await db.prepare("SELECT COUNT(*) AS n FROM photos WHERE listing_id = ?").bind(l.id).first();
+  return [!n && "photo", !l.price && "price", l.lat == null && "place"].filter(Boolean);
+}
+// Counted from the day the page goes live: it does nothing until the business is approved, and only once
+async function startFree(db, id) {
+  const until = now() + FREE.days * 86400;
+  const l = await db.prepare(
+    "UPDATE listings SET free = 2, plan = ?, paid_until = ?, free_until = ? WHERE id = ? AND free = 1 AND status = 'approved' RETURNING phone, name",
+  ).bind(FREE.plan, until, until, id).first();
+  if (l) await db.prepare("INSERT INTO free_given (phone, name, at) VALUES (?, ?, ?)").bind(l.phone, l.name, now()).run();
+}
+
 async function owner(ctx, parts, post) {
   const { db, user, req } = ctx;
   if (!user) return go("/login");
@@ -458,10 +478,18 @@ async function owner(ctx, parts, post) {
   }
 
   if (action === "pay") {
-    if (!post) return page(view.payPage(ctx, l));
+    const missing = await missingForFree(db, l);
+    if (!post) return page(view.payPage(ctx, l, missing));
+    if (photoId === "free") {
+      if (!canHaveFree(l)) return page(view.payPage(ctx, l, missing, {}, "এই ব্যবসার ফ্রি সময় আগেই নেওয়া হয়েছে।"), 422);
+      if (missing.length) return page(view.payPage(ctx, l, missing), 422);
+      await db.prepare("UPDATE listings SET free = 1, updated_at = ? WHERE id = ? AND free = 0 AND paid_until = 0").bind(now(), l.id).run();
+      await startFree(db, l.id);
+      return go("/dashboard");
+    }
     const f = await req.formData();
     const v = { plan: String(f.get("plan")), sender: String(f.get("sender") || "").slice(0, 30), trxid: String(f.get("trxid") || "").trim().toUpperCase().slice(0, 20) };
-    const bad = (e) => page(view.payPage(ctx, l, v, e), 422);
+    const bad = (e) => page(view.payPage(ctx, l, missing, v, e), 422);
     if (!ctx.env.BKASH_NUMBER && !ctx.env.NAGAD_NUMBER) return bad("");
     if (!Object.hasOwn(PLANS, v.plan)) return bad("প্ল্যান বাছুন।");
     const sender = mobile(v.sender);
@@ -487,12 +515,13 @@ async function approvePayment(db, id) {
   // Only the first click changes the row, so one payment can never add two months
   const p = await db.prepare("UPDATE payments SET status = 'approved' WHERE id = ? AND status = 'pending' RETURNING *").bind(id).first();
   if (!p) return "এই পেমেন্ট আগেই দেখা হয়েছে।";
-  const l = p.listing_id && await db.prepare("SELECT plan, paid_until FROM listings WHERE id = ?").bind(p.listing_id).first();
+  const l = p.listing_id && await db.prepare("SELECT plan, paid_until, free_until FROM listings WHERE id = ?").bind(p.listing_id).first();
   if (!l) return "পেমেন্ট অনুমোদিত, তবে ব্যবসাটি মালিক মুছে ফেলেছেন।";
-  // Days left on another plan are worth what was paid for them
-  const left = Math.max(0, l.paid_until - now()) * (l.plan ? PLANS[l.plan].price / PLANS[p.plan].price : 1);
-  await db.prepare("UPDATE listings SET plan = ?, paid_until = ? WHERE id = ?")
-    .bind(p.plan, Math.round(now() + left + PLAN_DAYS * 86400), p.listing_id).run();
+  // Days left on another plan are worth what was paid for them. Free days cost nothing, so they stay only with the free plan
+  const free = Math.max(0, l.free_until - now()), paid = Math.max(0, l.paid_until - now() - free), keep = p.plan === FREE.plan;
+  const left = (keep ? free : 0) + paid * (l.plan ? PLANS[l.plan].price / PLANS[p.plan].price : 1);
+  await db.prepare("UPDATE listings SET plan = ?, paid_until = ?, free_until = ?, free = CASE free WHEN 1 THEN 0 ELSE free END WHERE id = ?")
+    .bind(p.plan, Math.round(now() + left + PLAN_DAYS * 86400), keep ? l.free_until : 0, p.listing_id).run();
   return "পেমেন্ট অনুমোদিত। প্ল্যান চালু হয়েছে।";
 }
 
@@ -516,7 +545,13 @@ async function adminArea(ctx, parts, post) {
       note = "পেমেন্ট বাতিল করা হয়েছে।";
     } else if (what === "listing" && action === "approve") {
       await db.prepare("UPDATE listings SET status = 'approved', note = '' WHERE id = ?").bind(+id).run();
+      await startFree(db, +id);
       note = "ব্যবসা অনুমোদিত। প্ল্যান চালু থাকলে এখনই দেখাবে।";
+    } else if (what === "listing" && action === "more") {
+      // Once for each business, and only while it is still in its free time
+      const more = FREE.moreDays * 86400;
+      const l = await db.prepare("UPDATE listings SET free = 3, free_until = free_until + ?, paid_until = paid_until + ? WHERE id = ? AND free = 2 AND free_until > ? RETURNING id").bind(more, more, +id, now()).first();
+      note = l ? `আরও ${bnNum(FREE.moreDays)} দিন ফ্রি দেওয়া হয়েছে।` : "আর বাড়ানো যাবে না: আগেই বাড়ানো হয়েছে, বা ফ্রি সময় শেষ।";
     } else if (what === "listing" && action === "reject") {
       const why = String((await req.formData()).get("note") || "").slice(0, 200);
       await db.prepare("UPDATE listings SET status = 'rejected', note = ? WHERE id = ?").bind(why, +id).run();
@@ -530,15 +565,16 @@ async function adminArea(ctx, parts, post) {
     }
   } else if (parts.length) return go("/admin");
 
-  const [pay, pend, rec, live, money, people] = await db.batch([
+  const [pay, pend, rec, live, money, people, ending] = await db.batch([
     db.prepare("SELECT p.*, l.name FROM payments p LEFT JOIN listings l ON l.id = p.listing_id WHERE p.status = 'pending' ORDER BY p.id LIMIT 50"),
-    db.prepare("SELECT * FROM listings WHERE status = 'pending' ORDER BY id LIMIT 50"),
+    db.prepare("SELECT l.*, (SELECT GROUP_CONCAT(name, ', ') FROM free_given g WHERE g.phone = l.phone) AS had FROM listings l WHERE status = 'pending' ORDER BY id LIMIT 50"),
     db.prepare("SELECT * FROM listings WHERE status = 'approved' AND demo = 0 ORDER BY updated_at DESC LIMIT 20"),
     db.prepare(`SELECT COUNT(*) AS n FROM listings l WHERE ${LIVE} AND l.demo = 0`),
     db.prepare("SELECT COALESCE(SUM(amount), 0) AS n FROM payments WHERE status = 'approved' AND created_at > ?").bind(now() - 30 * 86400),
     db.prepare("SELECT COUNT(*) FILTER (WHERE role = 'customer') AS customers, COUNT(*) FILTER (WHERE role = 'business') AS businesses FROM users"),
+    db.prepare(`SELECT * FROM listings l WHERE ${LIVE} AND l.demo = 0 AND l.paid_until < ? ORDER BY l.paid_until LIMIT 50`).bind(now() + REMIND_DAYS * 86400),
   ]);
-  return page(view.admin(ctx, { payments: pay.results, pending: pend.results, recent: rec.results, counts: { live: live.results[0].n, money: money.results[0].n, ...people.results[0] } }, note));
+  return page(view.admin(ctx, { payments: pay.results, pending: pend.results, ending: ending.results, recent: rec.results, counts: { live: live.results[0].n, money: money.results[0].n, ...people.results[0] } }, note));
 }
 
 /* ---------- entry ---------- */

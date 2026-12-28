@@ -7,6 +7,11 @@ export const SITE = {
 
 export const PLAN_DAYS = 30;
 
+// A new business gets this plan free, once, from the day its page goes live. The owner is told before it ends;
+// the admin may add one more stretch for a page that few people have seen
+export const FREE = { plan: "normal", days: 90, text: "৩ মাস", moreDays: 30 };
+export const REMIND_DAYS = 15;
+
 // rank: higher is shown first in lists
 export const PLANS = {
   normal: {

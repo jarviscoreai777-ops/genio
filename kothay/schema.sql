@@ -47,7 +47,9 @@ CREATE TABLE IF NOT EXISTS listings (
   status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'rejected')),
   note TEXT NOT NULL DEFAULT '',
   plan TEXT,
-  paid_until INTEGER NOT NULL DEFAULT 0,
+  paid_until INTEGER NOT NULL DEFAULT 0, -- the last day of the page, free days included
+  free INTEGER NOT NULL DEFAULT 0, -- 0 not asked, 1 asked and waiting for approval, 2 given, 3 given and made longer
+  free_until INTEGER NOT NULL DEFAULT 0,
   views INTEGER NOT NULL DEFAULT 0,
   contacts INTEGER NOT NULL DEFAULT 0,
   demo INTEGER NOT NULL DEFAULT 0,
@@ -82,6 +84,14 @@ CREATE TABLE IF NOT EXISTS saved (
   at INTEGER NOT NULL,
   PRIMARY KEY (user_id, listing_id)
 );
+
+-- Who has had the free months, also after the business is deleted: shown to the admin before a second time
+CREATE TABLE IF NOT EXISTS free_given (
+  phone TEXT NOT NULL,
+  name TEXT NOT NULL,
+  at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS free_given_phone ON free_given (phone);
 
 CREATE TABLE IF NOT EXISTS payments (
   id INTEGER PRIMARY KEY AUTOINCREMENT,

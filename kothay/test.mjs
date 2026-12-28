@@ -158,6 +158,8 @@ const slug = (await owner("/dashboard")).text.match(/\/place\/([^"]+)/)[1];
 assert.equal((await guest("/place/" + slug)).status, 404, "hidden before payment and approval");
 assert.equal((await owner("/place/" + slug)).status, 200);
 assert.equal((await rival(`/dashboard/${id}/edit`)).status, 404);
+assert.equal((await rival(`/dashboard/${id}/pay/free`, {})).status, 404);
+assert.equal((await owner(`/dashboard/${id}/pay/free`, {})).status, 422, "no free months without a photo");
 assert.equal((await rival(`/dashboard/${id}/delete`, {})).status, 404);
 
 // photos: 3 on Normal
@@ -211,6 +213,46 @@ assert.match((await admin(`/admin/payment/${p2}/approve`, {})).text, /আগে�
 const until = new Date(Date.now() + 40 * 864e5).toLocaleDateString("bn-BD", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Dhaka" });
 assert.ok((await owner("/dashboard")).text.includes(until), "40 days in total");
 ok("changing plan");
+
+// the free months: asked, counted from approval, once
+const cafe = { ...shop, name: `Free Cafe ${uid}`, phone: "01711" + String(Date.now()).slice(-6), type: "restaurant", tags: "ক্যাফে" };
+const freeId = (await fan("/dashboard/new", { ...cafe, price: "", loc: "" })).to.match(/dashboard\/(\d+)/)[1];
+const offer = (await fan(`/dashboard/${freeId}/pay`)).text;
+assert.match(offer, /আসল ছবি[^]*দাম লিখুন[^]*লোকেশন দিন/, "says what is missing");
+assert.doesNotMatch(offer, /pay\/free/);
+await fan(`/dashboard/${freeId}/photos`, png);
+await fan(`/dashboard/${freeId}/edit`, cafe);
+assert.match((await fan(`/dashboard/${freeId}/pay`)).text, /pay\/free/);
+assert.equal((await fan(`/dashboard/${freeId}/pay/free`, {})).to, "/dashboard");
+assert.match((await fan("/dashboard")).text, /পেজ চালু হলে সেদিন থেকে/);
+const freeSlug = (await fan("/dashboard")).text.match(/\/place\/(free-cafe[^"]+)/)[1];
+assert.equal((await guest("/place/" + freeSlug)).status, 404, "not before approval");
+assert.match((await admin("/admin")).text, /ফ্রি চেয়েছেন/);
+await admin(`/admin/listing/${freeId}/approve`, {});
+assert.equal((await guest("/place/" + freeSlug)).status, 200);
+const dayIn = (n) => new Date(Date.now() + n * 864e5).toLocaleDateString("bn-BD", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Dhaka" });
+const freeDash = (await fan("/dashboard")).text;
+assert.ok(freeDash.includes(`Normal ফ্রি, ${dayIn(90)}`), "90 days from today");
+assert.match(freeDash, /facebook\.com\/sharer[^"]*free-cafe/);
+await admin(`/admin/listing/${freeId}/approve`, {});
+assert.equal((await fan(`/dashboard/${freeId}/pay/free`, {})).status, 422, "only once");
+assert.match((await admin(`/admin/listing/${freeId}/more`, {})).text, /ফ্রি দেওয়া হয়েছে/);
+assert.match((await admin(`/admin/listing/${freeId}/more`, {})).text, /আর বাড়ানো যাবে না/);
+assert.ok((await fan("/dashboard")).text.includes(dayIn(120)));
+pay.trxid += "C"; pay.plan = "normal";
+await fan(`/dashboard/${freeId}/pay`, pay);
+await admin(`/admin/payment/${await findPay()}/approve`, {});
+assert.ok((await fan("/dashboard")).text.includes(dayIn(150)), "Normal is added after the free days");
+pay.trxid += "D"; pay.plan = "pro";
+await fan(`/dashboard/${freeId}/pay`, pay);
+await admin(`/admin/payment/${await findPay()}/approve`, {});
+assert.ok((await fan("/dashboard")).text.includes(`Pro প্ল্যান, ${dayIn(48)}`), "free days do not turn into Pro; 30 paid days are worth 18");
+await fan(`/dashboard/${freeId}/delete`, {});
+const againId = (await fan("/dashboard/new", cafe)).to.match(/dashboard\/(\d+)/)[1];
+assert.match((await admin("/admin")).text, /আগেও ফ্রি নেওয়া হয়েছে: Free Cafe/);
+await fan(`/dashboard/${againId}/delete`, {});
+assert.match((await guest("/pricing")).text, /৩ মাস ফ্রি/);
+ok("free months");
 
 // counters, closing, password reset, delete
 for (let i = 0; i < 3; i++) await guest("/api/hit", JSON.stringify({ id: +id, kind: "view" }));

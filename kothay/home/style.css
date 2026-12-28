@@ -313,6 +313,13 @@ svg { width: 1.4rem; height: 1.4rem; flex: none; }
 .account label { display: block; margin-bottom: 1rem; }
 .account label span { display: block; font-weight: 600; }
 .account :is(input, select) { width: 100%; min-height: 3.25rem; padding: .4rem .9rem; border: 1.5px solid #7D918A; border-radius: 6px; background: #fff; }
+.plans { display: grid; gap: .5rem; }
+.account .plans label { display: grid; grid-template-columns: auto 1fr; gap: .8rem; align-items: center; margin: 0; padding: .7rem .9rem; border-radius: 6px; background: var(--mist); cursor: pointer; }
+.account .plans label:has(:checked) { background: var(--butter); }
+.account .plans input { width: 1.3rem; min-height: 1.3rem; margin: 0; accent-color: var(--teal); }
+.account .plans span { font-weight: 400; line-height: 1.4; }
+.plans i { display: block; font-style: normal; font-weight: 600; }
+.account fieldset .demo { margin-bottom: 1rem; }
 .account fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
 .account form .btn, .account form .plain, [data-panel=mine] button { width: 100%; }
 [data-mine] { margin-bottom: 1.25rem; }
