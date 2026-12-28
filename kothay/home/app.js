@@ -72,7 +72,7 @@ const WAYS = {
 const EN = {
   skip: "Go to the list of places", menu: "Menu", explore: "Explore", food: "Food", saved: "Saved",
   pick: "What are you looking for", restaurant: "Restaurants", hotel: "Hotels", both: "Show both", what: "What are you looking for?", district: "District", area: "Upazila or area", areaHint: "Like: Dhanmondi", search: "Search", quick: "Quick search:",
-  sampleNote: "Every place, price and rating here is a sample. They go away when real businesses join.", filters: "Filters", all: "All", restaurants: "Restaurants", hotels: "Hotels", openNow: "Open now", low: "Low price", showAll: "Show all places", more: "Show more", account: "Account", close: "Close", asCustomer: "To find places", asCustomerText: "I will look for restaurants and hotels and save the ones I like. Free.", asBusiness: "To show my business", asBusinessText: "I will add my restaurant or hotel. There is a monthly fee.", later: "A customer account can be turned into a business account later.", yourName: "Your name", shopName: "Business name", shopKind: "What kind of business?", reviews: "Reviews", writeReview: "Your review", starsLabel: "How many stars?", reviewText: "Write something (if you like)", send: "Add review", samplePlace: "This is a sample place, so it has no phone number or real address.", back: "Go back", demo: "This is a demo. Nothing is sent anywhere; it stays in this browser.", upgrade: "Make it a business account", leave: "Log out",
+  sampleNote: "Every place, price and rating here is a sample. They go away when real businesses join.", filters: "Filters", all: "All", restaurants: "Restaurants", hotels: "Hotels", openNow: "Open now", low: "Low price", showAll: "Show all places", more: "Show more", account: "Account", close: "Close", asCustomer: "To find places", asCustomerText: "I will look for restaurants and hotels and save the ones I like. Free.", asBusiness: "To show my business", asBusinessText: "I will add my restaurant or hotel. There is a monthly fee.", later: "A customer account can be turned into a business account later.", yourName: "Your name", shopName: "Business name", shopKind: "What kind of business?", reviews: "Reviews", writeReview: "Your review", starsLabel: "How many stars?", reviewText: "Write something (if you like)", send: "Add review", whereTitle: "Where it is", openMap: "Open the map", samplePlace: "This is a sample place, so the map shows only its area.", back: "Go back", demo: "This is a demo. Nothing is sent anywhere; it stays in this browser.", upgrade: "Make it a business account", leave: "Log out",
   doorsTitle: "Which door will you open?", doorsTip: "Open a door. Press the open door to see hotels like that.",
   tableTitle: "What will you eat today?", tableTip: "Drag the table to turn it. Press a food to see restaurants that have it.", findTitle: "Type a district, food or name, or press the map", findHint: "Like: Sylhet",
  
@@ -423,7 +423,8 @@ function choose(type) {
   drawAll();
   drawHero();
 }
-const fromAddress = () => Object.keys(HASH).find((t) => t && HASH[t] === location.hash) || "";
+const tasteInAddress = () => TASTES.find((t) => location.hash === `#see-${t.id}`);
+const fromAddress = () => tasteInAddress()?.type || Object.keys(HASH).find((t) => t && HASH[t] === location.hash) || "";
 addEventListener("popstate", () => { if (!placeInAddress() && fromAddress() !== now.type) { now.type = fromAddress(); drawAll(); drawHero(); } });
 
 function jump(id) {
@@ -542,6 +543,10 @@ function drawPlace() {
     [p.type === "hotel" ? s.goodFor : s.foods, [p.likes.map((l) => TASTES.find((t) => t.id === l)[lang]).join(", ")]],
   ];
   $("[data-place-facts]").replaceChildren(...rows.flatMap(([k, v]) => [make("dt", { textContent: k }), make("dd", {}, ...v)]));
+  // A real business gives its exact spot; a sample has only its area
+  $("[data-spot]").setAttribute("transform", `translate(${AT[p.d]}) scale(2.4)`);
+  $("[data-spot-name]").textContent = $("[data-place-where]").textContent;
+  $("[data-spot-link]").href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${p.area[1]}, ${DISTRICT[p.d].en}, Bangladesh`)}`;
   const heart = $("[data-place-save]");
   heart.setAttribute("aria-pressed", on);
   $("span", heart).textContent = on ? s.savedWord : s.saveWord;
@@ -588,6 +593,85 @@ rating.addEventListener("submit", (e) => {
   $("[data-reviews]").scrollIntoView({ block: "nearest" });
 });
 
+/* ---------- a food rises from the table, a photo comes out of the door; then the places come ---------- */
+
+const rise = $("[data-rise]"), lifted = $("[data-lifted]");
+let lifting = [], source = null, risePushed = false;
+
+function showTaste(t, from) {
+  const plate = t.type === "restaurant", list = PLACES.filter((p) => p.likes.includes(t.id)), s = say();
+  lifting.forEach((a) => a.cancel());
+  lifting = [];
+  source?.classList.remove("gone");
+  source = from;
+  rise.classList.toggle("night", !plate);
+  lifted.src = plate ? `photos/plate-${t.id}.webp` : photo(t.shot);
+  $("[data-rise-name]").textContent = t[lang];
+  $("[data-rise-have]").textContent = plate ? s.have(num(list.length)) : s.haveStay(num(list.length));
+  const found = list.map((p) => {
+    const b = make("button", { type: "button" },
+      make("span", { className: "shot" }, make("img", { src: photo(p.img), alt: "", width: 900, height: 675 }), make("span", { className: "tag", textContent: s.sample })),
+      make("b", { textContent: p[lang] }),
+      make("span", { textContent: `${p.area[lang === "bn" ? 0 : 1]}, ${DISTRICT[p.d][lang]}` }),
+      make("span", {}, starRow(p.rate), ` ${num(p.rate)}, ${price(p)}`));
+    b.addEventListener("click", () => openPlace(p.id));
+    return b;
+  });
+  $("[data-found]").replaceChildren(...found);
+  if (!rise.open) rise.showModal();
+  rise.scrollTop = 0;
+  if (!from || motion() === "none") return;
+
+  // Where the food or the photo is now, and where it is going
+  const box = $(plate ? "img" : ".way", from), a = box.getBoundingClientRect(), z = lifted.getBoundingClientRect();
+  const size = plate ? (box.offsetWidth * (from.classList.contains("on") ? 1.12 : 1)) / z.width : a.height / z.height;
+  const cut = plate ? 0 : Math.max(0, (1 - a.width / (z.width * size)) * 50); // the door is narrower than the photo
+  const lean = plate ? ((((turn + bowls.indexOf(from) * step) % 360) + 540) % 360) - 180 : 0;
+  const x = a.x + a.width / 2 - z.x - z.width / 2, y = a.y + a.height / 2 - z.y - z.height / 2;
+  const at = (dx, dy, k, r, c) => ({ transform: `translate(${dx}px, ${dy}px) rotate(${r}deg) scale(${k})`, ...(plate ? {} : { clipPath: `inset(0 ${c}%)` }) });
+  from.classList.add("gone");
+  const run = (el, frames, o) => el.animate(frames, { fill: "both", easing: "cubic-bezier(.3, .1, .2, 1)", ...o });
+  lifting = [
+    run(lifted, [at(x, y, size, lean, cut), { ...at(x, y - 26, size * 1.14, lean, cut), offset: 0.3 }, at(0, 0, 1, 0, 0)], { duration: 1000 }),
+    run($("[data-cloth]"), [{ opacity: 0 }, { opacity: 1 }], { duration: 500, delay: 200, easing: "ease" }),
+    ...$$(".shut, h2, .up p", rise).map((el) => run(el, [{ opacity: 0 }, { opacity: 1 }], { duration: 350, delay: 750, easing: "ease" })),
+    ...found.map((el, i) => run(el, [{ opacity: 0, transform: "translateY(90px)" }, { opacity: 1, transform: "none" }], { duration: 650, delay: 700 + Math.min(i, 4) * 130 })),
+  ];
+}
+function lift(t, from) {
+  history.pushState(null, "", `#see-${t.id}`);
+  risePushed = true;
+  showTaste(t, from);
+}
+// Going back, everything runs the other way: the plate lands on the table again
+async function putBack() {
+  if (!rise.open) return;
+  const mine = lifting;
+  if (mine.length && motion() !== "none") {
+    rise.scrollTop = 0;
+    mine.forEach((a) => { a.updatePlaybackRate(-2); a.play(); });
+    await Promise.all(mine.map((a) => a.finished)).catch(() => {});
+    if (mine !== lifting) return; // another one was lifted meanwhile
+  }
+  source?.classList.remove("gone");
+  source = null;
+  rise.close();
+  mine.forEach((a) => a.cancel());
+  lifting = [];
+}
+function closeRise() {
+  if (risePushed) return history.back();
+  history.replaceState(null, "", HASH[now.type]);
+  putBack();
+}
+addEventListener("popstate", () => {
+  const t = tasteInAddress();
+  if (t) { if (!rise.open) showTaste(t); }
+  else if (!placeInAddress()) { risePushed = false; putBack(); }
+});
+rise.addEventListener("cancel", (e) => { e.preventDefault(); closeRise(); });
+$("[data-rise-shut]").addEventListener("click", closeRise);
+
 /* ---------- the turning food table ---------- */
 
 const feast = $("[data-feast]"), round = $("[data-round]"), FOODS = TASTES.filter((t) => t.type === "restaurant");
@@ -596,9 +680,8 @@ const bowls = FOODS.map((t, i) => {
   const b = make("button", { type: "button", className: "bowl" }, make("img", { loading: "lazy", src: `photos/plate-${t.id}.webp`, alt: "", width: 520, height: 520, draggable: false }));
   b.style.setProperty("--a", `${i * step}deg`);
   b.addEventListener("click", () => {
-    Object.assign(now, { what: t[lang], district: "", area: "", open: false, low: false, saved: false });
-    choose("restaurant");
-    jump("places");
+    touched = true;
+    lift(t, b);
   });
   return b;
 });
@@ -701,13 +784,10 @@ const doors = $("[data-doors]"), hall = $("[data-hall]"), STAYS = TASTES.filter(
 const leaves = STAYS.map((t, i) => {
   const b = make("button", { type: "button", className: "door" }, make("span", { className: "way" }, make("img", { loading: "lazy", src: photo(t.shot), alt: "", draggable: false }), make("span", { className: "leaf" }, make("span", { className: "plate" }))), make("span", { className: "glow" }));
   b.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") { doorsTouched = true; if (!hallMoves()) openDoor(i); } });
-  b.addEventListener("click", async (e) => {
+  b.addEventListener("click", (e) => {
     doorsTouched = true;
     if (e.detail && i !== doorOpen) return showDoor(i); // a closed door opens first
-    if (motion() !== "none") await $("img", b).animate([{ transform: "none" }, { transform: "scale(1.35)" }], { duration: 380, easing: "ease-in" }).finished; // one step inside
-    Object.assign(now, { what: t[lang], district: "", area: "", open: false, low: false, saved: false });
-    choose("hotel");
-    jump("places");
+    lift(t, b);
   });
   b.addEventListener("focus", () => { if (b.matches(":focus-visible")) { doorsTouched = true; showDoor(i); } });
   return b;
@@ -870,5 +950,6 @@ $("[data-credits]").replaceChildren(...CREDITS.map(([file, title, by, licence, a
 now.type = fromAddress();
 drawAll();
 drawHero();
+if (tasteInAddress()) showTaste(tasteInAddress());
 if (placeInAddress()) showPlace(placeInAddress());
 setInterval(() => PLACES.forEach(fillCard), 60000); // open or closed can change while the page is open

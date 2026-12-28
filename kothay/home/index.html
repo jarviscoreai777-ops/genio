@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>কোথায়: বাংলাদেশের রেস্টুরেন্ট ও হোটেল খুঁজুন</title>
-<meta name="claude:search" content="Home page of a restaurant and hotel finder for Bangladesh, in Bangla and English. A person chooses restaurants or hotels, searches by district or on an animated map, turns a round food table for restaurants, opens hotel room doors for hotels, saves places, and opens one to see its details and add a star review. Large food and room photos with teal, tomato red and butter yellow. A travel and food directory with sample places.">
+<meta name="claude:search" content="Home page of a restaurant and hotel finder for Bangladesh, in Bangla and English. A person chooses restaurants or hotels, searches by district or on an animated map, turns a round food table for restaurants, opens hotel room doors for hotels, saves places, and opens one to see its details, where it is on the map, and add a star review. Large food and room photos with teal, tomato red and butter yellow. A travel and food directory with sample places.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="বাংলাদেশের ৬৪ জেলার রেস্টুরেন্ট ও হোটেল খুঁজুন: এলাকা, দাম, আর এখন খোলা কি না দেখে।">
 <meta name="theme-color" content="#0F4541">
@@ -158,6 +158,18 @@
   <button type="button" data-account-open><svg aria-hidden="true"><use href="#i-me"/></svg><span data-t="account">অ্যাকাউন্ট</span></button>
 </nav>
 
+<!-- A food lifted off the table, or a photo coming out of a hotel door, and the places that have it -->
+<dialog class="rise" data-rise aria-labelledby="rise-name">
+  <div class="cloth" data-cloth></div>
+  <button class="shut" type="button" data-rise-shut data-t-label="close" aria-label="বন্ধ করুন"><svg aria-hidden="true"><use href="#i-shut"/></svg></button>
+  <div class="up">
+    <img data-lifted alt="">
+    <h2 id="rise-name" data-rise-name></h2>
+    <p data-rise-have></p>
+  </div>
+  <div class="found" data-found></div>
+</dialog>
+
 <!-- One place: opens when a card is pressed -->
 <dialog class="place" data-place aria-labelledby="place-name">
   <button class="shut" type="button" data-place-shut data-t-label="close" aria-label="বন্ধ করুন"><svg aria-hidden="true"><use href="#i-shut"/></svg></button>
@@ -167,7 +179,15 @@
     <p data-place-where></p>
     <dl data-place-facts></dl>
     <button class="btn" type="button" data-place-save><svg aria-hidden="true"><use href="#i-heart"/></svg><span></span></button>
-    <p class="demo" data-t="samplePlace">এটা নমুনা জায়গা, তাই ফোন নম্বর বা আসল ঠিকানা নেই।</p>
+    <h3 data-t="whereTitle">জায়গাটা কোথায়</h3>
+    <div class="spot">
+      <svg aria-hidden="true" viewBox="-6 -4 462 628"><use class="ground" href="#outline"/><circle class="sun" cx="206" cy="292" r="104"/><g class="pin" data-spot><g class="drop"><path d="M0 0C-5-9-15-17-15-28a15 15 0 0 1 30 0C15-17 5-9 0 0Z"/><circle cy="-28" r="5.5"/></g></g></svg>
+      <div>
+        <p data-spot-name></p>
+        <a class="btn" target="_blank" rel="noopener" data-spot-link><svg aria-hidden="true"><use href="#i-pin"/></svg><span data-t="openMap">ম্যাপে দেখুন</span></a>
+        <p class="demo" data-t="samplePlace">এটা নমুনা জায়গা, তাই ম্যাপে শুধু এলাকাটা দেখাবে।</p>
+      </div>
+    </div>
     <h3 data-t="reviews">রিভিউ</h3>
     <div data-reviews></div>
     <form data-review novalidate>
