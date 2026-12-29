@@ -62,8 +62,8 @@ svg { width: 1.4rem; height: 1.4rem; flex: none; }
   background: conic-gradient(from var(--lg-angle), rgb(255 240 208 / .85), rgb(255 240 208 / .22) 22%, rgb(255 240 208 / .14) 34%, rgb(255 240 208 / .55) 50%, rgb(255 240 208 / .14) 66%, rgb(255 240 208 / .22) 78%, rgb(255 240 208 / .85));
   -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 3.25rem; padding: .5rem 1.6rem; overflow: clip; background: var(--orange); color: var(--pale); box-shadow: 0 8px 18px -10px rgb(96 34 10 / .75), inset 0 0 14px -5px rgb(255 214 170 / .5); font-weight: 600; font-size: 1.17rem; text-decoration: none; }
-/* The liquid in the orange one: deeper reds, so the words only gain by it */
-.btn:not(.line)::before { content: ""; position: absolute; z-index: -1; inset: -70% -25%; background: radial-gradient(38% 46% at 26% 42%, rgb(138 38 22 / .75), transparent), radial-gradient(34% 42% at 74% 60%, rgb(150 58 14 / .8), transparent); animation: lg-flow 13s infinite; }
+/* The liquid in the orange one: deeper reds, so the words only gain by it, but few: seen with half closed eyes the button must stay the brightest thing */
+.btn:not(.line)::before { content: ""; position: absolute; z-index: -1; inset: -70% -25%; background: radial-gradient(38% 46% at 26% 42%, rgb(147 40 34 / .38), transparent), radial-gradient(34% 42% at 74% 60%, rgb(150 58 14 / .42), transparent); animation: lg-flow 13s infinite; }
 [data-lg-still] .btn::before { animation-play-state: paused; }
 /* Clear glass on sand */
 .btn.line, .like, .tabs { background: linear-gradient(rgb(255 246 224 / .62), rgb(255 246 224 / .3)); color: var(--cream); box-shadow: inset 0 0 0 1px rgb(26 71 32 / .3), 0 7px 14px -9px rgb(60 48 16 / .6); }
@@ -166,12 +166,10 @@ main:has(> .start) .backdrop { opacity: 1; visibility: visible; }
 .start .pick button { font-size: 1.4rem; }
 .hero:not(.start) .pick [aria-pressed=true] { --lg-ground: 71 117 45; }
 .hero:not(.start) .pick [aria-pressed=false] { color: #DAD3AE; }
-.hero .box :is(input, .btn) { border: 0; border-radius: 0; background: none; box-shadow: none; }
-.hero .box .btn::before, .hero .box .btn::after { content: none; }
 .hero form .box { border-radius: 99px; }
 .start .box input::placeholder { color: #DAD3AE; }
 .hero form .box:has(input:focus-visible) { border-radius: 99px; outline: 3px solid var(--cream); outline-offset: 3px; }
-.hero .hits { border-radius: 1.4rem; }
+.hero .hits { top: 3.6rem; border-radius: 1.4rem; } /* right under the field, over the button */
 .top .lang button { position: relative; border-radius: 99px; }
 .top .lang [aria-pressed=false] { color: #DAD3AE; }
 
@@ -270,15 +268,19 @@ main:has(> .start) .backdrop { opacity: 1; visibility: visible; }
 .none p { margin: .5rem 0 1.25rem; max-width: 36em; }
 
 /* 2b. Only before a choice: the search box and the map */
-.hero form { position: relative; margin-top: .9rem; }
+.hero form { position: relative; }
 .hero form label { display: block; margin-bottom: .35rem; font-size: 1rem; }
 .box { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
-.box input { min-height: 3.25rem; min-width: 0; padding: .4rem 1rem; border: 1.5px solid var(--line); border-right: 0; border-radius: 6px 0 0 6px; background: var(--box); color: var(--cream); font-size: 1.15rem; }
+/* The place mark in the search box: what is within 20 km of here */
+.box button { display: grid; place-items: center; width: 3.5rem; padding: 0; border: 0; border-radius: 99px; background: none; color: #FFFDF6; }
+.box button svg { width: 1.55rem; height: 1.55rem; }
+.box button:focus-visible { outline: 3px solid var(--cream); outline-offset: -5px; }
+@media (hover: hover) { .box button:hover { background: rgb(255 240 208 / .14); } }
+.start .seek, .hero form { margin-top: .7rem; }
+.box input { min-height: 3.25rem; min-width: 0; padding: .4rem 1.1rem; border: 0; background: none; color: var(--cream); font-size: 1.15rem; }
 .box input:focus-visible { outline: none; }
 .box:has(input:focus-visible) { outline: 3px solid var(--cream); outline-offset: 3px; border-radius: 6px; }
 .box input::placeholder { color: var(--soft); opacity: 1; }
-.box .btn { width: 3.75rem; padding: 0; border: 1.5px solid var(--line); border-left: 0; border-radius: 0 6px 6px 0; background: var(--box); color: var(--cream); }
-@media (hover: hover) { .box .btn:hover { background: var(--green); } }
 .hits { position: absolute; z-index: 3; left: 0; right: 0; top: calc(100% + .35rem); display: grid; border-radius: 6px; overflow: hidden; background: var(--box); box-shadow: 0 14px 40px rgb(0 0 0 / .4); }
 .hits button { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .75rem; min-height: 46px; padding: .3rem 1rem; border: 0; background: none; color: var(--cream); text-align: left; line-height: 1.3; }
 .hits svg { width: 1.15rem; height: 1.15rem; }
@@ -383,6 +385,10 @@ use.line { fill: none; stroke: rgb(255 255 255 / .55); stroke-width: 1; stroke-d
 /* Phone menu: a pane of glass over the page. A drop flows to what is pressed, and stays on what is open */
 .dock { position: fixed; z-index: 11; left: .75rem; right: .75rem; bottom: calc(.6rem + env(safe-area-inset-bottom)); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding-inline: .5rem; border-radius: 99px; box-shadow: 0 14px 28px -14px rgb(4 18 8 / .85), inset 0 0 12px -4px rgb(var(--lg-line) / .22); transform-origin: 50% 100%; }
 .dock :is(a, button) { position: relative; display: grid; justify-items: center; align-content: center; gap: .1rem; min-height: 3.75rem; border-radius: 99px; font-size: .85rem; font-weight: 600; line-height: 1.3; text-align: center; color: var(--pale); text-decoration: none; padding: 0; border: 0; background: none; }
+/* Once the orange button of the page is out of sight, the search here takes its place */
+.dock [data-ask-open] { isolation: isolate; }
+.dock [data-ask-open]::before { content: ""; position: absolute; z-index: -1; inset: .3rem .1rem; border-radius: 99px; background: var(--orange); opacity: 0; transition: opacity .25s; }
+.lead .dock [data-ask-open]::before { opacity: 1; }
 .dock .n { position: absolute; top: .35rem; left: calc(50% + .45rem); min-width: 1.15rem; height: 1.15rem; font-size: .75rem; }
 .dock :is(a, button):focus-visible { outline-offset: -4px; }
 
@@ -496,6 +502,19 @@ use.line { fill: none; stroke: rgb(255 255 255 / .55); stroke-width: 1; stroke-d
 .place > img { width: 100%; height: auto; aspect-ratio: 4 / 3; background: var(--rule); }
 .about { padding: 1.5rem var(--edge) 2.5rem; }
 .about h2 { font-size: 2rem; }
+/* The main button of a long page, always at its lower edge */
+.go { position: sticky; z-index: 3; bottom: 0; margin: 1.5rem calc(-1 * var(--edge)) 0; padding: .7rem var(--edge) calc(.7rem + env(safe-area-inset-bottom)); background: var(--green); box-shadow: 0 -1px 0 var(--rule); }
+.go .btn { width: 100%; margin: 0; }
+.buy .btn svg { width: 1.6rem; height: 1.6rem; }
+/* How long, how much and the button that takes it, in one place; the page around it has 2rem of its own at the end */
+.buy { bottom: -2rem; display: grid; grid-template: "months go" auto "sum go" auto / minmax(7.5rem, auto) minmax(0, 1fr); align-items: center; gap: .35rem 1rem; }
+.buy .btn { grid-area: go; min-height: 3.75rem; }
+.account .buy .months { grid-area: months; display: block; margin: 0; }
+.buy .months span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.account .buy select { min-height: 44px; margin: 0; }
+.buy dl { grid-area: sum; display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; margin: 0; line-height: 1.25; }
+.buy dt { color: var(--soft); }
+.buy dd { margin: 0; font: 600 1.35rem/1.2 var(--big); }
 .about h2:focus { outline: none; }
 .about h3 { margin-top: 2.25rem; font-size: 1.5rem; }
 .about h4 { margin: 0; font-size: 1.15rem; }
@@ -602,7 +621,6 @@ use.line { fill: none; stroke: rgb(255 255 255 / .55); stroke-width: 1; stroke-d
 /* What the marked plan gives stands on its colour: gold for Pro, blue for Max */
 .day { margin: 1.1rem 0 0; font-size: 1.1rem; text-align: center; }
 [data-gets] { padding: .8rem 1.1rem; border-radius: var(--round); background: var(--box); }
-.gets + .months { margin-top: 0; }
 [data-gets][data-of=pro] { background: linear-gradient(160deg, #F5DE9F, var(--box) 75%); box-shadow: inset 0 0 0 1.5px rgb(217 142 4 / .55); }
 [data-gets][data-of=max] { background: linear-gradient(160deg, #CFE3E4, var(--box) 75%); box-shadow: inset 0 0 0 1.5px rgb(0 122 199 / .4); }
 [data-panel=plan] .demo, [data-panel=pay] .demo { text-align: center; }
@@ -615,7 +633,7 @@ use.line { fill: none; stroke: rgb(255 255 255 / .55); stroke-width: 1; stroke-d
 .order .sum dt { color: inherit; font-weight: 600; }
 [data-panel=pay] h3 { margin: 1.5rem 0 .75rem; font-size: 1.15rem; }
 .account .ways label { min-height: 3.5rem; padding: .3rem; }
-:is([data-panel=plan], [data-panel=pay]) .btn { margin-top: 1.25rem; }
+[data-panel=pay] .btn { margin-top: 1.25rem; }
 .paid { display: grid; justify-items: center; gap: .5rem; text-align: center; }
 .paid > svg { order: -1; width: 6rem; height: 6rem; animation: pop .7s cubic-bezier(.3, 1.6, .5, 1) backwards; }
 @keyframes pop { from { transform: scale(.3) rotate(-40deg); opacity: 0; } }
@@ -665,8 +683,8 @@ use.line { fill: none; stroke: rgb(255 255 255 / .55); stroke-width: 1; stroke-d
 .who { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0 .9rem; margin-bottom: 1.25rem; line-height: 1.4; }
 /* The round photo is the button that changes it */
 .account .face { position: relative; display: grid; justify-items: center; gap: .25rem; margin: 0; cursor: pointer; }
-.face > :is(img, svg) { width: 4.25rem; height: 4.25rem; border-radius: 50%; background: var(--cream); color: var(--green); object-fit: cover; }
-.face > svg { padding: 1.15rem; }
+.face > :is(img, svg) { width: 4.25rem; height: 4.25rem; border-radius: 50%; background: var(--box); color: var(--cream); object-fit: cover; }
+.face > svg { padding: 1.15rem; box-shadow: inset 0 0 0 1.5px var(--line); }
 .account .face input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; padding: 0; opacity: 0; cursor: pointer; }
 .account .face:has(:focus-visible) { outline: 3px solid var(--cream); outline-offset: 3px; border-radius: 6px; }
 .who .face span { font-size: .85rem; font-weight: 600; color: var(--cream); text-decoration: underline; text-underline-offset: .25em; }
@@ -808,7 +826,7 @@ use.line { fill: none; stroke: rgb(255 255 255 / .55); stroke-width: 1; stroke-d
 .wrong button { max-width: 100%; overflow-wrap: anywhere; min-height: 44px; padding: .3rem 1rem; border: 1.5px solid var(--line); border-radius: 99px; background: var(--box); font-weight: 600; }
 /* The plus of the owner. Its drops are one liquid while they move: blurred together and cut sharp again */
 .veil { position: absolute; z-index: 5; inset-inline: 0; background: color-mix(in srgb, var(--green) 94%, transparent); touch-action: none; animation: show .2s ease-out; }
-.fan { position: sticky; bottom: calc(1rem + env(safe-area-inset-bottom)); z-index: 6; width: 3.75rem; height: 3.75rem; margin: 1rem auto 0; --goo: var(--orange); }
+.fan { position: sticky; bottom: calc(1rem + env(safe-area-inset-bottom)); z-index: 6; width: 4.25rem; height: 4.25rem; margin: 1rem auto 0; --goo: var(--orange); }
 .fan { transition: transform .35s cubic-bezier(.3, 1.3, .5, 1), opacity .2s; }
 .fan.aside:not(.open) { opacity: 0; transform: translateY(3rem) scale(.6); }
 .fan.aside:not(.open) * { pointer-events: none; } /* Tab still finds it, and brings it back */
@@ -886,11 +904,22 @@ use.line { fill: none; stroke: rgb(255 255 255 / .55); stroke-width: 1; stroke-d
 .loading img { opacity: .4; }
 .btn:disabled { opacity: .5; cursor: default; }
 /* The small button to the better plan: colours that wander along its rim */
-.account .prize { position: relative; isolation: isolate; width: auto; min-height: 44px; padding: .3rem 1.15rem; border: 0; border-radius: 99px; background: var(--cream); color: var(--pale); font: 600 1.05rem/1.4 var(--big); white-space: nowrap; overflow: hidden; }
-.prize::before { content: ""; position: absolute; z-index: -2; left: 50%; top: 50%; width: 9rem; height: 9rem; margin: -4.5rem; background: conic-gradient(#F4C430, #E2742F, #C22E3A, #E2742F, #F4C430, #8DBB4F, #F4C430); animation: wheel 5s linear infinite; }
-.prize::after { content: ""; position: absolute; z-index: -1; inset: 5px 7px; border-radius: 99px; background: #143A1B; box-shadow: 0 0 7px 5px #143A1B; }
-.prize:active { transform: scale(.97); }
-@media (max-width: 359px) { .who .prize { grid-column: 1 / -1; justify-self: start; margin-top: .75rem; } }
+.account .prize { position: relative; isolation: isolate; display: none; align-items: center; gap: .45rem; width: auto; min-height: 46px; margin-left: auto; padding: .2rem 1.15rem .2rem .7rem; border: 0; border-radius: 99px; background: none; color: var(--pale); font: 600 1.15rem/1.4 var(--big); white-space: nowrap; transition: transform .45s cubic-bezier(.3, 1.9, .5, 1); }
+.account[data-now=mine] .prize:not([hidden]) { display: inline-flex; }
+.prize i { position: absolute; z-index: -1; inset: 0; border-radius: 99px; }
+.prize svg { width: 1.6rem; height: 1.6rem; }
+/* The rim: a wheel of gold and orange that turns behind the face of the button */
+.prize .rim { overflow: hidden; }
+.prize .rim::before { content: ""; position: absolute; left: 50%; top: 50%; width: 12rem; height: 12rem; margin: -6rem; background: conic-gradient(#F4C430, #E2742F, #F4C430, #FBE08A, #F4C430, #E2742F, #F4C430); animation: wheel 5s linear infinite; }
+.prize .rim::after { content: ""; position: absolute; inset: 3px; border-radius: inherit; background: var(--cream); }
+.prize .halo { display: none; }
+.prize:active { transform: scale(.96); }
+/* Pro calls: orange, a ring that goes out from it again and again, and the badge turns once in a while */
+.prize.calls .rim::after { background: var(--orange); }
+.prize.calls .halo { display: block; box-shadow: 0 0 0 3px #E08A1E; animation: call 2.8s cubic-bezier(.2, .6, .4, 1) infinite; }
+.prize.calls svg { animation: nod 5.6s cubic-bezier(.4, 0, .2, 1) infinite; }
+@keyframes call { from { transform: none; opacity: .9; } 70%, to { transform: scale(1.14, 1.42); opacity: 0; } }
+@keyframes nod { 0%, 72% { transform: none; } 90%, to { transform: rotate(1turn); } }
 /* My own location */
 [data-myspot] .stands { margin: .35rem 0 .25rem; }
 [data-myspot] [role=status]:not(:empty) { margin-top: .6rem; color: var(--soft); }
@@ -912,12 +941,14 @@ use.line { fill: none; stroke: rgb(255 255 255 / .55); stroke-width: 1; stroke-d
   .foot .wrap { grid-template-columns: 2fr 1fr; }
   .account[data-now=plan] { width: min(54rem, 100vw - 2rem); }
   [data-now=plan] .plans { gap: 1rem; }
-  [data-panel=plan] :is(.months, .order) { max-width: 22rem; margin-inline: auto; }
+  .buy { bottom: -1.5rem; grid-template: "months sum go" auto / auto auto 14rem; justify-content: center; gap: 1.75rem; margin-inline: -1.5rem; }
+  .account .buy .months { display: flex; align-items: center; gap: .75rem; }
+  .buy .months span { position: static; width: auto; height: auto; clip-path: none; }
+  .account .buy select { width: auto; min-width: 7rem; }
   .account[data-now=plan] .plans label { align-content: start; justify-items: start; padding: 1.5rem 1.25rem 1.25rem; text-align: left; }
   .account[data-now=plan] .plans .gets { display: block; margin: 1rem 0 0; font-weight: 400; }
   .account .plans .gets span { font-weight: 400; }
   [data-gets] { display: none; }
-  [data-panel=plan] .btn { display: flex; max-width: 22rem; margin: 1.5rem auto 0; }
   .foot details { grid-column: 1 / -1; }
 }
 @media (min-width: 1000px) {
@@ -945,9 +976,13 @@ use.line { fill: none; stroke: rgb(255 255 255 / .55); stroke-width: 1; stroke-d
   .place .bar { padding-inline: 1rem; }
   .place > img { position: sticky; top: 0; float: left; width: 46%; height: 92dvh; aspect-ratio: auto; margin-right: 0; }
   .place .about { margin-left: 46%; padding: 2.5rem 2.5rem 2.5rem; }
+  .place .go { margin-inline: -2.5rem; padding-inline: 2.5rem; }
   .top .wrap { min-height: 4.75rem; gap: .75rem; }
   .top { --bar: 4.75rem; }
   .links { display: flex; gap: .25rem; }
+  .links .btn { min-height: 44px; margin-right: .5rem; padding: .2rem 1.2rem; font-size: 1.05rem; opacity: 0; visibility: hidden; transition: opacity .25s, visibility 0s .25s; }
+  .lead .links .btn { opacity: 1; visibility: visible; transition: opacity .25s; }
+  .links { align-items: center; }
   .links a { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; padding: 0 .8rem; color: var(--cream); font-weight: 500; text-decoration: none; }
   @media (hover: hover) { .links a:hover { text-decoration: underline; text-underline-offset: .4em; text-decoration-thickness: 2px; } }
   .backdrop { top: -4.75rem; height: calc(max(34rem, min(46rem, 100svh - 4.75rem)) + 4.75rem); }
@@ -959,7 +994,8 @@ use.line { fill: none; stroke: rgb(255 255 255 / .55); stroke-width: 1; stroke-d
   .hero h1 { font-size: clamp(3rem, 4.6vw, 4.6rem); }
   .pick { margin-top: 1.5rem; }
   .pick button { min-height: 3.75rem; }
-  .seek { margin-top: 1.25rem; }
+  .seek { min-height: 3.75rem; margin-top: 1.25rem; font-size: 1.35rem; }
+  .start .seek, .hero form { margin-top: 1rem; }
   .hero form { margin-top: 1.25rem; }
   .places { padding-inline: max(var(--edge), 50% - 620px); padding-top: 3.5rem; }
   .head { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: end; }

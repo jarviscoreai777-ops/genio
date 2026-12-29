@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>কোথায়: বাংলাদেশের রেস্টুরেন্ট ও হোটেল খুঁজুন</title>
-<meta name="claude:search" content="Home page of a restaurant and hotel finder for Bangladesh, in Bangla and English. A person chooses restaurants or hotels, searches by the name of a food in any spelling, by district, by the name of a place, by pressing a district on an animated map that zooms in to its upazilas and village names, or with a radar that finds places within 20 km of the phone's location or in its district (inside Claude it assumes Savar and says so), turns a round food table for restaurants, slides large hotel photos over each other for hotels, both naming a well-reviewed Pro or Max place that changes every week, likes and saves places, and opens one to see its details, where it is on the map, and add a star review. Everyone can save their own location in the browser, and distances and the radar then work from it. Everyone can add a photo to the account, and a name can belong to one account only. A plus button splits into everything an owner can do. A business account first has to give its location with the phone, standing at the place; then it draws sales by month and a week of views, WhatsApp and call taps as a line, green when up and red when down, in made-up demo numbers, with an arrow that travels along the line and numbers that roll into place, and has one free post a day, with a photo, which visitors can look at and like, and plans for one to twelve months with a demo checkout that takes no money. A deep green first screen with seven quiet photos changing behind glass buttons and the national flag inside the map, lists and pages on sand with large food and room photos, and burnt orange for the main button. A travel and food directory; the places in this demo are made up.">
+<meta name="claude:search" content="Home page of a restaurant and hotel finder for Bangladesh, in Bangla and English. A person chooses restaurants or hotels, searches by the name of a food in any spelling, by district, by the name of a place, by pressing a district on an animated map that zooms in to its upazilas and village names, or with the place mark in the search box: a radar that finds places within 20 km of the phone's location or in its district (inside Claude it assumes Savar and says so), turns a round food table for restaurants, slides large hotel photos over each other for hotels, both naming a well-reviewed Pro or Max place that changes every week, likes and saves places, and opens one to see its details, where it is on the map, and add a star review. Everyone can save their own location in the browser, and distances and the radar then work from it. Everyone can add a photo to the account, and a name can belong to one account only. A plus button splits into everything an owner can do. A business account first has to give its location with the phone, standing at the place; then it draws sales by month and a week of views, WhatsApp and call taps as a line, green when up and red when down, in made-up demo numbers, with an arrow that travels along the line and numbers that roll into place, and has one free post a day, with a photo, which visitors can look at and like, and plans for one to twelve months with a demo checkout that takes no money. A deep green first screen with seven quiet photos changing behind glass buttons and the national flag inside the map, lists and pages on sand with large food and room photos, and burnt orange for the main button. A travel and food directory; the places in this demo are made up.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="বাংলাদেশের ৬৪ জেলার রেস্টুরেন্ট ও হোটেল খুঁজুন: এলাকা, দাম, আর এখন খোলা কি না দেখে।">
 <meta name="theme-color" content="#1A4720">
@@ -52,6 +52,7 @@
     <button class="back" type="button" data-home-back data-t-label="back" aria-label="ফিরে যান" hidden><svg aria-hidden="true"><use href="#i-back"/></svg></button>
     <a class="logo" href="#home" data-go="home"><svg class="bn" viewBox="3 -66 300 80" aria-hidden="true"><use href="#word-bn"/></svg><svg class="en" viewBox="6 -70 311 90" aria-hidden="true"><use href="#word-en"/></svg><span class="unseen" data-brand>কোথায়</span></a>
     <nav class="links" data-t-label="menu" aria-label="মেনু">
+      <button class="btn" type="button" data-ask-open><svg aria-hidden="true"><use href="#i-find"/></svg><span data-t="search">খুঁজুন</span></button>
       <a href="#places" data-go="explore" data-t="explore">ঘুরে দেখুন</a>
       <a href="#table" data-go="table" data-t="food">খাবার</a>
       <a href="#places" data-go="saved"><span data-t="saved">সেভ করা</span> <b class="n" data-saved-n hidden></b></a>
@@ -80,8 +81,9 @@
     <button class="btn seek" type="button" data-ask-open data-seek hidden><svg aria-hidden="true"><use href="#i-find"/></svg><span data-seek-name></span></button>
       <form data-find role="search">
         <label class="unseen" for="find" data-t="findHint">জেলা, খাবার বা নাম লিখুন</label>
-        <div class="box lg"><input id="find" type="text" autocomplete="off" maxlength="60" data-t-hint="findHint" placeholder="জেলা, খাবার বা নাম লিখুন"><button class="btn" data-t-label="search" aria-label="খুঁজুন"><svg aria-hidden="true"><use href="#i-find"/></svg></button></div>
+        <div class="box lg"><input id="find" type="text" autocomplete="off" maxlength="60" data-t-hint="findHint" placeholder="জেলা, খাবার বা নাম লিখুন"><button type="button" data-scan-open data-t-label="near" aria-label="আমার আশেপাশে খুঁজুন"><svg aria-hidden="true"><use href="#i-pin"/></svg></button></div>
         <div class="hits" data-hits></div>
+        <button class="btn seek"><svg aria-hidden="true"><use href="#i-find"/></svg><span data-t="search">খুঁজুন</span></button>
       </form>
     </div>
     <div class="scene">
@@ -240,6 +242,7 @@
   <div class="bar"><button class="back lg" type="button" data-place-shut><svg aria-hidden="true"><use href="#i-back"/></svg><span data-t="back">ফিরে যান</span></button></div>
   <img data-place-photo alt="" width="900" height="675">
   <div class="about">
+   <div class="visit">
     <h2 id="place-name" tabindex="-1" data-place-name></h2>
     <p data-place-where></p>
     <div class="acts"><span data-place-like></span><button class="btn line" type="button" data-place-save><svg aria-hidden="true"><use href="#i-keep"/></svg><span></span></button></div>
@@ -252,19 +255,21 @@
       <div>
         <p class="km" data-trail-km hidden></p>
         <p role="status" data-trail-say></p>
-        <button class="btn" type="button" data-trail-ask><svg aria-hidden="true"><use href="#i-radar"/></svg><span data-t="howFar">আমার থেকে কত দূরে?</span></button>
-        <a href="https://www.google.com/maps" class="btn line" target="_blank" rel="noopener" data-spot-link><svg aria-hidden="true"><use href="#i-pin"/></svg><span data-t="openMap">রাস্তা দেখুন</span></a>
+        <button class="btn line" type="button" data-trail-ask><svg aria-hidden="true"><use href="#i-radar"/></svg><span data-t="howFar">আমার থেকে কত দূরে?</span></button>
         <p class="demo" data-t="samplePlace">ডেমো: ম্যাপে শুধু এলাকাটা দেখাবে।</p>
       </div>
     </div>
     <h3 data-t="reviews">রিভিউ</h3>
     <div data-reviews></div>
+    <!-- The main button of the page: in sight from the first moment until the form for a review -->
+    <div class="go"><a href="https://www.google.com/maps" class="btn" target="_blank" rel="noopener" data-spot-link><svg aria-hidden="true"><use href="#i-pin"/></svg><span data-t="openMap">রাস্তা দেখুন</span></a></div>
+   </div>
     <form data-review novalidate>
       <h4 data-t="writeReview">আপনার রিভিউ</h4>
       <fieldset><legend data-t="starsLabel">কয়টা তারা দেবেন?</legend><div class="pickstars"><label><input type="radio" name="stars" value="1" aria-label="1"><svg aria-hidden="true"><use href="#i-star"/></svg></label><label><input type="radio" name="stars" value="2" aria-label="2"><svg aria-hidden="true"><use href="#i-star"/></svg></label><label><input type="radio" name="stars" value="3" aria-label="3"><svg aria-hidden="true"><use href="#i-star"/></svg></label><label><input type="radio" name="stars" value="4" aria-label="4"><svg aria-hidden="true"><use href="#i-star"/></svg></label><label><input type="radio" name="stars" value="5" aria-label="5"><svg aria-hidden="true"><use href="#i-star"/></svg></label></div></fieldset>
       <p class="need" role="alert" data-need></p>
       <label><span data-t="reviewText">কিছু লিখুন (ইচ্ছা হলে)</span><textarea name="text" rows="3" maxlength="400"></textarea></label>
-      <button class="btn" data-t="send">রিভিউ দিন</button>
+      <button class="btn line" data-t="send">রিভিউ দিন</button>
       <p class="demo" data-t="demo">এটা ডেমো। কিছু কোথাও পাঠানো হয় না, শুধু এই ব্রাউজারে থাকে।</p>
     </form>
   </div>
@@ -272,7 +277,7 @@
 
 <!-- Account. The kind is asked first, the plan last; a customer can turn the account into a business one later -->
 <dialog class="account" data-account aria-labelledby="account-title">
-  <div class="bar"><button class="back lg" type="button" data-back><svg aria-hidden="true"><use href="#i-back"/></svg><span data-t="back">ফিরে যান</span></button><button class="shut lg" type="button" data-shut data-t-label="close" aria-label="বন্ধ করুন"><svg aria-hidden="true"><use href="#i-shut"/></svg></button></div>
+  <div class="bar"><button class="back lg" type="button" data-back><svg aria-hidden="true"><use href="#i-back"/></svg><span data-t="back">ফিরে যান</span></button><button class="prize" type="button" data-prize hidden><i class="halo"></i><i class="rim"></i><svg aria-hidden="true"><use href="#i-gold"/></svg><span></span></button><button class="shut lg" type="button" data-shut data-t-label="close" aria-label="বন্ধ করুন"><svg aria-hidden="true"><use href="#i-shut"/></svg></button></div>
   <h2 id="account-title" tabindex="-1" data-account-title></h2>
   <div class="kinds" data-panel="ask">
     <button type="button" data-kind="customer"><b data-t="asCustomer">জায়গা খুঁজতে</b><span data-t="asCustomerText">রেস্টুরেন্ট ও হোটেল খুঁজব, পছন্দেরগুলো সেভ করব। ফ্রি।</span></button>
@@ -340,9 +345,7 @@
     <div class="plans" role="radiogroup" aria-labelledby="account-title" data-plans></div>
     <p class="day" data-plan-day></p>
     <ul class="gets" data-gets></ul>
-    <label class="months"><span data-t="forHow">কয় মাস নেবেন?</span><select data-months></select></label>
-    <dl class="order"><div class="sum"><dt data-t="total">মোট</dt><dd data-plan-sum></dd></div></dl>
-    <button class="btn" data-plan-go></button>
+    <div class="go buy"><label class="months"><span data-t="forHow">কয় মাস নেবেন?</span><select data-months></select></label><dl><dt data-t="total">মোট</dt><dd data-plan-sum></dd></dl><button class="btn" data-plan-go></button></div>
     <p class="demo" data-t="noAuto">নিজে থেকে টাকা কাটে না।</p>
   </form>
   <!-- As any checkout: what, how much, how to pay, one button. A demo: it takes no money and asks for no number.
@@ -379,7 +382,7 @@
   <div data-panel="mine">
     <div class="who">
       <label class="face"><img data-face alt="" width="256" height="256" hidden><svg aria-hidden="true"><use data-who-icon href="#i-me"/></svg><input type="file" accept="image/*" data-face-file><span data-face-word></span></label>
-      <p><b data-who></b><span data-who-is></span></p><button class="plain" type="button" data-edit data-t="edit">বদলান</button><button class="prize" type="button" data-prize hidden><span></span></button>
+      <p><b data-who></b><span data-who-is></span></p><button class="plain" type="button" data-edit data-t="edit">বদলান</button>
       <span class="load" role="progressbar" aria-valuemin="0" aria-valuemax="100" data-t-label="uploading" aria-label="ছবি আপলোড হচ্ছে" data-face-load hidden><span data-t="uploading">ছবি আপলোড হচ্ছে</span><em></em><i></i></span>
       <p class="demo" role="status" data-face-say></p>
     </div>
