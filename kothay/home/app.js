@@ -5,8 +5,8 @@
 // The name of the site. Every place that shows it takes it from here
 const BRAND = { bn: "কোথায়", en: "Kothay" };
 
-// Not real yet: put your own address here
-const CONTACT = { email: "hello@example.com" };
+// Put your own address here; the footer shows "Contact" as soon as there is one
+const CONTACT = { email: "" };
 
 // "Low price" means up to this much: one person's meal, or one night
 const LOW = { restaurant: 250, hotel: 3000 };
@@ -101,11 +101,11 @@ const EN = {
   pick: "What are you looking for", restaurant: "Restaurants", hotel: "Hotels", both: "Restaurants and hotels", what: "What are you looking for?", district: "District", area: "Upazila or area", areaHint: "Dhanmondi", search: "Search", near: "Search near me", scanNote: "Distances are rough, by area.", quick: "Quick search",
   shopFoods: "Which foods do you serve?", shopFoodsHint: "For example: kacchi, tehari, borhani", shopFoodsMore: "People find you by these names.",
   sampleNote: "This is a demo: the places and ratings are not real yet. Real businesses will take their place.", filters: "Filters", all: "All", restaurants: "Restaurants", hotels: "Hotels", openNow: "Open now", low: "Low price", showAll: "Show all places", more: "Show more", account: "Account", close: "Close", asCustomer: "To find places", asCustomerText: "I will look for restaurants and hotels and save the ones I like. Free.", asBusiness: "To show my business", asBusinessText: "I will add my restaurant or hotel. Opening is free, and so is one post a day.", later: "A customer account can be turned into a business account later.", yourName: "Your name", shopName: "Business name", shopKind: "What kind of business?", reviews: "Reviews", writeReview: "Your review", starsLabel: "How many stars?", reviewText: "Write something (if you like)", send: "Add review", whereTitle: "Where it is", openMap: "Show the way", howFar: "How far from me?", giveSpot: "Share my location", spotOpen: "Everyone sees this location on the map, so do not give it from home.", spotCheck: "Compare on Google Maps", spotMust: "The location is required. Without it your business is not shown on the site.", spotNone: "No location yet", doProfile: "Profile", doSale: "Sale", doPost: "Post", doPlan: "Plan", doSpot: "Location", viewOpen: "What people see", onlyLook: "This is what people see. They can look and like; they cannot change anything.", uploading: "Uploading the photo", mySpot: "My location", nowSpot: "Look from where I am now", keepSpot: "Save your location", news: "New posts", samplePlace: "Demo: the map and the distance are for the area only.", back: "Go back", demo: "This is a demo. Nothing is sent anywhere; it stays in this browser.", upgrade: "Make it a business account", leave: "Log out",
-  staysTitle: "What kind of hotel?",
-  tableTitle: "What will you eat today?", findHint: "District, food or name",
+  staysTitle: "What kind of hotel?", byDistrict: "Search by district",
+  tableTitle: "What will you eat today?", findHint: "District, food, name",
  
-  bill: "Plan and bills", noAuto: "Never charged by itself.", edit: "Edit", stats: "Your numbers", statsNote: "Demo: these numbers are made up. The real ones come when the site is live.", saleNew: "Write down a sale", dropFace: "Remove the photo", saleAmount: "How much was sold?", saleDay: "Which day?", saleNote: "Note (if you like)", saleGo: "Add", posts: "Posts", postTitle: "What is the post about?", postHint: "For example: kacchi today Tk 250", postGo: "Post it", nextBill: "Next bill", paidSoFar: "Paid so far", planChange: "Change plan", oldBills: "Earlier bills", forHow: "How many months?", payDemo: "This is a demo. No money will be taken.",
-  footText: "A place to find restaurants and hotels in Bangladesh.", contact: "Contact", credits: "Photo and map credits", villages: "Villages and areas", runsTo: "Runs until", total: "Total", payHow: "How will you pay?", ok: "OK", paidDemo: "This is a demo. No money was really taken.",
+  bill: "Plan and bills", edit: "Edit", stats: "Your numbers", statsNote: "Demo: these numbers are made up. The real ones come when the site is live.", saleNew: "Write down a sale", dropFace: "Remove the photo", saleAmount: "How much was sold?", saleDay: "Which day?", saleNote: "Note (if you like)", saleGo: "Add", posts: "Posts", postTitle: "What is the post about?", postHint: "For example: kacchi today Tk 250", postGo: "Post it", nextBill: "Next bill", paidSoFar: "Paid so far", planChange: "Change plan", oldBills: "Earlier bills", forHow: "How many months?", payDemo: "This is a demo. No money will be taken.",
+  footText: "A place to find restaurants and hotels in Bangladesh.", contact: "Contact", credits: "Photo and map credits", villages: "Villages and areas", ends: "Ends", total: "Total", payHow: "How will you pay?", ok: "OK", paidDemo: "This is a demo. No money was really taken.",
 };
 // Words that app.js puts on the page itself
 const SAY = {
@@ -113,7 +113,7 @@ const SAY = {
     away: (d, unit) => `${d} ${unit === "m" ? "মিটার" : "কিমি"} দূরে`, arrived: "আপনি পৌঁছে গেছেন", straight: "সোজা পথে মাপা, রাস্তায় আরও বেশি হবে।", rough: "আপনার লোকেশন এখন মোটামুটি, তাই দূরত্বও আনুমানিক।", youAre: "আপনি", ring: (n) => (n < 1 ? `${num(n * 1000)} মিটার` : `${num(n)} কিমি`),
     title: `${BRAND.bn}: বাংলাদেশের রেস্টুরেন্ট ও হোটেল খুঁজুন`, any: "সব জেলা", sponsored: "স্পনসর্ড", open: "এখন খোলা", shut: "এখন বন্ধ", person: "জনপ্রতি", night: "প্রতি রাত", rating: "রেটিং",
     save: (n) => `${n} সেভ করুন`, unsave: (n) => `${n} সেভ থেকে সরান`, count: (n) => `${n}টি জায়গা`, savedTitle: "সেভ করা জায়গা", inPlace: (d) => `${d}: জায়গাগুলো`, seeHotels: "হোটেল দেখুন", haveStay: (n) => `${n}টি হোটেল আছে`, ofFive: (n) => `৫-এর মধ্যে ${n} তারা`, priceWord: "দাম", hours: "সময়", always: "সারাদিন খোলা", goodFor: "সুবিধা", foods: "খাবার", saveWord: "সেভ করুন", savedWord: "সেভ করা আছে", you: "আপনি", oneReview: "১টি রিভিউ", noReview: "এখনো কোনো রিভিউ নেই। প্রথম রিভিউটা আপনি দিন।", dropReview: "রিভিউ মুছুন", needStars: "আগে তারা বাছুন।",
-    monthly: (n) => `মাসে ৳${n}`, date: (d) => bnDay.format(d), taka: (n) => `৳${num(n)}`, daysLeft: (n) => `আর ${num(n)} দিন বাকি`, planOver: "মেয়াদ শেষ। পেজে এখন শুধু নাম ও ঠিকানা দেখাবে।", planMine: "এখন চালু", planBest: "আমাদের পছন্দ", dayCost: (n) => `দিনে প্রায় ৳${n}`,
+    monthly: (n) => `মাসে ৳${n}`, date: (d) => bnDay.format(d), taka: (n) => `৳${num(n)}`, daysLeft: (n) => `আর ${num(n)} দিন বাকি`, ends: "শেষ হবে", ranTo: "শেষ হয়েছে", planEnds: (n, t) => `${n} শেষ হবে ${t}`, planEnded: (n, t) => `${n} শেষ হয়েছে ${t}`, planOver: "মেয়াদ শেষ। পেজে এখন শুধু নাম ও ঠিকানা দেখাবে।", planMine: "এখন চালু", planBest: "রিকমেন্ডেড",
     gallery: "ছবি ও ভিডিও", galleryWeek: (n, max) => `এই সপ্তাহের ছবি: ${n}/${max}। শনিবার আবার ${max}টি।`, galleryOf: (p, max) => `ছবি: ${p}/${max}।`, filmsOf: (v, max) => (max ? `ভিডিও: ${v}/${max}।` : "ভিডিও যত খুশি।"), galleryOver: "প্ল্যানের চেয়ে বেশি আছে, তাই মানুষ শুধু নতুনগুলো দেখছে।",
     photoGate: (n, plan, week) => (week ? `এই সপ্তাহের ${n}টি ছবি শেষ, শনিবার আবার ${n}টি। এখনই দিতে আপগ্রেড করুন।` : `${plan ? `${plan} প্ল্যানে` : "ফ্রিতে"} ${n}টি ছবি দেওয়া যায়। আরও দিতে আপগ্রেড করুন।`), filmGate: (n, plan) => `${plan} প্ল্যানে ${n}টি ভিডিও দেওয়া যায়। আরও দিতে আপগ্রেড করুন।`, weekFull: "এই সপ্তাহের ছবি শেষ। শনিবার আবার দিতে পারবেন।", notKept: "এই ব্রাউজার ছবিটা রাখতে পারল না। পেজ বন্ধ করলে চলে যাবে।", badFilm: "YouTube বা Facebook-এর ভিডিওর লিংক দিন।", watch: (x) => `${x}-এ ভিডিও দেখুন`, shotName: (n) => `ছবি ${n}`, filmName: (x) => `${x} ভিডিও`, takeOff: "বাদ দিন", sureOff: "বাদ দেব?",
     weekBest: (d, peak) => `সবচেয়ে বেশি মানুষ দেখেছে ${d}${peak ? ", রাত ৮টা থেকে ১০টায়" : ""}। ওই দিন সকালে একটা পোস্ট দিয়ে দেখুন।`, allDay: "সারাদিন", between: (a, b) => `${a} থেকে ${b}`, atTime: (t) => `${t}য়`, offerNow: "এখন দেখাচ্ছে।", offerLater: (t) => `${t} নিজে থেকে দেখাবে।`, rightNow: "এখনই", dayWords: ["আজ", "কাল"], rises: (t) => `নিজে থেকে উঠবে: ${t}`, postLater: (t) => `সেভ হয়েছে। পোস্টটা ${t} নিজে থেকে উঠবে।`, offerSaved: "সেভ হয়েছে। এখন নামের পাশে দেখাবে।", offerGone: "অফার সরানো হয়েছে।", offerWord: "অফার", billNow: "এখন", planMore: "মেয়াদ বাড়ান", termOf: (n) => (n === 12 ? "১ বছর" : `${num(n)} মাস`), termBill: (t, c) => `${t}ের ${c}`, planAgain: "আবার চালু করুন", payFor: (n) => `${n} প্ল্যান`, checkout: "পেমেন্ট", perMonth: "/মাস", takePlan: (n) => `${n} নিন`, payNow: (c) => `${c} পরিশোধ করুন`, ways: { bkash: "bKash", nagad: "Nagad", card: "কার্ড" }, paid: "পেমেন্ট হয়েছে", badges: { silver: "সিলভার ব্যাজ", gold: "গোল্ড ব্যাজ", diamond: "ডায়মন্ড ব্যাজ" }, badgeWord: "ব্যাজ", badgeSays: (p) => `${{ silver: "সিলভার", gold: "গোল্ড", diamond: "ডায়মন্ড" }[p.badge]} (${p.name} প্ল্যান চলছে)`, paidSay: (p, d) => `নামের পাশে ${say().badges[p.badge]} বসেছে। ${p.name} প্ল্যান চলবে ${d} পর্যন্ত।`, more: "আরও দেখুন",  planPick: "প্ল্যান বাছুন", login: "লগইন", askKind: "কেন অ্যাকাউন্ট খুলছেন?", newCustomer: "কাস্টমার অ্যাকাউন্ট", newBusiness: "ব্যবসা অ্যাকাউন্ট", toBusiness: "ব্যবসা অ্যাকাউন্ট বানান", make: "অ্যাকাউন্ট খুলুন", makeBusiness: "ব্যবসা অ্যাকাউন্ট করুন", ownerOf: (t, n) => `${t === "hotel" ? "হোটেল" : "রেস্টুরেন্ট"}, মালিক ${n}`, justCustomer: "কাস্টমার অ্যাকাউন্ট", accountTitle: "অ্যাকাউন্ট", newPost: "নতুন পোস্ট", newSale: "বিক্রি লিখুন", editTitle: "প্রোফাইল বদলান", keepEdit: "সেভ করুন", sold: "বিক্রি", rose: (n) => `${n}% বেড়েছে`, fell: (n) => `${n}% কমেছে`, wasMonth: (n, now) => (now ? `আগের মাসে এই সময়ে ${n}` : `আগের মাসে ${n}`), wasWeek: (n) => `আগের ৭ দিনে ${n}`, inWeek: (w) => `${w}, গত ৭ দিন`, moreBy: (n) => `${n} বেশি`, lessBy: (n) => `${n} কম`, addFace: "ছবি দিন", newFace: "ছবি বদলান", badFace: "ছবিটা খোলা গেল না। JPG বা PNG ছবি দিন।", details: "বিস্তারিত", soldIn: (m) => `${m}-এর বিক্রি`, perDay: "দিনে গড়", bestDay: "সেরা দিন", total: "মোট", drop: "মুছুন", viewed: "ভিউ", chatted: "WhatsApp", called: "কল", backFrom: "প্রথম পাতার পেছনের ছবি: food-1, stay-1, hero-2, hero-1, thala, stay-3, food-3 থেকে কাটা ও গাঢ় করা", like: "লাইক", likedBy: (n) => `${n}টি লাইক`, myWhy: "একবার সেভ করলে প্রতিবার লোকেশন দিতে হবে না। শুধু আপনি দেখবেন।", myWhyOwner: "আপনার নিজের জায়গা, ব্যবসার লোকেশন থেকে আলাদা। শুধু আপনি দেখবেন।", myKeep: "লোকেশন সেভ করুন", myMove: "নতুন লোকেশন সেভ করুন", fromKept: "আপনার সেভ করা লোকেশন থেকে।", keptIs: "সেভ করা লোকেশন", nowFrom: "এখনকার লোকেশন থেকে মাপুন", howFar: "আমার থেকে কত দূরে?", plusOpen: "যা যা করতে পারেন", plusShut: "বন্ধ করুন", posted: "পোস্ট হয়েছে", viewTitle: "মানুষ যা দেখে", noPosts: "এখনো কোনো পোস্ট নেই।", addShot: "ছবি দিন", newShot: "অন্য ছবি দিন", sureDrop: "সত্যি মুছবেন?", badName: "একটা নাম লিখুন।", nameTaken: "এই নামটা আরেকজন নিয়েছেন। অন্য একটা দিন।", shopTaken: (n) => `এই নামে আরেকটা ব্যবসা আছে। নামের সাথে এলাকা লিখুন, যেমন: ${n} গুলশান।`, freePosts: (left) => (left ? "প্রতিদিন ১টা পোস্ট ফ্রি।" : "আজকের ফ্রি পোস্ট দেওয়া হয়েছে, কাল আবার দিতে পারবেন।"), postGate: "দিনে ১টা পোস্ট ফ্রি, আজকেরটা দেওয়া হয়েছে। আজই আরও দিতে আপগ্রেড করুন।", anyPosts: "প্ল্যান চালু আছে, যত খুশি পোস্ট দিন।", isCustomer: (n) => `সেভ করা জায়গা: ${n}টি। আপনার রেস্টুরেন্ট বা হোটেল থাকলে এটাকেই ব্যবসা অ্যাকাউন্ট বানাতে পারবেন, সেভ করা জায়গা থেকে যাবে।`, seek: (t) => (t ? `${t === "hotel" ? "হোটেল" : "রেস্টুরেন্ট"} খুঁজুন` : "খুঁজুন"), around: (t) => (!t ? "আপনার আশেপাশে" : t === "hotel" ? "আশেপাশের হোটেল" : "আশেপাশের রেস্টুরেন্ট"), looking: "আপনি কোথায় আছেন দেখছি। ফোন জিজ্ঞেস করলে অনুমতি দিন। লোকেশন কোথাও পাঠানো হয় না।", allow: "ফোন লোকেশনের অনুমতি চাইছে। সেখানে অনুমতি দিন।", noPlace: "ফোনের লোকেশন পাওয়া যায়নি। ফোনে লোকেশন (GPS) চালু করে আবার চাপুন।", denied: "লোকেশন বন্ধ আছে। উপরে ওয়েবসাইটের ঠিকানার পাশের চিহ্নে চাপ দিয়ে লোকেশন চালু করুন, তারপর আবার চাপুন।", pretend: "ডেমো: Claude-এর ভেতরে লোকেশন চলে না, তাই ধরে নেওয়া হলো আপনি সাভারে।", outside: "মনে হচ্ছে আপনি এখন বাংলাদেশের বাইরে। দূরত্ব শুধু বাংলাদেশের ভেতরে দেখানো যায়।", inReach: (n, t, from, r) => `${from ? `${from} থেকে` : "আপনার কাছ থেকে"} ${num(r)} কিমির ভেতরে ${n}টি ${!t ? "জায়গা" : t === "hotel" ? "হোটেল" : "রেস্টুরেন্ট"}।`, noneNear: (t, from, nor) => `${from ? `${from} থেকে` : "আপনার কাছ থেকে"} ২০ কিমির ভেতরে কোনো ${!t ? "জায়গা" : t === "hotel" ? "হোটেল" : "রেস্টুরেন্ট"} নেই${nor ? `, ${nor} জেলাতেও নেই` : ""}।`, reach: (r) => `${num(r)} কিমি`, wider: (r) => `${num(r)} কিমি পর্যন্ত খুঁজুন`, inDistrict: (d) => `${d} জেলায় খুঁজুন`, roughSpot: (r) => `ফোনের লোকেশন এখন মোটামুটি, ${num(r)} কিমি পর্যন্ত এদিক-ওদিক হতে পারে।`,
@@ -127,7 +127,7 @@ const SAY = {
     away: (d, unit) => `${d} ${unit} away`, arrived: "You are there", straight: "In a straight line; the road is longer.", rough: "Your location is only roughly known now, so the distance is too.", youAre: "You", ring: (n) => (n < 1 ? `${num(n * 1000)} m` : `${num(n)} km`),
     title: `${BRAND.en}: find restaurants and hotels in Bangladesh`, any: "All districts", sponsored: "Sponsored", open: "Open now", shut: "Closed now", person: "per person", night: "per night", rating: "Rating",
     save: (n) => `Save ${n}`, unsave: (n) => `Remove ${n} from saved`, count: (n) => `${n} ${n === "1" ? "place" : "places"}`, savedTitle: "Saved places", inPlace: (d) => `Places in ${d}`, seeHotels: "See hotels", haveStay: (n) => `${n} ${n === "1" ? "hotel" : "hotels"}`, ofFive: (n) => `${n} out of 5 stars`, priceWord: "Price", hours: "Hours", always: "Open all day", goodFor: "Good for", foods: "Food", saveWord: "Save", savedWord: "Saved", you: "You", oneReview: "1 review", noReview: "No reviews yet. Write the first one.", dropReview: "Delete review", needStars: "Choose the stars first.",
-    monthly: (n) => `Tk ${n} a month`, date: (d) => enDay.format(d), taka: (n) => `Tk\u00a0${num(n)}`, daysLeft: (n) => `${num(n)} ${n === 1 ? "day" : "days"} left`, planOver: "The plan has ended. Your page now shows only the name and address.", planMine: "running now", planBest: "Our pick", dayCost: (n) => `about Tk ${n} a day`,
+    monthly: (n) => `Tk ${n} a month`, date: (d) => enDay.format(d), taka: (n) => `Tk\u00a0${num(n)}`, daysLeft: (n) => `${num(n)} ${n === 1 ? "day" : "days"} left`, ends: "Ends", planOver: "The plan has ended. Your page now shows only the name and address.", ranTo: "Ended", planEnds: (n, t) => `${n} ends ${t}`, planEnded: (n, t) => `${n} ended ${t}`, planMine: "running now", planBest: "Recommended",
     gallery: "Photos and videos", galleryWeek: (n, max) => `Photos this week: ${n}/${max}. ${max} new ones on Saturday.`, galleryOf: (p, max) => `Photos: ${p}/${max}.`, filmsOf: (v, max) => (max ? `Videos: ${v}/${max}.` : "Any number of videos."), galleryOver: "There are more than the plan holds, so people see only the newest.",
     photoGate: (n, plan, week) => (week ? `This week's ${n} photos are used; ${n} new ones on Saturday. Upgrade to add more now.` : `${plan ? `${plan} holds` : "Free holds"} ${n} ${n === "1" ? "photo" : "photos"}. Upgrade to add more.`), filmGate: (n, plan) => `${plan} holds ${n} videos. Upgrade to add more.`, weekFull: "That was the last photo of this week. New ones on Saturday.", notKept: "This browser could not keep the photo. It goes when the page is closed.", badFilm: "Give the link of a YouTube or Facebook video.", watch: (x) => `Watch the video on ${x}`, shotName: (n) => `Photo ${n}`, filmName: (x) => `${x} video`, takeOff: "Remove", sureOff: "Remove?",
     weekBest: (d, peak) => `Most people looked on ${d}${peak ? ", between 8 and 10 in the evening" : ""}. Try a post on the morning of that day.`, allDay: "All day", between: (a, b) => `${a} to ${b}`, atTime: (t) => (/^\d/.test(t) ? `at ${t}` : t[0].toLowerCase() === "t" ? t[0].toLowerCase() + t.slice(1) : `on ${t}`), offerNow: "Shown now.", offerLater: (t) => `It shows by itself ${t}.`, rightNow: "Now", dayWords: ["Today", "Tomorrow"], rises: (t) => `Goes up by itself: ${t}`, postLater: (t) => `Saved. The post goes up by itself ${t}.`, offerSaved: "Saved. It now stands beside the name.", offerGone: "The offer is gone.", offerWord: "Offer", billNow: "Now", planMore: "Add more time", termOf: (n) => (n === 12 ? "1 year" : `${n} ${n === 1 ? "month" : "months"}`), termBill: (t, c) => `${c} for ${t}`, planAgain: "Start again", payFor: (n) => `${n} plan`, checkout: "Payment", perMonth: "/month", takePlan: (n) => `Get ${n}`, payNow: (c) => `Pay ${c}`, ways: { bkash: "bKash", nagad: "Nagad", card: "Card" }, paid: "Payment done", badges: { silver: "Silver badge", gold: "Gold badge", diamond: "Diamond badge" }, badgeWord: "Badge", badgeSays: (p) => `${{ silver: "Silver", gold: "Gold", diamond: "Diamond" }[p.badge]} (on the ${p.name} plan)`, paidSay: (p, d) => `A ${say().badges[p.badge].toLowerCase()} now stands beside your name. The ${p.name} plan runs until ${d}.`, more: "Show more",  planPick: "Choose a plan", login: "Login", askKind: "Why are you opening an account?", newCustomer: "Customer account", newBusiness: "Business account", toBusiness: "Make it a business account", make: "Open account", makeBusiness: "Change to business", ownerOf: (t, n) => `${t === "hotel" ? "Hotel" : "Restaurant"}, owner ${n}`, justCustomer: "Customer account", accountTitle: "Account", newPost: "New post", newSale: "Write down a sale", total: "Total", editTitle: "Edit profile", keepEdit: "Save", sold: "Sales", rose: (n) => `up ${n}%`, fell: (n) => `down ${n}%`, wasMonth: (n, now) => (now ? `${n} by this day last month` : `${n} the month before`), wasWeek: (n) => `${n} in the 7 days before`, inWeek: (w) => `${w}, last 7 days`, moreBy: (n) => `${n} more`, lessBy: (n) => `${n} less`, addFace: "Add a photo", newFace: "Change photo", badFace: "This photo could not be opened. Try a JPG or PNG.", details: "Details", soldIn: (m) => `Sales, ${m}`, perDay: "Average a day", bestDay: "Best day", drop: "Remove", viewed: "Views", chatted: "WhatsApp", called: "Calls", backFrom: "Behind the first screen: food-1, stay-1, hero-2, hero-1, thala, stay-3 and food-3, cut and darkened", like: "Like", likedBy: (n) => `${n} ${n === "1" ? "like" : "likes"}`, myWhy: "Save it once and you need not share your location every time. Only you see it.", myWhyOwner: "Your own place, apart from the location of the business. Only you see it.", myKeep: "Save where I am now", myMove: "Save a new location", fromKept: "From your saved location.", keptIs: "Saved location", nowFrom: "Measure from where I am now", howFar: "How far from me?", plusOpen: "What you can do", plusShut: "Close", posted: "Posted", viewTitle: "What people see", noPosts: "No posts yet.", addShot: "Add a photo", newShot: "Another photo", sureDrop: "Really remove?", badName: "Write a name.", nameTaken: "Someone already has this name. Choose another one.", shopTaken: (n) => `Another business has this name. Add the area, for example: ${n} Gulshan.`, freePosts: (left) => (left ? "One post a day is free." : "Today's free post is used; the next one comes tomorrow."), postGate: "One post a day is free, and today's is used. Upgrade to write more today.", anyPosts: "Your plan is running: post as often as you like.", isCustomer: (n) => `Saved places: ${n}. If you have a restaurant or hotel, you can make this a business account and keep your saved places.`, seek: (t) => (t ? `Search ${t === "hotel" ? "hotels" : "restaurants"}` : "Search"), around: (t) => (!t ? "Around you" : t === "hotel" ? "Hotels around you" : "Restaurants around you"), looking: "Finding where you are. Allow it if your phone asks. Your location is not sent anywhere.", allow: "Your phone is asking about your location. Allow it there.", noPlace: "Your location could not be found. Turn on location (GPS) on your phone and press again.", denied: "Location is off. Press the sign beside the address of the website at the top, allow location, then press again.", pretend: "Demo: location does not work inside Claude, so it is taken that you are in Savar.", outside: "You seem to be outside Bangladesh. Distances work only inside the country.", inReach: (n, t, from, r) => `${n} ${!t ? (n === "1" ? "place" : "places") : t === "hotel" ? (n === "1" ? "hotel" : "hotels") : n === "1" ? "restaurant" : "restaurants"} within ${num(r)} km of ${from || "you"}.`, noneNear: (t, from, nor) => `No ${!t ? "restaurants or hotels" : t === "hotel" ? "hotels" : "restaurants"} within 20 km of ${from || "you"}${nor ? `, nor in ${nor} district` : ""}.`, reach: (r) => `${num(r)} km`, wider: (r) => `Search up to ${num(r)} km`, inDistrict: (d) => `Search ${d} district`, roughSpot: (r) => `Your phone only knows roughly where you are; it can be up to ${num(r)} km off.`,
@@ -547,7 +547,6 @@ function drawPlaces(slide = true) {
     if (x || y) el.animate([{ transform: `translate(${x}px, ${y}px)` }, { transform: "none" }], { duration: 650, easing: "cubic-bezier(.2,.7,.2,1)" });
   });
   $("[data-places-title]").textContent = now.saved ? s.savedTitle : now.what.trim() ? [now.what.trim(), DISTRICT[now.district]?.[lang]].filter(Boolean).join(", ") : now.district ? s.inPlace(DISTRICT[now.district][lang]) : way()[lang].places;
-  $("[data-places-head]").classList.toggle("unseen", !now.saved && !now.district && !now.what.trim()); // it is only shown when it tells something new
   $("[data-count]").textContent = all.length ? s.count(num(all.length)) : "";
   $("[data-more]").hidden = list.length === all.length;
   $("[data-none]").hidden = list.length > 0;
@@ -585,6 +584,15 @@ function districtButton(d, ...inside) {
   b.addEventListener("click", () => goTo(d.slug));
   return b;
 }
+// The districts with the most places, each with their number; a press lists them. All 64 are on the map beside it and in the search
+let citiesIn = "";
+function drawCities() {
+  if (citiesIn === lang) return;
+  citiesIn = lang;
+  const many = new Map();
+  PLACES.forEach((p) => many.set(p.d, (many.get(p.d) || 0) + 1));
+  $("[data-cities]").replaceChildren(...[...many].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([slug, n]) => districtButton(DISTRICT[slug], make("b", { textContent: DISTRICT[slug][lang] }), make("small", { textContent: say().count(num(n)) }))));
+}
 // The one box of the first screen: districts, foods and places are offered while typing
 const find = $("#find"), findHits = $("[data-hits]");
 function goGuess(h) {
@@ -606,13 +614,13 @@ function meant(text, type) {
   return top && (!top.p || hits.filter((h) => h.p).length === 1) ? top : null;
 }
 find.addEventListener("input", () => {
-  const hits = guess(find.value), towns = hits.filter((h) => h.kind === "district");
+  const hits = guess(find.value, now.type), towns = hits.filter((h) => h.kind === "district");
   drawGuesses(findHits, hits, goGuess);
   if (towns.length === 1 && towns[0] === hits[0]) { touring = false; travel(towns[0].d.slug); } // one left: the point goes there
 });
 $("[data-find]").addEventListener("submit", (e) => {
   e.preventDefault();
-  const what = find.value.trim(), h = meant(what);
+  const what = find.value.trim(), h = meant(what, now.type);
   if (!what) return comeOver(ask); // nothing written: the whole search
   if (h) return goGuess(h);
   melt(() => {
@@ -637,7 +645,7 @@ function shotsOf(type) {
   return (shotEls[type] ||= WAYS[type].shots.map((name) => make("img", { alt: "", decoding: "async", width: 1600, height: 1000 })));
 }
 const fetchShot = (type, i) => { const el = shotsOf(type)[i]; if (!el.getAttribute("src")) Object.assign(el, picture(WAYS[type].shots[i], "(min-width: 1000px) 60vw, 100vw")); if (!el.isConnected) $("[data-shots]").append(el); return el; };
-// The first screen has no photo. The first ones of both kinds are fetched while it is looked at, so the right one is there at the press
+// The first screen has photos of its own. The first ones of both kinds are fetched while it is looked at, so the right one is there at the press
 function drawHero() {
   clearTimeout(clock);
   if (!now.type) shotKind = "";
@@ -675,27 +683,28 @@ function nextShot() {
   }
 }
 
-/* ---------- quiet photos behind the first screen ---------- */
+/* ---------- the photos of the first screen, before a choice ---------- */
 
-// Seven, food and rooms in turn, each for two seconds. They come one by one, after everything else is there. A slow phone, saving data or
-// wanting no movement leaves one still photo or none; and nothing changes while someone types, looks at another page or has scrolled away
-const BACKS = 7, backs = [], backdrop = $("[data-backdrop]");
-let backAt = -1, backClock = 0;
+// Seven, food and places in turn, each for two seconds. The first one is in index.html, so it is there with the page; the others come one by
+// one, after everything else. A slow phone, saving data or wanting no movement keeps the first; and nothing changes while someone types, looks
+// at another page or has scrolled away
+const FRONTS = ["food-1", "hero-3", "hero-2", "hero-1", "thala", "stay-3", "food-3"], BACKS = FRONTS.length, backdrop = $("[data-backdrop]"), backs = [$("picture", backdrop)];
+let backAt = 0, backClock = 0;
 const wantsBack = () => !now.type && heroSeen && !document.hidden && !$("dialog[open]") && document.activeElement !== find;
 function backPhoto(i) {
   if (!backs[i]) {
-    const img = make("img", { alt: "", decoding: "async", width: 1200, height: 750 });
+    const img = make("img", { alt: "", decoding: "async", width: 1000, height: 625 });
     img.fetchPriority = "low";
-    backs[i] = make("picture", {}, make("source", { media: "(max-aspect-ratio: 4/5)", srcset: `photos/back-${i + 1}-s.webp` }), img);
+    backs[i] = make("picture", {}, img);
     backdrop.append(backs[i]);
-    img.src = `photos/back-${i + 1}.webp`;
+    Object.assign(img, picture(FRONTS[i], "100vw"));
   }
   return backs[i];
 }
 function turnBack() {
   clearTimeout(backClock);
   const again = (ms) => (backClock = setTimeout(turnBack, ms));
-  if (!wantsBack() || (backAt >= 0 && motion() === "none")) return again(1000);
+  if (!wantsBack() || motion() === "none") return again(1000);
   const to = (backAt + 1) % BACKS, next = backPhoto(to), img = $("img", next), began = performance.now();
   img.decode().then(() => {
     // The new one comes over the old one, so it never gets dark in between
@@ -728,6 +737,7 @@ function drawWords() {
   $$("[data-t-label]").forEach((el) => el.setAttribute("aria-label", word(el.dataset.tLabel, el)));
   $$("[data-t-hint]").forEach((el) => (el.placeholder = word(el.dataset.tHint, el)));
   $$("[data-brand]").forEach((el) => put(el, BRAND[lang]));
+  $("[data-contact-part]").hidden = !CONTACT.email;
   $("[data-contact]").replaceChildren(make("a", { href: `mailto:${CONTACT.email}`, textContent: CONTACT.email }));
   document.documentElement.lang = lang;
   document.title = say().title;
@@ -739,7 +749,7 @@ function drawKind() {
   const w = way()[lang];
   $$("[data-w]").forEach((el) => put(el, w[el.dataset.w]));
   $("[data-w-hint]").placeholder = w.hint;
-  for (const q of ["[data-seek-name]", "[data-ask-title]"]) put($(q), say().seek(now.type));
+  put($("[data-ask-title]"), say().seek(now.type));
   $$("[data-type]").forEach((b) => (b.dataset.type ? b.setAttribute("aria-pressed", b.dataset.type === now.type) : (b.hidden = !now.type)));
   feast.hidden = now.type !== "restaurant";
   stays.hidden = now.type !== "hotel";
@@ -774,7 +784,7 @@ function fillForm() {
   drawAreas();
 }
 function drawAll() {
-  drawWords(); drawCredits(); drawDistricts(); drawSaved(); fillForm(); drawPlaces(false);
+  drawWords(); drawCredits(); drawDistricts(); drawCities(); drawSaved(); fillForm(); drawPlaces(false);
   drawTable();
   drawStays();
   drawNames();
@@ -829,7 +839,7 @@ const cover = $("[data-cover]"), fades = new Map(), roomy = matchMedia("(min-wid
 let turnover = null, goes = null, leap = false; // goes: where the page goes after a change, only when everything else is done, or it would be laid out twice
 // What changes between two kinds, and what changes with every new list
 const changing = (from, to) => [
-  ...(from === to ? [] : [$("[data-w=heading]"), $("[data-feast]"), $("[data-stays]"), ...(!now.type ? [$("[data-find]"), $("[data-map-box]"), backdrop] : from && to ? [$("[data-seek-name]")] : [$("[data-seek]"), $("[data-shots]")])]),
+  ...(from === to ? [] : [$("[data-w=heading]"), $("[data-feast]"), $("[data-stays]"), ...(!now.type ? [$("[data-country]"), backdrop] : from && to ? [] : [$("[data-shots]")])]),
   $("[data-places-head]"), $("[data-count]"), $("[data-cards]"), $("[data-none]"),
 ].filter(onScreen);
 function fadeTo(els, to, o) {
@@ -855,7 +865,6 @@ function melt(change, { to, y, kind = now.type, same = false } = {}) {
     cover.style.background = getComputedStyle(place || (y > innerHeight / 2 ? $("#places") : document.body)).backgroundColor;
     cover.hidden = false;
     $("main").classList.add("unseen-now");
-    if (place) document.documentElement.classList.add("away"); // on a light cover the name in the header needs its pane
     went.push(...fadeTo([cover], 1, { duration: 130, easing: "ease-out" }));
   } else if (!same) went.push(...fadeTo(changing(now.type, kind), 0, { duration: 110, easing: "ease-out" }));
   const go = () => { if (turnover !== next) return; turnover = null; turnPage(next.changes, next.covers); };
@@ -903,15 +912,17 @@ const standAt = (id) => atEnd(() => {
 });
 const arriveAt = (id) => { atEnd(() => document.getElementById(id).focus({ preventScroll: true })); standAt(id); };
 $$("[data-type]").forEach((b) => b.addEventListener("click", () => melt(() => {
+  const typed = find.value;
   if (ask.contains(b)) ask.close();
   clear();
   choose(b.dataset.type === now.type ? "" : b.dataset.type);
+  find.value = typed;
   standAt();
 }, { to: "", kind: b.dataset.type === now.type ? "" : b.dataset.type })));
 // The other language. Nothing fades here, that only made it slow: what is in view changes in one go, the rest of the page right after it
 function speak(to) {
   if (to === lang) return;
-  const parts = [[hero, drawNames], [$(".places"), () => drawPlaces(false)], [feast, drawTable], [stays, drawStays]].map(([el, draw]) => [onScreen(el), draw]);
+  const parts = [[country, () => { drawNames(); drawCities(); }], [$(".places"), () => drawPlaces(false)], [feast, drawTable], [stays, drawStays]].map(([el, draw]) => [onScreen(el), draw]);
   lang = to;
   if (now.dish) now.what = FOODS_AND_KINDS.find((t) => t.id === now.dish)[lang];
   drawWords();
@@ -925,19 +936,19 @@ function speak(to) {
 }
 $$("[data-lang]").forEach((b) => b.addEventListener("click", () => speak(b.dataset.lang)));
 // Its letters are fetched before anybody asks, so the words do not change their shape afterwards
-const LETTERS = { bn: [['400 1em "Albert Sans"', "a"], ['700 1em "Bebas Neue"', "a"]], en: [['400 1em "Hind Siliguri"', "ক"], ['700 1em "Hind Siliguri"', "ক"], ['700 1em "Noto Bangla Big"', "ক"]] };
+const LETTERS = { bn: [['400 1em "Albert Sans"', "a"], ['700 1em "Bebas Neue"', "a"]], en: [['400 1em "Noto Bangla"', "ক"], ['400 1em "Noto Bangla"', "a"]] };
 addEventListener("load", () => setTimeout(() => { if (!navigator.connection?.saveData) LETTERS[lang].forEach(([font, text]) => document.fonts.load(font, text).catch(() => {})); }, 1500));
 $$("[data-go]").forEach((a) => a.addEventListener("click", (e) => {
   e.preventDefault();
-  const to = a.dataset.go, kind = { home: "", saved: "", table: "restaurant" }[to] ?? now.type, plain = !(now.what || now.dish || now.district || now.area || now.open || now.low || now.saved);
+  const to = a.dataset.go, kind = { home: "", saved: "", table: "restaurant", restaurants: "restaurant", hotels: "hotel" }[to] ?? now.type, plain = !(now.what || now.dish || now.district || now.area || now.open || now.low || now.saved);
   melt(() => {
-    if (to === "home") { clear(); choose(""); return standAt(); }
+    if (["home", "restaurants", "hotels"].includes(to)) { clear(); choose(kind); find.value = ""; return standAt(); }
     if (to === "saved") { clear(); now.saved = true; if (now.type) choose(""); }
     if (to === "explore") clear();
     if (to === "table" && now.type !== "restaurant") { clear(); choose("restaurant"); } // the table is there only for restaurants
     if (to === "saved" || to === "explore") { fillForm(); drawPlaces(false); }
     arriveAt({ explore: "places", saved: "places" }[to] || to);
-  }, { to: { home: "", explore: "places", saved: "places" }[to] ?? to, kind, same: kind === now.type && (to === "saved" ? now.saved : to === "table" || plain) });
+  }, { to: { home: "", restaurants: "", hotels: "", explore: "places", saved: "places" }[to] ?? to, kind, same: kind === now.type && (to === "saved" ? now.saved : to === "table" || plain) });
 }));
 $("[data-home-back]").addEventListener("click", () => melt(() => { clear(); choose(""); standAt(); }, { to: "", kind: "" }));
 $$("[data-filter]").forEach((b) => b.addEventListener("click", () => melt(() => {
@@ -980,12 +991,13 @@ $("[data-districts]").addEventListener("change", (e) => drawAreas(e.target.value
 
 /* ---------- account ---------- */
 
+// Pro has everything that matters; Max has more of it, and one thing of its own: the top of the search.
 // Prices as in ../src/config.js. Opening an account costs nothing and one post a day is free; a plan has no limit on posts
 // photos, videos: how many people see; week: how many new photos a week, counted anew every Saturday. Without a plan it is one photo
 const PLANS = [
   { id: "normal", name: "Normal", badge: "silver", price: 150, photos: 3, videos: 0, bn: ["সিলভার ব্যাজ", "যত খুশি পোস্ট", "৩টি ছবি", "কল ও WhatsApp বোতাম"], en: ["Silver badge", "As many posts as you like", "3 photos", "Call and WhatsApp buttons"] },
-  { id: "pro", name: "Pro", badge: "gold", price: 450, photos: Infinity, week: 20, videos: 3, bn: ["গোল্ড ব্যাজ", "Normal-এর সবকিছু", "সপ্তাহে ২০টি ছবি, মোট ৩টি ভিডিও", "নামের পাশে নিজের অফার", "রিভিউ ভালো হলে প্রথম পেজে দেখাবে", "রিভিউ সমান হলে আগে দেখাবে", "নিজে থেকে সাপ্তাহিক রিপোর্ট"], en: ["Gold badge", "Everything in Normal", "20 photos a week, 3 videos in all", "Your own offer beside the name", "On the front page when its reviews are good", "Shown first between equal reviews", "A weekly report by itself"] },
-  { id: "max", name: "Max", badge: "diamond", price: 750, photos: Infinity, week: 50, videos: Infinity, bn: ["ডায়মন্ড ব্যাজ", "Pro-এর সবকিছু", "সপ্তাহে ৫০টি ছবি, যত খুশি ভিডিও", "সার্চে সবার উপরে", "রিভিউ ভালো হলে প্রথম পেজে দ্বিগুণ সময়", "অফার আর পোস্ট নিজে থেকে চালু হয়", "কোন সময়ে বেশি মানুষ দেখে, সেই হিসাব"], en: ["Diamond badge", "Everything in Pro", "50 photos a week, as many videos as you like", "At the top of search", "Twice the time on the front page when its reviews are good", "Offers and posts that start by themselves", "The hours when most people look"] },
+  { id: "pro", name: "Pro", badge: "gold", price: 450, photos: Infinity, week: 20, videos: 3, bn: ["গোল্ড ব্যাজ", "Normal-এর সবকিছু", "সপ্তাহে ২০টি ছবি, ৩টি ভিডিও", "নামের পাশে নিজের অফার", "অফার ও পোস্ট নিজে থেকে চালু", "ভালো রিভিউ হলে প্রথম পেজে", "সমান রিভিউতে আগে দেখাবে", "সাপ্তাহিক রিপোর্ট"], en: ["Gold badge", "Everything in Normal", "20 photos a week, 3 videos", "Your own offer beside the name", "Offers and posts that start by themselves", "On the front page with good reviews", "Ahead when reviews are equal", "Weekly report"] },
+  { id: "max", name: "Max", badge: "diamond", price: 750, photos: Infinity, week: 50, videos: Infinity, bn: ["ডায়মন্ড ব্যাজ", "Pro-এর সবকিছু", "সপ্তাহে ৫০টি ছবি, যত খুশি ভিডিও", "প্রথম পেজে দ্বিগুণ সময়", "কোন সময়ে বেশি মানুষ দেখে", "সার্চে সবার উপরে"], en: ["Diamond badge", "Everything in Pro", "50 photos a week, unlimited videos", "Twice the time on the front page", "The hours when most people look", "At the top of search"] },
 ];
 const BEST = "pro"; // the plan we recommend: it is marked, and chosen for whoever has none yet
 const PAY_WAYS = ["bkash", "nagad", "card"];
@@ -1221,22 +1233,22 @@ function drawView() {
   const s = say();
   $("[data-done]").hidden = !fresh;
   $("[data-view-where]").textContent = spotName(me.spot);
-  $("[data-view-offer]").hidden = !(offerOn() && me.offer && inHours());
+  $("[data-view-offer]").hidden = !(proOn() && me.offer && inHours());
   $("[data-view-offer]").textContent = me.offer || "";
   drawStrip($("[data-view-strip]"), seenOf(gallery));
   const up = me.posts.filter((p) => p.at <= Date.now()).sort((a, b) => b.at - a.at);
   tens($("[data-view-posts]"), up.length ? up.map((p) => postCard(p, `m${p.at}`)) : [make("li", {}, make("p", { textContent: s.noPosts }))]);
 }
-const maxOn = () => running() && me.plan === "max", offerOn = () => running() && ["pro", "max"].includes(me.plan), offerForm = $("[data-offer]");
-// With Max the offer has hours of its own: it comes and goes without the owner
-const HOURS = [[0, 24], [8, 12], [12, 16], [16, 19], [19, 24]], hourNow = () => dhaka(Date.now()).getUTCHours(), hoursOf = () => (maxOn() && HOURS[me.offerAt]) || HOURS[0], inHours = ([a, b] = hoursOf()) => hourNow() >= a && hourNow() < b;
+const proOn = () => running() && ["pro", "max"].includes(me.plan), offerForm = $("[data-offer]"); // Pro or Max
+// The offer has hours of its own: it comes and goes without the owner
+const HOURS = [[0, 24], [8, 12], [12, 16], [16, 19], [19, 24]], hourNow = () => dhaka(Date.now()).getUTCHours(), hoursOf = () => (proOn() && HOURS[me.offerAt]) || HOURS[0], inHours = ([a, b] = hoursOf()) => hourNow() >= a && hourNow() < b;
 const offerState = () => (inHours() ? say().offerNow : say().offerLater(say().atTime(clockTime(hoursOf()[0]))));
 offerForm.addEventListener("submit", (e) => {
   e.preventDefault();
   const text = offerForm.elements.offer.value.trim(), had = !!me.offer;
   if (!text && !had) return shake(offerForm.elements.offer);
   me.offer = text;
-  if (maxOn()) me.offerAt = +offerForm.elements.hours.value;
+  me.offerAt = +offerForm.elements.hours.value;
   keep("me", me);
   $("[data-offer-say]").textContent = !text ? say().offerGone : inHours() ? say().offerSaved : say().offerLater(say().atTime(clockTime(hoursOf()[0])));
 });
@@ -1363,10 +1375,10 @@ filmForm.addEventListener("submit", async (e) => {
 $$("[data-gallery-up], [data-post-up]").forEach((b) => b.addEventListener("click", () => $("[data-prize]").click()));
 // The week in words, made from the numbers
 function drawReport() {
-  $("[data-report]").hidden = !offerOn();
-  if (!offerOn()) return;
+  $("[data-report]").hidden = !proOn();
+  if (!proOn()) return;
   const s = say(), week = TAPS.viewed.slice(7), best = week.indexOf(Math.max(...week));
-  $("[data-report-say]").textContent = [`${Object.entries(TAPS).map(([k, l]) => [s[k], changeText(changeOf(total(l.slice(7)), total(l.slice(0, 7))))]).filter(([, t]) => t).map((x) => x.join(" ")).join(", ")}${lang === "bn" ? "।" : "."}`, s.weekBest(dayText(Date.now() - (6 - best) * DAY, { weekday: "long" }), maxOn())].join(" ");
+  $("[data-report-say]").textContent = [`${Object.entries(TAPS).map(([k, l]) => [s[k], changeText(changeOf(total(l.slice(7)), total(l.slice(0, 7))))]).filter(([, t]) => t).map((x) => x.join(" ")).join(", ")}${lang === "bn" ? "।" : "."}`, s.weekBest(dayText(Date.now() - (6 - best) * DAY, { weekday: "long" }), me.plan === "max")].join(" ");
 }
 // A planned post: the page draws itself again when the time of the next one has come
 let nextUp = 0;
@@ -1378,7 +1390,7 @@ function waitForPost() {
 const slotName = (t) => { const days = Math.round((Date.parse(isoDay(t)) - Date.parse(isoDay(Date.now()))) / DAY); return `${say().dayWords[days] || dayText(t, { weekday: "long" })} ${clockTime(dhaka(t).getUTCHours())}`; };
 function drawSlots() {
   const list = post.elements.when, start = Date.parse(`${isoDay(Date.now())}T00:00:00+06:00`);
-  list.parentNode.hidden = !maxOn();
+  list.parentNode.hidden = !proOn();
   list.replaceChildren(make("option", { value: 0, textContent: say().rightNow }), ...[0, 1, 2, 3, 4, 5, 6].flatMap((d) => [10, 13, 20].map((h) => start + d * DAY + h * 36e5)).filter((t) => t > Date.now() + 6e5).map((t) => make("option", { value: t, textContent: slotName(t) })));
 }
 function drawOwner(plan) {
@@ -1404,10 +1416,9 @@ function drawOwner(plan) {
     li.append(loved, drop);
     return li;
   }));
-  offerForm.hidden = !offerOn();
-  $("[data-offer-when]").hidden = !maxOn();
+  offerForm.hidden = !proOn();
   offerForm.elements.hours.replaceChildren(...HOURS.map(([a, b], i) => make("option", { value: i, textContent: i ? s.between(clockTime(a), clockTime(b)) : s.allDay, selected: i === (me.offerAt || 0) })));
-  $("[data-offer-say]").textContent = me.offer && offerOn() ? offerState() : "";
+  $("[data-offer-say]").textContent = me.offer && proOn() ? offerState() : "";
   if (document.activeElement !== offerForm.elements.offer) offerForm.elements.offer.value = me.offer || "";
   // One thing of the page is the main one: the plus, until the plan needs attention
   hurried = hurry;
@@ -1421,7 +1432,9 @@ function drawOwner(plan) {
   $("[data-bill-lasts]").classList.toggle("soon", days <= 15);
   $("[data-bill-lasts] i").style.transform = `scaleX(${Math.min(1, days / daysOf(last))})`;
   $("[data-bill-say]").textContent = days ? s.daysLeft(days) : s.planOver;
-  $("[data-bill-next]").textContent = `${days ? s.date(me.until) : s.billNow}, ${last > 1 ? s.termBill(s.termOf(last), cost) : cost}`;
+  $("[data-bill-ends]").textContent = momentOf(me.until);
+  $("[data-bill-ends-word]").textContent = days ? s.ends : s.ranTo;
+  $("[data-bill-next]").textContent = `${days ? "" : `${s.billNow}, `}${last > 1 ? s.termBill(s.termOf(last), cost) : cost}`;
   $("[data-bill-paid]").textContent = s.taka(me.bills.reduce((n, b) => n + b.amount, 0));
   $("[data-bill-more]").textContent = days ? s.planMore : s.planAgain;
   $("[data-bills]").replaceChildren(...me.bills.map((b) => make("li", {}, make("b", { textContent: `${planOf(b.plan)?.name}, ${s.termOf(b.months || 1)}` }), make("b", { textContent: s.taka(b.amount) }), make("span", { textContent: s.date(b.at) + (s.ways[b.way] ? `, ${s.ways[b.way]}` : "") }))));
@@ -1431,10 +1444,10 @@ function drawPlans(plan, next) {
   $("[data-plans]").replaceChildren(...PLANS.map((p) => choice("plan", p.id, p === next, icon(p.badge), make("b", { textContent: p.name }), make("strong", { textContent: s.taka(p.price) }), make("small", { textContent: s.perMonth }), ...(p === plan || p.id === BEST ? [make("i", { textContent: p === plan ? s.planMine : s.planBest })] : []),
     make("span", { className: "gets" }, ...gets(p).map((x) => make("span", {}, ...x))))));
   $(`[data-plans] [value=${BEST}]`).parentNode.classList.add("pro");
-  $("[data-plan-day]").replaceChildren(make("b", { textContent: next.name }), `: ${s.dayCost(num(Math.round(next.price / 30)))}`);
   $("[data-gets]").dataset.of = next.id;
   $("[data-gets]").replaceChildren(...gets(next).map((x) => make("li", {}, ...x)));
   $("[data-plan-sum]").textContent = costOf(next);
+  $("[data-plan-ends]").textContent = momentOf(afterPaying(next, term));
   $("[data-plan-go]").replaceChildren(icon(next.badge), next === plan ? s.planMore : s.takePlan(next.name));
 }
 function drawPay(next) {
@@ -1442,7 +1455,7 @@ function drawPay(next) {
   $("[data-pay-months]").hidden = payFrom === "plan"; // chosen a moment ago
   $("[data-pay-what]").textContent = `${s.payFor(next.name)}, ${s.termOf(term)}`;
   $("[data-pay-price]").textContent = $("[data-pay-sum]").textContent = cost;
-  $("[data-pay-until]").textContent = s.date(afterPaying(next, term));
+  $("[data-pay-until]").textContent = momentOf(afterPaying(next, term));
   $("[data-ways]").replaceChildren(...PAY_WAYS.map((w) => choice("way", w, w === payWay, make("b", { textContent: s.ways[w] }))));
   $("[data-pay-go]").textContent = s.payNow(cost);
 }
@@ -1502,6 +1515,7 @@ function drawAccount() {
   for (const u of $$("[data-who-icon]")) u.setAttribute("href", owner && me.kind !== "hotel" ? "#i-food" : owner ? "#i-pin" : "#i-me");
   for (const b of $$("[data-who]")) b.replaceChildren(...named(owner ? me.shop : me.name, owner && running() && plan));
   $("[data-who-is]").textContent = owner ? s.ownerOf(me.kind, me.name) : s.justCustomer;
+  $("[data-who-ends]").textContent = plan ? (running() ? s.planEnds : s.planEnded)(plan.name, momentOf(me.until)) : "";
   $("[data-mine]").hidden = owner;
   $("[data-mine]").textContent = owner ? "" : s.isCustomer(num(saved.size));
   $$("[data-owner]", box).forEach((p) => (p.hidden = !owner || !me.spot));
@@ -1695,7 +1709,7 @@ post.addEventListener("submit", (e) => {
   if (!title && !snap) { shake(post.elements.title); return post.elements.title.focus(); }
   if (!mayPost()) return landOn("mine", 1); // written in another tab meanwhile
   me.postedAt = Date.now();
-  let at = (maxOn() && +post.elements.when.value) || me.postedAt;
+  let at = (proOn() && +post.elements.when.value) || me.postedAt;
   const planned = at > Date.now() + 6e4;
   while (me.posts.some((p) => p.at === at)) at++; // two for the same hour
   me.posts.unshift({ at, title, text, ...(snap && { photo: snap }) });
@@ -1719,7 +1733,7 @@ $("[data-panel=pay]").addEventListener("submit", (e) => {
   Object.assign(me, { plan: plan.id, until, bills: [{ at: Date.now(), plan: plan.id, months: term, way: payWay, amount: plan.price * term }, ...(me.bills || [])].slice(0, 24) });
   keep("me", me);
   $("[data-paid-badge]").setAttribute("href", `#i-${plan.badge}`);
-  $("[data-paid-say]").textContent = say().paidSay(plan, say().date(until));
+  $("[data-paid-say]").textContent = say().paidSay(plan, momentOf(until));
   landOn("paid", 2);
 });
 $("[data-paid-ok]").addEventListener("click", stepBack);
@@ -1882,7 +1896,13 @@ const starRow = (n) => {
   row.setAttribute("aria-label", say().ofFive(num(n)));
   return row;
 };
-const clockTime = (h) => { const x = h % 24, n = x % 12 || 12; return lang === "en" ? `${n} ${x < 12 ? "am" : "pm"}` : `${x < 4 ? "রাত" : x < 12 ? "সকাল" : x < 16 ? "দুপুর" : x < 18 ? "বিকাল" : "রাত"} ${num(n)}টা`; };
+// "রাত ৯টা"; with minutes "রাত ৯:০৫"
+const clockTime = (h, min) => {
+  const x = h % 24, n = `${num(x % 12 || 12)}${min == null ? (lang === "en" ? "" : "টা") : `:${num(Math.floor(min / 10))}${num(min % 10)}`}`;
+  return lang === "en" ? `${n} ${x < 12 ? "am" : "pm"}` : `${x < 4 ? "রাত" : x < 12 ? "সকাল" : x < 16 ? "দুপুর" : x < 18 ? "বিকাল" : "রাত"} ${n}`;
+};
+// The day and the time in Bangladesh
+const momentOf = (t) => `${say().date(t)}, ${clockTime(dhaka(t).getUTCHours(), dhaka(t).getUTCMinutes())}`;
 
 const foodList = (p) => [...p.eats].sort((a, b) => (b === now.dish) - (a === now.dish)).flatMap((id, i) => { const t = DISHES.find((x) => x.id === id)[lang]; return [i ? ", " : "", id === now.dish ? make("b", { textContent: t }) : t]; });
 function drawPlace(early) {
@@ -2378,7 +2398,7 @@ setInterval(() => {
 
 /* ---------- the map: a point travels to the chosen district ---------- */
 
-const hero = $("[data-hero]"), mapBox = $("[data-map-box]"), map = $("[data-map]"), route = $(".route", map), going = $(".going", map), pin = $(".pin", map);
+const hero = $("[data-hero]"), country = $("[data-country]"), mapBox = $("[data-map-box]"), map = $("[data-map]"), route = $(".route", map), going = $(".going", map), pin = $(".pin", map);
 const svg = (tag, attrs) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag); Object.entries(attrs).forEach(([k, v]) => e.setAttribute(k, v)); return e; };
 const dots = Object.fromEntries(Object.entries(AT).map(([slug, [x, y]]) => {
   const g = svg("g", { transform: `translate(${x} ${y})` }), c = svg("circle", { class: "dot", r: 2.4 });
@@ -2410,9 +2430,8 @@ let town = "dhaka", trip = 0, touring = true, tourOn = false, mapSeen = false;
 function drawMap() {
   const start = !now.type;
   hero.classList.toggle("start", start);
-  $("[data-find]").hidden = !start;
+  country.hidden = !start;
   if (start && mapSeen) tour();
-  $("[data-seek]").hidden = start;
 }
 function arrive() {
   going.classList.remove("go");
@@ -2461,11 +2480,10 @@ async function tour() {
   tourOn = false;
 }
 pin.setAttribute("transform", `translate(${AT.dhaka})`);
-hero.classList.add("wait");
 new IntersectionObserver(([x]) => {
   mapSeen = x.isIntersecting;
-  if (mapSeen) { hero.classList.remove("wait"); tour(); }
-}, { threshold: 0.35 }).observe(map);
+  if (mapSeen) { country.classList.remove("wait"); tour(); }
+}, { threshold: 0.2 }).observe(map);
 /* ---------- the map comes closer: one district as a map of its own, then one upazila, then one village ---------- */
 
 // map/<district>.json: line (its shape), upazilas [bn, en, x, y, shape], villages [bn, en, x, y, number of the upazila], in the units of
@@ -2925,13 +2943,8 @@ navigator.permissions?.query({ name: "geolocation" }).then((p) => p.addEventList
 
 /* ---------- glass ---------- */
 
-// liquid-glass.js draws it: bending, ripples, the drop in a row of buttons. Here: which buttons ripple, and that a pressed one leans after the finger
-LiquidGlass.set({ ripple: ".btn, .like, .dock, .lg.back, .lg.shut, .pick button, .plus" });
-let held = null, heldAt = 0;
-const letGo = () => { held?.style.removeProperty("--pull"); held = null; };
-document.addEventListener("pointerdown", (e) => { letGo(); held = e.target.closest?.(".btn, .pick button") || null; heldAt = e.clientX; }, { passive: true });
-document.addEventListener("pointermove", (e) => { if (held && e.buttons && motion() !== "none") held.style.setProperty("--pull", `${Math.max(-7, Math.min(7, (e.clientX - heldAt) / 9)).toFixed(1)}px`); }, { passive: true });
-["pointerup", "pointercancel"].forEach((n) => document.addEventListener(n, letGo, { passive: true }));
+// liquid-glass.js draws it: bending, ripples, the drop in the phone menu. Only what floats over the page is glass; here: what ripples
+LiquidGlass.set({ ripple: ".dock, .lg.back, .plus" });
 // The menu shows what is open: the food table while it is in view, or the saved places
 let atTable = false;
 const markMenu = () => { for (const [to, on] of [["saved", now.saved], ["table", atTable && !now.saved]]) $$(`[data-go=${to}]`).forEach((a) => (on ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"))); };
@@ -2954,7 +2967,6 @@ addEventListener("scroll", () => {
   const y = Math.max(0, Math.min(scrollY, lowest)), root = document.documentElement.classList; // without the bounce at the ends
   if ((y > wasAt) !== (wasAt > turnedAt)) turnedAt = wasAt; // the finger turned round here
   wasAt = y;
-  root.toggle("away", y > 24);
   if (y < 64 || y < turnedAt - 14) root.remove("small");
   else if (y > turnedAt + 28) root.add("small");
 }, { passive: true });
@@ -2967,9 +2979,9 @@ const mains = new Set(), mainSeen = new IntersectionObserver((list) => {
   list.forEach((x) => mains[x.isIntersecting ? "add" : "delete"](x.target));
   document.documentElement.classList.toggle("lead", !mains.size);
 }, { rootMargin: "-64px 0px -70px" });
-["[data-find]", "[data-seek]", "[data-clear]"].forEach((q) => mainSeen.observe($(q)));
-// The first photo behind the page waits until the page itself is there
-if (!navigator.connection?.saveData) { const soon = () => (window.requestIdleCallback || setTimeout)(turnBack); if (document.readyState === "complete") soon(); else addEventListener("load", soon); }
+["[data-find] .seek", "[data-clear]"].forEach((q) => mainSeen.observe($(q)));
+// The second photo waits until the page itself is there and the first one has been looked at
+if (!navigator.connection?.saveData) { const soon = () => setTimeout(turnBack, 2000); if (document.readyState === "complete") soon(); else addEventListener("load", soon); }
 
 /* ---------- start ---------- */
 
