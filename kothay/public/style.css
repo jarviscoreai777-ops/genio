@@ -18,7 +18,7 @@
 @view-transition { navigation: auto; }
 
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+html { -webkit-tap-highlight-color: transparent; scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 body { margin: 0; font: 400 1.0625rem/1.65 Anek, "Noto Sans Bengali", sans-serif; color: var(--ink); background: var(--cream); }
 h1, h2, h3 { line-height: 1.25; margin: 0; font-weight: 700; text-wrap: balance; }
 h1 { font-size: clamp(1.9rem, 1.4rem + 2vw, 2.75rem); }
@@ -395,7 +395,7 @@ progress::-moz-progress-bar { background: var(--clay); border-radius: 1rem; }
 .round { position: absolute; inset: 0; border-radius: 50%; background: url(/dishes/table.webp) center / 100% 100%; transform: rotate(var(--turn, 0deg)); cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; will-change: transform; }
 .round.held { cursor: grabbing; }
 .round.held .plate { pointer-events: none; }
-.plate { position: absolute; width: 24%; height: 24%; left: 38%; top: 38%; border-radius: 50%; -webkit-tap-highlight-color: transparent; transform: rotate(calc(var(--at) + var(--i) * 360deg / var(--n))) translateX(calc(var(--d) * .345)) rotate(calc(var(--at) * -1)); }
+.plate { position: absolute; width: 24%; height: 24%; left: 38%; top: 38%; border-radius: 50%; transform: rotate(calc(var(--at) + var(--i) * 360deg / var(--n))) translateX(calc(var(--d) * .345)) rotate(calc(var(--at) * -1)); }
 .plate img { width: 100%; height: 100%; display: block; border-radius: 50%; box-shadow: 0 0 5px 2px rgb(0 0 0 / .55), 0 0 26px 8px rgb(0 0 0 / .5); transition: transform .5s var(--ease); }
 .plate.on img { transform: scale(1.13); }
 .plate:hover img { transform: scale(1.09); }

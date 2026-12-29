@@ -15,7 +15,9 @@
 @font-face { font-family: "Albert Sans"; src: url(fonts/albert.woff2) format("woff2"); font-weight: 400 800; font-display: swap; unicode-range: U+20-7E, U+A1-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+2215; }
 :lang(en) { --font: "Albert Sans", "Hind Siliguri", sans-serif; }
 *, ::before, ::after { box-sizing: border-box; }
-html { scroll-padding-top: 4rem; -webkit-text-size-adjust: 100%; }
+/* A phone lights up in blue whatever is pressed, the maps and whole boxes too, unless the page turns it off here */
+html { scroll-padding-top: 4rem; -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+::selection { background: var(--wine); color: var(--cream); }
 body { margin: 0; background: var(--green); color: var(--cream); font: 400 1.0625rem/1.6 var(--font); padding-bottom: calc(4rem + env(safe-area-inset-bottom)); overflow-x: clip; }
 h1, h2, h3, p, ul { margin: 0; }
 h1, h2, h3 { font-weight: 700; line-height: 1.2; text-wrap: balance; }
@@ -24,7 +26,8 @@ h2 { font-size: clamp(1.9rem, 1.4rem + 2.2vw, 3rem); }
 img { display: block; max-width: 100%; object-fit: cover; }
 button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
-:is(a, button, label, input, select) { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+:is(a, button, label, input, select) { touch-action: manipulation; }
+:is(button, .map, .land svg, .bar, .dock) { -webkit-user-select: none; user-select: none; }
 .btn:active, .pick button:active { transform: scale(.98); }
 svg { width: 1.4rem; height: 1.4rem; flex: none; }
 [hidden] { display: none !important; }
@@ -190,7 +193,7 @@ svg { width: 1.4rem; height: 1.4rem; flex: none; }
 .round { position: absolute; inset: 0; border-radius: 50%; background: url(photos/table.webp) center / 100% 100%; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; will-change: transform; }
 .round.held { cursor: grabbing; }
 .round.held .bowl { pointer-events: none; }
-.bowl { position: absolute; width: 24%; height: 24%; left: 38%; top: 38%; padding: 0; border: 0; border-radius: 50%; background: none; -webkit-tap-highlight-color: transparent; transform: rotate(var(--a)) translateY(calc(var(--d) * -.345)); }
+.bowl { position: absolute; width: 24%; height: 24%; left: 38%; top: 38%; padding: 0; border: 0; border-radius: 50%; background: none; transform: rotate(var(--a)) translateY(calc(var(--d) * -.345)); }
 .bowl img { width: 100%; height: 100%; border-radius: 50%; box-shadow: 0 0 5px 2px rgb(0 0 0 / .5), 0 0 24px 6px rgb(0 0 0 / .42); transition: transform .5s var(--out); }
 .bowl.on img { transform: scale(1.12); }
 @media (hover: hover) { .bowl:hover img { transform: scale(1.08); } }
@@ -202,7 +205,7 @@ svg { width: 1.4rem; height: 1.4rem; flex: none; }
 .stays h2 { padding-block: 1rem; }
 .sheets { position: relative; height: var(--all); overflow: clip; }
 .sheet, .sheet :is(img, b, i), .sheet::after { transition: transform .9s cubic-bezier(.3, .1, .2, 1), opacity .6s; }
-.sheet { --push: 0px; position: absolute; inset: 0 0 auto; height: var(--open); padding: 0; border: 0; background: var(--green); color: var(--cream); text-align: left; box-shadow: 0 -3px 0 var(--green); transform: translateY(calc(var(--i) * var(--strip) + var(--push))); -webkit-tap-highlight-color: transparent; }
+.sheet { --push: 0px; position: absolute; inset: 0 0 auto; height: var(--open); padding: 0; border: 0; background: var(--green); color: var(--cream); text-align: left; box-shadow: 0 -3px 0 var(--green); transform: translateY(calc(var(--i) * var(--strip) + var(--push))); }
 .sheet.after { --push: calc(var(--open) - var(--strip)); }
 .way { position: absolute; inset: 0; overflow: hidden; }
 .way img { width: 100%; height: 100%; object-fit: cover; transform: translateY(calc((var(--strip) - var(--open)) * var(--part))); }
@@ -223,7 +226,6 @@ svg { width: 1.4rem; height: 1.4rem; flex: none; }
 .foot { padding-block: 2.5rem; border-top: 1px solid var(--rule); }
 .foot .wrap { display: grid; gap: 1.25rem; }
 .foot h2 { font-size: 1.1rem; letter-spacing: 0; margin-bottom: .4rem; }
-.foot .plain { padding-left: 0; margin-right: .8rem; }
 .foot summary { min-height: 44px; padding-top: .6rem; font-weight: 600; cursor: pointer; }
 .foot ul { padding-left: 1.1rem; font-size: .95rem; }
 .foot li { margin-bottom: .3rem; overflow-wrap: anywhere; }
@@ -489,7 +491,7 @@ svg { width: 1.4rem; height: 1.4rem; flex: none; }
   .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 1.5rem; }
   .card.first { grid-column: 1 / -1; }
   .card.first .pic { aspect-ratio: 16 / 9; }
-  .foot .wrap { grid-template-columns: 2fr 1.2fr 1fr; }
+  .foot .wrap { grid-template-columns: 2fr 1fr; }
   .account[data-now=plan] { width: min(54rem, 100vw - 2rem); }
   .account .switch { width: min(20rem, 100%); }
   [data-now=plan] .plans { gap: 1rem; margin-top: 2rem; }
