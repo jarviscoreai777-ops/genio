@@ -48,13 +48,12 @@ const TASTES = [
 // Every heading has two lines, so that the buttons below it stand in the same place on all three pages
 const WAYS = {
   "": {
-    shots: ["hero-1", "hero-2", "hero-3"],
     bn: { heading: "কোথায় খাবেন,\nকোথায় থাকবেন?", hint: "খাবার, হোটেল বা নাম", places: "জনপ্রিয় জায়গা" },
     en: { heading: "Where to eat,\nwhere to stay?", hint: "Food, hotel or name", places: "Popular places" },
     quick: [{ bn: "ঢাকায় বিরিয়ানি", en: "Biryani in Dhaka", type: "restaurant", what: { bn: "বিরিয়ানি", en: "Biryani" }, district: "dhaka" }, { bn: "কক্সবাজারে হোটেল", en: "Hotels in Cox's Bazar", type: "hotel", district: "coxs-bazar" }, { bn: "এখন খোলা রেস্টুরেন্ট", en: "Restaurants open now", type: "restaurant", open: true }],
   },
   restaurant: {
-    shots: ["food-1", "food-2", "food-3"],
+    shots: ["food-3", "food-1", "food-2"],
     bn: { heading: "আজ কোথায়\nখাবেন?", hint: "যেমন: বিরিয়ানি", places: "জনপ্রিয় রেস্টুরেন্ট" },
     en: { heading: "Where will you\neat today?", hint: "For example: biryani", places: "Popular restaurants" },
     quick: [{ bn: "বিরিয়ানি", en: "Biryani", what: { bn: "বিরিয়ানি", en: "Biryani" } }, { bn: "ঢাকার ক্যাফে", en: "Cafes in Dhaka", what: { bn: "ক্যাফে", en: "Cafe" }, district: "dhaka" }, { bn: "এখন খোলা", en: "Open now", open: true }, { bn: "কম দামে", en: "Low price", low: true }],
@@ -75,7 +74,7 @@ const EN = {
   pick: "What are you looking for", restaurant: "Restaurants", hotel: "Hotels", both: "Restaurants and hotels", what: "What are you looking for?", district: "District", area: "Upazila or area", areaHint: "Dhanmondi", search: "Search", near: "Search near me", fromWhere: "Search from which district?", scanNote: "Distances are rough, by area.", quick: "Quick search",
   sampleNote: "This is a demo: the places and ratings are not real yet. Real businesses will take their place.", filters: "Filters", all: "All", restaurants: "Restaurants", hotels: "Hotels", openNow: "Open now", low: "Low price", showAll: "Show all places", more: "Show more", account: "Account", close: "Close", asCustomer: "To find places", asCustomerText: "I will look for restaurants and hotels and save the ones I like. Free.", asBusiness: "To show my business", asBusinessText: "I will add my restaurant or hotel. Opening is free, and so are the first 3 posts.", later: "A customer account can be turned into a business account later.", yourName: "Your name", shopName: "Business name", shopKind: "What kind of business?", reviews: "Reviews", writeReview: "Your review", starsLabel: "How many stars?", reviewText: "Write something (if you like)", send: "Add review", whereTitle: "Where it is", openMap: "Show the way", howFar: "How far from me?", fromMe: "Measure from which district?", measure: "Show the distance", samplePlace: "Demo: the map and the distance are for the area only.", back: "Go back", demo: "This is a demo. Nothing is sent anywhere; it stays in this browser.", upgrade: "Make it a business account", leave: "Log out",
   staysTitle: "What kind of hotel?",
-  tableTitle: "What will you eat today?", findHint: "Type a district, food or name",
+  tableTitle: "What will you eat today?", findHint: "District, food or name",
  
   bill: "Plan and bills", noAuto: "Never charged by itself.", edit: "Edit", stats: "Your numbers", statsNote: "Demo: these numbers are made up. The real ones come when the site is live.", saleNew: "Write down a sale", dropFace: "Remove the photo", saleAmount: "How much was sold?", saleDay: "Which day?", saleNote: "Note (if you like)", saleGo: "Add", posts: "Posts", postNew: "Write a post", postTitle: "What is the post about?", postHint: "For example: kacchi today Tk 250", postGo: "Post it", planNone: "You have no plan now.", planSee: "See the plans", nextBill: "Next bill", paidSoFar: "Paid so far", planChange: "Change plan", oldBills: "Earlier bills", forHow: "How many months?", payDemo: "This is a demo. No money will be taken.",
   footText: "A place to find restaurants and hotels in Bangladesh.", contact: "Contact", credits: "Photo and map credits", villages: "Villages and areas", back: "Go back", runsTo: "Runs until", total: "Total", payHow: "How will you pay?", ok: "OK", paidDemo: "This is a demo. No money was really taken.",
@@ -200,7 +199,14 @@ const say = () => SAY[lang];
 const way = () => WAYS[now.type];
 const digits = { bn: new Intl.NumberFormat("bn-BD"), en: new Intl.NumberFormat("en-IN") }; // made once: making them is slow on a phone
 const num = (n) => digits[lang].format(n);
-const price = (p) => (lang === "bn" ? `৳${num(p.price)} ` : `Tk ${num(p.price)} `) + say()[p.type === "hotel" ? "night" : "person"];
+const price = (p) => `${say().taka(p.price)} ${say()[p.type === "hotel" ? "night" : "person"]}`;
+const rateTag = (p) => {
+  const e = make("span", { className: "rate" }, icon("star"), num(p.rate));
+  e.setAttribute("aria-label", `${say().rating} ${num(p.rate)}`);
+  e.setAttribute("role", "img");
+  return e;
+};
+const costTag = (p) => make("span", { className: "cost" }, make("b", { textContent: say().taka(p.price) }), ` ${say()[p.type === "hotel" ? "night" : "person"]}`);
 
 function isOpen(p) {
   if (!p.h) return true;
@@ -291,8 +297,8 @@ const cards = new Map(PLACES.map((p) => {
   const name = make("button", { type: "button" }); // the press area covers the whole card
   name.addEventListener("click", () => openPlace(p.id, $("img", el)));
   const el = make("article", { className: "card" },
-    make("div", { className: "pic" }, make("img", { loading: "lazy", decoding: "async", alt: "", width: 800, height: 600, ...picture(p.img, CARD) }), make("span", { className: "tag" })),
-    make("div", {}, make("h3", {}, name), make("p", { className: "where" }), make("p", { className: "facts" }), make("p", { className: "is" })),
+    make("div", { className: "pic" }, make("img", { loading: "lazy", decoding: "async", alt: "", width: 800, height: 600, ...picture(p.img, CARD) })),
+    make("div", {}, make("p", { className: "tag" }), make("h3", {}, name), make("p", { className: "where" }), make("p", { className: "facts" }), make("p", { className: "is closed" })),
     heart);
   return [p.id, el];
 }));
@@ -303,13 +309,8 @@ function fillCard(p) {
   $(".tag", el).textContent = tagText(leading.has(p.id));
   $(".where", el).textContent = `${p.area[n]}, ${DISTRICT[p.d][lang]}`;
   if (visitor && !visitor.town) $(".where", el).append(make("b", { textContent: `, ${distance(kmFrom(visitor.at, p.at))}` }));
-  const rate = make("span", { className: "rate" }, icon("star"), num(p.rate));
-  rate.setAttribute("aria-label", `${s.rating} ${num(p.rate)}`);
-  rate.setAttribute("role", "img");
-  $(".facts", el).replaceChildren(rate, make("span", { textContent: price(p) }));
-  const is = $(".is", el);
-  is.textContent = open ? s.open : s.shut;
-  is.classList.toggle("closed", !open);
+  $(".facts", el).replaceChildren(rateTag(p), costTag(p));
+  $(".is", el).textContent = open ? "" : s.shut; // most are open: only a closed one says so
   const heart = $(".save", el);
   heart.setAttribute("aria-pressed", on);
   heart.setAttribute("aria-label", on ? s.unsave(p[lang]) : s.save(p[lang]));
@@ -394,7 +395,7 @@ function findDistricts() {
   $("[data-hits]").replaceChildren(...hits.map((d) => districtButton(d, d[lang])));
   return hits;
 }
-find.addEventListener("input", () => { const hits = findDistricts(); if (hits.length === 1) { touring = false; travel(hits[0].slug); } }); // one left: the bus drives there
+find.addEventListener("input", () => { const hits = findDistricts(); if (hits.length === 1) { touring = false; travel(hits[0].slug); } }); // one left: the point goes there
 $("[data-find]").addEventListener("submit", (e) => {
   e.preventDefault();
   const [d] = findDistricts(), what = find.value.trim();
@@ -418,26 +419,30 @@ function drawAreas() {
 
 let shot = 0, clock = 0, heroSeen = true;
 const shotEls = {};
+function shotsOf(type) {
+  return (shotEls[type] ||= WAYS[type].shots.map((name) => make("img", { alt: "", decoding: "async", width: 1600, height: 1000 })));
+}
+const fetchShot = (type, i) => { const el = shotsOf(type)[i]; if (!el.getAttribute("src")) Object.assign(el, picture(WAYS[type].shots[i], "(min-width: 1000px) 60vw, 100vw")); if (!el.isConnected) $("[data-shots]").append(el); return el; };
+// The first screen has no photo. The first ones of both kinds are fetched while it is looked at, so the right one is there at the press
 function drawHero() {
-  const box = $("[data-shots]");
-  shotEls[now.type] ||= way().shots.map((name) => $$("img", box).find((i) => i.getAttribute("src") === photo(name)) || make("img", { alt: "", decoding: "async", width: 1600, height: 1000 }));
+  clearTimeout(clock);
+  if (!now.type) return void (navigator.connection?.saveData || (window.requestIdleCallback || setTimeout)(() => { fetchShot("restaurant", 0); fetchShot("hotel", 0); }));
   shot = -1;
   nextShot();
 }
-// The next photo is fetched ahead and shown only when it is ready, so the picture never goes blank
+// The next photo is shown only when it is ready. A photo of the other kind does not wait for it
 function nextShot() {
   clearTimeout(clock);
-  const mine = shotEls[now.type], names = way().shots, to = (shot + 1) % names.length, el = mine[to], type = now.type;
+  const type = now.type, to = (shot + 1) % shotsOf(type).length, el = fetchShot(type, to), off = (l) => $$("[data-shots] img.on").forEach((i) => l(i) && i.classList.remove("on"));
   const show = () => {
     if (type !== now.type) return;
-    $$("[data-shots] img.on").forEach((i) => i !== el && i.classList.remove("on"));
+    off((i) => i !== el);
     el.classList.add("on");
     shot = to;
     clock = setTimeout(wait, 7000);
   };
   const wait = () => (document.hidden || !heroSeen || motion() === "none" ? (clock = setTimeout(wait, 1500)) : nextShot());
-  if (!el.getAttribute("src")) Object.assign(el, picture(names[to], now.type ? "100vw" : "(max-width: 699px) 50vw, 100vw"));
-  if (!el.isConnected) $("[data-shots]").append(el);
+  off((i) => !shotsOf(type).includes(i));
   if (el.complete && el.naturalWidth) requestAnimationFrame(show);
   else { el.addEventListener("load", show, { once: true }); el.addEventListener("error", () => { if (type === now.type) { shot = to; clock = setTimeout(wait, 3000); } }, { once: true }); }
 }
@@ -519,23 +524,38 @@ const clear = () => Object.assign(now, { what: "", district: "", area: "", open:
 
 /* ---------- presses ---------- */
 
-// The old screen melts into the new one: no jump, no scrolling by itself. Older browsers change at once
-let melting = null;
+// A change on the page itself. What goes stays for a moment as a copy and fades, what comes is there at once under it, so nothing
+// blinks and nothing goes dark. Written by hand: with the view transitions of the browser the whole page turned black on an Android phone
+const onScreen = (el) => { const r = el?.isConnected && !el.closest("[hidden]") && el.getBoundingClientRect(); return !!r && r.width > 0 && r.bottom > 0 && r.top < innerHeight; };
+const ways = () => [$("[data-feast]"), $("[data-stays]")];
 function melt(change) {
-  if (still.matches || !document.startViewTransition || document.hidden) return void change();
-  const mine = melting = document.startViewTransition(change);
-  mine.ready.catch(() => {}); // cut short by a press
-  mine.finished.finally(() => { if (melting === mine) melting = null; });
-  return mine;
+  if (motion() === "none" || document.hidden) return change();
+  $$(".ghost").forEach((g) => g.remove());
+  const old = [$("[data-w=heading]"), $("[data-find]"), $("[data-seek]"), $("[data-cards]"), ...ways()].filter(onScreen).map((el) => {
+    const g = el.cloneNode(true), r = el.getBoundingClientRect();
+    for (const x of [g, ...$$("*", g)]) for (const a of [...x.attributes]) if (a.name === "id" || a.name === "for" || a.name === "name" || a.name.startsWith("data-")) x.removeAttribute(a.name);
+    $$("img", g).forEach((i) => { i.loading = "eager"; i.decoding = "sync"; });
+    g.classList.add("ghost");
+    g.inert = true;
+    return { el, g, r, said: el.textContent };
+  });
+  change();
+  const comes = ways().find((el) => !el.hidden), peek = parseFloat(getComputedStyle(hero).getPropertyValue("--peek")) * 16;
+  for (const { el, g, r, said } of old) {
+    if (!el.hidden && el.textContent === said) continue;
+    el.after(g);
+    Object.assign(g.style, { width: `${r.width}px`, height: `${r.height}px` });
+    const at = g.getBoundingClientRect();
+    Object.assign(g.style, { left: `${r.x - at.x}px`, top: `${r.y - at.y}px` });
+    const under = ways().includes(el); // the next one slides over it, or it slides away itself
+    if (el.matches("h1")) el.animate([{ opacity: 0 }, { opacity: 0, offset: 0.35 }, { opacity: 1 }], 380);
+    const run = under && comes ? g.animate([{ opacity: 1 }, { opacity: 1 }], 520) : g.animate([{ opacity: 1 }, { opacity: 0, ...(under && { transform: `translateY(${peek}px)` }) }], { duration: el.matches("h1") ? 160 : 320, easing: "ease-out" });
+    run.finished.then(() => g.remove(), () => g.remove());
+  }
+  if (comes && !old.some((o) => o.el === comes)) comes.animate([{ transform: `translateY(${peek}px)` }, { transform: "none" }], { duration: 520, easing: "cubic-bezier(.2, .7, .2, 1)" });
 }
-// While it melts, the browser gives every press to the page itself. The movement ends and the press goes where it was meant
-addEventListener("click", (e) => {
-  if (!melting || !e.isTrusted || e.target !== document.documentElement) return;
-  const { clientX, clientY } = e;
-  melting.finished.then(() => document.elementFromPoint(clientX, clientY)?.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, clientX, clientY })));
-  melting.skipTransition();
-});
-const standAt = (id) => (id ? document.getElementById(id).scrollIntoView({ behavior: "instant", block: "start" }) : scrollTo({ top: 0, behavior: "instant" }));
+// The page glides to a place of its own; it does not jump there
+const standAt = (id) => { const behavior = motion() === "none" ? "instant" : "smooth"; if (id) document.getElementById(id).scrollIntoView({ behavior, block: "start" }); else scrollTo({ top: 0, behavior }); };
 const arriveAt = (id) => { standAt(id); document.getElementById(id).focus({ preventScroll: true }); };
 $$("[data-type]").forEach((b) => b.addEventListener("click", () => melt(() => {
   ask.close();
@@ -983,15 +1003,35 @@ function showPlace(id) {
 // #place-3 in the address: the Back button of a phone closes the details, and the link can be sent
 const placeInAddress = () => +(/^#place-(\d+)$/.exec(location.hash)?.[1] || 0);
 // The pressed photo grows into the large one, and going back it shrinks to where it was
-let small = null;
-const onScreen = (el) => { const r = el?.isConnected && el.getBoundingClientRect(); return r && r.width && r.bottom > 0 && r.top < innerHeight; };
-function grow(from, to, change) {
-  const call = (el, name) => { if (el) el.style.viewTransitionName = name; };
-  if (!onScreen(from)) return melt(change);
-  call(from, "shot");
-  const done = () => { call(from, ""); call(to, ""); };
-  const run = melt(() => { call(from, ""); change(); if (onScreen(to)) call(to, "shot"); });
-  if (run) run.finished.then(done, done); else done();
+let small = null, carryRun = 0;
+const page = () => [sheet, ...$$(".bar, .about", sheet)];
+function carry(from, back) {
+  const mine = ++carryRun, big = $("[data-place-photo]"), a = onScreen(from) && from.getBoundingClientRect(), z = big.getBoundingClientRect(), ms = back ? 280 : 360;
+  const end = () => { $$(".carry").forEach((c) => c.remove()); sheet.classList.remove("flying"); big.style.visibility = ""; page().forEach((el) => el.getAnimations().forEach((x) => x.cancel())); };
+  end();
+  if (motion() === "none") return Promise.resolve(true);
+  const run = (el, frames, o) => el.animate(back ? [...frames].reverse().map((f) => (f.offset ? { ...f, offset: 1 - f.offset } : f)) : frames, { duration: ms, easing: "cubic-bezier(.3, .1, .2, 1)", fill: "both", ...o }), all = [];
+  if (a && onScreen(big)) {
+    // Both show the same photo in another shape: the copy is as large as the big one and is cut to the shape of the small one
+    const copy = make("img", { className: "carry", alt: "", src: from.currentSrc || from.src }), k = Math.max(a.width / z.width, a.height / z.height), [cutX, cutY] = [1 - a.width / (z.width * k), 1 - a.height / (z.height * k)].map((x) => `${x * 50}%`);
+    Object.assign(copy.style, { left: `${z.x}px`, top: `${z.y}px`, width: `${z.width}px`, height: `${z.height}px` });
+    sheet.append(copy);
+    big.style.visibility = "hidden";
+    all.push(run(copy, [{ transform: `translate(${a.x + a.width / 2 - z.x - z.width / 2}px, ${a.y + a.height / 2 - z.y - z.height / 2}px) scale(${k})`, clipPath: `inset(${cutY} ${cutX})` }, { transform: "none", clipPath: "inset(0% 0%)" }]));
+    // First the ground of the page, then the words on it, so two texts never stand on each other. The ground is an element of its own:
+    // when a background colour is moved instead, Chrome forgets to paint it afterwards
+    const ground = make("div", { className: "carry ground" }), s = sheet.getBoundingClientRect();
+    Object.assign(ground.style, { left: `${s.x}px`, top: `${s.y}px`, width: `${s.width}px`, height: `${s.height}px` });
+    sheet.append(ground);
+    sheet.classList.add("flying");
+    all.push(run(ground, [{ opacity: 0 }, { opacity: 1, offset: 0.45 }, { opacity: 1 }]), ...$$(".bar, .about", sheet).map((el) => run(el, [{ opacity: 0 }, { opacity: 0, offset: 0.35 }, { opacity: 1 }])));
+  } else all.push(run(sheet, [{ opacity: 0, transform: "translateY(24px)" }, { opacity: 1, transform: "none" }]));
+  return Promise.all(all.map((x) => x.finished)).catch(() => {}).then(() => {
+    if (mine !== carryRun) return false; // pressed again meanwhile
+    if (back) sheet.close();
+    end();
+    return true;
+  });
 }
 function openPlace(id, from) {
   history.pushState(null, "", `#place-${id}`);
@@ -999,12 +1039,13 @@ function openPlace(id, from) {
   small = from;
   const big = $("[data-place-photo]");
   if (from) big.style.background = `url("${from.currentSrc}") center / cover`; // until the large file is there
-  grow(from, big, () => showPlace(id));
+  showPlace(id);
+  carry(from);
 }
 function shutPlace(e) {
   if (!sheet.open) return;
-  if (e?.hasUAVisualTransition) return sheet.close(); // the swipe of the phone has moved it already
-  grow($("[data-place-photo]"), small, () => sheet.close());
+  if (motion() === "none" || e?.hasUAVisualTransition) { carryRun++; return sheet.close(); } // the swipe of the phone has moved it already
+  carry(small, true);
 }
 function closePlace() {
   if (!placeInAddress()) return shutPlace();
@@ -1012,7 +1053,7 @@ function closePlace() {
   history.replaceState(null, "", HASH[now.type]);
   shutPlace();
 }
-addEventListener("popstate", (e) => { const id = placeInAddress(); if (id) showPlace(id); else { pushed = false; shutPlace(e); } });
+addEventListener("popstate", (e) => { const id = placeInAddress(); if (id) { showPlace(id); if (!e.hasUAVisualTransition) carry(); } else { pushed = false; shutPlace(e); } });
 sheet.addEventListener("cancel", (e) => { e.preventDefault(); closePlace(); });
 sheet.addEventListener("click", (e) => { if (e.target === sheet) closePlace(); });
 $("[data-place-shut]").addEventListener("click", closePlace);
@@ -1169,10 +1210,11 @@ let lifting = [], source = null, risePushed = false;
 // A place as a large photo that opens its details
 function foundButton(p, ad, from) {
   const b = make("button", { type: "button" },
-    make("span", { className: "shot" }, make("img", { decoding: "async", alt: "", width: 900, height: 675, ...picture(p.img, "(min-width: 1000px) 380px, 100vw") }), make("span", { className: "tag", textContent: tagText(ad) })),
+    make("span", { className: "shot" }, make("img", { decoding: "async", alt: "", width: 900, height: 675, ...picture(p.img, "(min-width: 1000px) 380px, 100vw") })),
+    make("span", { className: "tag", textContent: tagText(ad) }),
     make("b", {}, ...named(p[lang], planOf(p.plan))),
     make("span", { textContent: `${p.area[lang === "bn" ? 0 : 1]}, ${DISTRICT[p.d][lang]}${from ? `, ${distance(kmFrom(from, p.at))}` : ""}` }),
-    make("span", {}, starRow(p.rate), ` ${num(p.rate)}, ${price(p)}`));
+    make("span", { className: "facts" }, rateTag(p), costTag(p)));
   b.addEventListener("click", () => openPlace(p.id, $("img", b)));
   return b;
 }
@@ -1265,9 +1307,7 @@ bowls[0].classList.add("on");
 dishes[0].classList.add("on");
 
 function drawTable() {
-  const hide = now.type !== "restaurant", comes = feast.hidden && !hide;
-  feast.hidden = hide;
-  if (comes && motion() !== "none") feast.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500 });
+  feast.hidden = now.type !== "restaurant";
   FOODS.forEach((t, i) => {
     bowls[i].setAttribute("aria-label", say().seeFood(t[lang]));
     dishes[i].firstChild.textContent = t[lang];
@@ -1366,9 +1406,7 @@ let sheetOpen = 0, staysTouched = false, staysSeen = false, sheetWay = 1;
 openSheet(0);
 
 function drawStays() {
-  const hide = now.type !== "hotel";
-  if (stays.hidden && !hide && motion() !== "none") stays.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500 });
-  stays.hidden = hide;
+  stays.hidden = now.type !== "hotel";
   STAYS.forEach((t, i) => {
     $("b", sheets[i]).textContent = t[lang];
     $("i", sheets[i]).textContent = say().seeHotels;
@@ -1386,9 +1424,9 @@ setInterval(() => {
   openSheet(sheetOpen + sheetWay);
 }, 3200);
 
-/* ---------- the map: a bus drives to the chosen district ---------- */
+/* ---------- the map: a point travels to the chosen district ---------- */
 
-const hero = $("[data-hero]"), mapBox = $("[data-map-box]"), map = $("[data-map]"), route = $(".route", map), bus = $(".bus", map), pin = $(".pin", map);
+const hero = $("[data-hero]"), mapBox = $("[data-map-box]"), map = $("[data-map]"), route = $(".route", map), going = $(".going", map), pin = $(".pin", map);
 const svg = (tag, attrs) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag); Object.entries(attrs).forEach(([k, v]) => e.setAttribute(k, v)); return e; };
 const dots = Object.fromEntries(Object.entries(AT).map(([slug, [x, y]]) => {
   const g = svg("g", { transform: `translate(${x} ${y})` }), c = svg("circle", { class: "dot", r: 2.4 });
@@ -1420,29 +1458,30 @@ let town = "dhaka", trip = 0, touring = true, tourOn = false, mapSeen = false;
 function drawMap() {
   const start = !now.type;
   hero.classList.toggle("start", start);
-  mapBox.hidden = $("[data-find]").hidden = !start;
+  $("[data-find]").hidden = !start;
+  if (start && mapSeen) tour();
   $("[data-seek]").hidden = $("[data-scan-open]").hidden = start;
   drawNames();
 }
 function arrive() {
-  bus.classList.remove("go");
+  going.classList.remove("go");
   lightTown(town, true);
   pin.setAttribute("transform", `translate(${AT[town]})`);
   pin.classList.remove("away", "go");
   pin.getBoundingClientRect(); // starts the drop again
   pin.classList.add("go");
 }
-// Done when the bus is there, or never if another trip takes its place
+// Done when the point is there, or never if another trip takes its place
 const travel = (slug) => new Promise((done) => {
   if (slug === town) return done();
   const mine = ++trip, [x0, y0] = AT[town], [x, y] = AT[slug];
   lightTown(town, false);
   town = slug;
-  const bend = x > x0 ? 0.22 : -0.22; // always upwards, so the bus never drives on its roof
+  const bend = x > x0 ? 0.22 : -0.22; // always upwards
   route.setAttribute("d", `M${x0} ${y0}Q${(x0 + x) / 2 + (y - y0) * bend} ${(y0 + y) / 2 - (x - x0) * bend} ${x} ${y}`);
   if (motion() === "none") { route.style.strokeDashoffset = 0; arrive(); return done(); }
   pin.classList.add("away");
-  bus.classList.add("go");
+  going.classList.add("go");
   const length = route.getTotalLength(), time = Math.min(1700, 600 + length * 3.2);
   let began;
   const drive = (t) => {
@@ -1450,20 +1489,20 @@ const travel = (slug) => new Promise((done) => {
     began ??= t;
     const k = Math.min(1, (t - began) / time), e = k < 0.5 ? 2 * k * k : 1 - (2 - 2 * k) ** 2 / 2, p = route.getPointAtLength(length * e);
     route.style.strokeDashoffset = 1 - e;
-    bus.setAttribute("transform", `translate(${p.x} ${p.y - Math.abs(Math.sin(t / 70)) * 1.6}) scale(${x < x0 ? -1 : 1} 1)`);
+    going.setAttribute("transform", `translate(${p.x} ${p.y})`);
     if (k < 1) return requestAnimationFrame(drive);
     arrive();
     done();
   };
   requestAnimationFrame(drive);
 });
-// Until somebody presses the map, the bus goes round the country while the map is on screen
+// Until somebody presses the map, the point goes round the country while the map is on screen
 async function tour() {
   if (tourOn) return;
   tourOn = true;
   const wait = (ms) => new Promise((r) => setTimeout(r, ms)), stops = ["coxs-bazar", "sylhet", "rajshahi", "khulna", "bandarban", "rangpur", "dhaka"];
   await wait(2300);
-  while (touring && mapSeen && motion() !== "none") {
+  while (touring && mapSeen && !now.type && motion() !== "none") {
     await travel(stops[(stops.indexOf(town) + 1) % stops.length]);
     await wait(1500);
   }
@@ -1853,17 +1892,7 @@ scan.addEventListener("cancel", (e) => { e.preventDefault(); closeScan(); });
 $("[data-scan-shut]").addEventListener("click", closeScan);
 scanFrom.addEventListener("submit", (e) => { e.preventDefault(); const slug = $("[data-scan-town]").value; lookAround(townAt(slug), DISTRICT[slug][lang]); });
 
-/* ---------- movement that follows the scroll ---------- */
-
-const shots = $("[data-shots]");
-let asked = false;
-const depth = () => {
-  asked = false;
-  const on = motion() === "full";
-  if (heroSeen) shots.style.transform = on ? `translateY(${Math.round(scrollY * 0.16)}px)` : "";
-};
-addEventListener("scroll", () => { if (!asked && motion() === "full") { asked = true; requestAnimationFrame(depth); } }, { passive: true });
-new IntersectionObserver(([x]) => (heroSeen = x.isIntersecting)).observe($(".hero"));
+new IntersectionObserver(([x]) => (heroSeen = x.isIntersecting)).observe(hero);
 
 /* ---------- start ---------- */
 
