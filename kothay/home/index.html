@@ -9,8 +9,9 @@
 <meta name="theme-color" content="#1A4720">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%231A4720'/%3E%3Cg transform='translate(9 76) scale(.92)'%3E%3Cpath fill='%23E0D0AE' d='M40.7 0.13 5.07 -15.84V-37.93Q11.25 -40.66 18 -43.05Q24.75 -45.44 31.77 -47.36Q38.79 -49.29 45.71 -50.53L47.78 -38.34Q42.18 -37.26 36.53 -35.77Q30.89 -34.28 25.28 -32.4Q19.68 -30.53 14.14 -28.26L19.52 -34.76V-15.53L14.04 -24.94L40.23 -13.03L39.53 -9.36L38.78 -20.98V-44.02L39.26 -46.3V-55.06H52.71V-45.92L53 -43.66V0.13ZM58.92 -11.48 58.06 -23.1Q58.86 -23.1 59.68 -23.1Q60.51 -23.1 61.14 -23.1Q64.54 -23.1 66.21 -24.49Q67.87 -25.88 67.87 -28.81V-29.89Q67.87 -33.03 65.88 -34.58Q63.88 -36.13 59.44 -36.79L48.69 -38.35L48.7 -50.5L58.94 -48.85Q67.36 -47.52 72.46 -45.19Q77.57 -42.86 79.87 -39.09Q82.17 -35.32 82.17 -29.66V-28.47Q82.17 -19.64 77.38 -15.56Q72.58 -11.47 62.38 -11.47Q61.51 -11.47 60.66 -11.47Q59.8 -11.47 58.92 -11.48ZM-0.92 -52.8 -1.71 -63.99H86.72L87.53 -52.8ZM46.81 -58.42H52.71V-37H46.81ZM46.81 -52.8V-63.99H60.8L61.6 -52.8Z'/%3E%3C/g%3E%3Ccircle cx='80' cy='79' r='10' fill='%23BA5026'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/noto-bn-800.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="glass.svg" as="image" type="image/svg+xml">
+<link rel="stylesheet" href="liquid-glass.css">
 <link rel="stylesheet" href="style.css">
+<script src="liquid-glass.js" data-quality="frost" defer></script>
 <script src="app.js" defer></script>
 </head>
 <body>
@@ -45,6 +46,7 @@
 
 <!-- 1. Header -->
 <header class="top">
+  <i class="lg pane" aria-hidden="true"></i>
   <div class="wrap">
     <button class="back" type="button" data-home-back data-t-label="back" aria-label="ফিরে যান" hidden><svg aria-hidden="true"><use href="#i-back"/></svg></button>
     <a class="logo" href="#home" data-go="home"><svg class="bn" viewBox="3 -66 300 80" aria-hidden="true"><use href="#word-bn"/></svg><svg class="en" viewBox="6 -70 311 90" aria-hidden="true"><use href="#word-en"/></svg><span class="unseen" data-brand>কোথায়</span></a>
@@ -54,7 +56,7 @@
       <a href="#places" data-go="saved"><span data-t="saved">সেভ করা</span> <b class="n" data-saved-n hidden></b></a>
     </nav>
     <button class="plain" type="button" data-account-open data-account-name>লগইন</button>
-    <div class="lang" role="group" aria-label="ভাষা / Language">
+    <div class="lang lg" data-lg-drop role="group" aria-label="ভাষা / Language">
       <button type="button" data-lang="bn" lang="bn" aria-pressed="true">বাংলা</button><button type="button" data-lang="en" lang="en" aria-pressed="false">English</button>
     </div>
   </div>
@@ -62,7 +64,6 @@
 
 <main id="home">
 <div class="backdrop" data-backdrop aria-hidden="true"></div>
-<svg class="drops" width="0" height="0" aria-hidden="true" data-drops></svg>
 
 <!-- 2. The first screen. Before a choice: the question, one search box and the map of Bangladesh, all in one.
      After choosing restaurant or hotel: photos where the map was, and one search button -->
@@ -72,13 +73,13 @@
     <h1 data-w="heading">কোথায় খাবেন,
 কোথায় থাকবেন?</h1>
     <div class="pick" role="group" data-t-label="pick" aria-label="কী খুঁজছেন">
-      <button type="button" data-type="restaurant" aria-pressed="false"><svg aria-hidden="true"><use href="#i-check"/></svg><span data-t="restaurant">রেস্টুরেন্ট</span></button>
-      <button type="button" data-type="hotel" aria-pressed="false"><svg aria-hidden="true"><use href="#i-check"/></svg><span data-t="hotel">হোটেল</span></button>
+      <button class="lg" type="button" data-type="restaurant" aria-pressed="false"><svg aria-hidden="true"><use href="#i-check"/></svg><span data-t="restaurant">রেস্টুরেন্ট</span></button>
+      <button class="lg" type="button" data-type="hotel" aria-pressed="false"><svg aria-hidden="true"><use href="#i-check"/></svg><span data-t="hotel">হোটেল</span></button>
     </div>
     <button class="btn seek" type="button" data-ask-open data-seek hidden><svg aria-hidden="true"><use href="#i-find"/></svg><span data-seek-name></span></button>
       <form data-find role="search">
         <label class="unseen" for="find" data-t="findHint">জেলা, খাবার বা নাম লিখুন</label>
-        <div class="box"><input id="find" type="text" autocomplete="off" maxlength="60" data-t-hint="findHint" placeholder="জেলা, খাবার বা নাম লিখুন"><button class="btn" data-t-label="search" aria-label="খুঁজুন"><svg aria-hidden="true"><use href="#i-find"/></svg></button></div>
+        <div class="box lg"><input id="find" type="text" autocomplete="off" maxlength="60" data-t-hint="findHint" placeholder="জেলা, খাবার বা নাম লিখুন"><button class="btn" data-t-label="search" aria-label="খুঁজুন"><svg aria-hidden="true"><use href="#i-find"/></svg></button></div>
         <div class="hits" data-hits></div>
       </form>
     </div>
@@ -125,18 +126,18 @@
     <h2 data-places-title>জনপ্রিয় জায়গা</h2>
   </div>
   <div class="filters" role="group" data-t-label="filters" aria-label="ফিল্টার">
-    <div>
+    <div class="tabs" data-lg-drop>
     <button type="button" data-filter="all" data-t="all" aria-pressed="false">সব</button>
     <button type="button" data-filter="restaurant" data-t="restaurants" aria-pressed="false">রেস্টুরেন্ট</button>
     <button type="button" data-filter="hotel" data-t="hotels" aria-pressed="false">হোটেল</button>
     </div><div>
-    <button type="button" data-filter="open" data-t="openNow" aria-pressed="false">এখন খোলা</button>
-    <button type="button" data-filter="low" data-t="low" aria-pressed="false">কম দাম</button>
+    <button class="btn line" type="button" data-filter="open" data-t="openNow" aria-pressed="false">এখন খোলা</button>
+    <button class="btn line" type="button" data-filter="low" data-t="low" aria-pressed="false">কম দাম</button>
     </div>
   </div>
   <p class="count" role="status" data-count></p>
   <div class="cards" data-cards></div>
-  <p class="more" data-more hidden><button class="plain" type="button" data-t="more">আরও দেখুন</button></p>
+  <p class="more" data-more hidden><button class="btn line" type="button" data-t="more">আরও দেখুন</button></p>
   <div class="none" data-none hidden><h3 data-none-title></h3><p data-none-text></p><button class="btn" type="button" data-clear data-t="showAll">সব জায়গা দেখুন</button></div>
 </section>
 
@@ -152,7 +153,7 @@
 </footer>
 
 <!-- Phone menu -->
-<nav class="dock" data-t-label="menu" aria-label="মেনু">
+<nav class="dock lg" data-lg-drop data-t-label="menu" aria-label="মেনু">
   <button type="button" data-ask-open><svg aria-hidden="true"><use href="#i-find"/></svg><span data-t="search">খুঁজুন</span></button>
   <a href="#table" data-go="table"><svg aria-hidden="true"><use href="#i-food"/></svg><span data-t="food">খাবার</span></a>
   <a href="#places" data-go="saved"><svg aria-hidden="true"><use href="#i-keep"/></svg><span data-t="saved">সেভ করা</span><b class="n" data-saved-n hidden></b></a>
@@ -161,7 +162,7 @@
 
 <!-- A food lifted off the table, or one of the hotel photos, and the places that have it -->
 <dialog class="rise" data-rise aria-labelledby="rise-name">
-  <div class="bar"><button class="back" type="button" data-rise-shut><svg aria-hidden="true"><use href="#i-back"/></svg><span data-t="back">ফিরে যান</span></button></div>
+  <div class="bar"><button class="back lg" type="button" data-rise-shut><svg aria-hidden="true"><use href="#i-back"/></svg><span data-t="back">ফিরে যান</span></button></div>
   <div class="cloth" data-cloth></div>
   <div class="up">
     <img data-lifted alt="">
@@ -174,7 +175,7 @@
 <!-- The map of the first screen, closer: one district as a map of its own with the names of its villages, then one upazila, then one village.
      Going back, the names stay behind -->
 <dialog class="land" data-land aria-labelledby="land-name">
-  <div class="bar"><button class="back" type="button" data-land-shut><svg aria-hidden="true"><use href="#i-back"/></svg><span data-t="back">ফিরে যান</span></button></div>
+  <div class="bar"><button class="back lg" type="button" data-land-shut><svg aria-hidden="true"><use href="#i-back"/></svg><span data-t="back">ফিরে যান</span></button></div>
   <div class="cloth" data-land-cloth></div>
   <svg data-land-map aria-hidden="true">
     <g data-land-view>
@@ -200,7 +201,7 @@
 
 <!-- 3. Search: everything about searching is in here, so the page itself stays clean -->
 <dialog class="account ask" data-ask aria-labelledby="ask-title">
-  <div class="bar"><button class="back" type="button" data-ask-shut><svg aria-hidden="true"><use href="#i-back"/></svg><span data-t="back">ফিরে যান</span></button></div>
+  <div class="bar"><button class="back lg" type="button" data-ask-shut><svg aria-hidden="true"><use href="#i-back"/></svg><span data-t="back">ফিরে যান</span></button></div>
   <h2 id="ask-title" tabindex="-1" data-ask-title></h2>
   <form data-search role="search">
     <div class="asked"><label><span data-t="what">কী খুঁজছেন?</span><input name="what" type="text" autocomplete="off" maxlength="60" enterkeyhint="search" data-w-hint="hint" placeholder="খাবার, হোটেল বা নাম"></label><div class="hits" data-ask-hits></div></div>
@@ -218,7 +219,7 @@
 
 <!-- The radar: looks around the visitor and the names come up one after another -->
 <dialog class="scan" data-scan aria-labelledby="scan-name">
-  <div class="bar"><button class="back" type="button" data-scan-shut><svg aria-hidden="true"><use href="#i-back"/></svg><span data-t="back">ফিরে যান</span></button></div>
+  <div class="bar"><button class="back lg" type="button" data-scan-shut><svg aria-hidden="true"><use href="#i-back"/></svg><span data-t="back">ফিরে যান</span></button></div>
   <div class="radar" data-radar aria-hidden="true"><div class="sweep" data-sweep></div><div data-blips></div><i></i><span class="myspot" data-scan-me hidden></span><span class="reach" data-scan-reach hidden></span></div>
   <div class="around">
     <h2 id="scan-name" tabindex="-1" data-scan-name></h2>
@@ -234,7 +235,7 @@
 
 <!-- One place: opens when a card is pressed -->
 <dialog class="place" data-place aria-labelledby="place-name">
-  <div class="bar"><button class="back" type="button" data-place-shut><svg aria-hidden="true"><use href="#i-back"/></svg><span data-t="back">ফিরে যান</span></button></div>
+  <div class="bar"><button class="back lg" type="button" data-place-shut><svg aria-hidden="true"><use href="#i-back"/></svg><span data-t="back">ফিরে যান</span></button></div>
   <img data-place-photo alt="" width="900" height="675">
   <div class="about">
     <h2 id="place-name" tabindex="-1" data-place-name></h2>
@@ -268,7 +269,7 @@
 
 <!-- Account. The kind is asked first, the plan last; a customer can turn the account into a business one later -->
 <dialog class="account" data-account aria-labelledby="account-title">
-  <div class="bar"><button class="back" type="button" data-back><svg aria-hidden="true"><use href="#i-back"/></svg><span data-t="back">ফিরে যান</span></button><button class="shut" type="button" data-shut data-t-label="close" aria-label="বন্ধ করুন"><svg aria-hidden="true"><use href="#i-shut"/></svg></button></div>
+  <div class="bar"><button class="back lg" type="button" data-back><svg aria-hidden="true"><use href="#i-back"/></svg><span data-t="back">ফিরে যান</span></button><button class="shut lg" type="button" data-shut data-t-label="close" aria-label="বন্ধ করুন"><svg aria-hidden="true"><use href="#i-shut"/></svg></button></div>
   <h2 id="account-title" tabindex="-1" data-account-title></h2>
   <div class="kinds" data-panel="ask">
     <button type="button" data-kind="customer"><b data-t="asCustomer">জায়গা খুঁজতে</b><span data-t="asCustomerText">রেস্টুরেন্ট ও হোটেল খুঁজব, পছন্দেরগুলো সেভ করব। ফ্রি।</span></button>
@@ -325,6 +326,7 @@
     <p data-t="onlyLook">মানুষ এভাবে দেখবে। তারা দেখতে আর লাইক দিতে পারবে, কিছু বদলাতে পারবে না।</p>
     <article class="part">
       <div class="who"><span class="face"><img data-face alt="" width="256" height="256" hidden><svg aria-hidden="true"><use data-who-icon href="#i-me"/></svg></span><p><b data-who></b><span data-view-where></span></p></div>
+      <p class="deal" data-view-offer hidden></p>
       <ul class="posts" data-view-posts></ul>
     </article>
     <button class="btn" type="button" data-view-ok data-t="ok">ঠিক আছে</button>
@@ -383,6 +385,7 @@
       <div class="part">
         <div data-read></div>
         <div class="plot" data-plot></div>
+        <p data-peak hidden></p>
         <p class="demo" data-t="statsNote">ডেমো: সংখ্যাগুলো বানানো। সাইট চালু হলে আসলগুলো আসবে।</p>
       </div>
     </section>
@@ -393,6 +396,13 @@
       <ul class="posts" data-posts></ul>
       <button class="plain" type="button" data-view-open data-t="viewOpen">মানুষ যা দেখে</button>
     </section>
+    <!-- Only with Max: one line that stands beside the name wherever the place is shown -->
+    <form class="part" data-offer hidden>
+      <h3 data-t="offer">অফার</h3>
+      <label><span data-t="offerWhat">নামের পাশে সবাই দেখবে</span><input name="offer" maxlength="32" autocomplete="off" data-t-hint="offerHint" placeholder="যেমন: দুপুরে ১০% ছাড়"></label>
+      <button class="btn line" data-t="offerKeep">অফার সেভ করুন</button>
+      <p role="status" data-offer-say></p>
+    </form>
     <section class="part bill" aria-labelledby="bill-title" data-bill>
       <h3 id="bill-title" data-t="bill">প্ল্যান ও বিল</h3>
       <div>

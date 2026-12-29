@@ -38,6 +38,12 @@ Two files without dependencies, in `kit/`: `liquid-glass.css` and `liquid-glass.
 
 Every part sends `lg:change` with `event.detail.value`.
 
+A row of your own (a site's menu, a language switch) gets the flowing drop without the look of `lg-tabs`: put `data-lg-drop` on it. The drop follows `aria-current` or `aria-pressed="true"` as the page sets them, and hides when nothing is chosen.
+
+## Motion inside the glass
+
+Two soft colours drift under the scrim (`--lg-flow-1`, `--lg-flow-2`), the light travels round the rim, a press sends a ripple, and panes swell a little while the page scrolls. The drift is a transform and nearly free. The travelling light is redrawn at every step: about 5 ms of work a second for each pane, so on a page with many panes switch it off for the still ones (`.my-pane::after { animation: none; }`). `data-lg-clear` leaves the colours out.
+
 ## From code
 
 ```js
@@ -47,7 +53,11 @@ LiquidGlass.set({ quality: "auto" });        // or "optic", "lens", "frost" to f
 const off = LiquidGlass.attach(element);     // for parts added later; off() lets go of them
 await LiquidGlass.tilt();                    // iPhone: only from a tap; other phones start by themselves
 LiquidGlass.tier;                            // which way is in use now
+LiquidGlass.set({ ripple: ".lg, .btn" });    // ripples on buttons that are no panes too
+LiquidGlass.slower();                        // one step lighter, when the page counts frames itself
 ```
+
+Start light and grow: `<script src="liquid-glass.js" data-quality="frost" defer>`, then `set({ quality: "auto" })` once the page has counted enough frames.
 
 One pane can differ: `data-lg-refraction="0.4"`, `data-lg-magnify="1.2"`. In CSS: `--lg-scrim`, `--lg-tint`, `--lg-blur`, `--lg-specular`, `--lg-accent`, `--lg-on-accent`.
 
@@ -72,7 +82,7 @@ Frames are counted while the page is used. Below 42 a second the colour split go
 - Glass does not see through glass. An `.lg` inside another gets a tint and a rim, no bending.
 - Up to about ten bending panes on a screen; long lists get plain rows.
 - Do not animate the size of a pane: each new size draws a new map. Move and scale instead.
-- Reduced motion stops ripples, the swing and the flowing drop. Autoplaying film is the page's own job to stop.
+- Reduced motion stops ripples, the swing, the flowing drop, the drifting colours and the travelling light. Autoplaying film is the page's own job to stop.
 
 ## Checked, and not
 

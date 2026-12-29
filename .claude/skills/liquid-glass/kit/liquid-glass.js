@@ -9,13 +9,14 @@
    The scrim behind words is there in all four, so white or black words stay readable over anything */
 const LiquidGlass = (() => {
   "use strict";
+  const tag = document.currentScript;
   const page = document.documentElement, NS = "http://www.w3.org/2000/svg";
-  const set = { on: true, refraction: 0.22, dispersion: 0.08, magnify: 1.05, quality: "auto" };
+  const set = { on: true, refraction: 0.22, dispersion: 0.08, magnify: 1.05, quality: tag?.dataset.quality || "auto", ripple: ".lg" };
   const asks = (q) => matchMedia(`(prefers-reduced-${q}: reduce)`), calm = asks("motion"), dense = asks("transparency");
-  const bends = !!navigator.userAgentData?.brands.some((b) => /Chromium/.test(b.brand)); // others accept the CSS, but draw nothing
+  const bends = /Chrome\/\d/.test(navigator.userAgent); // Chromium, also inside Android apps. Others accept the CSS, but draw nothing
   const canShade = (() => { try { return !!document.createElement("canvas").getContext("webgl2"); } catch { return false; } })();
   const panes = new Map(), stages = new Map();
-  let tier = "frost", split = true, slowed = 0, count = 0, frame = 0, light = -0.6, finger = null, tilt = null;
+  let tier = "frost", split = true, slowed = 0, rush = 0, was = 0, count = 0, frame = 0, light = 215, finger = null, tilt = null;
 
   /* ---------- the shape of the glass ---------- */
 
@@ -178,40 +179,44 @@ const LiquidGlass = (() => {
   // A pane gets thicker as the finger comes near or the phone leans, thinner under a press, and swings back like a drop
   function tick() {
     frame = 0;
-    let busy = false;
+    let busy = rush > 0;
+    rush = rush < 0.02 ? 0 : rush * 0.9;
     for (const p of panes.values()) {
       if (!p.form?.w) continue;
       let want = 1;
       if (!calm.matches && tier !== "solid" && tier !== "frost") {
         if (finger) { const b = p.el.getBoundingClientRect(), far = Math.hypot(Math.max(b.x - finger[0], 0, finger[0] - b.right), Math.max(b.y - finger[1], 0, finger[1] - b.bottom)); want += Math.max(0, 1 - far / 130) * 0.4; }
-        if (tilt) want += Math.min(0.3, Math.hypot(...tilt) / 120);
+        if (tilt) want += Math.min(0.3, Math.round(Math.hypot(...tilt) / 12) / 10); // in steps, so a phone in a hand comes to rest
+        want += rush; // it swells while the page rushes by behind it
         if (p.pressed) want *= 0.55;
       }
       p.speed = (p.speed + (want - p.thick) * 0.09) * 0.8;
       p.thick += p.speed;
       if (Math.abs(p.speed) + Math.abs(want - p.thick) < 0.002) { p.thick = want; p.speed = 0; } else busy = true;
       if (p.passes && Math.abs(p.thick - p.shown) > 0.004) { p.passes.forEach(([n, s]) => n.setAttribute("scale", s * p.thick)); p.shown = p.thick; }
+      if (Math.abs(light - p.lit) > 2) { p.lit = light; p.el.style.setProperty("--lg-angle", `${light}deg`); }
       if (p.wave[2]) { p.wave[2] = p.wave[2] >= 1 ? 0 : Math.min(1, p.wave[2] + 0.028); busy = true; }
     }
     if (tier === "lens") for (const s of stages.values()) { if (!s.seen) continue; drawStage(s); if (s.media?.tagName === "VIDEO" && !s.media.paused) busy = true; }
     if (busy) wake();
   }
   const wake = () => { frame ||= requestAnimationFrame(tick); };
-  function lean(x, y) { light = Math.atan2(y, x); page.style.setProperty("--lg-angle", `${((light * 180) / Math.PI + 90).toFixed(1)}deg`); }
+  const lean = (x, y) => { light = Math.round((Math.atan2(y, x) * 180) / Math.PI + 90); };
 
   function press(e) {
-    const p = panes.get(e.target.closest?.(".lg"));
-    if (!p) return;
-    p.pressed = true;
-    const b = p.el.getBoundingClientRect(), x = e.clientX - b.x, y = e.clientY - b.y;
+    const el = e.target.closest?.(set.ripple), p = panes.get(el);
+    if (!el) return;
+    if (p) p.pressed = true;
+    const b = el.getBoundingClientRect(), x = e.clientX - b.x, y = e.clientY - b.y;
     if (!calm.matches && tier !== "solid") {
-      p.wave = [x, y, 0.02];
-      const ring = document.createElement("i");
+      if (p) p.wave = [x, y, 0.02];
+      const wave = document.createElement("i"), ring = document.createElement("i");
+      wave.className = "lg-wave";
       ring.className = "lg-ripple";
-      ring.style.cssText = `left:${x}px;top:${y}px`;
-      p.el.append(ring);
-      ring.addEventListener("animationend", () => ring.remove(), { once: true });
-      setTimeout(() => ring.remove(), 1200);
+      ring.style.cssText = `left:${x * (el.offsetWidth / b.width)}px;top:${y * (el.offsetHeight / b.height)}px`; // the pane may be drawn smaller than it is
+      wave.append(ring);
+      el.append(wave);
+      setTimeout(() => wave.remove(), 900);
     }
     wake();
   }
@@ -221,7 +226,8 @@ const LiquidGlass = (() => {
   addEventListener("pointerdown", (e) => { finger = [e.clientX, e.clientY]; press(e); }, lets);
   for (const n of ["pointerup", "pointercancel"]) addEventListener(n, (e) => { if (e.pointerType !== "mouse") finger = null; release(); }, lets);
   document.addEventListener("pointerleave", () => { finger = null; wake(); }, lets);
-  for (const n of ["scroll", "resize"]) addEventListener(n, () => { if (tier === "lens") wake(); }, { passive: true, capture: true });
+  addEventListener("resize", () => { if (tier === "lens") wake(); }, lets);
+  addEventListener("scroll", (e) => { const at = e.target.scrollTop ?? scrollY; rush = Math.min(0.45, Math.max(rush, Math.abs(at - was) / 90)); was = at; wake(); }, { passive: true, capture: true });
   const onTilt = (e) => { if (e.gamma == null || calm.matches) return; tilt = [e.gamma, e.beta - 45]; lean(...tilt); wake(); };
   // iPhones ask first, and only after a tap: call LiquidGlass.tilt() from a button there
   const askTilt = async () => { try { if ((await self.DeviceOrientationEvent?.requestPermission?.()) === "denied") return false; } catch { return false; } addEventListener("deviceorientation", onTilt, lets); return true; };
@@ -245,35 +251,41 @@ const LiquidGlass = (() => {
   /* ---------- parts with behaviour ---------- */
 
   const tell = (el, value) => el.dispatchEvent(new CustomEvent("lg:change", { bubbles: true, detail: { value } }));
+  // A drop of glass under the chosen button of a row: it flows to a button as soon as that is pressed. .lg-tabs keep the choice themselves;
+  // a row with data-lg-drop only follows what the page marks with aria-current or aria-pressed, and has no drop while nothing is chosen
   function tabs(nav) {
-    const all = [...nav.querySelectorAll("button, a")], drop = document.createElement("i");
+    const all = [...nav.querySelectorAll("button, a")], drop = document.createElement("i"), own = nav.classList.contains("lg-tabs");
     drop.className = "lg-drop";
     nav.prepend(drop);
-    let at = null;
+    let at = null, held = null, wait = 0;
     const place = (jump) => {
-      const now = nav.querySelector("[aria-current]") || all[0], x = now.offsetLeft, w = now.offsetWidth, was = at;
-      if (!w) return;
+      const now = held || nav.querySelector("[aria-current], [aria-pressed=true]"), was = at;
+      drop.classList.toggle("lg-none", !now);
+      if (!now?.offsetWidth) { at = null; return; }
+      const x = now.offsetLeft, w = now.offsetWidth;
       at = { x, w };
       Object.assign(drop.style, { width: `${w}px`, transform: `translateX(${x}px)` });
-      if (jump || !was || calm.matches || was.x === x) return;
+      if (jump === true || !was || calm.matches || was.x === x) return;
       const far = Math.abs(x - was.x), mid = (was.x + x) / 2;
-      drop.animate([{ transform: `translateX(${was.x}px)` }, { transform: `translateX(${mid}px) scale(${1 + Math.min(0.55, far / 420)}, .8)`, offset: 0.4 }, { transform: `translateX(${x}px) scale(.94, 1.07)`, offset: 0.76 }, { transform: `translateX(${x}px)` }], { duration: 360 + far * 0.35, easing: "ease-out" });
+      drop.animate([{ width: `${was.w}px`, transform: `translateX(${was.x}px)` }, { transform: `translateX(${mid}px) scale(${1 + Math.min(0.55, far / 420)}, .8)`, offset: 0.4 }, { transform: `translateX(${x}px) scale(.94, 1.07)`, offset: 0.76 }, { width: `${w}px`, transform: `translateX(${x}px)` }], { duration: 360 + far * 0.35, easing: "ease-out" });
     };
-    nav.addEventListener("click", (e) => {
+    nav.addEventListener("pointerdown", (e) => { const b = e.target.closest("button, a"); if (!b) return; clearTimeout(wait); held = b; place(); }, lets);
+    for (const n of ["pointerup", "pointercancel", "pointerleave"]) nav.addEventListener(n, () => { clearTimeout(wait); wait = setTimeout(() => { held = null; place(); }, 280); }, lets);
+    if (own) nav.addEventListener("click", (e) => {
       const b = e.target.closest("button, a");
       if (!b || b.hasAttribute("aria-current")) return;
       all.forEach((o) => (o === b ? o.setAttribute("aria-current", nav.dataset.current || "page") : o.removeAttribute("aria-current")));
-      place();
       tell(nav, b.value || b.dataset.value || b.textContent.trim());
     });
-    nav.addEventListener("keydown", (e) => {
+    if (own) nav.addEventListener("keydown", (e) => {
       const i = all.indexOf(document.activeElement), to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: all.length - 1 }[e.key];
       if (i < 0 || to === undefined) return;
       e.preventDefault();
       all[(to + all.length) % all.length].focus();
     });
-    new ResizeObserver(() => place(true)).observe(nav);
-    document.fonts?.ready.then(() => place(true));
+    new MutationObserver(() => place()).observe(nav, { subtree: true, attributeFilter: ["aria-current", "aria-pressed"] });
+    const sizes = new ResizeObserver(() => place(true));
+    [nav, ...all].forEach((el) => sizes.observe(el));
   }
   function field(input) {
     const box = input.closest(".lg-slider, .lg-toggle"), out = box?.querySelector("output"), bind = input.dataset.lgBind, isRange = input.type === "range";
@@ -320,18 +332,19 @@ const LiquidGlass = (() => {
   const DONE = Symbol("ready");
   function attach(where = document) {
     const find = (q) => [...(where.matches?.(q) ? [where] : []), ...where.querySelectorAll(q)].filter((el) => !el[q + "ok"] && (el[q + "ok"] = DONE));
-    for (const el of find(".lg")) { const p = { el, id: `lg-${++count}`, thick: 1, shown: 1, speed: 0, wave: [0, 0, 0] }; panes.set(el, p); build(p); sizes.observe(el); }
-    find(".lg-tabs").forEach(tabs);
+    for (const el of find(".lg")) { const p = { el, id: `lg-${++count}`, thick: 1, shown: 1, speed: 0, lit: 215, wave: [0, 0, 0] }; panes.set(el, p); build(p); sizes.observe(el); if (!el.hasAttribute("data-lg-clear")) el.prepend(Object.assign(document.createElement("i"), { className: "lg-flow" })); }
+    find(".lg-tabs, [data-lg-drop]").forEach(tabs);
     find(".lg-slider input, .lg-toggle input").forEach(field);
     find(".lg-rating").forEach(rating);
     find(".lg-loupe").forEach(loupe);
-    return () => { for (const [el, p] of panes) if (!el.isConnected || where.contains?.(el)) { sizes.unobserve(el); document.getElementById(p.id)?.remove(); panes.delete(el); delete el[".lgok"]; } };
+    return () => { for (const [el, p] of panes) if (!el.isConnected || where.contains?.(el)) { sizes.unobserve(el); document.getElementById(p.id)?.remove(); panes.delete(el); delete el[".lgok"]; el.querySelector(":scope > .lg-flow")?.remove(); } };
   }
   let later = 0;
   const api = {
     attach, tilt: askTilt, choose,
     set(to) { const mode = "on" in to || "quality" in to; Object.assign(set, to); if ("quality" in to) slowed = 0; if (mode) choose(); else { cancelAnimationFrame(later); later = requestAnimationFrame(() => panes.forEach(build)); } },
     refresh() { stages.forEach((s) => (s.fresh = true)); panes.forEach(build); }, // the picture of a stage, or its tone, has changed
+    slower() { slowed++; choose(); }, // the page itself saw that it is too much: no colour split, then no bending
     get tier() { return tier; }, get settings() { return { ...set, dispersion: split ? set.dispersion : 0 }; },
   };
   for (const q of [dense, calm]) q.addEventListener("change", choose);
