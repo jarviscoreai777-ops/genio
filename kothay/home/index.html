@@ -210,15 +210,20 @@
 <!-- The radar: looks around the visitor and the names come up one after another -->
 <dialog class="scan" data-scan aria-labelledby="scan-name">
   <div class="bar"><button class="back" type="button" data-scan-shut><svg aria-hidden="true"><use href="#i-back"/></svg><span data-t="back">ফিরে যান</span></button></div>
-  <div class="radar" data-radar aria-hidden="true"><div class="sweep" data-sweep></div><div data-blips></div><i></i></div>
+  <div class="radar" data-radar aria-hidden="true"><div class="sweep" data-sweep></div><div data-blips></div><i></i><span class="reach" data-scan-reach hidden></span></div>
   <div class="around">
     <h2 id="scan-name" tabindex="-1" data-scan-name></h2>
     <p role="status" data-scan-say></p>
     <form data-scan-from hidden>
-      <label for="from" data-t="fromWhere">কোন জেলা থেকে খুঁজব?</label>
-      <div class="box"><select id="from" data-scan-town></select><button class="btn" data-t-label="search" aria-label="খুঁজুন"><svg aria-hidden="true"><use href="#i-find"/></svg></button></div>
+      <label for="from" data-t="district">জেলা</label>
+      <select id="from" data-scan-town></select>
+      <label for="from-up" data-t="area">উপজেলা বা এলাকা</label>
+      <select id="from-up" data-scan-up></select>
+      <button class="btn"><svg aria-hidden="true"><use href="#i-find"/></svg><span data-t="fromHere">এখান থেকে খুঁজুন</span></button>
     </form>
+    <button class="plain" type="button" data-scan-change hidden data-t="changeSpot">জায়গা বদলান</button>
     <ol data-scan-list></ol>
+    <button class="btn line" type="button" data-scan-wider hidden></button>
     <p class="demo" data-scan-note hidden data-t="scanNote">দূরত্ব এলাকা ধরে আনুমানিক।</p>
   </div>
 </dialog>
@@ -238,8 +243,11 @@
         <p class="km" data-trail-km hidden></p>
         <p role="status" data-trail-say></p>
         <form data-trail-from hidden>
-          <label for="start" data-t="fromMe">কোন জেলা থেকে মাপব?</label>
-          <div class="box"><select id="start" data-trail-town></select><button class="btn" data-t-label="measure" aria-label="দূরত্ব দেখুন"><svg aria-hidden="true"><use href="#i-radar"/></svg></button></div>
+          <label for="start" data-t="district">জেলা</label>
+          <select id="start" data-trail-town></select>
+          <label for="start-up" data-t="area">উপজেলা বা এলাকা</label>
+          <select id="start-up" data-trail-up></select>
+          <button class="btn"><svg aria-hidden="true"><use href="#i-radar"/></svg><span data-t="measure">দূরত্ব দেখুন</span></button>
         </form>
         <button class="btn" type="button" data-trail-ask><svg aria-hidden="true"><use href="#i-radar"/></svg><span data-t="howFar">আমার থেকে কত দূরে?</span></button>
         <a href="https://www.google.com/maps" class="btn line" target="_blank" rel="noopener" data-spot-link><svg aria-hidden="true"><use href="#i-pin"/></svg><span data-t="openMap">রাস্তা দেখুন</span></a>
