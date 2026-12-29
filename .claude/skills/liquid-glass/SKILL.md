@@ -42,7 +42,7 @@ A row of your own (a site's menu, a language switch) gets the flowing drop witho
 
 ## Motion inside the glass
 
-Two soft colours drift under the scrim (`--lg-flow-1`, `--lg-flow-2`), the light travels round the rim, a press sends a ripple, and panes swell a little while the page scrolls. The drift is a transform and nearly free. The travelling light is redrawn at every step: about 5 ms of work a second for each pane, so on a page with many panes switch it off for the still ones (`.my-pane::after { animation: none; }`). `data-lg-clear` leaves the colours out.
+Two soft colours drift under the scrim (`--lg-flow-1`, `--lg-flow-2`), the light on the rim follows the mouse or the phone, and a press sends a ripple. The drift is a transform and nearly free; it rests while something scrolls. Do not animate the rim itself: a light that travelled round it by a custom property kept the main thread at work in every frame (about 100 ms a second on one page, 5 without it), and every change of section stuttered. `data-lg-clear` leaves the colours out.
 
 ## From code
 
@@ -54,7 +54,7 @@ const off = LiquidGlass.attach(element);     // for parts added later; off() let
 await LiquidGlass.tilt();                    // iPhone: only from a tap; other phones start by themselves
 LiquidGlass.tier;                            // which way is in use now
 LiquidGlass.set({ ripple: ".lg, .btn" });    // ripples on buttons that are no panes too
-LiquidGlass.slower();                        // one step lighter, when the page counts frames itself
+LiquidGlass.slower();                        // one step lighter, when the page counts frames itself; waits until a scroll has ended
 ```
 
 Start light and grow: `<script src="liquid-glass.js" data-quality="frost" defer>`, then `set({ quality: "auto" })` once the page has counted enough frames.

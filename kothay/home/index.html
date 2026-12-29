@@ -404,7 +404,7 @@
         <p data-gallery-say></p>
         <ul class="shelf" data-shelf></ul>
         <div class="adds">
-          <label class="btn line" data-shots><svg aria-hidden="true"><use href="#i-photo"/></svg><span data-t="addShots">ছবি দিন</span><input type="file" accept="image/*" multiple data-shots-file></label>
+          <label class="btn line" data-add-shots><svg aria-hidden="true"><use href="#i-photo"/></svg><span data-t="addShots">ছবি দিন</span><input type="file" accept="image/*" multiple data-shots-file></label>
           <button class="btn line" type="button" aria-expanded="false" aria-controls="film-form" data-film-open><svg aria-hidden="true"><use href="#i-film"/></svg><span data-t="addFilm">ভিডিও দিন</span></button>
         </div>
         <span class="load" role="progressbar" aria-valuemin="0" aria-valuemax="100" data-t-label="uploading" aria-label="ছবি আপলোড হচ্ছে" data-shots-load hidden><span data-t="uploading">ছবি আপলোড হচ্ছে</span><em></em><i></i></span>
@@ -413,13 +413,14 @@
           <button class="btn line" data-t="filmGo">ভিডিও যোগ করুন</button>
         </form>
         <p role="status" data-gallery-note></p>
-        <button class="plain" type="button" data-gallery-up hidden></button>
+        <button class="btn" type="button" data-gallery-up hidden></button>
       </section>
     </div>
     <div class="side" data-owner>
     <section class="part" aria-labelledby="posts-title">
       <h3 id="posts-title" data-t="posts">পোস্ট</h3>
-      <p data-posts-say></p>
+      <p role="status" data-posts-say></p>
+      <button class="btn" type="button" data-post-up hidden></button>
       <ul class="posts" data-posts></ul>
       <button class="plain" type="button" data-view-open data-t="viewOpen">মানুষ যা দেখে</button>
     </section>

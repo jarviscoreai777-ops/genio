@@ -12,11 +12,11 @@ const LiquidGlass = (() => {
   const tag = document.currentScript;
   const page = document.documentElement, NS = "http://www.w3.org/2000/svg";
   const set = { on: true, refraction: 0.22, dispersion: 0.08, magnify: 1.05, quality: tag?.dataset.quality || "auto", ripple: ".lg" };
-  const asks = (q) => matchMedia(`(prefers-reduced-${q}: reduce)`), calm = asks("motion"), dense = asks("transparency");
+  const asks = (q) => matchMedia(`(prefers-reduced-${q}: reduce)`), calm = asks("motion"), dense = asks("transparency"), hovers = matchMedia("(hover: hover)");
   const bends = /Chrome\/\d/.test(navigator.userAgent); // Chromium, also inside Android apps. Others accept the CSS, but draw nothing
   const canShade = (() => { try { return !!document.createElement("canvas").getContext("webgl2"); } catch { return false; } })();
   const panes = new Map(), stages = new Map();
-  let tier = "frost", split = true, slowed = 0, rush = 0, was = 0, count = 0, frame = 0, light = 215, finger = null, tilt = null;
+  let tier = "frost", split = true, slowed = 0, moving = 0, due = false, count = 0, frame = 0, light = 215, finger = null, held = [0, 0], leaned = 0;
 
   /* ---------- the shape of the glass ---------- */
 
@@ -40,8 +40,14 @@ const LiquidGlass = (() => {
   const node = (name, at = {}) => { const n = document.createElementNS(NS, name); for (const k in at) n.setAttribute(k, at[k]); return n; };
   const drawer = node("svg", { width: 0, height: 0, "aria-hidden": "true", style: "position:absolute" });
 
-  // Each pixel of the map says where to look instead: red sideways, green up and down
-  function drawMap({ w, h, r, rim, edge, zoom }) {
+  // Each pixel of the map says where to look instead: red sideways, green up and down. Panes of one size share it
+  const maps = new Map();
+  function drawMap(form) {
+    const key = Object.values(form).join();
+    if (!maps.has(key)) { if (maps.size > 40) maps.clear(); maps.set(key, drawPixels(form)); }
+    return maps.get(key);
+  }
+  function drawPixels({ w, h, r, rim, edge, zoom }) {
     const paper = document.createElement("canvas"), pen = paper.getContext("2d"), map = pen.createImageData((paper.width = w), (paper.height = h)), data = map.data;
     const pull = 1 - 1 / zoom, reach = edge + (Math.max(w, h) / 2) * pull || 1;
     for (let y = 0, at = 0; y < h; y++) for (let x = 0; x < w; x++, at += 4) {
@@ -158,11 +164,23 @@ const LiquidGlass = (() => {
     page.dataset.lg = tier;
     if (tier === "lens") for (const el of document.querySelectorAll(".lg-stage")) { if (!stages.has(el)) { const s = openStage(el); if (s) stages.set(el, s); } }
     for (const s of stages.values()) s.canvas.hidden = tier !== "lens";
-    for (const p of panes.values()) build(p);
+    rebuild();
+  }
+  // All panes are measured first and dressed then: one layout, not one for each pane. The bending ones follow one in a frame, so nothing halts
+  const queue = new Set();
+  function rebuild(list = [...panes.values()]) {
+    for (const p of list) p.form = shape(p.el);
+    for (const p of list) if (tier === "optic" && p.form.w && list.length > 2) queue.add(p); else { queue.delete(p); build(p); }
+    if (queue.size) requestAnimationFrame(dressNext);
     wake();
   }
+  function dressNext() {
+    const [p] = queue;
+    queue.delete(p);
+    if (p && panes.get(p.el) === p) build(p);
+    if (queue.size) requestAnimationFrame(dressNext);
+  }
   function build(p) {
-    p.form = shape(p.el);
     p.stage = p.el.closest(".lg-stage");
     p.tone = p.el.closest("[data-lg-tone]")?.dataset.lgTone || "dark";
     // Glass on glass: the browser lets the inner pane see nothing but its parent, so it gets a plain tint and the rim
@@ -171,23 +189,21 @@ const LiquidGlass = (() => {
     p.passes = null;
     if (tier === "optic" && !p.inner && p.form.w && p.form.h) drawFilter(p);
     else { p.el.style.removeProperty("--lg-bend"); document.getElementById(p.id)?.remove(); }
-    wake();
   }
 
   /* ---------- thickness, light and ripples ---------- */
 
-  // A pane gets thicker as the finger comes near or the phone leans, thinner under a press, and swings back like a drop
+  // A pane gets thicker as the mouse comes near, thinner under a press, and swings back like a drop. A new thickness is a new filter, so
+  // nothing of this happens while the page moves, and on a phone only the pressed pane does it
   function tick() {
     frame = 0;
-    let busy = rush > 0;
-    rush = rush < 0.02 ? 0 : rush * 0.9;
+    let busy = false;
+    if (moving && tier !== "lens") return;
     for (const p of panes.values()) {
       if (!p.form?.w) continue;
       let want = 1;
       if (!calm.matches && tier !== "solid" && tier !== "frost") {
         if (finger) { const b = p.el.getBoundingClientRect(), far = Math.hypot(Math.max(b.x - finger[0], 0, finger[0] - b.right), Math.max(b.y - finger[1], 0, finger[1] - b.bottom)); want += Math.max(0, 1 - far / 130) * 0.4; }
-        if (tilt) want += Math.min(0.3, Math.round(Math.hypot(...tilt) / 12) / 10); // in steps, so a phone in a hand comes to rest
-        want += rush; // it swells while the page rushes by behind it
         if (p.pressed) want *= 0.55;
       }
       p.speed = (p.speed + (want - p.thick) * 0.09) * 0.8;
@@ -222,27 +238,42 @@ const LiquidGlass = (() => {
   }
   const release = () => { for (const p of panes.values()) p.pressed = false; wake(); };
   const lets = { passive: true };
-  addEventListener("pointermove", (e) => { finger = [e.clientX, e.clientY]; if (!calm.matches) lean(e.clientX - innerWidth / 2, e.clientY - innerHeight / 2); wake(); }, lets);
-  addEventListener("pointerdown", (e) => { finger = [e.clientX, e.clientY]; press(e); }, lets);
-  for (const n of ["pointerup", "pointercancel"]) addEventListener(n, (e) => { if (e.pointerType !== "mouse") finger = null; release(); }, lets);
+  addEventListener("pointermove", (e) => { if (e.pointerType !== "mouse" || !hovers.matches) return; finger = [e.clientX, e.clientY]; if (!calm.matches) lean(e.clientX - innerWidth / 2, e.clientY - innerHeight / 2); wake(); }, lets);
+  addEventListener("pointerdown", press, lets);
+  for (const n of ["pointerup", "pointercancel"]) addEventListener(n, release, lets);
   document.addEventListener("pointerleave", () => { finger = null; wake(); }, lets);
   addEventListener("resize", () => { if (tier === "lens") wake(); }, lets);
-  addEventListener("scroll", (e) => { const at = e.target.scrollTop ?? scrollY; rush = Math.min(0.45, Math.max(rush, Math.abs(at - was) / 90)); was = at; wake(); }, { passive: true, capture: true });
-  const onTilt = (e) => { if (e.gamma == null || calm.matches) return; tilt = [e.gamma, e.beta - 45]; lean(...tilt); wake(); };
+  // While something scrolls the glass holds still: the device has enough to do. Nothing is measured here
+  const still = () => { moving = 0; delete page.dataset.lgStill; if (due) { due = false; choose(); } wake(); };
+  const lighter = () => { slowed++; if (moving) due = true; else choose(); }; // a change of the glass would be a hitch of its own in the middle of a scroll
+  addEventListener("scroll", () => { if (!moving) page.dataset.lgStill = ""; clearTimeout(moving); moving = setTimeout(still, 180); if (tier === "lens") wake(); }, { passive: true, capture: true });
+  // A hand is never quite still. The light follows it four times a second at most, and only when it has really turned
+  const onTilt = (e) => {
+    if (e.gamma == null || calm.matches) return;
+    held = [held[0] * 0.8 + e.gamma * 0.2, held[1] * 0.8 + (e.beta - 45) * 0.2];
+    if (moving || e.timeStamp - leaned < 250 || Math.hypot(...held) < 14) return;
+    const before = light;
+    lean(...held);
+    if (Math.abs(((light - before + 540) % 360) - 180) < 12) { light = before; return; }
+    leaned = e.timeStamp;
+    wake();
+  };
   // iPhones ask first, and only after a tap: call LiquidGlass.tilt() from a button there
   const askTilt = async () => { try { if ((await self.DeviceOrientationEvent?.requestPermission?.()) === "denied") return false; } catch { return false; } addEventListener("deviceorientation", onTilt, lets); return true; };
   if (self.DeviceOrientationEvent && !DeviceOrientationEvent.requestPermission) addEventListener("deviceorientation", onTilt, lets);
 
   // Real frames are counted while the page is used. Too few: first no colour split, then no bending at all
-  let since = 0, frames = 0;
+  let since = 0, frames = 0, last = 0, stuck = 0;
   function watch(t) {
-    if (!since) since = t;
+    if (!since) since = last = t;
     frames++;
+    if (t - last > 34) stuck += t - last;
+    last = t;
     if (t - since < 1000) return requestAnimationFrame(watch);
-    const rate = (frames * 1000) / (t - since);
-    since = frames = 0;
-    if (rate < 42 && slowed < 2 && set.quality === "auto") { slowed++; choose(); }
-    setTimeout(() => ["pointermove", "scroll"].forEach((n) => addEventListener(n, begin, { once: true, passive: true, capture: true })), 4000);
+    const rate = (frames * 1000) / (t - since), jerky = stuck > 350;
+    since = frames = stuck = 0;
+    if ((rate < 45 || jerky) && slowed < 2 && set.quality === "auto") lighter();
+    setTimeout(() => ["pointermove", "scroll"].forEach((n) => addEventListener(n, begin, { once: true, passive: true, capture: true })), 1500);
   }
   let watching = false;
   const begin = () => { if (document.hidden || tier === "solid" || tier === "frost" || watching) return; watching = true; requestAnimationFrame((t) => { watch(t); setTimeout(() => (watching = false), 1500); }); };
@@ -328,11 +359,13 @@ const LiquidGlass = (() => {
 
   /* ---------- for the page ---------- */
 
-  const sizes = new ResizeObserver((list) => { for (const { target } of list) { const p = panes.get(target); if (p && (p.form?.w !== Math.round(target.offsetWidth) || p.form?.h !== Math.round(target.offsetHeight))) build(p); } });
+  const sizes = new ResizeObserver((list) => rebuild(list.map(({ target }) => panes.get(target)).filter((p) => p?.el.offsetWidth && (p.form?.w !== Math.round(p.el.offsetWidth) || p.form?.h !== Math.round(p.el.offsetHeight)))));
   const DONE = Symbol("ready");
   function attach(where = document) {
     const find = (q) => [...(where.matches?.(q) ? [where] : []), ...where.querySelectorAll(q)].filter((el) => !el[q + "ok"] && (el[q + "ok"] = DONE));
-    for (const el of find(".lg")) { const p = { el, id: `lg-${++count}`, thick: 1, shown: 1, speed: 0, lit: 215, wave: [0, 0, 0] }; panes.set(el, p); build(p); sizes.observe(el); if (!el.hasAttribute("data-lg-clear")) el.prepend(Object.assign(document.createElement("i"), { className: "lg-flow" })); }
+    const fresh = find(".lg").map((el) => { const p = { el, id: `lg-${++count}`, thick: 1, shown: 1, speed: 0, lit: 215, wave: [0, 0, 0] }; panes.set(el, p); return p; });
+    rebuild(fresh);
+    for (const { el } of fresh) { sizes.observe(el); if (!el.hasAttribute("data-lg-clear")) el.prepend(Object.assign(document.createElement("i"), { className: "lg-flow" })); }
     find(".lg-tabs, [data-lg-drop]").forEach(tabs);
     find(".lg-slider input, .lg-toggle input").forEach(field);
     find(".lg-rating").forEach(rating);
@@ -342,9 +375,9 @@ const LiquidGlass = (() => {
   let later = 0;
   const api = {
     attach, tilt: askTilt, choose,
-    set(to) { const mode = "on" in to || "quality" in to; Object.assign(set, to); if ("quality" in to) slowed = 0; if (mode) choose(); else { cancelAnimationFrame(later); later = requestAnimationFrame(() => panes.forEach(build)); } },
-    refresh() { stages.forEach((s) => (s.fresh = true)); panes.forEach(build); }, // the picture of a stage, or its tone, has changed
-    slower() { slowed++; choose(); }, // the page itself saw that it is too much: no colour split, then no bending
+    set(to) { const mode = "on" in to || "quality" in to; Object.assign(set, to); if ("quality" in to) slowed = 0; if (mode) choose(); else { cancelAnimationFrame(later); later = requestAnimationFrame(() => rebuild()); } },
+    refresh() { stages.forEach((s) => (s.fresh = true)); rebuild(); }, // the picture of a stage, or its tone, has changed
+    slower: lighter, // the page itself saw that it is too much: no colour split, then no bending
     get tier() { return tier; }, get settings() { return { ...set, dispersion: split ? set.dispersion : 0 }; },
   };
   for (const q of [dense, calm]) q.addEventListener("change", choose);
