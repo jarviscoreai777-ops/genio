@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>কোথায়: বাংলাদেশের রেস্টুরেন্ট ও হোটেল খুঁজুন</title>
-<meta name="claude:search" content="Home page of a restaurant and hotel finder for Bangladesh, in Bangla and English. A person chooses restaurants or hotels, searches by district, by pressing a district on an animated map that zooms in to its upazilas and village names, or with a radar that finds places nearby, turns a round food table for restaurants, slides large hotel photos over each other for hotels, saves places, and opens one to see its details, where it is on the map, and add a star review. Everyone can add a photo to the account. A business account draws sales by month and a week of views, WhatsApp and call taps as a line, green when up and red when down, in made-up demo numbers, and has three free posts, and plans for one to twelve months with a demo checkout that takes no money. A deep green first screen with the national flag inside the map, lists and pages on sand with large food and room photos, and burnt orange for the main button. A travel and food directory; the places in this demo are made up.">
+<meta name="claude:search" content="Home page of a restaurant and hotel finder for Bangladesh, in Bangla and English. A person chooses restaurants or hotels, searches by district, by pressing a district on an animated map that zooms in to its upazilas and village names, or with a radar that finds places within 20 km of the phone's location (inside Claude it assumes Savar and says so), turns a round food table for restaurants, slides large hotel photos over each other for hotels, both naming a well-reviewed Pro or Max place that changes every week, saves places, and opens one to see its details, where it is on the map, and add a star review. Everyone can add a photo to the account. A business account draws sales by month and a week of views, WhatsApp and call taps as a line, green when up and red when down, in made-up demo numbers, and has one free post a day, and plans for one to twelve months with a demo checkout that takes no money. A deep green first screen with the national flag inside the map, lists and pages on sand with large food and room photos, and burnt orange for the main button. A travel and food directory; the places in this demo are made up.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="বাংলাদেশের ৬৪ জেলার রেস্টুরেন্ট ও হোটেল খুঁজুন: এলাকা, দাম, আর এখন খোলা কি না দেখে।">
 <meta name="theme-color" content="#1A4720">
@@ -210,18 +210,11 @@
 <!-- The radar: looks around the visitor and the names come up one after another -->
 <dialog class="scan" data-scan aria-labelledby="scan-name">
   <div class="bar"><button class="back" type="button" data-scan-shut><svg aria-hidden="true"><use href="#i-back"/></svg><span data-t="back">ফিরে যান</span></button></div>
-  <div class="radar" data-radar aria-hidden="true"><div class="sweep" data-sweep></div><div data-blips></div><i></i><span class="reach" data-scan-reach hidden></span></div>
+  <div class="radar" data-radar aria-hidden="true"><div class="sweep" data-sweep></div><div data-blips></div><i></i><span class="myspot" data-scan-me hidden></span><span class="reach" data-scan-reach hidden></span></div>
   <div class="around">
     <h2 id="scan-name" tabindex="-1" data-scan-name></h2>
     <p role="status" data-scan-say></p>
-    <form data-scan-from hidden>
-      <label for="from" data-t="district">জেলা</label>
-      <select id="from" data-scan-town></select>
-      <label for="from-up" data-t="area">উপজেলা বা এলাকা</label>
-      <select id="from-up" data-scan-up></select>
-      <button class="btn"><svg aria-hidden="true"><use href="#i-find"/></svg><span data-t="fromHere">এখান থেকে খুঁজুন</span></button>
-    </form>
-    <button class="plain" type="button" data-scan-change hidden data-t="changeSpot">জায়গা বদলান</button>
+    <button class="btn" type="button" data-scan-ask hidden><svg aria-hidden="true"><use href="#i-radar"/></svg><span data-t="giveSpot">লোকেশন দিন</span></button>
     <ol data-scan-list></ol>
     <button class="btn line" type="button" data-scan-wider hidden></button>
     <p class="demo" data-scan-note hidden data-t="scanNote">দূরত্ব এলাকা ধরে আনুমানিক।</p>
@@ -242,13 +235,6 @@
       <div>
         <p class="km" data-trail-km hidden></p>
         <p role="status" data-trail-say></p>
-        <form data-trail-from hidden>
-          <label for="start" data-t="district">জেলা</label>
-          <select id="start" data-trail-town></select>
-          <label for="start-up" data-t="area">উপজেলা বা এলাকা</label>
-          <select id="start-up" data-trail-up></select>
-          <button class="btn"><svg aria-hidden="true"><use href="#i-radar"/></svg><span data-t="measure">দূরত্ব দেখুন</span></button>
-        </form>
         <button class="btn" type="button" data-trail-ask><svg aria-hidden="true"><use href="#i-radar"/></svg><span data-t="howFar">আমার থেকে কত দূরে?</span></button>
         <a href="https://www.google.com/maps" class="btn line" target="_blank" rel="noopener" data-spot-link><svg aria-hidden="true"><use href="#i-pin"/></svg><span data-t="openMap">রাস্তা দেখুন</span></a>
         <p class="demo" data-t="samplePlace">ডেমো: ম্যাপে শুধু এলাকাটা দেখাবে।</p>
@@ -274,7 +260,7 @@
   <h2 id="account-title" tabindex="-1" data-account-title></h2>
   <div class="kinds" data-panel="ask">
     <button type="button" data-kind="customer"><b data-t="asCustomer">জায়গা খুঁজতে</b><span data-t="asCustomerText">রেস্টুরেন্ট ও হোটেল খুঁজব, পছন্দেরগুলো সেভ করব। ফ্রি।</span></button>
-    <button type="button" data-kind="business"><b data-t="asBusiness">আমার ব্যবসা দেখাতে</b><span data-t="asBusinessText">আমার রেস্টুরেন্ট বা হোটেল যোগ করব। খোলা ফ্রি, প্রথম ৩টা পোস্টও ফ্রি।</span></button>
+    <button type="button" data-kind="business"><b data-t="asBusiness">আমার ব্যবসা দেখাতে</b><span data-t="asBusinessText">আমার রেস্টুরেন্ট বা হোটেল যোগ করব। খোলা ফ্রি, প্রতিদিন ১টা পোস্টও ফ্রি।</span></button>
     <p data-t="later">কাস্টমার অ্যাকাউন্ট থেকে পরেও ব্যবসা অ্যাকাউন্ট বানানো যায়।</p>
   </div>
   <form data-panel="form">
@@ -287,7 +273,7 @@
     <button class="plain" type="button" data-face-drop data-t="dropFace" hidden>ছবি বাদ দিন</button>
     <p class="demo" data-t="demo">এটা ডেমো। কিছু কোথাও পাঠানো হয় না, শুধু এই ব্রাউজারে থাকে।</p>
   </form>
-  <!-- Something new on the page of the business: an offer, a dish, a room. The first three are free -->
+  <!-- Something new on the page of the business: an offer, a dish, a room. One a day is free -->
   <form data-panel="post">
     <label><span data-t="postTitle">কী নিয়ে পোস্ট?</span><input name="title" type="text" maxlength="60" data-t-hint="postHint" placeholder="যেমন: আজকের কাচ্চি ৳২৫০" required></label>
     <label><span data-t="reviewText">কিছু লিখুন (ইচ্ছা হলে)</span><textarea name="text" rows="4" maxlength="300"></textarea></label>
