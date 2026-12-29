@@ -48,7 +48,7 @@ svg { width: 1.4rem; height: 1.4rem; flex: none; }
 [tabindex="-1"]:focus { outline: none; }
 .wrap { width: min(1240px, 100% - 2 * var(--edge)); margin-inline: auto; }
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 3.25rem; padding: .5rem 1.6rem; border: 0; border-radius: 6px; background: var(--orange); color: var(--pale); font-weight: 600; font-size: 1.1rem; text-decoration: none; transition: background .2s; }
-@media (hover: hover) { .btn:hover { background: #C95C30; } }
+@media (hover: hover) { .btn:hover { background: #A54420; } }
 .btn.line { background: none; box-shadow: inset 0 0 0 1.5px var(--cream); color: var(--cream); }
 @media (hover: hover) { .btn.line:hover { background: var(--box); } }
 .plain { min-height: 44px; padding: .4rem .6rem; border: 0; background: none; font-weight: 600; }
@@ -95,7 +95,7 @@ svg { width: 1.4rem; height: 1.4rem; flex: none; }
 .pick [aria-pressed=true] svg { opacity: 1; }
 @media (max-width: 374px) { .pick svg { display: none; } } /* no room beside RESTAURANTS: the frame says it */
 .start .pick button { border-color: var(--orange); background: var(--orange); color: var(--pale); }
-@media (hover: hover) { .start .pick button:hover { border-color: #C95C30; background: #C95C30; } }
+@media (hover: hover) { .start .pick button:hover { border-color: #A54420; background: #A54420; } }
 .seek { width: 100%; min-height: 3.25rem; margin-top: .9rem; font-size: 1.2rem; }
 .seek[hidden] { display: none; }
 .scene { position: relative; flex: 1; min-height: 0; margin: 1.1rem calc(-1 * var(--edge)) 0; }
@@ -407,14 +407,15 @@ main, .places { position: relative; }
 .about > .btn { width: 100%; margin-top: 1rem; }
 [data-place-save][aria-pressed=true] .heart, [data-place-save][aria-pressed=true] svg { fill: currentColor; }
 .stars { position: relative; display: inline-flex; vertical-align: -.15em; color: var(--dim); }
-.stars .lit { position: absolute; inset: 0 auto 0 0; display: flex; overflow: hidden; color: var(--cream); } /* 4.5 is four stars and a half */
+.stars .lit { position: absolute; inset: 0 auto 0 0; display: flex; overflow: hidden; } /* 4.5 is four stars and a half */
+.lit, .pickstars label { --star: #E8B000; --star-edge: #8F5E00; } /* gold with a darker edge, so that it is seen on sand too */
 .stars svg { width: 1.15rem; height: 1.15rem; }
 [data-reviews] { margin-top: .75rem; }
 [data-reviews] .sum { font-size: 1.35rem; font-weight: 700; }
 .sum .stars svg { width: 1.5rem; height: 1.5rem; }
 .sum > span:last-child { margin-left: .6rem; font-size: 1rem; font-weight: 400; color: var(--soft); }
 [data-reviews] article { margin-top: 1rem; padding: 1rem 1.2rem .4rem; border-radius: 6px; background: var(--box); overflow-wrap: anywhere; }
-[data-reviews] .plain { padding-left: 0; }
+[data-reviews] .plain { display: block; padding-left: 0; }
 [data-review] { margin-top: 1.25rem; padding: 1.25rem; border-radius: 6px; background: var(--box); }
 [data-review] fieldset { margin: .5rem 0 0; padding: 0; border: 0; }
 [data-review] legend { padding: 0; }
@@ -423,7 +424,14 @@ main, .places { position: relative; }
 .pickstars svg { width: 2.1rem; height: 2.1rem; }
 .pickstars input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
 /* Every star after the chosen one is pale; with none chosen all are */
-.pickstars:not(:has(:checked)) label, .pickstars label:has(:checked) ~ label { color: var(--dim); }
+.pickstars svg { transition: transform .16s cubic-bezier(.22, 1, .36, 1); }
+.pickstars:not(:has(:checked)) label, .pickstars label:has(:checked) ~ label { --star: var(--dim); --star-edge: var(--dim); }
+.pickstars label:active svg { transform: scale(.9); }
+@media (hover: hover) { /* the mouse shows what a press would give */
+  .pickstars:hover label:nth-child(n) { --star: #E8B000; --star-edge: #8F5E00; }
+  .pickstars:hover label:hover ~ label { --star: var(--dim); --star-edge: var(--dim); }
+  .pickstars label:hover:not(:active) svg { transform: scale(1.12); }
+}
 .pickstars label:has(:focus-visible) { outline: 3px solid var(--cream); border-radius: 6px; }
 .need { color: var(--bad); font-weight: 600; }
 [data-review] textarea { display: block; width: 100%; margin: .3rem 0 1rem; padding: .7rem .9rem; border: 1.5px solid var(--line); border-radius: 6px; background: var(--green); color: inherit; font: inherit; resize: vertical; }
@@ -484,6 +492,46 @@ main, .places { position: relative; }
 @keyframes pop { from { transform: scale(.3) rotate(-40deg); opacity: 0; } }
 .paid .btn { width: 100%; margin-top: 1rem; }
 [data-now=paid] h2 { text-align: center; }
+/* A box to tick, as a card: the whole row can be pressed, the box fills and its tick draws itself */
+.tick label { display: flex; gap: .75rem; margin: 1rem 0 0; padding: .9rem 1rem; border-radius: 8px; background: var(--box); box-shadow: inset 0 0 0 1.5px var(--rule); cursor: pointer; transition: box-shadow .2s; }
+.tick label > span:last-child { display: grid; gap: .15rem; font-weight: 400; }
+.tick b { font-size: 1.1rem; line-height: 1.35; }
+.tick small { font-size: .95rem; line-height: 1.45; color: var(--soft); }
+.account .tick .tickbox { position: relative; display: block; flex: none; width: 1.5rem; height: 1.5rem; }
+.account .tick input { position: absolute; inset: -.6rem; width: 2.7rem; height: 2.7rem; min-height: 0; margin: 0; padding: 0; opacity: 0; cursor: inherit; }
+.tickbox > span { display: grid; place-items: center; height: 100%; pointer-events: none; border-radius: 6px; background: var(--green); box-shadow: inset 0 0 0 1.5px var(--line); color: var(--pale); transition: background-color .16s, box-shadow .16s, transform .16s cubic-bezier(.22, 1, .36, 1); }
+.tickbox svg { width: 1.35rem; height: 1.35rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.tickbox path { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.tick input:active + span { transform: scale(.9); }
+.tick input:checked + span { background: var(--cream); box-shadow: none; }
+.tick input:checked + span path { stroke-dashoffset: 0; transition: stroke-dashoffset .26s .04s cubic-bezier(.22, 1, .36, 1); }
+.tick label:has(:checked) { box-shadow: inset 0 0 0 2px var(--cream); }
+.tick label:has([aria-invalid]) { box-shadow: inset 0 0 0 2px var(--bad); }
+.tick label:has(:focus-visible) { outline: 3px solid var(--cream); outline-offset: 3px; }
+@media (hover: hover) { .tick label:not(:has(:checked, [aria-invalid])):hover { box-shadow: inset 0 0 0 1.5px var(--line); } }
+.tick > p { margin-top: .5rem; color: var(--bad); font-weight: 600; }
+.tick > p:empty { display: none; }
+.tick > p:not(:empty) { animation: said .26s cubic-bezier(.22, 1, .36, 1); }
+@keyframes said { from { opacity: 0; transform: translateY(-3px); } }
+/* Where the business stands */
+.standing { margin: 0 0 1rem; border-radius: 8px; background: var(--box); overflow: hidden; }
+[data-spot-ask]:not([hidden]) + .standing { margin-top: 1rem; }
+.standing > svg { display: block; width: 100%; height: auto; min-height: 190px; background: var(--rule); }
+.standing .land { fill: var(--box); stroke: var(--line); stroke-opacity: .55; }
+.standing .land .is { fill: var(--green); }
+.standing text { fill: var(--soft); font: 400 11.5px var(--font); text-anchor: middle; paint-order: stroke; stroke: var(--box); stroke-width: 3px; stroke-linejoin: round; }
+.standing figcaption { display: grid; justify-items: start; padding: .9rem 1rem .4rem; line-height: 1.4; }
+.standing b { font-size: 1.35rem; }
+.standing .plain { display: inline-flex; align-items: center; padding-inline: 0; color: inherit; text-decoration: underline; text-underline-offset: .3em; }
+[data-spot-say]:not(:empty) { margin-top: 1rem; }
+[data-panel=spot] .btn { margin-top: 1rem; }
+.seeking [data-spot-take] { opacity: .6; pointer-events: none; }
+[data-spot-need] h3 { margin-bottom: .35rem; }
+[data-spot-need] .btn { margin-top: 1rem; }
+.stands { display: flex; align-items: center; gap: .5rem; margin-bottom: 1.25rem; font-weight: 600; }
+.stands svg { flex: none; width: 1.25rem; height: 1.25rem; }
+.stands span { overflow-wrap: anywhere; }
+[data-panel=mine] .stands button { width: auto; margin-left: auto; }
 /* The account of a business: who, how the page does, the posts, the plan */
 .who { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0 .9rem; margin-bottom: 1.25rem; line-height: 1.4; }
 /* The round photo is the button that changes it */

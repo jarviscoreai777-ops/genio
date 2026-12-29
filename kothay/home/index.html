@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>কোথায়: বাংলাদেশের রেস্টুরেন্ট ও হোটেল খুঁজুন</title>
-<meta name="claude:search" content="Home page of a restaurant and hotel finder for Bangladesh, in Bangla and English. A person chooses restaurants or hotels, searches by district, by pressing a district on an animated map that zooms in to its upazilas and village names, or with a radar that finds places within 20 km of the phone's location or in its district (inside Claude it assumes Savar and says so), turns a round food table for restaurants, slides large hotel photos over each other for hotels, both naming a well-reviewed Pro or Max place that changes every week, saves places, and opens one to see its details, where it is on the map, and add a star review. Everyone can add a photo to the account. A business account draws sales by month and a week of views, WhatsApp and call taps as a line, green when up and red when down, in made-up demo numbers, and has one free post a day, and plans for one to twelve months with a demo checkout that takes no money. A deep green first screen with the national flag inside the map, lists and pages on sand with large food and room photos, and burnt orange for the main button. A travel and food directory; the places in this demo are made up.">
+<meta name="claude:search" content="Home page of a restaurant and hotel finder for Bangladesh, in Bangla and English. A person chooses restaurants or hotels, searches by district, by pressing a district on an animated map that zooms in to its upazilas and village names, or with a radar that finds places within 20 km of the phone's location or in its district (inside Claude it assumes Savar and says so), turns a round food table for restaurants, slides large hotel photos over each other for hotels, both naming a well-reviewed Pro or Max place that changes every week, saves places, and opens one to see its details, where it is on the map, and add a star review. Everyone can add a photo to the account. A business account first has to give its location with the phone, standing at the place; then it draws sales by month and a week of views, WhatsApp and call taps as a line, green when up and red when down, in made-up demo numbers, and has one free post a day, and plans for one to twelve months with a demo checkout that takes no money. A deep green first screen with the national flag inside the map, lists and pages on sand with large food and room photos, and burnt orange for the main button. A travel and food directory; the places in this demo are made up.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="বাংলাদেশের ৬৪ জেলার রেস্টুরেন্ট ও হোটেল খুঁজুন: এলাকা, দাম, আর এখন খোলা কি না দেখে।">
 <meta name="theme-color" content="#1A4720">
@@ -21,7 +21,8 @@
   <symbol id="i-food" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21v-7M17 14c-2 0-3-2-3-5.5S15.5 3 17 3v11Z"/></g></symbol>
   <symbol id="i-heart" viewBox="0 0 24 24"><path class="heart" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M12 20S3.5 15 3.5 9A4.600 4.600 0 0 1 12 6.600 4.600 4.600 0 0 1 20.5 9C20.5 15 12 20 12 20Z"/></symbol>
   <symbol id="i-me" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.5 3.5-7 8-7s8 2.5 8 7"/></g></symbol>
-  <symbol id="i-star" viewBox="0 0 24 24"><path fill="currentColor" d="m12 2 3 6.5 7 .9-5.100 4.900 1.300 7.100L12 18l-6.200 3.400 1.300-7.100L2 9.400l7-.9Z"/></symbol>
+  <!-- The star: Hugeicons Free, MIT, © Hugeicons (hugeicons.com) -->
+  <symbol id="i-star" viewBox="0 0 24 24"><path fill="var(--star, currentColor)" stroke="var(--star-edge, currentColor)" stroke-width="1.5" stroke-linejoin="round" d="M13.7276 3.44418L15.4874 6.99288C15.7274 7.48687 16.3673 7.9607 16.9073 8.05143L20.0969 8.58575C22.1367 8.92853 22.6167 10.4206 21.1468 11.8925L18.6671 14.3927C18.2471 14.8161 18.0172 15.6327 18.1471 16.2175L18.8571 19.3125C19.417 21.7623 18.1271 22.71 15.9774 21.4296L12.9877 19.6452C12.4478 19.3226 11.5579 19.3226 11.0079 19.6452L8.01827 21.4296C5.8785 22.71 4.57865 21.7522 5.13859 19.3125L5.84851 16.2175C5.97849 15.6327 5.74852 14.8161 5.32856 14.3927L2.84884 11.8925C1.389 10.4206 1.85895 8.92853 3.89872 8.58575L7.08837 8.05143C7.61831 7.9607 8.25824 7.48687 8.49821 6.99288L10.258 3.44418C11.2179 1.51861 12.7777 1.51861 13.7276 3.44418Z"/></symbol>
   <symbol id="i-shut" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="m6 6 12 12M18 6 6 18"/></symbol>
   <symbol id="i-back" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M20 12H5m6-7-7 7 7 7"/></symbol>
   <symbol id="i-radar" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20.500 12A8.500 8.500 0 1 1 12 3.500M16 12a4 4 0 1 1-4-4M12 12l6.500-6.500"/></g></symbol>
@@ -273,6 +274,25 @@
     <button class="plain" type="button" data-face-drop data-t="dropFace" hidden>ছবি বাদ দিন</button>
     <p class="demo" data-t="demo">এটা ডেমো। কিছু কোথাও পাঠানো হয় না, শুধু এই ব্রাউজারে থাকে।</p>
   </form>
+  <!-- Where the business stands: taken by the phone of the owner on the spot, never typed. Without it the business is not on the site -->
+  <form data-panel="spot" novalidate>
+    <div data-spot-ask>
+      <p data-spot-go></p>
+      <div class="tick" data-spot-tick>
+        <label><span class="tickbox"><input name="here" type="checkbox" required aria-describedby="here-more here-error"><span aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 8.5 6.750 11.250 12 5" pathLength="1"/></svg></span></span>
+          <span><b data-spot-here></b><small id="here-more" data-t="spotOpen">এই লোকেশন সবাই ম্যাপে দেখবে, তাই বাসা থেকে দেবেন না।</small></span></label>
+        <p id="here-error" aria-live="polite" data-spot-error></p>
+      </div>
+    </div>
+    <figure class="standing" data-spot-have hidden>
+      <svg aria-hidden="true" data-spot-map></svg>
+      <figcaption><b data-spot-name></b><span data-spot-acc></span><a class="plain" target="_blank" rel="noopener" href="https://www.google.com/maps" data-spot-check data-t="spotCheck">Google Maps-এ মিলিয়ে দেখুন</a></figcaption>
+    </figure>
+    <p role="status" data-spot-say></p>
+    <button class="btn" type="button" data-spot-yes hidden></button>
+    <button class="btn" data-spot-take></button>
+    <p class="demo" data-spot-must data-t="spotMust">লোকেশন দেওয়া বাধ্যতামূলক। এটা ছাড়া আপনার ব্যবসা সাইটে দেখাবে না।</p>
+  </form>
   <!-- Something new on the page of the business: an offer, a dish, a room. One a day is free -->
   <form data-panel="post">
     <label><span data-t="postTitle">কী নিয়ে পোস্ট?</span><input name="title" type="text" maxlength="60" data-t-hint="postHint" placeholder="যেমন: আজকের কাচ্চি ৳২৫০" required></label>
@@ -327,6 +347,8 @@
       <p class="demo" role="status" data-face-say></p>
     </div>
     <p data-mine></p>
+    <p class="stands" data-spot-now><svg aria-hidden="true"><use href="#i-pin"/></svg><span></span><button class="plain" type="button" data-spot-open data-t="edit" data-t-label="spotEdit" aria-label="লোকেশন বদলান">বদলান</button></p>
+    <section class="part" data-spot-need><h3 data-t="spotNone">লোকেশন এখনো দেননি</h3><p data-t="spotMust">লোকেশন দেওয়া বাধ্যতামূলক। এটা ছাড়া আপনার ব্যবসা সাইটে দেখাবে না।</p><button class="btn" type="button" data-spot-open><svg aria-hidden="true"><use href="#i-pin"/></svg><span data-t="giveSpot">লোকেশন দিন</span></button></section>
     <section class="dash" data-owner data-t-label="stats" aria-label="হিসাব">
       <div class="tiles" role="radiogroup" data-t-label="stats" aria-label="হিসাব" data-stats></div>
       <div class="part">
