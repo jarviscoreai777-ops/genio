@@ -29,7 +29,8 @@
 /* A phone lights up in blue whatever is pressed, the maps and whole boxes too, unless the page turns it off here */
 html { scroll-padding-top: 4rem; -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
 ::selection { background: var(--orange); color: var(--pale); }
-body { margin: 0; background: var(--green); color: var(--cream); font: 400 1.0625rem/1.6 var(--font); padding-bottom: calc(4rem + env(safe-area-inset-bottom)); overflow-x: clip; }
+:root { --dock: calc(4.95rem + env(safe-area-inset-bottom)); } /* the room the menu of the phone takes at the bottom */
+body { margin: 0; background: var(--green); color: var(--cream); font: 400 1.0625rem/1.6 var(--font); padding-bottom: var(--dock); overflow-x: clip; }
 h1, h2, h3, p, ul { margin: 0; }
 h1, h2, h3 { font-weight: 700; line-height: 1.2; text-wrap: balance; }
 h2 { font-size: clamp(1.9rem, 1.4rem + 2.2vw, 3rem); }
@@ -41,16 +42,34 @@ button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
 :is(a, button, label, input, select) { touch-action: manipulation; }
 :is(button, .map, .land svg, .bar, .dock) { -webkit-user-select: none; user-select: none; }
-.btn:active, .pick button:active { transform: scale(.98); }
 svg { width: 1.4rem; height: 1.4rem; flex: none; }
 [hidden] { display: none !important; }
 :focus-visible { outline: 3px solid var(--cream); outline-offset: 3px; }
 [tabindex="-1"]:focus { outline: none; }
 .wrap { width: min(1240px, 100% - 2 * var(--edge)); margin-inline: auto; }
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 3.25rem; padding: .5rem 1.6rem; border: 0; border-radius: 6px; background: var(--orange); color: var(--pale); font-weight: 600; font-size: 1.1rem; text-decoration: none; transition: background .2s; }
-@media (hover: hover) { .btn:hover { background: #A54420; } }
-.btn.line { background: none; box-shadow: inset 0 0 0 1.5px var(--cream); color: var(--cream); }
-@media (hover: hover) { .btn.line:hover { background: var(--box); } }
+/* Every button is a thin pane of clear glass: a hairline rim, a flare on its upper edge, small glints below, a breath of colour inside, and a glow under
+   the finger. Orange glass asks to be pressed, clear glass (.line) waits */
+@property --lit { syntax: "<number>"; inherits: false; initial-value: 0; }
+:root {
+  --shine: radial-gradient(45% 75% at 22% 0, rgb(255 255 255 / .2), transparent), radial-gradient(34% 85% at 100% 30%, rgb(222 240 255 / .14), transparent), radial-gradient(42% 75% at 60% 108%, rgb(150 216 206 / .26), transparent), radial-gradient(26% 65% at 82% 104%, rgb(208 186 222 / .2), transparent);
+  --rim: inset 0 0 0 1px rgb(214 236 226 / .32), inset 1px 1px 1px -.5px rgb(235 250 255 / .8), inset -1.5px .5px 1.5px -.5px rgb(214 244 255 / .7);
+  --pane: rgb(255 255 255 / .05); --fall: 0 10px 22px -14px rgb(4 18 8 / .7);
+  --flare: rgb(255 255 255), rgb(255 246 232 / .5) 34%, transparent; --glint: rgb(178 238 246 / .9), transparent;
+}
+:is([data-account], [data-ask], .places, .place, .rise.night, .here, .around, .feast, .rise) {
+  --shine: radial-gradient(45% 75% at 22% 0, rgb(255 255 255 / .5), transparent), radial-gradient(34% 85% at 100% 30%, rgb(255 255 255 / .3), transparent), radial-gradient(42% 75% at 60% 108%, rgb(120 190 170 / .26), transparent), radial-gradient(26% 65% at 82% 104%, rgb(186 150 200 / .16), transparent);
+  --rim: inset 0 0 0 1px rgb(26 71 32 / .45), inset 1.5px 1.5px 1px -.5px rgb(255 255 255 / .9), inset -1.5px 0 1.5px -.5px rgb(255 255 255 / .8);
+  --pane: rgb(255 252 240 / .22); --fall: 0 8px 16px -11px rgb(40 44 16 / .5); --glint: rgb(255 255 255 / .75), transparent;
+}
+.btn { --glow: radial-gradient(circle 8rem at var(--x, 50%) var(--y, 50%), rgb(255 255 255 / calc(var(--lit) * .5)), transparent); display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 3.25rem; padding: .5rem 1.6rem; border: 0; border-radius: 99px;
+  background: var(--glow), radial-gradient(45% 70% at 22% 0, rgb(255 226 196 / .26), transparent), radial-gradient(42% 70% at 60% 108%, rgb(255 176 112 / .34), transparent), var(--orange); box-shadow: inset 0 0 0 1px rgb(255 226 200 / .34), inset 1px 1px 1px -.5px rgb(255 246 236 / .85), inset -1px 0 1.5px -.5px rgb(255 246 236 / .6), var(--fall);
+  color: var(--pale); font-weight: 600; font-size: 1.1rem; text-decoration: none; transition: --lit .5s, transform .4s cubic-bezier(.3, 1.7, .5, 1); }
+.btn:active { --lit: 1; transform: scale(1.025, .965); transition-duration: .1s, .15s; }
+.btn.line { background: var(--glow), var(--shine), var(--pane); box-shadow: var(--rim), var(--fall); color: var(--cream); }
+@media (hover: hover) { .btn:hover { --orange: #A54420; } .btn.line:hover { --lit: .5; } }
+/* The flare and the glints sit on the rim itself and shine a little over it */
+:is(.btn, .pick button, .hero form .box, .top .lang, .dock, .filters [data-filter=open], .filters [data-filter=low], .like)::after { content: ""; position: absolute; inset: -4px; border-radius: 99px; pointer-events: none;
+  background: radial-gradient(closest-side, var(--flare)) 20% 0 / min(34%, 5.5rem) 9px, radial-gradient(closest-side, var(--glint)) 30% calc(100% - 1px) / min(22%, 3.5rem) 6px, radial-gradient(closest-side, var(--glint)) 58% calc(100% - 1px) / min(22%, 3.5rem) 6px; background-repeat: no-repeat; }
 .plain { min-height: 44px; padding: .4rem .6rem; border: 0; background: none; font-weight: 600; }
 @media (hover: hover) { .plain:hover { text-decoration: underline; text-underline-offset: .3em; } }
 .unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* only for screen readers */
@@ -76,9 +95,9 @@ svg { width: 1.4rem; height: 1.4rem; flex: none; }
 .small .top .logo { transform: translateY(calc(-.115 * var(--bar))) scale(.8); }
 .top .logo { transform-origin: left; }
 .top .lang { transform-origin: right; }
-.small .dock { transform: translateY(1.15rem); }
-.small .dock span { opacity: 0; transform: scale(.7); }
-.small .dock :is(svg, img) { transform: translateY(.1rem) scale(1.08); }
+.small .dock { transform: scale(.84); }
+.small .dock span:not(.n) { opacity: 0; transform: scale(.7); }
+.small .dock :is(svg, img) { transform: translateY(.62rem) scale(1.2); }
 .top .wrap { display: flex; align-items: center; gap: .25rem; min-height: 4rem; }
 /* The name is a drawing, see #word-bn in index.html */
 .logo { display: inline-flex; align-items: center; min-height: 44px; margin-right: auto; color: var(--cream); }
@@ -95,7 +114,7 @@ svg { width: 1.4rem; height: 1.4rem; flex: none; }
 /* 2. Hero. A flat green sheet: the question, two buttons and the search. Under it (beside it on a wide screen) is one place that holds the
    map of the country, and after a choice clear photos. The first screen is as tall as what is left between header and menu.
    After a choice it is just as tall, but what comes next lies over its last part (--peek): so nothing jumps and it can slide in */
-.hero { --peek: 5rem; position: relative; height: max(38rem, 100svh - 8rem - env(safe-area-inset-bottom)); background: var(--green); color: var(--cream); overflow: hidden; }
+.hero { --peek: 5rem; position: relative; height: max(38rem, 100svh - 4rem - var(--dock)); background: var(--green); color: var(--cream); overflow: hidden; }
 .hero:not(.start) { margin-bottom: calc(-1 * var(--peek)); }
 .hero .wrap { height: 100%; display: flex; flex-direction: column; padding-top: 1.25rem; }
 .say { position: relative; z-index: 1; }
@@ -118,42 +137,44 @@ main, .places { position: relative; }
 .feast, .stays { position: relative; z-index: 1; }
 
 /* Behind the first screen, under the header and the menu too: photos, held back so that words and buttons stay in front */
-.backdrop { position: absolute; z-index: -1; inset: -4rem 0 auto; height: calc(max(38rem, 100svh - 8rem - env(safe-area-inset-bottom)) + 8rem + env(safe-area-inset-bottom)); overflow: hidden; opacity: 0; visibility: hidden; transition: opacity .45s, visibility 0s .45s; }
+.backdrop { position: absolute; z-index: -1; inset: -4rem 0 auto; height: calc(max(38rem, 100svh - 4rem - var(--dock)) + 4rem + var(--dock)); overflow: hidden; opacity: 0; visibility: hidden; transition: opacity .45s, visibility 0s .45s; }
 main:has(> .start) .backdrop { opacity: 1; visibility: visible; transition: opacity .45s; }
 .backdrop picture { position: absolute; inset: 0; opacity: 0; transition: opacity .9s linear; will-change: opacity; }
 .backdrop img { width: 100%; height: 100%; object-fit: cover; }
 .backdrop .on { z-index: 1; opacity: 1; }
 .backdrop .was { opacity: 1; transition: none; }
-.backdrop::after { content: ""; position: absolute; z-index: 2; inset: 0; background: linear-gradient(rgb(26 71 32 / .72), rgb(26 71 32 / .58) 45%, rgb(26 71 32 / .66) 80%, rgb(26 71 32 / .9)); }
+.backdrop::after { content: ""; position: absolute; z-index: 2; inset: 0; background: linear-gradient(rgb(26 71 32), rgb(26 71 32 / .7) 6.5rem, rgb(26 71 32 / .56) 45%, rgb(26 71 32 / .66) 80%, rgb(26 71 32 / .9)); }
 .hero { transition: background-color .45s; }
 .hero.start { background-color: transparent; }
 body:has(.start) .top::before { opacity: 0; }
 .away body:has(.start) .top::before { opacity: 1; }
-body:has(.start) .dock { background-color: rgb(18 51 23 / .8); border-top-color: rgb(255 244 221 / .16); }
-.hero.start { margin-bottom: calc(4rem + env(safe-area-inset-bottom)); } /* the photos go on behind the menu */
+.hero.start { margin-bottom: var(--dock); } /* the photos go on behind the menu */
 
-/* Glass: clear, bright at the rim where light catches it, and a soft shadow under it. The main button of a screen is of orange glass: before a
-   choice the two kinds, after it the search */
-.pick button, .hero .seek, .hero form .box, .top .lang { --glass: rgb(18 51 23 / .42); border: 0; border-radius: 1.15rem; background: linear-gradient(165deg, rgb(255 244 221 / .14), rgb(255 244 221 / .02) 45%, rgb(255 244 221 / .08)), var(--glass);
-  box-shadow: inset 0 0 0 1px rgb(255 244 221 / .2), inset 1.5px 2px 2px -1px rgb(255 252 244 / .75), inset -1.5px -2px 2px -1px rgb(255 252 244 / .42), inset 0 -8px 16px -8px rgb(255 244 221 / .22), 0 10px 26px -8px rgb(4 18 8 / .55); }
-.pick button, .hero .seek { position: relative; overflow: hidden; transition: transform .35s cubic-bezier(.3, 1.6, .5, 1), color .35s; }
-.start .pick button, .hero .seek { --glass: rgb(196 70 22 / .7); color: #FFF8E8; }
-.hero .seek { --glass: rgb(196 70 22 / .88); }
-.hero:not(.start) .pick [aria-pressed=true] { --glass: rgb(255 244 221 / .17); }
-@media (hover: hover) { .pick button:hover { --glass: rgb(255 244 221 / .1); } .start .pick button:hover, .hero .seek:hover { --glass: rgb(176 62 20 / .92); } }
-.pick button:active, .hero .seek:active { transform: scale(1.035, .97); }
-/* Under the finger it lights up */
-.pick button::before { content: ""; position: absolute; left: var(--x, 50%); top: var(--y, 50%); width: 14rem; height: 14rem; margin: -7rem; border-radius: 50%; background: radial-gradient(closest-side, rgb(255 240 214 / .5), transparent); opacity: 0; transform: scale(.4); transition: opacity .5s, transform .5s; pointer-events: none; }
-.pick button:active::before { opacity: 1; transform: none; transition-duration: .12s, .3s; }
-.hero form .box { overflow: hidden; }
-.hero .box :is(input, .btn) { border: 0; border-radius: 0; background: none; }
+/* The glass of the first screen: what lies behind bends along the rim (bend in app.js). The two buttons that matter get more light than the rest */
+.pick button, .hero .seek, .hero form .box, .top .lang { --glow: radial-gradient(circle 8rem at var(--x, 50%) var(--y, 50%), rgb(255 255 255 / calc(var(--lit) * .45)), transparent); position: relative; border: 0; border-radius: 99px; background: var(--glow), var(--shine), var(--pane); box-shadow: var(--rim), var(--fall); }
+.hero form .box { --pane: rgb(12 38 17 / .4); }
+.top .lang { --pane: rgb(12 38 17 / .55); --fall: 0 0 transparent; overflow: visible; }
+.pick button, .hero .seek { color: #FFFDF6; text-shadow: 0 1px 3px rgb(6 28 11 / .6); transition: --lit .5s, transform .4s cubic-bezier(.3, 1.7, .5, 1), color .35s; }
+.start .pick button, .hero:not(.start) .pick [aria-pressed=true] { --pane: rgb(255 255 255 / .1); }
+.start .pick button { font-size: 1.4rem; }
+.hero:not(.start) .pick [aria-pressed=false] { color: #DAD3AE; }
+.hero .seek { background: var(--glow), radial-gradient(45% 70% at 22% 0, rgb(255 226 196 / .3), transparent), radial-gradient(42% 70% at 60% 108%, rgb(255 176 112 / .4), transparent), rgb(196 70 22 / .9); }
+@media (hover: hover) { .pick button:hover, .hero .seek:hover { --lit: .35; } }
+.pick button:active, .hero .seek:active { --lit: 1; transform: scale(1.03, .96); transition-duration: .1s, .15s, .35s; }
+/* Now and then, at the beginning, the light runs along the upper edge of the two buttons */
+.start .pick button::before { content: ""; position: absolute; left: 14%; top: -4px; width: 5rem; height: 9px; background: radial-gradient(closest-side, var(--flare)); opacity: 0; animation: glint 5s 1.6s ease-in-out 3; pointer-events: none; }
+.start .pick button + button::before { animation-delay: 1.8s; }
+@keyframes glint { 0% { opacity: 0; transform: none; } 6% { opacity: 1; } 22% { opacity: 1; } 28%, 100% { opacity: 0; transform: translateX(clamp(3rem, 22vw, 7rem)); } }
+.hero .box :is(input, .btn) { border: 0; border-radius: 0; background: none; box-shadow: none; }
+.hero .box .btn::after { content: none; }
 .start .box input::placeholder { color: #DAD3AE; }
-.hero form .box:has(input:focus-visible) { border-radius: 1.15rem; outline: 3px solid var(--cream); outline-offset: 3px; }
-.hero .hits { border-radius: 1.15rem; }
-.top .lang [aria-pressed=true] { background: rgb(255 244 221 / .17); }
+.hero form .box:has(input:focus-visible) { border-radius: 99px; outline: 3px solid var(--cream); outline-offset: 3px; }
+.hero .hits { border-radius: 1.4rem; }
+.top .lang button { border-radius: 99px; }
+.top .lang [aria-pressed=true] { background: rgb(255 244 221 / .14); }
 .top .lang [aria-pressed=false] { color: #DAD3AE; }
-[data-glass] .start :is(.pick button, form .box), [data-glass] body:has(.start) .lang { -webkit-backdrop-filter: blur(5px) saturate(1.5); backdrop-filter: var(--bend, blur(3px)) blur(1px) saturate(1.7) brightness(1.2); }
-[data-glass] body:has(.start) .dock { -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4); }
+[data-glass] .start :is(.pick button, form .box), [data-glass] body:has(.start) .lang { -webkit-backdrop-filter: blur(4px) saturate(1.4); backdrop-filter: var(--bend, blur(3px)) blur(.6px) saturate(1.4); }
+[data-glass] .start .pick button { -webkit-backdrop-filter: blur(4px) brightness(1.12); backdrop-filter: var(--bend, blur(3px)) blur(.6px) saturate(1.2) brightness(1.12); }
 
 /* 3. Search */
 .quick { margin-top: .35rem; }
@@ -170,9 +191,8 @@ body:has(.start) .dock { background-color: rgb(18 51 23 / .8); border-top-color:
 .filters button { min-height: 44px; margin-right: .9rem; padding: .3rem 0; border: solid transparent; border-width: 3px 0; border-radius: 0; background: none; font-weight: 600; font-size: 1.2rem; transition: background .2s, border-color .2s; }
 .filters [aria-pressed=true] { border-bottom-color: var(--cream); }
 @media (hover: hover) { .filters button:hover { border-bottom-color: var(--line); } .filters [aria-pressed=true]:hover { border-bottom-color: var(--cream); } }
-.filters :is([data-filter=open], [data-filter=low]) { margin: 0; padding: .2rem .9rem; border: 1.5px solid var(--line); border-radius: 6px; font-size: 1.05rem; }
-@media (hover: hover) { .filters :is([data-filter=open], [data-filter=low]):hover { border-color: var(--cream); } }
-.filters :is([data-filter=open], [data-filter=low])[aria-pressed=true] { border-color: var(--cream); background: var(--cream); color: var(--green); }
+.filters :is([data-filter=open], [data-filter=low]) { position: relative; margin: 0; padding: .2rem 1.1rem; border: 0; border-radius: 99px; background: var(--shine), var(--pane); box-shadow: var(--rim), var(--fall); font-size: 1.05rem; }
+.filters :is([data-filter=open], [data-filter=low])[aria-pressed=true] { --rim: inset 0 0 0 1px rgb(214 236 226 / .32), inset 1px 1px 1px -.5px rgb(235 250 255 / .8); background: radial-gradient(45% 75% at 22% 0, rgb(255 255 255 / .22), transparent), radial-gradient(42% 75% at 60% 108%, rgb(150 216 206 / .3), transparent), var(--cream); color: var(--green); }
 .count { min-height: 1.6em; margin: .9rem 0; color: var(--soft); }
 /* A list on a phone: the first place from edge to edge, the others in rows with a line between them */
 .cards { display: grid; }
@@ -202,7 +222,7 @@ body:has(.start) .dock { background-color: rgb(18 51 23 / .8); border-top-color:
 :is(.save, [data-place-save])[aria-pressed=true] > svg { --full: currentColor; }
 .card.first { grid-template-columns: minmax(0, 1fr); gap: .8rem; margin-inline: calc(-1 * var(--edge)); padding: 0 var(--edge) 1.1rem; border: 0; }
 .card.first .pic { aspect-ratio: 4 / 3; margin-inline: calc(-1 * var(--edge)); border-radius: 0; }
-.card.first .save { top: .75rem; right: .75rem; background: var(--green); }
+.card.first .save { top: .75rem; right: .75rem; --rim: inset 0 0 0 1px rgb(214 236 226 / .4), inset 1px 1px 1px -.5px #fff; background: radial-gradient(70% 60% at 25% 0, rgb(255 255 255 / .28), transparent), rgb(14 34 16 / .55); box-shadow: var(--rim); color: #FFFDF6; -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); } /* over the photo: seen through */
 .card.first h3 { font-size: 1.7rem; padding: 0; }
 .card.first .cost b { font-size: 1.4rem; }
 .more { margin-top: 1.75rem; }
@@ -221,7 +241,11 @@ body:has(.start) .dock { background-color: rgb(18 51 23 / .8); border-top-color:
 .box .btn { width: 3.75rem; padding: 0; border: 1.5px solid var(--line); border-left: 0; border-radius: 0 6px 6px 0; background: var(--box); color: var(--cream); }
 @media (hover: hover) { .box .btn:hover { background: var(--green); } }
 .hits { position: absolute; z-index: 3; left: 0; right: 0; top: calc(100% + .35rem); display: grid; border-radius: 6px; overflow: hidden; background: var(--box); box-shadow: 0 14px 40px rgb(0 0 0 / .4); }
-.hits button { min-height: 46px; padding: .3rem 1rem; border: 0; background: none; color: var(--cream); text-align: left; }
+.hits button { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .75rem; min-height: 46px; padding: .3rem 1rem; border: 0; background: none; color: var(--cream); text-align: left; line-height: 1.3; }
+.hits svg { width: 1.15rem; height: 1.15rem; }
+.hits small { color: var(--soft); font-size: .9rem; }
+.asked .hits { position: static; margin-top: .4rem; border-radius: 1.2rem; box-shadow: none; } /* the form moves down: nothing in it may be covered */
+.asked .hits:empty { display: none; }
 .hits button + button { border-top: 1px solid var(--rule); }
 .hits button:hover, .hits button:focus-visible { background: var(--green); }
 .hits button:focus-visible { outline-offset: -4px; outline-color: var(--cream); }
@@ -285,7 +309,7 @@ body:has(.start) .dock { background-color: rgb(18 51 23 / .8); border-top-color:
 .bowl:focus-visible { outline-offset: 10px; outline-color: var(--cream); }
 
 /* 4b. Kinds of hotel. Every sheet is as tall as the open one; the next sheet lies over the rest of it, so opening only slides them */
-.stays { --strip: clamp(4rem, 9.5svh, 5.5rem); --all: max(27rem, 100svh - 13rem - env(safe-area-inset-bottom)); --open: calc(var(--all) - 3 * var(--strip)); background: var(--green); }
+.stays { --strip: clamp(4rem, 9.5svh, 5.5rem); --all: max(27rem, 100svh - 9rem - var(--dock)); --open: calc(var(--all) - 3 * var(--strip)); background: var(--green); }
 .stays h2 { padding-block: 1.1rem 1rem; }
 .sheets { position: relative; height: var(--all); overflow: clip; }
 .sheet, .sheet :is(img, b, i), .sheet::after { transition: transform .9s cubic-bezier(.3, .1, .2, 1), opacity .6s; }
@@ -317,9 +341,12 @@ body:has(.start) .dock { background-color: rgb(18 51 23 / .8); border-top-color:
 .foot a { color: inherit; }
 .foot [data-contact] a { display: inline-flex; align-items: center; min-height: 44px; }
 
-/* Phone menu */
-.dock { position: fixed; z-index: 11; inset: auto 0 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding-bottom: env(safe-area-inset-bottom); background: var(--green); border-top: 1px solid var(--rule); }
-.dock :is(a, button) { position: relative; display: grid; justify-items: center; align-content: center; gap: .1rem; min-height: 4rem; font-size: .85rem; font-weight: 600; line-height: 1.3; text-align: center; color: var(--cream); text-decoration: none; padding: 0; border: 0; background: none; }
+/* Phone menu: one pane of the same glass, floating over the page */
+.dock { --pane: rgb(18 51 23 / .95); position: fixed; z-index: 11; left: .75rem; right: .75rem; bottom: calc(.6rem + env(safe-area-inset-bottom)); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding-inline: .5rem; border-radius: 99px; background: var(--shine), var(--pane); box-shadow: var(--rim), 0 14px 28px -14px rgb(4 18 8 / .85); transform-origin: 50% 100%; }
+[data-glass] .dock { --pane: rgb(18 51 23 / .76); -webkit-backdrop-filter: blur(12px) saturate(1.6); backdrop-filter: blur(12px) saturate(1.6); }
+[data-glass] body:has(.start) .dock { --pane: rgb(18 51 23 / .42); }
+[data-glass].away body:has(.start) .dock { --pane: rgb(18 51 23 / .76); }
+.dock :is(a, button) { position: relative; display: grid; justify-items: center; align-content: center; gap: .1rem; min-height: 3.75rem; border-radius: 99px; font-size: .85rem; font-weight: 600; line-height: 1.3; text-align: center; color: var(--cream); text-decoration: none; padding: 0; border: 0; background: none; }
 .dock .n { position: absolute; top: .35rem; left: calc(50% + .45rem); min-width: 1.15rem; height: 1.15rem; font-size: .75rem; }
 .dock :is(a, button):focus-visible { outline-offset: -4px; }
 
@@ -371,9 +398,9 @@ body:has(.start) .dock { background-color: rgb(18 51 23 / .8); border-top-color:
 .here h2:focus { outline: none; }
 .want { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; margin-top: .9rem; }
 .want .btn { padding-inline: .5rem; }
-.land:not(.open) .want .btn { background: none; box-shadow: inset 0 0 0 1.5px var(--cream); color: var(--cream); }
-.land.open .want .zero.btn { background: none; box-shadow: inset 0 0 0 1.5px var(--line); color: var(--cream); }
-.land .want [aria-pressed=true].btn { background: var(--box); box-shadow: inset 0 0 0 2.5px var(--cream); color: var(--cream); }
+.land:not(.open) .want .btn { background: var(--glow), var(--shine), var(--pane); box-shadow: var(--rim), var(--fall); color: var(--cream); }
+.land .want .zero.btn { background: var(--glow), var(--pane); box-shadow: inset 0 0 0 1.5px var(--line); color: var(--cream); }
+.land .want [aria-pressed=true].btn { background: var(--glow), var(--box); box-shadow: inset 0 0 0 2.5px var(--cream), var(--fall); color: var(--cream); }
 .here p { margin-top: 1rem; }
 .here p:empty { display: none; }
 .here .in { margin-top: .15rem; color: var(--soft); }
@@ -752,7 +779,7 @@ body:has(.start) .dock { background-color: rgb(18 51 23 / .8); border-top-color:
 /* A like: the heart shrinks, fills and jumps back, and drops fly off */
 .like { --love: #D11C49; }
 .like[aria-pressed=true] svg { --full: currentColor; color: var(--love); }
-.like:not(.btn) { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; margin-top: .6rem; padding: .2rem 1.1rem; border: 1.5px solid var(--line); border-radius: 99px; background: var(--box); font: 600 1rem/1.4 var(--big); }
+.like:not(.btn) { position: relative; display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; margin-top: .6rem; padding: .2rem 1.1rem; border: 0; border-radius: 99px; background: var(--shine), var(--pane); box-shadow: var(--rim), var(--fall); font: 600 1rem/1.4 var(--big); }
 .posts .like > span { display: inline-flex; color: inherit; font-size: inherit; }
 .like .beat { position: relative; display: inline-flex; }
 .beat svg { width: 1.35rem; height: 1.35rem; }
@@ -879,7 +906,7 @@ body:has(.start) .dock { background-color: rgb(18 51 23 / .8); border-top-color:
   .cards { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2.5rem 1.5rem; align-items: start; }
   .card { grid-template-columns: minmax(0, 1fr); gap: .8rem; padding: 0; border: 0; }
   .card .pic { aspect-ratio: 4 / 3; }
-  .card .save { top: .5rem; right: .5rem; background: var(--green); }
+  .card .save { top: .5rem; right: .5rem; --rim: inset 0 0 0 1px rgb(214 236 226 / .4), inset 1px 1px 1px -.5px #fff; background: radial-gradient(70% 60% at 25% 0, rgb(255 255 255 / .28), transparent), rgb(14 34 16 / .55); box-shadow: var(--rim); color: #FFFDF6; -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); }
   .card h3 { padding: 0; }
   .card.first { grid-column: span 2; grid-row: span 2; height: 100%; padding: 0; grid-template-rows: 1fr auto; align-items: stretch; }
   .card.first .pic { aspect-ratio: auto; min-height: 24rem; }

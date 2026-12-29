@@ -53,6 +53,24 @@ const TASTES = [
   { id: "pool", type: "hotel", bn: "সুইমিং পুল", en: "Swimming pool", shot: "bokul", part: 0.95 },
 ];
 
+// Foods as people ask for them: what kind they are, the name, and other names for the same thing. Other spellings need no line here, see `sound`
+const DISHES = [
+  ["kacchi", "কাচ্চি বিরিয়ানি", "Kacchi biryani"], ["tehari", "তেহারি", "Tehari"], ["morog", "মোরগ পোলাও", "Morog polao", "chicken pulao"], ["chickenbiryani", "চিকেন বিরিয়ানি", "Chicken biryani", "মুরগির"], ["borhani", "বোরহানি", "Borhani"],
+  ["khichuri", "ভুনা খিচুড়ি", "Bhuna khichuri"], ["bhorta", "ভর্তা ভাত", "Bhorta and rice", "bhat vat rice"], ["ilish", "ইলিশ ভাজা", "Fried hilsa", "ilish hilsha"], ["fishrice", "মাছ ভাত", "Fish and rice", "mach bhat vat"], ["kalabhuna", "কালা ভুনা", "Kala bhuna", "beef গরুর মাংস gorur mangsho"],
+  ["shik", "শিক কাবাব", "Shik kabab", "seekh"], ["grill", "গ্রিল চিকেন", "Grilled chicken", "মুরগি murgi"], ["tandoori", "তন্দুরি চিকেন", "Tandoori chicken"], ["naan", "নান রুটি", "Naan", "nun ruti roti"], ["chaap", "চাপ", "Chaap", "beef গরু"], ["haleem", "হালিম", "Haleem"],
+  ["prawn", "চিংড়ি", "Prawn", "chingri shrimp"], ["rupchanda", "রূপচাঁদা ফ্রাই", "Fried pomfret", "rupchada"], ["crab", "কাঁকড়া", "Crab", "kakra"], ["loitta", "লইট্টা ফ্রাই", "Loitta fry"], ["koral", "কোরাল মাছ", "Coral fish", "barramundi mach"],
+  ["noodles", "চাওমিন", "Chow mein", "noodles নুডলস"], ["friedrice", "ফ্রাইড রাইস", "Fried rice"], ["soup", "থাই স্যুপ", "Thai soup"], ["chillichicken", "চিলি চিকেন", "Chilli chicken"], ["wonton", "ওনথন", "Wonton", "অনথন"],
+  ["burger", "বার্গার", "Burger"], ["fries", "ফ্রেঞ্চ ফ্রাই", "French fries"], ["friedchicken", "ফ্রাইড চিকেন", "Fried chicken", "broast"], ["sandwich", "স্যান্ডউইচ", "Sandwich"], ["shawarma", "শর্মা", "Shawarma", "sorma"], ["pasta", "পাস্তা", "Pasta"], ["pizza", "পিৎজা", "Pizza", "পিজা"],
+  ["coffee", "কফি", "Coffee", "cappuccino latte espresso ক্যাপুচিনো লাতে"], ["coldcoffee", "কোল্ড কফি", "Cold coffee"], ["tea", "চা", "Tea", "cha"], ["cake", "কেক", "Cake"], ["waffle", "ওয়াফল", "Waffle"],
+  ["roshogolla", "রসগোল্লা", "Roshogolla", "rasgulla mishti"], ["doi", "মিষ্টি দই", "Sweet yoghurt", "mishti doi"], ["pitha", "পিঠা", "Pitha"], ["icecream", "আইসক্রিম", "Ice cream"], ["fuchka", "ফুচকা", "Fuchka", "phuchka panipuri"], ["chotpoti", "চটপটি", "Chotpoti"], ["jilapi", "জিলাপি", "Jilapi"],
+].map(([id, bn, en, also = ""]) => ({ id, bn, en, also }));
+// What a restaurant serves, as its owner writes it down
+const EATS = {
+  1: "kacchi tehari morog chickenbiryani borhani khichuri ilish", 3: "prawn rupchanda crab loitta koral", 5: "coffee coldcoffee tea cake waffle sandwich icecream", 7: "shik grill tandoori naan chaap haleem",
+  9: "noodles friedrice soup chillichicken wonton prawn", 11: "bhorta fishrice kalabhuna khichuri ilish roshogolla doi pitha", 13: "burger fries friedchicken sandwich shawarma pasta pizza",
+};
+PLACES.forEach((p) => (p.eats = (EATS[p.id] || "").split(" ").filter(Boolean)));
+
 // Everything that changes when someone chooses restaurant or hotel. "" is the page before any choice.
 // Every heading has two lines, so that the buttons below it stand in the same place on all three pages
 const WAYS = {
@@ -81,6 +99,7 @@ const WAYS = {
 const EN = {
   skip: "Go to the list of places", menu: "Menu", explore: "Explore", food: "Food", saved: "Saved",
   pick: "What are you looking for", restaurant: "Restaurants", hotel: "Hotels", both: "Restaurants and hotels", what: "What are you looking for?", district: "District", area: "Upazila or area", areaHint: "Dhanmondi", search: "Search", near: "Search near me", scanNote: "Distances are rough, by area.", quick: "Quick search",
+  shopFoods: "Which foods do you serve?", shopFoodsHint: "For example: kacchi, tehari, borhani", shopFoodsMore: "People find you by these names.",
   sampleNote: "This is a demo: the places and ratings are not real yet. Real businesses will take their place.", filters: "Filters", all: "All", restaurants: "Restaurants", hotels: "Hotels", openNow: "Open now", low: "Low price", showAll: "Show all places", more: "Show more", account: "Account", close: "Close", asCustomer: "To find places", asCustomerText: "I will look for restaurants and hotels and save the ones I like. Free.", asBusiness: "To show my business", asBusinessText: "I will add my restaurant or hotel. Opening is free, and so is one post a day.", later: "A customer account can be turned into a business account later.", yourName: "Your name", shopName: "Business name", shopKind: "What kind of business?", reviews: "Reviews", writeReview: "Your review", starsLabel: "How many stars?", reviewText: "Write something (if you like)", send: "Add review", whereTitle: "Where it is", openMap: "Show the way", howFar: "How far from me?", giveSpot: "Share my location", spotOpen: "Everyone sees this location on the map, so do not give it from home.", spotCheck: "Compare on Google Maps", spotMust: "The location is required. Without it your business is not shown on the site.", spotNone: "No location yet", doProfile: "Profile", doSale: "Sale", doPost: "Post", doPlan: "Plan", doSpot: "Location", viewOpen: "What people see", onlyLook: "This is what people see. They can look and like; they cannot change anything.", uploading: "Uploading the photo", mySpot: "My location", nowSpot: "Look from where I am now", keepSpot: "Save this location", news: "New posts", samplePlace: "Demo: the map and the distance are for the area only.", back: "Go back", demo: "This is a demo. Nothing is sent anywhere; it stays in this browser.", upgrade: "Make it a business account", leave: "Log out",
   staysTitle: "What kind of hotel?",
   tableTitle: "What will you eat today?", findHint: "District, food or name",
@@ -99,7 +118,7 @@ const SAY = {
     spotOut: "মনে হচ্ছে আপনি বাংলাদেশের বাইরে। এখানে শুধু দেশের ভেতরের জায়গা যোগ করা যায়।", spotTake: "এখানকার লোকেশন নিন", spotAgain: "আবার নিন", spotYes: (t) => `হ্যাঁ, এটাই আমার ${t === "hotel" ? "হোটেল" : "রেস্টুরেন্ট"}`, spotSeek: "লোকেশন নিচ্ছি। ফোন জিজ্ঞেস করলে অনুমতি দিন।", spotFiner: (n) => `আরও ঠিক জায়গাটা খুঁজছি। এখন ${n} মিটার এদিক-ওদিক।`, spotAcc: (n) => `${n} মিটারের মধ্যে ঠিক`,
     spotRough: (n) => `ঠিক জায়গাটা পাওয়া যায়নি, ${n} এদিক-ওদিক হতে পারে। দরজার বাইরে বা খোলা জায়গায় গিয়ে আবার নিন।`, meters: (n) => (n < 1000 ? `${num(Math.round(n))} মিটার` : `${num(Math.round(n / 1000))} কিমি`),
     around2: (n, t, d) => `${d} জেলায় ${n}টি ${t === "hotel" ? "হোটেল" : "রেস্টুরেন্ট"}, কাছেরটা আগে।`, km: (n) => `প্রায় ${n} কিমি`, close1: "১ কিমির মধ্যে", typeCount: (t, n) => `${t === "hotel" ? "হোটেল" : "রেস্টুরেন্ট"} ${n}`, nothingHere: (t, town) => `${town ? "এই জেলায়" : "এখানে"} কোনো ${t === "hotel" ? "হোটেল" : t ? "রেস্টুরেন্ট" : "জায়গা"} নেই। সবচেয়ে কাছেরগুলো দেখুন।`, seeFood: (f) => `${f}: রেস্টুরেন্ট দেখুন`, have: (n) => `${n}টি রেস্টুরেন্টে আছে`,
-    noneTitle: "কিছু মেলেনি", noneText: "এই বাছাইয়ে কোনো জায়গা নেই। অন্য জেলা বা খাবার দিয়ে দেখুন।", noSaved: "এখনো কিছু সেভ করেননি", noSavedText: "কোনো জায়গা ভালো লাগলে ছবির পাশের সেভ চিহ্নে চাপুন। এখানে জমা থাকবে।"
+    districtWord: "জেলা", kindWord: { restaurant: "রেস্টুরেন্ট", hotel: "হোটেল" }, noneTitle: "কিছু মেলেনি", noneText: "এই বাছাইয়ে কোনো জায়গা নেই। অন্য জেলা বা খাবার দিয়ে দেখুন।", noSaved: "এখনো কিছু সেভ করেননি", noSavedText: "কোনো জায়গা ভালো লাগলে ছবির পাশের সেভ চিহ্নে চাপুন। এখানে জমা থাকবে।"
   },
   en: {
     away: (d, unit) => `${d} ${unit} away`, arrived: "You are there", straight: "In a straight line; the road is longer.", rough: "Your location is only roughly known now, so the distance is too.", youAre: "You", ring: (n) => (n < 1 ? `${num(n * 1000)} m` : `${num(n)} km`),
@@ -110,7 +129,7 @@ const SAY = {
     spotOut: "You seem to be outside Bangladesh. Only places inside the country can be added.", spotTake: "Use the location here", spotAgain: "Take it again", spotYes: (t) => `Yes, this is my ${t === "hotel" ? "hotel" : "restaurant"}`, spotSeek: "Finding your location. Allow it if your phone asks.", spotFiner: (n) => `Finding the exact spot. Now within ${n} metres.`, spotAcc: (n) => `Right to within ${n} metres`,
     spotRough: (n) => `The exact spot was not found; it can be ${n} off. Go outside the door or into the open and take it again.`, meters: (n) => (n < 1000 ? `${num(Math.round(n))} metres` : `${num(Math.round(n / 1000))} km`),
     around2: (n, t, d) => `${n} ${t === "hotel" ? (n === "1" ? "hotel" : "hotels") : n === "1" ? "restaurant" : "restaurants"} in ${d} district, the nearest first.`, km: (n) => `About ${n} km`, close1: "Within 1 km", typeCount: (t, n) => `${t === "hotel" ? "Hotels" : "Restaurants"} ${n}`, nothingHere: (t, town) => `No ${t === "hotel" ? "hotel" : t ? "restaurant" : "place"} ${town ? "in this district" : "here"}. These are the nearest.`, seeFood: (f) => `${f}: see restaurants`, have: (n) => `In ${n} ${n === "1" ? "restaurant" : "restaurants"}`,
-    noneTitle: "Nothing matched", noneText: "No place fits this choice. Try another district or food.", noSaved: "Nothing saved yet", noSavedText: "Press the ribbon beside a photo you like. It will be kept here."
+    districtWord: "District", kindWord: { restaurant: "Restaurants", hotel: "Hotels" }, noneTitle: "Nothing matched", noneText: "No place fits this choice. Try another district or food.", noSaved: "Nothing saved yet", noSavedText: "Press the ribbon beside a photo you like. It will be kept here."
   },
 };
 
@@ -209,7 +228,7 @@ const plain = (s) => String(s).normalize("NFC").toLowerCase().replace(/[^\p{L}\p
 /* ---------- what is chosen now ---------- */
 
 let lang = recall("lang", "bn") === "en" ? "en" : "bn";
-const now = { type: "", what: "", district: "", area: "", open: false, low: false, saved: false };
+const now = { type: "", what: "", dish: "", district: "", area: "", open: false, low: false, saved: false };
 const saved = new Set(recall("saved", []).filter((id) => PLACES.some((p) => p.id === id)));
 
 const say = () => SAY[lang];
@@ -231,10 +250,77 @@ function isOpen(p) {
   return (t >= p.h[0] && t < p.h[1]) || t + 24 < p.h[1];
 }
 
-const wordsOf = (p) => plain([p.bn, p.en, ...p.area, DISTRICT[p.d].bn, DISTRICT[p.d].en, p.type, p.type === "hotel" ? "hotels হোটেল রিসোর্ট" : "restaurants রেস্টুরেন্ট খাবার food", ...p.likes.flatMap((l) => { const t = TASTES.find((x) => x.id === l); return [t.bn, t.en]; })].join(" "));
+/* ---------- finding by name ---------- */
+
+// A word as it sounds, so that কাচ্চি, কাচ্ছি, kacchi and kachi, or biryani and biriani, need no exact spelling
+const SOUNDS = [[/ড\u09BC|ঢ\u09BC/g, "র"], [/য(?!\u09BC)/g, "জ"], [/[\u09BC\u09CD\u0981\u200C\u200D]/g, ""], [/ী/g, "ি"], [/ূ/g, "ু"], [/ণ/g, "ন"], [/[শষ]/g, "স"], [/ৎ/g, "ত"], [/ছ/g, "চ"],
+  [/(c+h)+|cc+/g, "č"], [/c|q/g, "k"], [/ph/g, "f"], [/([bdgjkst])h/g, "$1"], [/ee/g, "i"], [/oo/g, "u"], [/y/g, "i"], [/v/g, "b"], [/z/g, "j"], [/(.)\1+/gu, "$1"]];
+const sound = (w) => SOUNDS.reduce((t, [a, b]) => t.replace(a, b), w);
+const SMALL = new Set(["in", "at", "the", "and", "of", "near", "for", "এ", "ও", "এর", "এবং", "জেলা", "district", "ভালো", "best", "কোথায়", "kothay"].map((w) => plain(w)));
+const wordsIn = (...texts) => plain(texts.join(" ")).split(/\s+/).filter((w) => w && !SMALL.has(w)).map(sound);
+// How many letters are wrong in what was typed, held against the beginning of the word
+function wrongIn(typed, word) {
+  let last = [], row = Array.from({ length: word.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= typed.length; i++) {
+    const next = [i];
+    for (let j = 1; j <= word.length; j++) {
+      const same = typed[i - 1] === word[j - 1];
+      next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + !same);
+      if (i > 1 && j > 1 && typed[i - 1] === word[j - 2] && typed[i - 2] === word[j - 1]) next[j] = Math.min(next[j], last[j - 2] + 1); // two letters changed places
+    }
+    [last, row] = [row, next];
+  }
+  return Math.min(...row);
+}
+// 0 the word itself, 1 its beginning, 2 the word with an ending (ঢাকায়, বার্গারের), 3 misspelled, 9 another word
+const NO = 9;
+const alike = (w, t) => (w === t ? 0 : t.startsWith(w) ? 1 : t.length > 2 && w.startsWith(t) && w.length - t.length < 3 ? 2 : w.length > 3 && t.length > 3 && w[0] === t[0] && wrongIn(w, t) <= (w.length > 6 ? 2 : 1) ? 3 : NO);
+const closest = (w, names) => names.reduce((m, t) => Math.min(m, alike(w, t)), NO);
+const KIND_WORDS = { restaurant: "restaurant restaurants রেস্টুরেন্ট রেস্তোরাঁ খাবার food", hotel: "hotel hotels হোটেল রিসোর্ট resort" };
+const KINDS_AS_WORDS = Object.fromEntries(Object.entries(KIND_WORDS).map(([k, t]) => [k, wordsIn(t)]));
+const servedAt = (p, id) => p.eats.includes(id) || p.likes.includes(id);
+const FOODS_AND_KINDS = [...DISHES, ...TASTES].map((t) => ({ ...t, name: [wordsIn(t.bn), wordsIn(t.en)], words: wordsIn(t.bn, t.en, t.also || ""), type: t.type || "restaurant" }));
+const ABOUT = new Map(PLACES.map((p) => [p, { name: [wordsIn(p.bn), wordsIn(p.en)], words: wordsIn(p.bn, p.en), all: wordsIn(p.bn, p.en, ...p.area, DISTRICT[p.d].bn, DISTRICT[p.d].en, ALSO[p.d] || "", KIND_WORDS[p.type], ...FOODS_AND_KINDS.filter((t) => servedAt(p, t.id)).flatMap((t) => [t.bn, t.en, t.also || ""])) }]));
 const fits = (p) =>
   (!now.type || p.type === now.type) && (!now.district || p.d === now.district) && (!now.open || isOpen(p)) && (!now.low || p.price <= LOW[p.type]) && (!now.saved || saved.has(p.id)) &&
-  plain(now.what).split(/\s+/).every((w) => wordsOf(p).includes(w)) && (!now.area.trim() || plain(p.area.join(" ")).includes(plain(now.area)));
+  (now.dish ? servedAt(p, now.dish) : wordsIn(now.what).every((w) => closest(w, ABOUT.get(p).all) < NO)) && (!now.area.trim() || plain(p.area.join(" ")).includes(plain(now.area)));
+
+// What someone may mean by the words typed so far, the best first: a district, a food, a food in a district, a place
+const DISTRICT_WORDS = Object.values(DISTRICT).map((d) => ({ d, name: [wordsIn(d.bn), wordsIn(d.en)], words: wordsIn(d.bn, d.en, ALSO[d.slug] || "") }));
+function guess(text, type = "") {
+  const typed = wordsIn(text), all = [];
+  if (!typed.length) return all;
+  // every word has to be found; a name with nothing left over comes before a longer one
+  const score = (ws, names, name) => {
+    let n = 0;
+    for (const w of ws) { const m = closest(w, names); if (m === NO) return NO; n = Math.max(n, m === 3 ? 3 + Math.min(...names.map((t) => Math.abs(t.length - w.length) + wrongIn(w, t))) / 20 : m); }
+    return n + (closest(ws[0], name.map((l) => l[0])) > 1 ? 0.2 : 0) + Math.min(0.1, Math.abs(name[0].length - ws.length) / 50);
+  };
+  const said = !type && Object.keys(KIND_WORDS).find((k) => typed.some((w) => w.length > 2 && closest(w, KINDS_AS_WORDS[k]) < 2)), left = said && typed.filter((w) => closest(w, KINDS_AS_WORDS[said]) > 1);
+  const foods = FOODS_AND_KINDS.filter((t) => (!type || t.type === type) && PLACES.some((p) => servedAt(p, t.id)));
+  const add = (hit) => { if (hit.score < NO) all.push(hit); };
+  if (said && !left.length) add({ kind: "type", type: said, score: 0 });
+  for (const { d, words, name } of DISTRICT_WORDS) {
+    if (said && left.length) add({ kind: "type", type: said, d, score: score(left, words, name) });
+    add({ kind: "district", d, score: score(typed, words, name) });
+    const rest = typed.filter((w) => closest(w, words) > 2);
+    if (rest.length && rest.length < typed.length) for (const t of foods) if (PLACES.some((p) => p.d === d.slug && servedAt(p, t.id))) add({ kind: "food", food: t, d, score: score(rest, t.words, t.name) });
+  }
+  for (const t of foods) add({ kind: "food", food: t, score: score(typed, t.words, t.name) + 0.05 });
+  for (const p of PLACES) if (!type || p.type === type) add({ kind: "place", p, score: score(typed, ABOUT.get(p).words, ABOUT.get(p).name) + 0.15 });
+  all.sort((a, b) => a.score - b.score);
+  const sure = all.filter((h) => h.score < 2.9), many = { type: 1, district: 4, food: 4, place: 3 };
+  return (sure.length ? sure : all).filter((h) => many[h.kind]-- > 0).slice(0, 6);
+}
+const isHotel = (h) => (h.type || h.food?.type || h.p?.type) === "hotel";
+const guessName = (h) => (h.p ? h.p[lang] : [h.food ? h.food[lang] : h.type && say().kindWord[h.type], h.d?.[lang]].filter(Boolean).join(", "));
+const guessMore = (h) => (h.p ? `${h.p.area[lang === "bn" ? 0 : 1]}, ${DISTRICT[h.p.d][lang]}` : h.kind === "district" ? say().districtWord : say().count(num(PLACES.filter((p) => (!h.d || p.d === h.d.slug) && (h.food ? servedAt(p, h.food.id) : p.type === h.type)).length)));
+// One line for each guess: a sign, the name, and what is behind it
+const drawGuesses = (into, hits, pick) => into.replaceChildren(...hits.map((h) => {
+  const b = make("button", { type: "button" }, icon(h.kind === "district" ? "pin" : isHotel(h) ? "bed" : "food"), make("span", { textContent: guessName(h) }), make("small", { textContent: guessMore(h) }));
+  b.addEventListener("click", () => pick(h));
+  return b;
+}));
 
 /* ---------- how much movement this device can carry ---------- */
 
@@ -427,8 +513,8 @@ function drawPlaces(slide = true) {
     const x = old.left - r.left, y = old.top - r.top;
     if (x || y) el.animate([{ transform: `translate(${x}px, ${y}px)` }, { transform: "none" }], { duration: 650, easing: "cubic-bezier(.2,.7,.2,1)" });
   });
-  $("[data-places-title]").textContent = now.saved ? s.savedTitle : now.district ? s.inPlace(DISTRICT[now.district][lang]) : way()[lang].places;
-  $("[data-places-head]").classList.toggle("unseen", !now.saved && !now.district); // it is only shown when it tells something new
+  $("[data-places-title]").textContent = now.saved ? s.savedTitle : now.what.trim() ? [now.what.trim(), DISTRICT[now.district]?.[lang]].filter(Boolean).join(", ") : now.district ? s.inPlace(DISTRICT[now.district][lang]) : way()[lang].places;
+  $("[data-places-head]").classList.toggle("unseen", !now.saved && !now.district && !now.what.trim()); // it is only shown when it tells something new
   $("[data-count]").textContent = all.length ? s.count(num(all.length)) : "";
   $("[data-more]").hidden = list.length === all.length;
   $("[data-none]").hidden = list.length > 0;
@@ -464,21 +550,36 @@ function districtButton(d, ...inside) {
   b.addEventListener("click", () => goTo(d.slug));
   return b;
 }
-// The one box of the first screen: districts are offered while typing, anything else is searched as it is
-const find = $("#find");
-function findDistricts() {
-  const t = plain(find.value), names = (d) => [d.bn, d.en, ALSO[d.slug] || ""].map(plain).join(" ").split(" ");
-  const starts = (d) => names(d).join(" ").startsWith(t) || names(d).some((n) => n.startsWith(t));
-  const hits = t ? Object.values(DISTRICT).filter(starts).slice(0, 5) : [];
-  $("[data-hits]").replaceChildren(...hits.map((d) => districtButton(d, d[lang])));
-  return hits;
+// The one box of the first screen: districts, foods and places are offered while typing
+const find = $("#find"), findHits = $("[data-hits]");
+function goGuess(h) {
+  ask.close();
+  if (h.p) return openPlace(h.p.id);
+  if (h.kind === "district") return goTo(h.d.slug);
+  melt(() => {
+    clear();
+    if (h.kind === "type") choose(h.type);
+    Object.assign(now, { dish: h.food?.id || "", what: h.food?.[lang] || "", district: h.d?.slug || "" });
+    fillForm();
+    drawPlaces(false);
+    arriveAt("places");
+  });
 }
-find.addEventListener("input", () => { const hits = findDistricts(); if (hits.length === 1) { touring = false; travel(hits[0].slug); } }); // one left: the point goes there
+// Enter, or the lens: the best guess, unless the words fit more than one place; what cannot be guessed is searched as it is
+function meant(text, type) {
+  const hits = guess(text, type), [top] = hits;
+  return top && (!top.p || hits.filter((h) => h.p).length === 1) ? top : null;
+}
+find.addEventListener("input", () => {
+  const hits = guess(find.value), towns = hits.filter((h) => h.kind === "district");
+  drawGuesses(findHits, hits, goGuess);
+  if (towns.length === 1 && towns[0] === hits[0]) { touring = false; travel(towns[0].d.slug); } // one left: the point goes there
+});
 $("[data-find]").addEventListener("submit", (e) => {
   e.preventDefault();
-  const [d] = findDistricts(), what = find.value.trim();
-  if (d) return goTo(d.slug);
+  const what = find.value.trim(), h = meant(what);
   if (!what) return find.focus();
+  if (h) return goGuess(h);
   melt(() => {
     clear();
     now.what = what;
@@ -488,9 +589,9 @@ $("[data-find]").addEventListener("submit", (e) => {
   });
 });
 
-function drawAreas() {
+function drawAreas(slug = now.district) {
   const n = lang === "bn" ? 0 : 1;
-  $("[data-areas]").replaceChildren(...[...new Set(PLACES.filter((p) => !now.district || p.d === now.district).map((p) => p.area[n]))].map((a) => make("option", { value: a })));
+  $("[data-areas]").replaceChildren(...[...new Set(PLACES.filter((p) => !slug || p.d === slug).map((p) => p.area[n]))].map((a) => make("option", { value: a })));
 }
 
 /* ---------- hero ---------- */
@@ -561,6 +662,9 @@ function turnBack() {
 /* ---------- the whole page, for the choice and the language ---------- */
 
 const first = {}; // the Bangla that index.html came with
+function drawCredits() {
+  $("[data-credits]").replaceChildren(...CREDITS.map(([file, title, by, licence, at]) => make("li", {}, `${file}: `, make("a", { href: at, rel: "nofollow noopener", textContent: title }), `, ${by}, ${licence}`)), make("li", { textContent: say().backFrom }), ...MAP_FROM.map(([what, at, name, licence]) => make("li", {}, `${what[lang]}: `, make("a", { href: at, rel: "nofollow noopener", textContent: name }), `, ${licence}`)));
+}
 function drawWords() {
   const w = way()[lang], word = (key, el, get) => (lang === "en" ? EN[key] : (first[key] ??= get(el)));
   // Read every Bangla word before the first change
@@ -575,7 +679,6 @@ function drawWords() {
   $("[data-seek-name]").textContent = $("[data-ask-title]").textContent = say().seek(now.type);
   $$("[data-brand]").forEach((el) => (el.textContent = BRAND[lang]));
   $("[data-contact]").replaceChildren(make("a", { href: `mailto:${CONTACT.email}`, textContent: CONTACT.email }));
-  $("[data-credits]").replaceChildren(...CREDITS.map(([file, title, by, licence, at]) => make("li", {}, `${file}: `, make("a", { href: at, rel: "nofollow noopener", textContent: title }), `, ${by}, ${licence}`)), make("li", { textContent: say().backFrom }), ...MAP_FROM.map(([what, at, name, licence]) => make("li", {}, `${what[lang]}: `, make("a", { href: at, rel: "nofollow noopener", textContent: name }), `, ${licence}`)));
   document.documentElement.lang = lang;
   document.title = say().title;
   $$("[data-lang]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.lang === lang));
@@ -583,7 +686,7 @@ function drawWords() {
     const b = make("button", { type: "button", textContent: q[lang] });
     b.addEventListener("click", () => melt(() => {
       ask.close();
-      Object.assign(now, { what: q.what?.[lang] || "", district: q.district || "", area: "", open: !!q.open, low: !!q.low, saved: false });
+      Object.assign(now, { what: q.what?.[lang] || "", dish: "", district: q.district || "", area: "", open: !!q.open, low: !!q.low, saved: false });
       if (q.type && q.type !== now.type) choose(q.type); else { fillForm(); drawPlaces(false); }
       arriveAt("places");
     }));
@@ -605,7 +708,7 @@ function fillForm() {
   drawAreas();
 }
 function drawAll() {
-  drawWords(); drawDistricts(); drawSaved(); fillForm(); drawPlaces(false);
+  drawWords(); drawCredits(); drawDistricts(); drawSaved(); fillForm(); drawPlaces(false);
   $$("[data-type]").forEach((b) => (b.dataset.type ? b.setAttribute("aria-pressed", b.dataset.type === now.type) : (b.hidden = !now.type)));
   drawTable();
   drawStays();
@@ -613,7 +716,7 @@ function drawAll() {
   drawAccount();
   drawPlace();
   find.value = "";
-  findDistricts();
+  findHits.replaceChildren();
 }
 
 // Restaurant, hotel or neither. The address gets #restaurants or #hotels, so Back works and the link can be sent
@@ -631,7 +734,7 @@ const scanInAddress = () => /^#near-(restaurant|hotel)s$/.exec(location.hash)?.[
 const fromAddress = () => tasteInAddress()?.type || scanInAddress() || Object.keys(HASH).find((t) => t && HASH[t] === location.hash) || "";
 addEventListener("popstate", () => { if (!placeInAddress() && fromAddress() !== now.type) melt(() => { now.type = fromAddress(); drawAll(); drawHero(); }); });
 
-const clear = () => Object.assign(now, { what: "", district: "", area: "", open: false, low: false, saved: false });
+const clear = () => Object.assign(now, { what: "", dish: "", district: "", area: "", open: false, low: false, saved: false });
 
 /* ---------- presses ---------- */
 
@@ -674,7 +777,25 @@ $$("[data-type]").forEach((b) => b.addEventListener("click", () => melt(() => {
   choose(b.dataset.type === now.type ? "" : b.dataset.type);
   standAt();
 })));
-$$("[data-lang]").forEach((b) => b.addEventListener("click", () => melt(() => { lang = b.dataset.lang; keep("lang", lang); now.what = now.area = ""; drawAll(); })));
+// The other language. Nothing fades here, that only made it slow: what is in view changes in one go, the rest of the page right after it
+function speak(to) {
+  if (to === lang) return;
+  const parts = [[hero, drawMap], [$(".places"), () => drawPlaces(false)], [feast, drawTable], [stays, drawStays]].map(([el, draw]) => [onScreen(el), draw]);
+  lang = to;
+  if (now.dish) now.what = FOODS_AND_KINDS.find((t) => t.id === now.dish)[lang];
+  drawWords();
+  parts.forEach(([seen, draw]) => seen && draw());
+  requestAnimationFrame(() => setTimeout(() => {
+    parts.forEach(([seen, draw]) => seen || draw());
+    drawDistricts(); fillForm(); drawSaved(); drawCredits(); drawAccount(); drawPlace();
+    findHits.replaceChildren();
+    keep("lang", lang);
+  }));
+}
+$$("[data-lang]").forEach((b) => b.addEventListener("click", () => speak(b.dataset.lang)));
+// Its letters are fetched before anybody asks, so the words do not change their shape afterwards
+const LETTERS = { bn: [['400 1em "Albert Sans"', "a"], ['700 1em "Bebas Neue"', "a"]], en: [['400 1em "Hind Siliguri"', "ক"], ['700 1em "Hind Siliguri"', "ক"], ['700 1em "Noto Bangla Big"', "ক"]] };
+addEventListener("load", () => setTimeout(() => { if (!navigator.connection?.saveData) LETTERS[lang].forEach(([font, text]) => document.fonts.load(font, text).catch(() => {})); }, 1500));
 $$("[data-go]").forEach((a) => a.addEventListener("click", (e) => {
   e.preventDefault();
   const to = a.dataset.go;
@@ -702,17 +823,29 @@ $$("[data-filter]").forEach((b) => b.addEventListener("click", () => melt(() => 
   scrollBy({ top: b.getBoundingClientRect().top - was, behavior: "instant" });
 })));
 $("[data-clear]").addEventListener("click", () => melt(() => { clear(); fillForm(); drawPlaces(false); $("#places").focus({ preventScroll: true }); }));
+const askHits = $("[data-ask-hits]"), whatBox = $("[data-search]").elements.what;
+whatBox.addEventListener("input", () => drawGuesses(askHits, guess(whatBox.value, now.type).slice(0, 4), (h) => {
+  if (h.p) return goGuess(h);
+  if (h.d) { $("[data-search]").elements.district.value = h.d.slug; drawAreas(h.d.slug); }
+  whatBox.value = h.food ? h.food[lang] : "";
+  askHits.replaceChildren();
+  whatBox.focus();
+}));
+$("[data-search]").addEventListener("focusin", (e) => { if (e.target !== whatBox && e.target.matches("input, select")) askHits.replaceChildren(); }); // not for a button: it would move away from under the finger
 $("[data-search]").addEventListener("submit", (e) => {
   e.preventDefault();
-  const f = e.target;
+  const f = e.target.elements, h = meant(f.what.value, now.type);
+  askHits.replaceChildren();
+  if (h?.p) return goGuess(h);
   melt(() => {
     ask.close();
-    Object.assign(now, { what: f.what.value, district: f.district.value, area: f.area.value, saved: false, open: false, low: false });
+    Object.assign(now, { what: h ? h.food?.[lang] || "" : f.what.value.trim(), dish: h?.food?.id || "", district: f.district.value || h?.d?.slug || "", area: f.area.value, saved: false, open: false, low: false });
+    fillForm();
     drawPlaces(false);
     arriveAt("places");
   });
 });
-$("[data-districts]").addEventListener("change", (e) => { const was = now.district; now.district = e.target.value; drawAreas(); now.district = was; });
+$("[data-districts]").addEventListener("change", (e) => drawAreas(e.target.value));
 
 /* ---------- account ---------- */
 
@@ -1054,6 +1187,7 @@ function drawAccount() {
   plus.setAttribute("aria-label", s[spread ? "plusShut" : "plusOpen"]);
   box.dataset.role = me?.role ?? "";
   $("[data-business-part]", box).hidden = $("[data-business-part]", box).disabled = kind !== "business";
+  $("[data-foods-part]").hidden = form.elements.kind.value === "hotel";
   const owner = me?.role === "business", plan = owner && planOf(me.plan), next = planOf(wanted);
   const editing = kind === me?.role;
   $("[data-account-title]").textContent = { ask: s.askKind, form: editing ? s.editTitle : me ? s.toBusiness : kind === "business" ? s.newBusiness : s.newCustomer, plan: s.planPick, pay: s.checkout, paid: s.paid, post: s.newPost, spot: s.spotTitle, view: fresh ? s.posted : s.viewTitle, sale: s.newSale, sales: monthOn && s.soldIn(monthText(monthOn, { month: "long", year: "numeric" })), mine: s.accountTitle }[panel];
@@ -1139,7 +1273,7 @@ veil.addEventListener("click", stepBack);
 for (const e of [veil, fan]) e.addEventListener("wheel", (e) => { if (spread) e.preventDefault(); }, { passive: false });
 $$("[data-account-open]").forEach((b) => b.addEventListener("click", () => openAccount(me ? "mine" : "ask")));
 $$("[data-kind]").forEach((b) => b.addEventListener("click", () => { kind = b.dataset.kind; form.reset(); clearWrong(); openAccount("form"); }));
-$$("[data-edit]").forEach((b) => b.addEventListener("click", () => { kind = me.role; clearWrong(); for (const k of ["name", "shop", "kind"]) if (me[k]) form.elements[k].value = me[k]; openAccount("form"); }));
+$$("[data-edit]").forEach((b) => b.addEventListener("click", () => { kind = me.role; clearWrong(); for (const k of ["name", "shop", "kind"]) if (me[k]) form.elements[k].value = me[k]; form.elements.foods.value = (me.foods || []).join(", "); openAccount("form"); }));
 // Photos are drawn anew, smaller, on the device itself; that also takes away where they were made. The one of the account is cut to a square
 // The bar shows how far it is: read, opened, drawn. On the real site the sending is counted by the same bar
 async function redraw(file, most, square, bar) {
@@ -1307,6 +1441,9 @@ function checkName(field) {
   shake(field);
   return false;
 }
+// "কাচ্চি, তেহারি": people find the business by these names
+const foodsIn = (t) => [...new Set(t.split(/[,;।\n]+/).map((x) => x.trim().slice(0, 40)).filter(Boolean))].slice(0, 40);
+form.elements.kind.addEventListener("change", () => drawAccount());
 let typing = 0;
 for (const field of [form.elements.name, form.elements.shop]) {
   field.addEventListener("input", () => { clearWrong(field); clearTimeout(typing); typing = setTimeout(() => checkName(field), 900); });
@@ -1318,7 +1455,7 @@ form.addEventListener("submit", (e) => {
   const f = form.elements, name = f.name.value.trim(), shop = f.shop.value.trim(), bad = [f.name, ...(kind === "business" ? [f.shop] : [])].filter((x) => !checkName(x));
   if (bad.length) return bad[0].focus();
   ownKeys().forEach((k) => usedNames.delete(k)); // a name that is given up is free again
-  me = { posts: [], sales: [], ...me, role: kind, name, ...(kind === "business" && { shop, kind: f.kind.value }) };
+  me = { posts: [], sales: [], ...me, role: kind, name, ...(kind === "business" && { shop, kind: f.kind.value, foods: f.kind.value === "restaurant" ? foodsIn(f.foods.value) : [] }) };
   ownKeys().forEach((k) => usedNames.add(k));
   keep("names", [...usedNames]);
   keep("me", me);
@@ -1437,6 +1574,7 @@ const starRow = (n) => {
 };
 const clockTime = (h) => { const x = h % 24, n = x % 12 || 12; return lang === "en" ? `${n} ${x < 12 ? "am" : "pm"}` : `${x < 4 ? "রাত" : x < 12 ? "সকাল" : x < 16 ? "দুপুর" : x < 18 ? "বিকাল" : "রাত"} ${num(n)}টা`; };
 
+const foodList = (p) => [...p.eats].sort((a, b) => (b === now.dish) - (a === now.dish)).flatMap((id, i) => { const t = DISHES.find((x) => x.id === id)[lang]; return [i ? ", " : "", id === now.dish ? make("b", { textContent: t }) : t]; });
 function drawPlace() {
   if (!sheet.open || !shownPlace) return;
   const p = shownPlace, s = say(), open = isOpen(p), mine = reviews[p.id], on = saved.has(p.id);
@@ -1448,7 +1586,7 @@ function drawPlace() {
     [s.rating, [starRow(p.rate), ` ${num(p.rate)}`]],
     [s.priceWord, [price(p)]],
     [s.hours, [p.h ? `${clockTime(p.h[0])} – ${clockTime(p.h[1])}, ` : `${s.always}, `, make("b", { className: open ? "is" : "is closed", textContent: open ? s.open : s.shut })]],
-    [p.type === "hotel" ? s.goodFor : s.foods, [p.likes.map((l) => TASTES.find((t) => t.id === l)[lang]).join(", ")]],
+    [p.type === "hotel" ? s.goodFor : s.foods, p.eats.length ? foodList(p) : [p.likes.map((l) => TASTES.find((t) => t.id === l)[lang]).join(", ")]],
     ...(p.plan ? [[s.badgeWord, [s.badgeSays(planOf(p.plan))]]] : []),
   ];
   $("[data-place-facts]").replaceChildren(...rows.flatMap(([k, v]) => [make("dt", { textContent: k }), make("dd", {}, ...v)]));
@@ -2483,7 +2621,7 @@ function bend(el, i) {
   const w = Math.round(el.offsetWidth), h = Math.round(el.offsetHeight), id = `drop-${i}`;
   if (!w || !h || el.dataset.bent === `${w}x${h}`) return;
   el.dataset.bent = `${w}x${h}`;
-  const paper = make("canvas", { width: w, height: h }), pen = paper.getContext("2d"), map = pen.createImageData(w, h), round = Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0, h / 2), rim = Math.min(18, h / 3);
+  const paper = make("canvas", { width: w, height: h }), pen = paper.getContext("2d"), map = pen.createImageData(w, h), round = Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0, h / 2), rim = h * 0.42;
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     // How deep a point lies under the rounded edge, and which way is out
     const px = x + 0.5 - w / 2, py = y + 0.5 - h / 2, qx = Math.abs(px) - (w / 2 - round), qy = Math.abs(py) - (h / 2 - round), corner = Math.hypot(Math.max(qx, 0), Math.max(qy, 0)), deep = round - corner - Math.min(Math.max(qx, qy), 0);
@@ -2496,7 +2634,7 @@ function bend(el, i) {
   pen.putImageData(map, 0, 0);
   document.getElementById(id)?.remove();
   const box = { x: 0, y: 0, width: w, height: h }, f = svg("filter", { id, ...box, filterUnits: "userSpaceOnUse", primitiveUnits: "userSpaceOnUse", "color-interpolation-filters": "sRGB" });
-  f.append(svg("feImage", { ...box, href: paper.toDataURL(), result: "map" }), svg("feDisplacementMap", { in: "SourceGraphic", in2: "map", scale: 46, xChannelSelector: "R", yChannelSelector: "G" }));
+  f.append(svg("feImage", { ...box, href: paper.toDataURL(), result: "map" }), svg("feDisplacementMap", { in: "SourceGraphic", in2: "map", scale: 64, xChannelSelector: "R", yChannelSelector: "G" }));
   $("[data-drops]").append(f);
   el.style.setProperty("--bend", `url(#${id})`);
 }
@@ -2505,7 +2643,7 @@ const bendAll = () => { if (document.documentElement.dataset.glass && navigator.
 const glassOn = () => { document.documentElement.dataset.glass = "on"; bendAll(); }, glassOff = () => delete document.documentElement.dataset.glass;
 new ResizeObserver(() => requestAnimationFrame(bendAll)).observe(hero);
 // Where the finger is, for the light in the glass
-for (const b of $$("[data-type]", hero)) b.addEventListener("pointerdown", (e) => { const r = b.getBoundingClientRect(); b.style.setProperty("--x", `${e.clientX - r.x}px`); b.style.setProperty("--y", `${e.clientY - r.y}px`); });
+document.addEventListener("pointerdown", (e) => { const b = e.target.closest?.(".btn, .pick button"); if (!b) return; const r = b.getBoundingClientRect(); b.style.setProperty("--x", `${e.clientX - r.x}px`); b.style.setProperty("--y", `${e.clientY - r.y}px`); }, { passive: true });
 
 /* ---------- header and menu get smaller while scrolling down ---------- */
 
