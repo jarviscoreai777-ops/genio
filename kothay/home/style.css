@@ -618,7 +618,7 @@ use.line { fill: none; stroke: rgb(255 255 255 / .55); stroke-width: 1; stroke-d
 [data-panel=mine] .who button { width: auto; }
 .part { margin-bottom: .75rem; padding: 1.1rem 1.2rem; border-radius: 6px; background: var(--box); }
 .part h3 { font-size: 1.15rem; }
-.part .btn { margin-top: .9rem; }
+.part .btn { margin-top: .9rem; padding-inline: 1rem; }
 /* Four numbers and the chart of the marked one. Up is green, down is red, and an arrow says it too */
 .dash { --up: var(--leaf); --down: var(--red); }
 .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; margin-bottom: .6rem; }

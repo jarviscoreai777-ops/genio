@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Liquid Glass kit</title>
+<meta name="claude:search" content="A working demo of a reusable user interface kit called Liquid Glass: panes that bend, split and slightly magnify what lies behind them instead of blurring it. A person switches between a striped poster, a map, a photo and a film, drags a round magnifier, changes the refraction with a slider, turns glass mode on and off, and tries bottom tabs, booking buttons and star ratings. Below are the four drawing modes with their fallbacks and the code to copy. Also known as glassmorphism with refraction, lens effect, glass UI components.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="liquid-glass.css">
+<style>
+:root { color-scheme: light dark; --bg: light-dark(#FFF, #0E1218); --ink: light-dark(#10131A, #F1F3F6); --soft: light-dark(#4A5260, #AEB6C4); --rule: light-dark(#D5D9E0, #2C3442); --code: light-dark(#10131A, #05070A); }
+:root[data-theme=light] { color-scheme: light; } :root[data-theme=dark] { color-scheme: dark; }
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 Rubik, system-ui, sans-serif; overflow-x: clip; }
+h1, h2, h3, p, ul, pre { margin: 0; }
+h1, h2 { line-height: 1.08; text-wrap: balance; }
+h1 { font-size: clamp(2.1rem, 1.6rem + 2.2vw, 3.2rem); font-weight: 800; }
+h2 { font-size: clamp(1.6rem, 1.3rem + 1.2vw, 2.2rem); font-weight: 800; }
+button, input { font: inherit; color: inherit; }
+.band { padding: clamp(28px, 4vw, 60px) max(16px, 5vw, (100vw - 1240px) / 2); }
+.top { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 8px 40px; padding-block: 20px; }
+.top p { max-width: 46ch; color: var(--soft); }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* the stage */
+#stage { display: grid; gap: 16px; padding: 16px max(16px, 5vw, (100vw - 1240px) / 2); min-height: 700px; grid-template: "ways" auto "poster" minmax(220px, 1fr) "app" auto "look" auto "tabs" auto / minmax(0, 1fr); }
+#ways { grid-area: ways; } #poster { grid-area: poster; } #app { grid-area: app; } #look { grid-area: look; } #tabs { grid-area: tabs; }
+#ways { width: min(100%, 460px); justify-self: center; }
+#tabs { width: min(100%, 460px); justify-self: center; }
+#loupe { position: absolute; z-index: 2; left: 52%; top: 150px; }
+#app, #look { padding: 18px 20px; }
+#app h2 { font-size: 1.35rem; }
+#app .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+#app .row .lg-btn { padding-inline: 8px; }
+#app ul { list-style: none; padding: 0; margin-top: 6px; }
+#app li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; min-height: 48px; }
+#app li + li { border-top: 1px solid rgb(128 134 146 / .4); }
+#app .times { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+#app .times button { min-height: 44px; border: 1.5px solid currentColor; border-radius: 99px; background: none; font-weight: 600; cursor: pointer; }
+#app input[type=search] { width: 100%; min-height: 48px; margin-top: 10px; padding: 0 16px; border: 1.5px solid currentColor; border-radius: 99px; background: rgb(var(--lg-ground) / .35); }
+#app input[type=search]::placeholder { color: inherit; opacity: .8; }
+@media (min-width: 860px) {
+  #stage { grid-template: "ways ways" auto "poster app" minmax(300px, 1fr) "look app" auto "tabs tabs" auto / minmax(0, 1.25fr) minmax(0, 1fr); gap: 20px 40px; min-height: 720px; padding-block: 22px; }
+  #look { width: min(100%, 420px); } #app { align-self: center; padding: 26px 28px; } #app h2 { font-size: 1.7rem; }
+  #loupe { left: 26%; top: 190px; width: 184px; height: 184px; }
+}
+
+/* below */
+.two { display: grid; gap: 28px clamp(28px, 5vw, 72px); }
+@media (min-width: 860px) { .two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; } }
+.kinds { display: grid; padding: 0; margin-top: 18px; list-style: none; }
+.kinds button { display: grid; grid-template-columns: 5.5rem 1fr; gap: 4px 16px; width: 100%; padding: 14px 0; border: 0; border-top: 1px solid var(--rule); background: none; text-align: left; cursor: pointer; }
+.kinds b { font-size: 1.15rem; }
+.kinds [aria-pressed=true] b { text-decoration: underline; text-decoration-thickness: 4px; text-underline-offset: 5px; text-decoration-color: #FF7A66; }
+.kinds span { color: var(--soft); }
+.kinds button:focus-visible, .copy:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+#small { display: grid; align-content: end; gap: 14px; min-height: 420px; padding: 18px; border-radius: 24px; }
+#small p { padding: 16px 20px; font-weight: 600; font-size: 1.1rem; }
+.live { position: relative; }
+.live p { max-width: 60ch; font-size: clamp(1.15rem, 1rem + .8vw, 1.5rem); line-height: 1.6; margin-top: 14px; }
+.live .lg-loupe { position: absolute; left: min(46%, 420px); top: 84px; }
+.step { margin-top: 20px; }
+.step div { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
+.copy { min-height: 44px; padding: 0 16px; border: 1.5px solid var(--rule); border-radius: 99px; background: none; font-weight: 600; cursor: pointer; }
+pre { overflow-x: auto; padding: 16px 18px; border-radius: 14px; background: var(--code); color: #E9ECF1; font: 14px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; tab-size: 2; }
+table { width: 100%; margin-top: 16px; border-collapse: collapse; }
+th, td { padding: 10px 14px 10px 0; border-top: 1px solid var(--rule); text-align: left; vertical-align: top; }
+thead th { border: 0; color: var(--soft); font-weight: 400; }
+td:first-child { font-weight: 600; white-space: nowrap; }
+.poster { background: #FFC24B; color: #10131A; --rule: rgb(16 19 26 / .28); --soft: #3B3320; }
+.foot { color: var(--soft); font-size: .9rem; }
+.foot a { color: inherit; }
+</style>
+</head>
+<body>
+<header class="band top"><h1>Liquid Glass</h1><p>Panes that bend light at the rim, split it a little and magnify what lies behind, so nothing has to be blurred.</p></header>
+
+<main>
+<section class="lg-stage" id="stage" data-lg-tone="light" aria-label="Demo">
+  <canvas data-lg-media id="m-stripes" aria-hidden="true"></canvas>
+  <img data-lg-media id="m-map" src="media/map.svg" alt="Map of Dhaka district" hidden>
+  <img data-lg-media id="m-photo" src="media/photo.webp" alt="Sun umbrellas by the sea" hidden>
+  <video data-lg-media id="m-video" src="media/film.mp4" muted loop playsinline preload="none" aria-label="Slow film of a pool, rice terraces and a garden" hidden></video>
+
+  <nav class="lg lg-tabs lg-words" id="ways" aria-label="What lies behind the glass" data-current="true">
+    <button type="button" value="stripes" aria-current="true">Stripes</button><button type="button" value="map">Map</button><button type="button" value="photo">Photo</button><button type="button" value="video">Video</button>
+  </nav>
+  <div id="poster"><span class="unseen">Slide the drop over these words</span></div>
+  <button class="lg lg-loupe" id="loupe" type="button" data-lg-clear data-lg-magnify="1.22" data-lg-refraction="0.42" aria-label="Magnifier. Drag it, or use the arrow keys"></button>
+
+  <section class="lg" id="app" aria-live="polite"></section>
+
+  <section class="lg" id="look" aria-label="Look of the glass">
+    <label class="lg-toggle">Glass mode<input id="glass-mode" type="checkbox" role="switch" checked data-lg-bind="on"></label>
+    <label class="lg-slider">Refraction<output for="refraction">22%</output><input id="refraction" type="range" min="0" max="50" value="22" data-lg-bind="refraction"></label>
+  </section>
+
+  <nav class="lg lg-tabs" id="tabs" aria-label="Main">
+    <button type="button" value="home" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>Home</button>
+    <button type="button" value="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>Search</button>
+    <button type="button" value="library"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4v16H5zM9 4h4v16H9zM14.2 5.300l3.9-1 3.3 14.9-3.9 1z"/></svg>Library</button>
+    <button type="button" value="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c1-4 4-5.5 7.5-5.500s6.5 1.5 7.5 5.5"/></svg>Profile</button>
+  </nav>
+</section>
+
+<section class="band two">
+  <div>
+    <h2>It steps down before it stutters</h2>
+    <p style="margin-top:12px">The kit picks one of four ways by itself, counts frames while the page is used, and drops a step below 42 a second. Press one to see it.</p>
+    <div class="kinds" id="kinds">
+      <button type="button" value="optic"><b>Optic</b><span>Chrome, Edge, Samsung Internet. Bends the live page: words, maps, film.</span></button>
+      <button type="button" value="lens"><b>Lens</b><span>Safari and Firefox. A shader bends the picture, map or film of a stage.</span></button>
+      <button type="button" value="frost"><b>Frost</b><span>Weak phones and data saver. A small blur, no shader.</span></button>
+      <button type="button" value="solid"><b>Solid</b><span>Glass mode off, or the device asks for less transparency.</span></button>
+    </div>
+  </div>
+  <div class="lg-stage" id="small" data-lg-tone="dark">
+    <img data-lg-media src="media/photo.webp" alt="">
+    <p class="lg">Table for two by the water, 6:45&nbsp;pm</p>
+    <div class="row" style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><button class="lg lg-btn" type="button">Reschedule</button><button class="lg lg-btn" type="button" data-main>Confirm</button></div>
+  </div>
+</section>
+
+<section class="band poster live">
+  <h2>Words stay sharp under it</h2>
+  <p>Blur throws away what is behind a pane. Bending keeps it: in the middle letters grow by a few per cent, near the rim they lean over, and at the edge red and blue part a little. Drag the drop across this paragraph. In Safari and Firefox live words cannot be bent, so there the drop is a clear ring.</p>
+  <button class="lg lg-loupe" type="button" data-lg-tone="light" data-lg-clear data-lg-magnify="1.2" data-lg-refraction="0.4" aria-label="Magnifier over the paragraph. Drag it, or use the arrow keys"></button>
+</section>
+
+<section class="band two">
+  <div>
+    <h2>Put it in a page</h2>
+    <div class="step"><div><b>Load two files</b><button class="copy" type="button">Copy</button></div><pre>&lt;link rel="stylesheet" href="liquid-glass.css"&gt;
+&lt;script src="liquid-glass.js" defer&gt;&lt;/script&gt;</pre></div>
+    <div class="step"><div><b>Give any element the class</b><button class="copy" type="button">Copy</button></div><pre>&lt;div class="lg-stage" data-lg-tone="dark"&gt;
+  &lt;video data-lg-media src="film.mp4" muted loop autoplay playsinline&gt;&lt;/video&gt;
+
+  &lt;button class="lg lg-btn"&gt;Reschedule&lt;/button&gt;
+  &lt;button class="lg lg-btn" data-main&gt;Confirm&lt;/button&gt;
+
+  &lt;nav class="lg lg-tabs" aria-label="Main"&gt;
+    &lt;button value="home" aria-current="page"&gt;Home&lt;/button&gt;
+    &lt;button value="search"&gt;Search&lt;/button&gt;
+  &lt;/nav&gt;
+&lt;/div&gt;</pre></div>
+    <div class="step"><div><b>Change it from code</b><button class="copy" type="button">Copy</button></div><pre>LiquidGlass.set({ refraction: 0.22, dispersion: 0.08, magnify: 1.05 });
+LiquidGlass.set({ on: false });          // glass mode off
+const off = LiquidGlass.attach(newPart); // added later; off() lets go
+nav.addEventListener("lg:change", (e) =&gt; open(e.detail.value));</pre></div>
+  </div>
+  <div>
+    <h2>Parts</h2>
+    <table>
+      <thead><tr><th>Class</th><th>What it is</th></tr></thead>
+      <tbody>
+        <tr><td>lg</td><td>Any pane. Bends, scrims and lights itself.</td></tr>
+        <tr><td>lg-tabs</td><td>Tabs with a drop that flows to the chosen one. Add lg-words for a row without icons.</td></tr>
+        <tr><td>lg-btn</td><td>Button. data-main fills it with the accent; use one a screen.</td></tr>
+        <tr><td>lg-toggle</td><td>Switch, a native checkbox. Binding it to "on" makes it the glass mode.</td></tr>
+        <tr><td>lg-slider</td><td>Native range. Binding it to "refraction" ties it to the glass.</td></tr>
+        <tr><td>lg-rating</td><td>Stars, native radio buttons. Pressing the chosen one clears it.</td></tr>
+        <tr><td>lg-loupe</td><td>Round magnifier to drag or move with the arrow keys.</td></tr>
+      </tbody>
+    </table>
+    <p style="margin-top:18px">Less motion: no ripples, no swinging, no flowing drop. More contrast: the ground behind words becomes nearly solid. Words keep at least 4.5 to 1 against anything behind them.</p>
+  </div>
+</section>
+</main>
+
+<footer class="band foot">
+  <p>Bookings and places are samples. Photo: <a href="https://www.flickr.com/photos/79474454@N00/261332816">DSC02465</a>, tamsomlao, CC BY 2.0. Film made from <a href="https://flickr.com/97402086@N00/12162868025">Vincci Selección Estrella del Mar Pool</a>, Nan Palmero, <a href="https://www.flickr.com/photos/tewumero/6328134243">Terrace cultivation, Pfutsero, Nagaland</a>, Tewu, and <a href="https://www.flickr.com/photos/thms/3565623761">Curaçao Marriott</a>, Thomas van de Weerd, all CC BY 2.0, cropped and set in motion. Map: borders <a href="https://www.geoboundaries.org/">geoBoundaries</a>, CC BY 4.0; names <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, ODbL. Star: Hugeicons Free, MIT.</p>
+</footer>
+
+<script src="liquid-glass.js"></script>
+<script>
+{
+const $ = (q, from = document) => from.querySelector(q), stage = $("#stage"), app = $("#app"), calm = matchMedia("(prefers-reduced-motion: reduce)");
+
+/* ---------- what lies behind ---------- */
+const canvas = $("#m-stripes"), film = $("#m-video"), COLOURS = ["#FF7A66", "#FFC24B", "#FFF6E6", "#5ED3C6", "#7FB2FF", "#FFF6E6"];
+function stripes() {
+  const w = stage.clientWidth, h = stage.clientHeight, dpr = Math.min(devicePixelRatio || 1, 2), pen = canvas.getContext("2d"), wide = Math.max(46, Math.min(84, w / 9));
+  if (canvas.width === Math.round(w * dpr) && canvas.height === Math.round(h * dpr) && canvas.dataset.done === "words") return;
+  canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+  pen.scale(dpr, dpr);
+  pen.save();
+  pen.rotate(-Math.PI / 4);
+  for (let i = 0, x = -h; x < w; i++, x += wide) { pen.fillStyle = COLOURS[i % COLOURS.length]; pen.fillRect(x, 0, wide + 1, w + h); }
+  pen.restore();
+  const box = $("#poster"), size = Math.min(box.clientWidth / 6.5, 104), lines = ["Slide the", "drop over", "these words"];
+  pen.fillStyle = "#10131A"; pen.textBaseline = "top"; pen.font = `800 ${size}px Rubik, system-ui, sans-serif`;
+  lines.forEach((t, i) => pen.fillText(t, box.offsetLeft - size * 0.04, box.offsetTop + 8 + i * size * 1.02));
+  canvas.dataset.done = document.fonts.check("800 40px Rubik") ? "words" : "";
+  LiquidGlass.refresh();
+}
+const TONE = { stripes: "light", map: "light", photo: "dark", video: "dark" };
+function behind(name) {
+  for (const m of stage.querySelectorAll(":scope > [data-lg-media]")) m.hidden = m.id !== `m-${name}`;
+  stage.dataset.lgTone = TONE[name];
+  stage.toggleAttribute("data-lg-busy", name === "map"); // a map has words of its own
+  if (name === "video" && !calm.matches) film.play().catch(() => {}); else film.pause();
+  if (name === "video" && calm.matches) film.preload = "auto";
+  LiquidGlass.refresh();
+}
+$("#ways").addEventListener("lg:change", (e) => behind(e.detail.value));
+film.addEventListener("loadeddata", () => LiquidGlass.refresh());
+$("#m-map").addEventListener("load", () => LiquidGlass.refresh());
+new ResizeObserver(stripes).observe(stage);
+document.fonts.load("800 40px Rubik").then(() => { canvas.dataset.done = ""; stripes(); }, () => {});
+
+/* ---------- the little app ---------- */
+const PLACES = ["Nabanno, Dhanmondi", "Coffee and Paper, Banani", "Red Oven, Lalbagh", "Two Leaves, Gulshan", "River Table, Sadarghat"], stars = [4, 5, 0];
+let time = "7:30 pm", state = "open";
+const part = (html) => { const t = document.createElement("template"); t.innerHTML = html; return t.content; };
+const VIEWS = {
+  home: () => state === "done"
+    ? `<h2>See you on Friday</h2><p>Dinner for four, 8 January, ${time}</p><p>Nabanno, Dhanmondi</p><div class="row"><button class="lg lg-btn" type="button" data-do="move">Reschedule</button><button class="lg lg-btn" type="button" disabled>Confirmed</button></div>`
+    : `<h2>Dinner for four</h2><p>Friday 8 January, ${time}</p><p>Nabanno, Dhanmondi</p>${state === "move" ? `<div class="times">${["6:45 pm", "8:15 pm", "9:00 pm"].map((t) => `<button type="button" data-time="${t}">${t}</button>`).join("")}</div>` : `<div class="row"><button class="lg lg-btn" type="button" data-do="move">Reschedule</button><button class="lg lg-btn" type="button" data-main data-do="done">Confirm</button></div>`}`,
+  search: () => `<h2><label for="find">Find a table</label></h2><input id="find" type="search" placeholder="Place or area" autocomplete="off"><ul></ul>`,
+  library: () => `<h2>Saved places</h2><ul>${PLACES.slice(0, 3).map((p, i) => `<li>${p}<fieldset class="lg-rating" data-i="${i}" data-value="${stars[i]}"><legend class="unseen">Your rating of ${p}</legend></fieldset></li>`).join("")}</ul>`,
+  profile: () => `<h2>Guest</h2><p>One booking, three saved places</p><label class="lg-toggle" style="margin-top:8px">Light follows the phone<input id="tilt" type="checkbox" role="switch"></label><p id="tilt-say"></p>`,
+};
+let release = null;
+function show(name) {
+  release?.();
+  app.replaceChildren(part(VIEWS[name]()));
+  release = LiquidGlass.attach(app); // the new parts, and the pane itself again
+  if (name === "search") { const find = $("#find"), list = () => $("ul", app).replaceChildren(...PLACES.filter((p) => p.toLowerCase().includes(find.value.trim().toLowerCase())).slice(0, 3).map((p) => Object.assign(document.createElement("li"), { textContent: p }))); find.addEventListener("input", list); list(); }
+  if (name === "profile") $("#tilt").addEventListener("change", async (e) => {
+    if (!e.target.checked) return;
+    let felt = false;
+    addEventListener("deviceorientation", (o) => (felt ||= o.gamma != null));
+    const ok = await LiquidGlass.tilt();
+    setTimeout(() => { if (ok && felt) return; e.target.checked = false; const say = $("#tilt-say"); if (say) say.textContent = "No tilt comes through here. On your own site it works on phones."; }, 900);
+  });
+}
+app.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-do], [data-time]");
+  if (!b) return;
+  if (b.dataset.time) { time = b.dataset.time; state = "open"; } else state = b.dataset.do;
+  show("home");
+  (app.querySelector("button:not(:disabled)") || app).focus({ preventScroll: true });
+});
+app.addEventListener("lg:change", (e) => { if (e.target.dataset?.i) stars[e.target.dataset.i] = e.detail.value || 0; });
+$("#tabs").addEventListener("lg:change", (e) => show(e.detail.value));
+show("home");
+
+/* ---------- below ---------- */
+const kinds = [...document.querySelectorAll("#kinds button")], mark = () => kinds.forEach((b) => b.setAttribute("aria-pressed", b.value === LiquidGlass.tier));
+$("#kinds").addEventListener("click", (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  const solid = b.value === "solid";
+  $("#glass-mode").checked = !solid;
+  LiquidGlass.set(solid ? { on: false } : { on: true, quality: b.value });
+  mark();
+});
+$("#glass-mode").addEventListener("lg:change", mark);
+new MutationObserver(mark).observe(document.documentElement, { attributeFilter: ["data-lg"] });
+mark();
+for (const b of document.querySelectorAll(".copy")) b.addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(b.closest(".step").querySelector("pre").textContent); b.textContent = "Copied"; } catch { getSelection().selectAllChildren(b.closest(".step").querySelector("pre")); b.textContent = "Selected"; }
+  setTimeout(() => (b.textContent = "Copy"), 1600);
+});
+}
+</script>
+</body>
+</html>
