@@ -79,20 +79,22 @@ svg { width: 1.4rem; height: 1.4rem; flex: none; }
 .n { display: inline-grid; place-items: center; min-width: 1.4rem; height: 1.4rem; padding: 0 .3rem; border-radius: 99px; background: var(--cream); color: var(--deep); font-size: .85rem; line-height: 1; }
 
 /* 2. Hero */
-.hero { position: relative; display: grid; align-items: end; min-height: min(46rem, 100svh - 13rem - env(safe-area-inset-bottom)); /* what comes next looks out above the menu */ background: var(--green); color: var(--cream); overflow: hidden; }
+.hero { position: relative; display: grid; align-items: start; min-height: min(46rem, 100svh - 13rem - env(safe-area-inset-bottom)); /* what comes next looks out above the menu */ background: var(--green); color: var(--cream); overflow: hidden; }
 .shots { position: absolute; inset: -6% 0 0; }
 .shots img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1.8s; }
 .shots img.on { opacity: 1; }
-.hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgb(8 26 12 / .94) 8%, rgb(8 26 12 / .74) 60%, rgb(8 26 12 / .5)); }
-.hero .wrap { position: relative; z-index: 1; padding-block: 2rem; }
-.hero h1 { font-size: clamp(2.4rem, 1.5rem + 4.6vw, 5rem); max-width: 13em; }
-.pick { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.5rem; }
-.pick button { flex: 1 1 8rem; display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 3.75rem; padding: .5rem 1rem; border: 1.5px solid var(--cream); border-radius: 6px; background: rgb(8 26 12 / .55); color: var(--cream); font-weight: 700; font-size: 1.25rem; transition: background .25s; }
+.hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgb(8 26 12 / .9), rgb(8 26 12 / .78) 45%, rgb(8 26 12 / .15) 85%); }
+/* The heading, the two buttons and the search stand in the same place before and after a choice: nothing jumps away from the finger */
+.hero .wrap { position: relative; z-index: 1; padding-block: 1.25rem 2rem; }
+.hero h1 { font-size: clamp(1.9rem, 8.4vw, 2.4rem); white-space: pre-line; }
+.pick { display: flex; gap: .75rem; margin-top: 1rem; }
+.pick button { flex: 1 1 8rem; display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 3.5rem; padding: .5rem; border: 1.5px solid var(--cream); border-radius: 6px; background: rgb(8 26 12 / .55); color: var(--cream); font-weight: 700; font-size: 1.25rem; transition: background .25s; }
 @media (hover: hover) { .pick button:hover { background: var(--box); } }
 .pick [aria-pressed=true], .pick [aria-pressed=true]:hover { background: var(--green); }
 .pick svg { display: none; }
 .pick [aria-pressed=true] svg { display: block; }
-.seek { width: 100%; min-height: 3.75rem; margin-top: .75rem; font-size: 1.2rem; }
+@media (max-width: 374px) { .pick button { gap: .25rem; padding-inline: .25rem; } .pick svg { width: 1.1rem; height: 1.1rem; } }
+.seek { width: 100%; min-height: 3.25rem; margin-top: .9rem; font-size: 1.2rem; }
 .seek[hidden] { display: none; }
 .hero :focus-visible { outline-color: var(--cream); }
 
@@ -127,6 +129,8 @@ svg { width: 1.4rem; height: 1.4rem; flex: none; }
 .card .rate svg { width: 1rem; height: 1rem; }
 .card .is { font-weight: 600; color: var(--good); }
 .card .is.closed { color: var(--bad); }
+.with { white-space: nowrap; }
+.badge { display: inline-block; width: 1.05em; height: 1.05em; margin-left: .25em; vertical-align: -.16em; }
 .tag { position: absolute; left: .5rem; bottom: .5rem; padding: .1rem .5rem 0; border-radius: 4px; background: var(--red); color: var(--pale); font-size: .85rem; font-weight: 600; }
 :lang(en) .tag { padding-bottom: .1rem; }
 .tag:empty { display: none; }
@@ -148,9 +152,7 @@ svg { width: 1.4rem; height: 1.4rem; flex: none; }
 .hero.start { height: max(38rem, 100svh - 8rem - env(safe-area-inset-bottom)); min-height: 0; display: block; }
 .hero.start::after { background: rgb(8 26 12 / .86); }
 .start .wrap { height: 100%; display: flex; flex-direction: column; gap: .9rem; padding-block: 1.25rem .9rem; }
-.start h1 { font-size: clamp(1.9rem, 8.4vw, 2.4rem); }
-.start .pick { margin-top: 1rem; }
-.start .pick button { min-height: 3.5rem; border: 0; background: var(--orange); color: var(--pale); }
+.start .pick button { border: 0; background: var(--orange); color: var(--pale); }
 @media (hover: hover) { .start .pick button:hover { background: #C95C30; } }
 .hero form { position: relative; margin-top: .9rem; }
 .hero form label { display: block; margin-bottom: .35rem; font-size: 1rem; }
@@ -335,18 +337,13 @@ svg { width: 1.4rem; height: 1.4rem; flex: none; }
 .around li b { color: var(--cream); font-size: 1.2rem; font-weight: 600; }
 .around .far { color: var(--cream); font-weight: 600; }
 
-/* One screen melts into the other (melt in app.js). The two buttons slide to their new place, the search button comes up */
-.top { view-transition-name: top; }
-.dock { view-transition-name: dock; }
-.pick { view-transition-name: pick; }
-.seek { view-transition-name: search; }
-::view-transition-group(*) { animation-duration: .45s; animation-timing-function: cubic-bezier(.3, .1, .2, 1); }
-::view-transition-old(root), ::view-transition-new(root) { animation-duration: .45s; }
-::view-transition-old(pick), ::view-transition-new(pick) { height: 100%; width: 100%; object-fit: cover; object-position: top; }
-::view-transition-new(search):only-child { animation: rise-in .45s cubic-bezier(.3, .1, .2, 1) both; }
-::view-transition-old(search):only-child { animation: rise-in .3s ease-in reverse both; }
+/* One screen melts into the other (melt in app.js). What stands in both keeps its place. Under an open page nothing of this may shine through */
+:root:not(:has(dialog[open])) { .top { view-transition-name: top; } .dock { view-transition-name: dock; } .pick { view-transition-name: pick; } :is(.seek, .hero form) { view-transition-name: search; } }
+::view-transition-group(*) { animation-duration: .4s; animation-timing-function: cubic-bezier(.3, .1, .2, 1); }
+::view-transition-old(*), ::view-transition-new(*) { animation-duration: .4s; }
+::view-transition-old(pick), ::view-transition-new(pick), ::view-transition-old(shot), ::view-transition-new(shot) { height: 100%; width: 100%; object-fit: cover; object-position: top; }
+::view-transition-old(shot), ::view-transition-new(shot) { object-position: center; }
 ::view-transition-group(top), ::view-transition-group(dock) { z-index: 2; }
-@keyframes rise-in { from { transform: translateY(60px); opacity: 0; } }
 
 /* One place */
 .place, .account { background: var(--green); }
@@ -413,7 +410,7 @@ svg { width: 1.4rem; height: 1.4rem; flex: none; }
 [data-review] textarea { display: block; width: 100%; margin: .3rem 0 1rem; padding: .7rem .9rem; border: 1.5px solid var(--line); border-radius: 6px; background: var(--green); color: inherit; font: inherit; resize: vertical; }
 
 /* Account */
-.account { width: min(30rem, 100vw - 2rem); max-height: 90dvh; padding: 0 1.5rem 1.5rem; border: 0; border-radius: 8px; color: var(--cream); overflow-y: auto; }
+.account { width: min(30rem, 100vw - 2rem); max-height: 90dvh; padding: 0 1.5rem 1.5rem; border: 0; border-radius: 8px; color: var(--cream); overflow: hidden auto; }
 .account::backdrop { background: rgb(8 26 12 / .7); }
 .account .bar { margin-inline: -1.5rem; padding-inline: 1rem; }
 .account h2 { margin: .5rem 0 1.25rem; font-size: 1.75rem; overflow-wrap: anywhere; }
@@ -444,6 +441,7 @@ svg { width: 1.4rem; height: 1.4rem; flex: none; }
 .account .plans label:has(:checked) { box-shadow: inset 0 0 0 2.5px var(--cream); }
 .account .plans input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; opacity: 0; cursor: pointer; }
 .account .plans label:has(:focus-visible) { outline: 3px solid var(--cream); outline-offset: 3px; }
+.account .plans:not(.ways) label > svg { width: 2.1rem; height: 2.1rem; margin-bottom: .35rem; }
 .plans b { font-size: 1.1rem; font-weight: 600; }
 .plans strong { font-size: clamp(1.1rem, 5.8vw, 1.6rem); line-height: 1.3; white-space: nowrap; }
 .plans small { color: var(--soft); font-size: .95rem; }
@@ -464,7 +462,8 @@ svg { width: 1.4rem; height: 1.4rem; flex: none; }
 .account .ways label { min-height: 3.5rem; padding: .3rem; }
 :is([data-panel=plan], [data-panel=pay]) .btn { margin-top: 1.25rem; }
 .paid { display: grid; justify-items: center; gap: .5rem; text-align: center; }
-.paid > svg { order: -1; width: 4rem; height: 4rem; padding: 1rem; border-radius: 50%; background: var(--mint); color: var(--pale); }
+.paid > svg { order: -1; width: 6rem; height: 6rem; animation: pop .7s cubic-bezier(.3, 1.6, .5, 1) backwards; }
+@keyframes pop { from { transform: scale(.3) rotate(-40deg); opacity: 0; } }
 .paid .btn { width: 100%; margin-top: 1rem; }
 [data-now=paid] h2 { text-align: center; }
 /* The account of a business: who, how the page does, the posts, the plan */
@@ -479,9 +478,9 @@ svg { width: 1.4rem; height: 1.4rem; flex: none; }
 .who .demo { grid-column: 1 / -1; margin: 0; }
 .who .demo:not(:empty) { margin-top: .5rem; }
 .dock img { width: 1.6rem; height: 1.6rem; border-radius: 50%; object-fit: cover; }
-.who :is(b, span) { display: block; overflow-wrap: anywhere; }
+.who p > :is(b, span) { display: block; overflow-wrap: anywhere; }
 .who b { font-size: 1.35rem; }
-.who span { color: var(--soft); }
+.who p > span { color: var(--soft); }
 [data-panel=mine] .who button { width: auto; }
 .part { margin-bottom: .75rem; padding: 1.1rem 1.2rem; border-radius: 6px; background: var(--box); }
 .part h3 { font-size: 1.15rem; }
@@ -607,15 +606,17 @@ svg { width: 1.4rem; height: 1.4rem; flex: none; }
   .links { display: flex; gap: .25rem; }
   .links a { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; padding: 0 .8rem; color: var(--cream); font-weight: 500; text-decoration: none; }
   @media (hover: hover) { .links a:hover { text-decoration: underline; text-underline-offset: .4em; text-decoration-thickness: 2px; } }
-  .hero { min-height: min(47rem, 100svh - 8.5rem); }
-  .hero:not(.start)::after { background: linear-gradient(to top, rgb(8 26 12 / .94) 8%, rgb(8 26 12 / .72) 42%, rgb(8 26 12 / .12) 78%); }
-  .hero .wrap { padding-block: 9rem 4rem; }
+  /* 3.75rem lower than the first screen, and the text as much further down: so it stands where it stood there */
+  .hero { align-items: center; min-height: min(42.25rem, 100svh - 8.5rem); }
+  .hero:not(.start)::after { background: linear-gradient(to right, rgb(8 26 12 / .9), rgb(8 26 12 / .76) 40%, rgb(8 26 12 / .1) 80%); }
+  .hero .wrap { padding-block: 3.75rem 0; }
+  .hero h1 { font-size: clamp(3rem, 4.6vw, 4.6rem); }
+  .pick button { min-height: 3.75rem; }
+  .seek { margin-top: 1.75rem; }
   .hero.start { height: auto; min-height: min(46rem, 100svh - 4.75rem); display: grid; align-items: center; }
   .start .wrap { height: auto; display: grid; grid-template-columns: 1.1fr 1fr; gap: 4rem; align-items: center; padding-block: 2.5rem; }
-  .start h1 { font-size: clamp(3rem, 4.6vw, 4.6rem); }
-  .start .pick button { min-height: 3.75rem; }
   .hero form { margin-top: 1.75rem; max-width: 34rem; }
-  .map { height: min(40rem, 100svh - 9rem); justify-self: center; }
+  .map { height: min(40rem, 100svh - 9.75rem); justify-self: center; }
   .head { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: end; }
   /* One large place, then four beside it, then rows of four. The first one is whatever fits the visitor best */
   .cards { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2.5rem 1.5rem; align-items: start; }
