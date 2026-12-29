@@ -818,7 +818,7 @@ face.addEventListener("change", async () => {
   faceSay.textContent = "";
   try {
     const big = await createImageBitmap(file), side = Math.min(big.width, big.height), paper = make("canvas", { width: 256, height: 256 }), pen = paper.getContext("2d");
-    pen.fillStyle = "#F3EBD6";
+    pen.fillStyle = "#E9E8CA";
     pen.fillRect(0, 0, 256, 256);
     pen.imageSmoothingQuality = "high";
     pen.drawImage(big, (big.width - side) / 2, (big.height - side) / 2, side, side, 0, 0, 256, 256);
