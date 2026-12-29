@@ -2,8 +2,8 @@
 :root {
   color-scheme: dark;
   /* Five colours. Deep green: the page, darker for its boxes (--box). Sand: words and whatever is chosen. Burnt orange: only the
-     main button of a screen (what you see when you squint) and the logo. Leaf green: the country and the hairlines.
-     Brick red: the sun of the flag and the mark on a photo. The food table keeps its own pistachio, see .feast below */
+     main button of a screen (what you see when you squint) and the logo. Leaf green: hairlines, and numbers that go up.
+     Brick red: the mark on a photo, and numbers that go down. The flag on the map has its own colours. The food table keeps its own pistachio, see .feast below */
   --green: #1A4720; --leaf: #47752D; --cream: #E0D0AE; --orange: #BA5026; --red: #932822;
   --box: #123317; --deep: #0B2210; --pale: #FFF4DD; --soft: #BDB896;
   --rule: #36622F; --line: #7E9A68; --dim: #5F8250; --mint: #A9CC7C; --good: #B5DB8C; --bad: #F7B49C;
@@ -17,6 +17,8 @@
 @font-face { font-family: "Albert Sans"; src: url(fonts/albert.woff2) format("woff2"); font-weight: 400 800; font-display: swap; unicode-range: U+20-7E, U+A1-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+2215; }
 :lang(en) { --font: "Albert Sans", "Hind Siliguri", sans-serif; }
 *, ::before, ::after { box-sizing: border-box; }
+/* The account is the light room of the site: sand page, green words, the same orange button */
+[data-account] { color-scheme: light; --green: #E0D0AE; --box: #EDE2C9; --cream: #1A4720; --soft: #4B5639; --rule: #C3B48E; --line: #6B774C; --mint: #47752D; --bad: #932822; }
 .feast, .rise:not(.night) { --green: #E9E8CA; --box: #DADBB2; --cream: #00401F; --soft: #3F5B45; --rule: #C6CBA2; --dim: #A9B58C; }
 /* A phone lights up in blue whatever is pressed, the maps and whole boxes too, unless the page turns it off here */
 html { scroll-padding-top: 4rem; -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
@@ -159,9 +161,9 @@ svg { width: 1.4rem; height: 1.4rem; flex: none; }
 .hits button:focus-visible { outline-offset: -4px; outline-color: var(--cream); }
 .map { position: relative; flex: 1; min-height: 0; aspect-ratio: 462 / 628; align-self: center; }
 .map svg { display: block; width: 100%; height: 100%; overflow: visible; cursor: pointer; }
-/* The national flag in deeper tones, inside the outline of the country */
-.flag-green { fill: var(--leaf); animation: show .9s both; }
-.flag-red { fill: var(--red); transform-box: fill-box; transform-origin: center; animation: grow 1s .7s var(--out) both; }
+/* The national flag in its own colours, inside the outline of the country */
+.flag-green { fill: #006A4E; animation: show .9s both; }
+.flag-red { fill: #F42A41; transform-box: fill-box; transform-origin: center; animation: grow 1s .7s var(--out) both; }
 .fold { animation: fold 5s 2s ease-in-out 5; }
 .line { fill: none; stroke: rgb(255 255 255 / .55); stroke-width: 1; stroke-dasharray: 1; animation: line 1.8s var(--out) both; }
 .dot { fill: #fff; animation: grow .5s var(--out) both; }
@@ -177,7 +179,7 @@ svg { width: 1.4rem; height: 1.4rem; flex: none; }
 .bus .glass { fill: var(--deep); }
 .bus circle { fill: var(--deep); stroke: #fff; stroke-width: 1.5; }
 .hero.wait .map * { animation-play-state: paused; }
-.names { fill: var(--pale); font: 400 11px var(--font); animation: show .8s 1.3s both; }
+.names { fill: #fff; paint-order: stroke; stroke: rgb(40 0 10 / .55); stroke-width: 2px; stroke-linejoin: round; font: 400 11px var(--font); animation: show .8s 1.3s both; }
 :lang(en) .names { font-size: 9.5px; }
 .names .on { fill: #fff; }
 @keyframes show { from { opacity: 0; } }
@@ -268,8 +270,8 @@ svg { width: 1.4rem; height: 1.4rem; flex: none; }
 .land .cloth { background: var(--green); }
 .land [data-land-map] { position: fixed; inset: 0; width: 100%; height: 100%; cursor: pointer; }
 /* quieter than on the page, so the buttons under it stay the first thing seen */
-.land .ground { fill: var(--box); }
-.land .sun { fill: var(--red); }
+.land .ground { fill: #006A4E; }
+.land .sun { fill: #F42A41; }
 .land :is(.coast, .towns) { fill: none; stroke: #fff; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
 .land .towns { stroke-width: 8; stroke-linecap: round; }
 /* The chosen district is a map of its own: the country around it fades away */
@@ -438,7 +440,7 @@ svg { width: 1.4rem; height: 1.4rem; flex: none; }
 .plans b { font-size: 1.1rem; font-weight: 600; }
 .plans strong { font-size: clamp(1.1rem, 5.8vw, 1.6rem); line-height: 1.3; white-space: nowrap; }
 .plans small { color: var(--soft); font-size: .95rem; }
-.plans i { position: absolute; top: -.75rem; padding: .1rem .5rem 0; border-radius: 4px; background: var(--cream); color: var(--deep); font-size: .85rem; font-style: normal; font-weight: 600; white-space: nowrap; }
+.plans i { position: absolute; top: -.75rem; padding: .1rem .5rem 0; border-radius: 4px; background: var(--cream); color: var(--green); font-size: .85rem; font-style: normal; font-weight: 600; white-space: nowrap; }
 .account .plans .gets { display: none; }
 .gets { margin: 1.25rem 0; padding: 0; list-style: none; }
 .gets li, .plans .gets span { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .6rem; padding-block: .25rem; }
@@ -455,14 +457,14 @@ svg { width: 1.4rem; height: 1.4rem; flex: none; }
 .account .ways label { min-height: 3.5rem; padding: .3rem; }
 :is([data-panel=plan], [data-panel=pay]) .btn { margin-top: 1.25rem; }
 .paid { display: grid; justify-items: center; gap: .5rem; text-align: center; }
-.paid > svg { order: -1; width: 4rem; height: 4rem; padding: 1rem; border-radius: 50%; background: var(--mint); color: var(--deep); }
+.paid > svg { order: -1; width: 4rem; height: 4rem; padding: 1rem; border-radius: 50%; background: var(--mint); color: var(--pale); }
 .paid .btn { width: 100%; margin-top: 1rem; }
 [data-now=paid] h2 { text-align: center; }
 /* The account of a business: who, how the page does, the posts, the plan */
 .who { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0 .9rem; margin-bottom: 1.25rem; line-height: 1.4; }
 /* The round photo is the button that changes it */
 .account .face { position: relative; display: grid; justify-items: center; gap: .25rem; margin: 0; cursor: pointer; }
-.face > :is(img, svg) { width: 4.25rem; height: 4.25rem; border-radius: 50%; background: var(--box); object-fit: cover; }
+.face > :is(img, svg) { width: 4.25rem; height: 4.25rem; border-radius: 50%; background: var(--cream); color: var(--green); object-fit: cover; }
 .face > svg { padding: 1.15rem; }
 .account .face input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; padding: 0; opacity: 0; cursor: pointer; }
 .account .face:has(:focus-visible) { outline: 3px solid var(--cream); outline-offset: 3px; border-radius: 6px; }
@@ -478,7 +480,7 @@ svg { width: 1.4rem; height: 1.4rem; flex: none; }
 .part h3 { font-size: 1.15rem; }
 .part .btn { margin-top: .9rem; }
 /* Four numbers and the chart of the marked one. Up is green, down is red, and an arrow says it too */
-.dash { --up: #93C95A; --down: #F0695A; }
+.dash { --up: var(--leaf); --down: var(--red); }
 .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; margin-bottom: .6rem; }
 .account .tiles label { position: relative; display: flex; flex-wrap: wrap; align-items: center; align-content: start; gap: 0 .3rem; margin: 0; padding: .8rem clamp(.6rem, 3.6vw, .9rem) .7rem; border-radius: 6px; background: var(--box); line-height: 1.35; cursor: pointer; }
 .account .tiles label:has(:checked) { box-shadow: inset 0 0 0 2.5px var(--cream); }
@@ -486,7 +488,7 @@ svg { width: 1.4rem; height: 1.4rem; flex: none; }
 .account .tiles input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; opacity: 0; cursor: pointer; }
 .account .tiles label > span:first-of-type { margin-right: auto; font-size: .95rem; font-weight: 400; }
 .tiles strong { flex-basis: 100%; font-size: clamp(1.35rem, 6.4vw, 1.75rem); line-height: 2.2rem; white-space: nowrap; }
-.account .change { display: inline-flex; align-items: center; gap: .25rem; padding: .15rem .45rem .05rem; border-radius: 99px; background: var(--up); color: var(--deep); font-size: .85rem; font-weight: 700; line-height: 1.35; white-space: nowrap; }
+.account .change { display: inline-flex; align-items: center; gap: .25rem; padding: .15rem .45rem .05rem; border-radius: 99px; background: var(--up); color: var(--pale); font-size: .85rem; font-weight: 700; line-height: 1.35; white-space: nowrap; }
 .change i { width: .6em; height: .5em; margin-top: -.15em; background: currentColor; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
 .account .change.fell { background: var(--down); }
 .change.fell i { transform: scaleY(-1); }
@@ -511,11 +513,11 @@ svg { width: 1.4rem; height: 1.4rem; flex: none; }
 [data-panel=mine] .plot button:not(.mark) { position: relative; flex: 1 1 0; width: auto; min-width: 0; padding: 0; border: 0; background: none; color: var(--soft); }
 .plot button small { position: absolute; inset: auto 0 0; height: 31px; overflow: hidden; font-size: .85rem; line-height: 2.3rem; white-space: nowrap; }
 .plot button[aria-pressed=true] small { color: var(--cream); font-weight: 700; }
-.plot button i { position: absolute; left: calc(50% - 9px); top: calc(var(--y) - 9px); width: 18px; height: 18px; border: 5px solid var(--up); border-radius: 50%; background: var(--cream); opacity: 0; }
+.plot button i { position: absolute; left: calc(50% - 9px); top: calc(var(--y) - 9px); width: 18px; height: 18px; border: 5px solid var(--up); border-radius: 50%; background: var(--box); opacity: 0; }
 .plot button.fell i { border-color: var(--down); }
 .plot button.calm i { border-color: var(--soft); }
 .plot button:is([aria-pressed=true], :hover) i { opacity: 1; }
-.plot .mark { position: absolute; z-index: 1; width: auto; min-height: 0; margin-top: -.9rem; padding: .25rem .8rem .1rem; border: 0; border-radius: 99px; background: var(--up); box-shadow: 0 .3rem 1.4rem color-mix(in srgb, var(--up) 45%, transparent); color: var(--deep); font-size: 1.05rem; font-weight: 700; line-height: 1.5; white-space: nowrap; transform: translate(-50%, -100%); }
+.plot .mark { position: absolute; z-index: 1; width: auto; min-height: 0; margin-top: -.9rem; padding: .25rem .8rem .1rem; border: 0; border-radius: 99px; background: var(--up); box-shadow: 0 .3rem 1.4rem color-mix(in srgb, var(--up) 45%, transparent); color: var(--pale); font-size: 1.05rem; font-weight: 700; line-height: 1.5; white-space: nowrap; transform: translate(-50%, -100%); }
 .plot .mark.fell { background: var(--down); box-shadow: 0 .3rem 1.4rem color-mix(in srgb, var(--down) 45%, transparent); }
 .plot .mark.calm { background: var(--soft); box-shadow: none; }
 .plot .mark::after { content: ""; position: absolute; left: calc(50% + var(--to) - 6px); top: calc(100% - 1px); width: 12px; height: 7px; background: inherit; clip-path: polygon(0 0, 100% 0, 50% 100%); }
