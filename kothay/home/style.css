@@ -604,8 +604,19 @@ main, .places { position: relative; }
 .days .plain { min-height: 44px; }
 [data-panel=sales] .btn { width: 100%; margin-top: 1rem; }
 .posts, .bill ul { margin: 0; padding: 0; list-style: none; }
-.posts li:not(.rest) { margin-top: .9rem; padding-top: .8rem; border-top: 1px solid var(--rule); overflow-wrap: anywhere; }
+.posts li:not(.rest) { margin-top: .9rem; padding-top: .9rem; border-top: 1px solid var(--rule); overflow-wrap: anywhere; line-height: 1.45; }
+.posts b { display: block; font-size: 1.15rem; }
 .posts span { display: block; color: var(--soft); font-size: .95rem; }
+.posts img { width: 100%; max-height: 24rem; margin-bottom: .7rem; border-radius: 6px; background: var(--rule); }
+/* The owner's own list: small photos, and each post can be taken away */
+[data-posts] li:not(.rest) { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 .8rem; }
+[data-posts] li > * { grid-column: 1; }
+[data-posts] img { grid-area: 1 / 2 / span 3 / 2; width: 4.5rem; height: 4.5rem; margin: 0; }
+[data-panel=mine] .posts .plain { justify-self: start; width: auto; padding-inline: 0; }
+[data-view-open] { text-decoration: underline; text-underline-offset: .3em; }
+[data-news] { margin-top: 2.25rem; }
+.about [data-news] h3 { margin-top: 0; }
+[data-news-list] li:first-child { border-top: 0; padding-top: 0; }
 .bill h4 { margin-top: .75rem; padding-top: 1rem; border-top: 1px solid var(--rule); margin-bottom: 0; font-size: 1.05rem; }
 .costs { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .6rem; margin-top: .4rem; line-height: 1.4; }
 .costs b { font-size: 1.75rem; }
@@ -620,6 +631,61 @@ main, .places { position: relative; }
 .account fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
 .account form .btn, [data-panel=mine] button { width: 100%; }
 [data-mine] { margin-bottom: 1.25rem; }
+
+/* What people see, and the tick after a post: a blurred drop turns into place, then the tick is drawn */
+.view { display: grid; gap: 1rem; }
+.view .part { margin: 0; }
+.view .who { margin: 0; }
+.view .who .face { cursor: default; }
+.view [data-view-posts] img { width: calc(100% + 2.4rem); max-width: none; margin-inline: -1.2rem; border-radius: 0; }
+.done { display: grid; place-items: center; justify-self: center; width: 5rem; height: 5rem; border-radius: 50%; background: var(--leaf); color: var(--pale); animation: land .6s cubic-bezier(.22, 1.2, .36, 1) both; }
+.done svg { width: 100%; height: 100%; }
+.done path { fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; animation: line .32s .34s ease-out backwards; }
+@keyframes land { from { opacity: 0; filter: blur(10px); transform: translateY(1.75rem) rotate(-70deg) scale(.75); } }
+/* The photo of a post */
+.account .shotpick { position: relative; display: grid; place-items: center; min-height: 9rem; border: 1.5px dashed var(--line); border-radius: 8px; background: var(--box); overflow: hidden; cursor: pointer; }
+.shotpick > * { grid-area: 1 / 1; }
+.shotpick img { width: 100%; max-height: 18rem; }
+.shotpick b { display: inline-flex; align-items: center; gap: .5rem; }
+.shotpick img:not([hidden]) + b { align-self: end; justify-self: start; margin: .6rem; padding: .35rem .8rem; border-radius: 99px; background: var(--box); }
+.account .shotpick:has(img:not([hidden])) { border-style: solid; border-color: transparent; }
+.account .shotpick input { position: absolute; inset: 0; height: 100%; padding: 0; opacity: 0; cursor: pointer; }
+.account .shotpick:has(:focus-visible) { outline: 3px solid var(--cream); outline-offset: 3px; }
+[data-shot-drop] { margin: -.75rem 0 .5rem; padding-inline: 0; }
+[data-shot-say]:not(:empty) { margin-bottom: 1rem; }
+/* A field that is not right */
+.account [aria-invalid=true]:not([type=checkbox]) { border-color: var(--bad); box-shadow: 0 0 0 1px var(--bad); }
+.wrong { display: flex; flex-wrap: wrap; gap: .5rem; }
+.wrong:not(:empty) { margin: -.55rem 0 1.1rem; }
+.wrong p { flex-basis: 100%; color: var(--bad); font-weight: 600; line-height: 1.45; animation: said .3s cubic-bezier(.22, 1, .36, 1); }
+.wrong button { max-width: 100%; overflow-wrap: anywhere; min-height: 44px; padding: .3rem 1rem; border: 1.5px solid var(--line); border-radius: 99px; background: var(--box); font-weight: 600; }
+/* The plus of the owner. Its drops are one liquid while they move: blurred together and cut sharp again */
+.veil { position: absolute; z-index: 5; inset-inline: 0; background: color-mix(in srgb, var(--green) 94%, transparent); touch-action: none; animation: show .2s ease-out; }
+.fan { position: sticky; bottom: calc(1rem + env(safe-area-inset-bottom)); z-index: 6; width: 3.75rem; height: 3.75rem; margin: 1rem auto 0; --goo: var(--orange); }
+.fan.quiet { --goo: var(--cream); }
+.fan.open { touch-action: none; }
+.drops { position: absolute; left: calc(50% - 156px); top: calc(50% - 200px); width: 312px; height: 240px; overflow: visible; pointer-events: none; }
+.drops circle { fill: var(--goo); transition: transform .26s cubic-bezier(.5, 0, .75, .4), fill .2s; }
+.flow .drops g { filter: url(#goo); }
+.fan :is(li, circle):nth-child(1) { --x: -124px; --y: -14px; --wait: 0s; }
+.fan :is(li, circle):nth-child(2) { --x: -80px; --y: -98px; --wait: .04s; }
+.fan :is(li, circle):nth-child(3) { --x: 0px; --y: -132px; --wait: .08s; }
+.fan :is(li, circle):nth-child(4) { --x: 80px; --y: -98px; --wait: .12s; }
+.fan :is(li, circle):nth-child(5) { --x: 124px; --y: -14px; --wait: .16s; }
+.open .drops circle:not(:last-child) { transform: translate(var(--x), var(--y)); transition: transform .5s var(--wait) cubic-bezier(.3, 1.45, .5, 1), fill .2s; }
+.fan button { padding: 0; border: 0; border-radius: 50%; background: none; color: var(--pale); }
+.fan :focus-visible { outline: 3px solid var(--cream); outline-offset: 3px; }
+.plus { position: absolute; inset: 0; display: grid; place-items: center; box-shadow: 0 .35rem 1.1rem rgb(26 71 32 / .38); }
+.plus svg { width: 1.75rem; height: 1.75rem; transition: transform .35s cubic-bezier(.3, 1.45, .5, 1); }
+.open .plus svg { transform: rotate(45deg); }
+.fan ul { margin: 0; padding: 0; list-style: none; visibility: hidden; transition: visibility 0s .2s; }
+.fan.open ul { visibility: visible; transition: none; }
+.fan li { position: absolute; left: calc(50% - 28px); top: calc(50% - 28px); transition: transform .26s cubic-bezier(.5, 0, .75, .4); }
+.fan.open li { transform: translate(var(--x), var(--y)); transition: transform .5s var(--wait) cubic-bezier(.3, 1.45, .5, 1); }
+.fan li button { position: relative; display: grid; place-items: center; width: 56px; height: 56px; opacity: 0; filter: blur(5px); transition: opacity .12s, filter .12s; }
+.fan.open li button { opacity: 1; filter: none; transition: opacity .25s calc(.16s + var(--wait)), filter .3s calc(.16s + var(--wait)); }
+.fan li svg { width: 1.5rem; height: 1.5rem; }
+.fan li span { position: absolute; top: calc(100% + .2rem); left: 50%; transform: translateX(-50%); color: var(--cream); font: 600 .9rem/1.3 var(--big); white-space: nowrap; }
 
 /* Movement. app.js puts data-motion="full", "soft" or "none" on <html>; only opacity and transform ever move */
 [data-motion=full] .shots img.on { animation: near 14s linear both; }
@@ -648,7 +714,7 @@ main, .places { position: relative; }
 @media (min-width: 1000px) {
   .account[data-now=mine][data-role=business] { width: min(72rem, 100vw - 4rem); }
   [data-role=business] [data-panel=mine]:not([hidden]) { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 3fr); gap: 0 1rem; align-items: start; }
-  [data-role=business] [data-panel=mine] > :is(.who, [data-leave]) { grid-column: 1 / -1; }
+  [data-role=business] [data-panel=mine] > :is(.who, .stands, [data-spot-need], [data-leave]) { grid-column: 1 / -1; }
   body { padding-bottom: 0; }
   .dock { display: none; }
   .top [data-account-open] { display: block; max-width: 12rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
