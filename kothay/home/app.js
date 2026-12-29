@@ -11,7 +11,7 @@ const CONTACT = { email: "hello@example.com" };
 // "Low price" means up to this much: one person's meal, or one night
 const LOW = { restaurant: 250, hotel: 3000 };
 
-// Made-up places, shown as samples. h: opening hours in 24-hour time; 26 means 2 at night. No h: always open. max: on the Max plan
+// Made-up places for the demo; they must be gone before the site opens to the public. h: opening hours in 24-hour time; 26 means 2 at night. No h: always open. max: on the Max plan
 const PLACES = [
   { id: 1, type: "restaurant", bn: "নবান্ন হাঁড়ি", en: "Nabanno Hari", d: "dhaka", at: [23.746, 90.376], area: ["ধানমন্ডি", "Dhanmondi"], price: 320, rate: 4.6, h: [11, 23], likes: ["biryani", "bangla"], img: "nabanno" },
   { id: 2, type: "hotel", bn: "নীল মোহনা রিসোর্ট", en: "Neel Mohona Resort", d: "coxs-bazar", at: [21.415, 91.983], area: ["কলাতলী", "Kolatoli"], price: 4500, rate: 4.7, likes: ["sea", "pool", "family"], img: "mohona" },
@@ -71,29 +71,29 @@ const WAYS = {
 // Bangla for the fixed parts is in index.html; here is their English, by data-t name
 const EN = {
   skip: "Go to the list of places", menu: "Menu", explore: "Explore", food: "Food", saved: "Saved",
-  pick: "What are you looking for", restaurant: "Restaurants", hotel: "Hotels", both: "Restaurants and hotels", what: "What are you looking for?", district: "District", area: "Upazila or area", areaHint: "Dhanmondi", search: "Search", near: "Search near me", fromWhere: "Search from which district?", scanNote: "These are sample places. Distances are rough, by area.", quick: "Quick search",
-  sampleNote: "Every place, price and rating here is a sample. They go away when real businesses join.", filters: "Filters", all: "All", restaurants: "Restaurants", hotels: "Hotels", openNow: "Open now", low: "Low price", showAll: "Show all places", more: "Show more", account: "Account", close: "Close", asCustomer: "To find places", asCustomerText: "I will look for restaurants and hotels and save the ones I like. Free.", asBusiness: "To show my business", asBusinessText: "I will add my restaurant or hotel. The first 3 months are free.", later: "A customer account can be turned into a business account later.", yourName: "Your name", shopName: "Business name", shopKind: "What kind of business?", plan: "Plan", reviews: "Reviews", writeReview: "Your review", starsLabel: "How many stars?", reviewText: "Write something (if you like)", send: "Add review", whereTitle: "Where it is", openMap: "Show the way", howFar: "How far from me?", fromMe: "Measure from which district?", measure: "Show the distance", samplePlace: "This is a sample place, so the map and the distance are for its area.", back: "Go back", demo: "This is a demo. Nothing is sent anywhere; it stays in this browser.", upgrade: "Make it a business account", leave: "Log out",
+  pick: "What are you looking for", restaurant: "Restaurants", hotel: "Hotels", both: "Restaurants and hotels", what: "What are you looking for?", district: "District", area: "Upazila or area", areaHint: "Dhanmondi", search: "Search", near: "Search near me", fromWhere: "Search from which district?", scanNote: "Distances are rough, by area.", quick: "Quick search",
+  sampleNote: "This is a demo: the places and ratings are not real yet. Real businesses will take their place.", filters: "Filters", all: "All", restaurants: "Restaurants", hotels: "Hotels", openNow: "Open now", low: "Low price", showAll: "Show all places", more: "Show more", account: "Account", close: "Close", asCustomer: "To find places", asCustomerText: "I will look for restaurants and hotels and save the ones I like. Free.", asBusiness: "To show my business", asBusinessText: "I will add my restaurant or hotel. Opening is free, and so are the first 3 posts.", later: "A customer account can be turned into a business account later.", yourName: "Your name", shopName: "Business name", shopKind: "What kind of business?", reviews: "Reviews", writeReview: "Your review", starsLabel: "How many stars?", reviewText: "Write something (if you like)", send: "Add review", whereTitle: "Where it is", openMap: "Show the way", howFar: "How far from me?", fromMe: "Measure from which district?", measure: "Show the distance", samplePlace: "Demo: the map and the distance are for the area only.", back: "Go back", demo: "This is a demo. Nothing is sent anywhere; it stays in this browser.", upgrade: "Make it a business account", leave: "Log out",
   staysTitle: "What kind of hotel?",
   tableTitle: "What will you eat today?", findHint: "Type a district, food or name",
  
-  bill: "Plan and bills", nextBill: "Next bill", paidSoFar: "Paid so far", planChange: "Change plan", oldBills: "Earlier bills", forHow: "For how long?", payDemo: "This is a demo. No money will be taken.",
+  bill: "Plan and bills", noAuto: "Never charged by itself.", edit: "Edit", stats: "Your numbers", statsNote: "Demo: these numbers are made up. The real ones come when the site is live.", saleNew: "Write down a sale", saleAmount: "How much was sold?", saleDay: "Which day?", saleNote: "Note (if you like)", saleGo: "Add", posts: "Posts", postNew: "Write a post", postTitle: "What is the post about?", postHint: "For example: kacchi today Tk 250", postGo: "Post it", planNone: "You have no plan now.", planSee: "See the plans", nextBill: "Next bill", paidSoFar: "Paid so far", planChange: "Change plan", oldBills: "Earlier bills", forHow: "How many months?", payDemo: "This is a demo. No money will be taken.",
   footText: "A place to find restaurants and hotels in Bangladesh.", contact: "Contact", credits: "Photo and map credits", villages: "Villages and areas", back: "Go back", runsTo: "Runs until", total: "Total", payHow: "How will you pay?", ok: "OK", paidDemo: "This is a demo. No money was really taken.",
 };
 // Words that app.js puts on the page itself
 const SAY = {
   bn: {
     away: (d, unit) => `${d} ${unit === "m" ? "মিটার" : "কিমি"} দূরে`, arrived: "আপনি পৌঁছে গেছেন", straight: "সোজা পথে মাপা, রাস্তায় আরও বেশি হবে।", rough: "আপনার লোকেশন এখন মোটামুটি, তাই দূরত্বও আনুমানিক।", fromTown: (d) => `${d} থেকে, সোজা পথে।`, youAre: "আপনি", ring: (n) => (n < 1 ? `${num(n * 1000)} মিটার` : `${num(n)} কিমি`),
-    title: `${BRAND.bn}: বাংলাদেশের রেস্টুরেন্ট ও হোটেল খুঁজুন`, any: "সব জেলা", sample: "নমুনা", sponsored: "স্পনসর্ড", open: "এখন খোলা", shut: "এখন বন্ধ", person: "জনপ্রতি", night: "প্রতি রাত", rating: "রেটিং",
-    save: (n) => `${n} সেভ করুন`, unsave: (n) => `${n} সেভ থেকে সরান`, count: (n) => `${n}টি জায়গা`, savedTitle: "সেভ করা জায়গা", inPlace: (d) => `${d}: জায়গাগুলো`, seeHotels: "হোটেল দেখুন", haveStay: (n) => `${n}টি নমুনা হোটেল আছে`, ofFive: (n) => `৫-এর মধ্যে ${n} তারা`, priceWord: "দাম", hours: "সময়", always: "সারাদিন খোলা", goodFor: "সুবিধা", foods: "খাবার", saveWord: "সেভ করুন", savedWord: "সেভ করা আছে", you: "আপনি", oneReview: "১টি রিভিউ", noReview: "এখনো কোনো রিভিউ নেই। প্রথম রিভিউটা আপনি দিন।", dropReview: "রিভিউ মুছুন", needStars: "আগে তারা বাছুন।",
-    monthly: (n) => `মাসে ৳${n}`, date: (d) => bnDay.format(d), taka: (n) => `৳${num(n)}`, daysLeft: (n) => `আর ${num(n)} দিন বাকি`, planOver: "মেয়াদ শেষ। পেজে এখন শুধু নাম ও ঠিকানা দেখাবে।", freeNow: (n) => `এখন ফ্রি, তারপর মাসে ৳${n}`, planMine: "এখন চালু", billNow: "এখন", planMore: "মেয়াদ বাড়ান", termOf: { 1: "১ মাস", 12: "১ বছর" }, termBill: (t, c) => `${t}ের ${c}`, planAgain: "আবার চালু করুন", payFor: (n) => `${n} প্ল্যান`, payLose: (n) => `আপনার বাকি ${num(n)}টি ফ্রি দিন শেষ হয়ে যাবে।`, checkout: "পেমেন্ট", spans: { 1: "মাসিক", 12: "বার্ষিক" }, per: { 1: "/মাস", 12: "/বছর" }, freeTag: "৩ মাস ফ্রি", startFree: "৩ মাস ফ্রি শুরু করুন", takePlan: (n) => `${n} নিন`, thenPay: (c, m) => `তারপর ${m === 12 ? "বছরে" : "মাসে"} ${c}। নিজে থেকে টাকা কাটে না।`, noAuto: "নিজে থেকে টাকা কাটে না।", payNow: (c) => `${c} পরিশোধ করুন`, ways: { bkash: "bKash", nagad: "Nagad", card: "কার্ড" }, paid: "পেমেন্ট হয়েছে", paidSay: (n, d) => `${n} প্ল্যান চলবে ${d} পর্যন্ত।`, more: "আরও দেখুন",  planPick: "প্ল্যান বাছুন", planNone: "এখনো বাছা হয়নি। এখানে চাপুন।", login: "লগইন", askKind: "কেন অ্যাকাউন্ট খুলছেন?", newCustomer: "কাস্টমার অ্যাকাউন্ট", newBusiness: "ব্যবসা অ্যাকাউন্ট", toBusiness: "ব্যবসা অ্যাকাউন্ট বানান", make: "অ্যাকাউন্ট খুলুন", makeBusiness: "ব্যবসা অ্যাকাউন্ট করুন", isBusiness: (n) => `ব্যবসা অ্যাকাউন্ট, মালিক: ${n}। ছবি, দাম ও ঠিকানা যোগ করার পেজ এখনো চালু হয়নি।`, isCustomer: (n) => `কাস্টমার অ্যাকাউন্ট। সেভ করা জায়গা: ${n}টি। আপনার রেস্টুরেন্ট বা হোটেল থাকলে এটাকেই ব্যবসা অ্যাকাউন্ট বানাতে পারবেন, সেভ করা জায়গা থেকে যাবে।`, seek: (t) => (t ? `${t === "hotel" ? "হোটেল" : "রেস্টুরেন্ট"} খুঁজুন` : "খুঁজুন"), around: (t) => (t === "hotel" ? "আশেপাশের হোটেল" : "আশেপাশের রেস্টুরেন্ট"), looking: "আপনি কোথায় আছেন দেখছি। ফোন জিজ্ঞেস করলে অনুমতি দিন। লোকেশন কোথাও পাঠানো হয় না।", noPlace: "আপনার লোকেশন পাওয়া যায়নি। জেলা বেছে নিন।", outside: "মনে হচ্ছে আপনি এখন বাংলাদেশের বাইরে। জেলা বেছে নিন।", around2: (n, t, from) => `${from ? `${from} থেকে` : "আপনার কাছ থেকে"} সবচেয়ে কাছের ${n}টি ${t === "hotel" ? "হোটেল" : "রেস্টুরেন্ট"}।`, km: (n) => `প্রায় ${n} কিমি`, close1: "১ কিমির মধ্যে", typeCount: (t, n) => `${t === "hotel" ? "হোটেল" : "রেস্টুরেন্ট"} ${n}`, nothingHere: (t, town) => `${town ? "এই জেলায়" : "এখানে"} কোনো নমুনা ${t === "hotel" ? "হোটেল" : t ? "রেস্টুরেন্ট" : "জায়গা"} নেই। সবচেয়ে কাছেরগুলো দেখুন।`, seeFood: (f) => `${f}: রেস্টুরেন্ট দেখুন`, have: (n) => `${n}টি নমুনা রেস্টুরেন্টে আছে`,
-    noneTitle: "কিছু মেলেনি", noneText: "এই বাছাইয়ে কোনো নমুনা জায়গা নেই। অন্য জেলা বা খাবার দিয়ে দেখুন।", noSaved: "এখনো কিছু সেভ করেননি", noSavedText: "কোনো জায়গা ভালো লাগলে ছবির পাশের হার্টে চাপুন। এখানে জমা থাকবে।"
+    title: `${BRAND.bn}: বাংলাদেশের রেস্টুরেন্ট ও হোটেল খুঁজুন`, any: "সব জেলা", sponsored: "স্পনসর্ড", open: "এখন খোলা", shut: "এখন বন্ধ", person: "জনপ্রতি", night: "প্রতি রাত", rating: "রেটিং",
+    save: (n) => `${n} সেভ করুন`, unsave: (n) => `${n} সেভ থেকে সরান`, count: (n) => `${n}টি জায়গা`, savedTitle: "সেভ করা জায়গা", inPlace: (d) => `${d}: জায়গাগুলো`, seeHotels: "হোটেল দেখুন", haveStay: (n) => `${n}টি হোটেল আছে`, ofFive: (n) => `৫-এর মধ্যে ${n} তারা`, priceWord: "দাম", hours: "সময়", always: "সারাদিন খোলা", goodFor: "সুবিধা", foods: "খাবার", saveWord: "সেভ করুন", savedWord: "সেভ করা আছে", you: "আপনি", oneReview: "১টি রিভিউ", noReview: "এখনো কোনো রিভিউ নেই। প্রথম রিভিউটা আপনি দিন।", dropReview: "রিভিউ মুছুন", needStars: "আগে তারা বাছুন।",
+    monthly: (n) => `মাসে ৳${n}`, date: (d) => bnDay.format(d), taka: (n) => `৳${num(n)}`, daysLeft: (n) => `আর ${num(n)} দিন বাকি`, planOver: "মেয়াদ শেষ। পেজে এখন শুধু নাম ও ঠিকানা দেখাবে।", planMine: "এখন চালু", billNow: "এখন", planMore: "মেয়াদ বাড়ান", termOf: (n) => (n === 12 ? "১ বছর" : `${num(n)} মাস`), termBill: (t, c) => `${t}ের ${c}`, planAgain: "আবার চালু করুন", payFor: (n) => `${n} প্ল্যান`, checkout: "পেমেন্ট", perMonth: "/মাস", takePlan: (n) => `${n} নিন`, payNow: (c) => `${c} পরিশোধ করুন`, ways: { bkash: "bKash", nagad: "Nagad", card: "কার্ড" }, paid: "পেমেন্ট হয়েছে", paidSay: (n, d) => `${n} প্ল্যান চলবে ${d} পর্যন্ত।`, more: "আরও দেখুন",  planPick: "প্ল্যান বাছুন", login: "লগইন", askKind: "কেন অ্যাকাউন্ট খুলছেন?", newCustomer: "কাস্টমার অ্যাকাউন্ট", newBusiness: "ব্যবসা অ্যাকাউন্ট", toBusiness: "ব্যবসা অ্যাকাউন্ট বানান", make: "অ্যাকাউন্ট খুলুন", makeBusiness: "ব্যবসা অ্যাকাউন্ট করুন", ownerOf: (t, n) => `${t === "hotel" ? "হোটেল" : "রেস্টুরেন্ট"}, মালিক ${n}`, justCustomer: "কাস্টমার অ্যাকাউন্ট", accountTitle: "অ্যাকাউন্ট", newPost: "নতুন পোস্ট", newSale: "বিক্রি লিখুন", editTitle: "প্রোফাইল বদলান", keepEdit: "সেভ করুন", sold: "বিক্রি", rose: (n) => `${n}% বেড়েছে`, fell: (n) => `${n}% কমেছে`, wasMonth: (n, now) => (now ? `আগের মাসে এই সময়ে ${n}` : `আগের মাসে ${n}`), wasWeek: (n, was) => `৭ দিনে মোট ${n}, আগের ৭ দিনে ${was}`, details: "বিস্তারিত", soldIn: (m) => `${m}-এর বিক্রি`, perDay: "দিনে গড়", bestDay: "সেরা দিন", total: "মোট", drop: "মুছুন", viewed: "ভিউ", chatted: "WhatsApp", called: "কল", freePosts: (n) => (n === FREE_POSTS ? `প্রথম ${num(n)}টা পোস্ট ফ্রি।` : n ? `আর ${num(n)}টা পোস্ট ফ্রি।` : `${num(FREE_POSTS)}টা ফ্রি পোস্ট শেষ। আরও দিতে প্ল্যান নিন।`), anyPosts: "প্ল্যান চালু আছে, যত খুশি পোস্ট দিন।", isCustomer: (n) => `সেভ করা জায়গা: ${n}টি। আপনার রেস্টুরেন্ট বা হোটেল থাকলে এটাকেই ব্যবসা অ্যাকাউন্ট বানাতে পারবেন, সেভ করা জায়গা থেকে যাবে।`, seek: (t) => (t ? `${t === "hotel" ? "হোটেল" : "রেস্টুরেন্ট"} খুঁজুন` : "খুঁজুন"), around: (t) => (t === "hotel" ? "আশেপাশের হোটেল" : "আশেপাশের রেস্টুরেন্ট"), looking: "আপনি কোথায় আছেন দেখছি। ফোন জিজ্ঞেস করলে অনুমতি দিন। লোকেশন কোথাও পাঠানো হয় না।", noPlace: "আপনার লোকেশন পাওয়া যায়নি। জেলা বেছে নিন।", outside: "মনে হচ্ছে আপনি এখন বাংলাদেশের বাইরে। জেলা বেছে নিন।", around2: (n, t, from) => `${from ? `${from} থেকে` : "আপনার কাছ থেকে"} সবচেয়ে কাছের ${n}টি ${t === "hotel" ? "হোটেল" : "রেস্টুরেন্ট"}।`, km: (n) => `প্রায় ${n} কিমি`, close1: "১ কিমির মধ্যে", typeCount: (t, n) => `${t === "hotel" ? "হোটেল" : "রেস্টুরেন্ট"} ${n}`, nothingHere: (t, town) => `${town ? "এই জেলায়" : "এখানে"} কোনো ${t === "hotel" ? "হোটেল" : t ? "রেস্টুরেন্ট" : "জায়গা"} নেই। সবচেয়ে কাছেরগুলো দেখুন।`, seeFood: (f) => `${f}: রেস্টুরেন্ট দেখুন`, have: (n) => `${n}টি রেস্টুরেন্টে আছে`,
+    noneTitle: "কিছু মেলেনি", noneText: "এই বাছাইয়ে কোনো জায়গা নেই। অন্য জেলা বা খাবার দিয়ে দেখুন।", noSaved: "এখনো কিছু সেভ করেননি", noSavedText: "কোনো জায়গা ভালো লাগলে ছবির পাশের হার্টে চাপুন। এখানে জমা থাকবে।"
   },
   en: {
     away: (d, unit) => `${d} ${unit} away`, arrived: "You are there", straight: "In a straight line; the road is longer.", rough: "Your location is only roughly known now, so the distance is too.", fromTown: (d) => `From ${d}, in a straight line.`, youAre: "You", ring: (n) => (n < 1 ? `${num(n * 1000)} m` : `${num(n)} km`),
-    title: `${BRAND.en}: find restaurants and hotels in Bangladesh`, any: "All districts", sample: "Sample", sponsored: "Sponsored", open: "Open now", shut: "Closed now", person: "per person", night: "per night", rating: "Rating",
-    save: (n) => `Save ${n}`, unsave: (n) => `Remove ${n} from saved`, count: (n) => `${n} ${n === "1" ? "place" : "places"}`, savedTitle: "Saved places", inPlace: (d) => `Places in ${d}`, seeHotels: "See hotels", haveStay: (n) => `${n} sample ${n === "1" ? "hotel" : "hotels"}`, ofFive: (n) => `${n} out of 5 stars`, priceWord: "Price", hours: "Hours", always: "Open all day", goodFor: "Good for", foods: "Food", saveWord: "Save", savedWord: "Saved", you: "You", oneReview: "1 review", noReview: "No reviews yet. Write the first one.", dropReview: "Delete review", needStars: "Choose the stars first.",
-    monthly: (n) => `Tk ${n} a month`, date: (d) => enDay.format(d), taka: (n) => `Tk\u00a0${num(n)}`, daysLeft: (n) => `${num(n)} ${n === 1 ? "day" : "days"} left`, planOver: "The plan has ended. Your page now shows only the name and address.", freeNow: (n) => `Free now, then Tk ${n} a month`, planMine: "running now", billNow: "Now", planMore: "Add more time", termOf: { 1: "1 month", 12: "1 year" }, termBill: (t, c) => `${c} for ${t}`, planAgain: "Start again", payFor: (n) => `${n} plan`, payLose: (n) => `The ${num(n)} free days you have left will end.`, checkout: "Payment", spans: { 1: "Monthly", 12: "Yearly" }, per: { 1: "/month", 12: "/year" }, freeTag: "3 mo. free", startFree: "Start 3 free months", takePlan: (n) => `Get ${n}`, thenPay: (c, m) => `Then ${c} a ${m === 12 ? "year" : "month"}. Never charged by itself.`, noAuto: "Never charged by itself.", payNow: (c) => `Pay ${c}`, ways: { bkash: "bKash", nagad: "Nagad", card: "Card" }, paid: "Payment done", paidSay: (n, d) => `The ${n} plan runs until ${d}.`, more: "Show more",  planPick: "Choose a plan", planNone: "Not chosen yet. Press here.", login: "Login", askKind: "Why are you opening an account?", newCustomer: "Customer account", newBusiness: "Business account", toBusiness: "Make it a business account", make: "Open account", makeBusiness: "Change to business", isBusiness: (n) => `Business account, owner: ${n}. The page for adding photos, prices and address is not ready yet.`, isCustomer: (n) => `Customer account. Saved places: ${n}. If you have a restaurant or hotel, you can make this a business account and keep your saved places.`, seek: (t) => (t ? `Search ${t === "hotel" ? "hotels" : "restaurants"}` : "Search"), around: (t) => (t === "hotel" ? "Hotels around you" : "Restaurants around you"), looking: "Finding where you are. Allow it if your phone asks. Your location is not sent anywhere.", noPlace: "Your location could not be found. Choose a district.", outside: "You seem to be outside Bangladesh. Choose a district.", around2: (n, t, from) => `The ${n} nearest ${t === "hotel" ? "hotels" : "restaurants"} from ${from || "where you are"}.`, km: (n) => `About ${n} km`, close1: "Within 1 km", typeCount: (t, n) => `${t === "hotel" ? "Hotels" : "Restaurants"} ${n}`, nothingHere: (t, town) => `No sample ${t === "hotel" ? "hotel" : t ? "restaurant" : "place"} ${town ? "in this district" : "here"}. These are the nearest.`, seeFood: (f) => `${f}: see restaurants`, have: (n) => `In ${n} sample ${n === "1" ? "restaurant" : "restaurants"}`,
-    noneTitle: "Nothing matched", noneText: "No sample place fits this choice. Try another district or food.", noSaved: "Nothing saved yet", noSavedText: "Press the heart beside a photo you like. It will be kept here."
+    title: `${BRAND.en}: find restaurants and hotels in Bangladesh`, any: "All districts", sponsored: "Sponsored", open: "Open now", shut: "Closed now", person: "per person", night: "per night", rating: "Rating",
+    save: (n) => `Save ${n}`, unsave: (n) => `Remove ${n} from saved`, count: (n) => `${n} ${n === "1" ? "place" : "places"}`, savedTitle: "Saved places", inPlace: (d) => `Places in ${d}`, seeHotels: "See hotels", haveStay: (n) => `${n} ${n === "1" ? "hotel" : "hotels"}`, ofFive: (n) => `${n} out of 5 stars`, priceWord: "Price", hours: "Hours", always: "Open all day", goodFor: "Good for", foods: "Food", saveWord: "Save", savedWord: "Saved", you: "You", oneReview: "1 review", noReview: "No reviews yet. Write the first one.", dropReview: "Delete review", needStars: "Choose the stars first.",
+    monthly: (n) => `Tk ${n} a month`, date: (d) => enDay.format(d), taka: (n) => `Tk\u00a0${num(n)}`, daysLeft: (n) => `${num(n)} ${n === 1 ? "day" : "days"} left`, planOver: "The plan has ended. Your page now shows only the name and address.", planMine: "running now", billNow: "Now", planMore: "Add more time", termOf: (n) => (n === 12 ? "1 year" : `${n} ${n === 1 ? "month" : "months"}`), termBill: (t, c) => `${c} for ${t}`, planAgain: "Start again", payFor: (n) => `${n} plan`, checkout: "Payment", perMonth: "/month", takePlan: (n) => `Get ${n}`, payNow: (c) => `Pay ${c}`, ways: { bkash: "bKash", nagad: "Nagad", card: "Card" }, paid: "Payment done", paidSay: (n, d) => `The ${n} plan runs until ${d}.`, more: "Show more",  planPick: "Choose a plan", login: "Login", askKind: "Why are you opening an account?", newCustomer: "Customer account", newBusiness: "Business account", toBusiness: "Make it a business account", make: "Open account", makeBusiness: "Change to business", ownerOf: (t, n) => `${t === "hotel" ? "Hotel" : "Restaurant"}, owner ${n}`, justCustomer: "Customer account", accountTitle: "Account", newPost: "New post", newSale: "Write down a sale", total: "Total", editTitle: "Edit profile", keepEdit: "Save", sold: "Sales", rose: (n) => `up ${n}%`, fell: (n) => `down ${n}%`, wasMonth: (n, now) => (now ? `${n} by this day last month` : `${n} the month before`), wasWeek: (n, was) => `${n} in 7 days, ${was} in the 7 before`, details: "Details", soldIn: (m) => `Sales, ${m}`, perDay: "Average a day", bestDay: "Best day", drop: "Remove", viewed: "Views", chatted: "WhatsApp", called: "Calls", freePosts: (n) => (n === FREE_POSTS ? `The first ${n} posts are free.` : n ? `${n} more free ${n === 1 ? "post" : "posts"}.` : `The ${FREE_POSTS} free posts are used. Take a plan to write more.`), anyPosts: "Your plan is running: post as often as you like.", isCustomer: (n) => `Saved places: ${n}. If you have a restaurant or hotel, you can make this a business account and keep your saved places.`, seek: (t) => (t ? `Search ${t === "hotel" ? "hotels" : "restaurants"}` : "Search"), around: (t) => (t === "hotel" ? "Hotels around you" : "Restaurants around you"), looking: "Finding where you are. Allow it if your phone asks. Your location is not sent anywhere.", noPlace: "Your location could not be found. Choose a district.", outside: "You seem to be outside Bangladesh. Choose a district.", around2: (n, t, from) => `The ${n} nearest ${t === "hotel" ? "hotels" : "restaurants"} from ${from || "where you are"}.`, km: (n) => `About ${n} km`, close1: "Within 1 km", typeCount: (t, n) => `${t === "hotel" ? "Hotels" : "Restaurants"} ${n}`, nothingHere: (t, town) => `No ${t === "hotel" ? "hotel" : t ? "restaurant" : "place"} ${town ? "in this district" : "here"}. These are the nearest.`, seeFood: (f) => `${f}: see restaurants`, have: (n) => `In ${n} ${n === "1" ? "restaurant" : "restaurants"}`,
+    noneTitle: "Nothing matched", noneText: "No place fits this choice. Try another district or food.", noSaved: "Nothing saved yet", noSavedText: "Press the heart beside a photo you like. It will be kept here."
   },
 };
 
@@ -261,7 +261,7 @@ function arrange(list, paid = list.filter((p) => p.max && !(visitor && kmFrom(vi
   const worth = (p) => p.rate - (visitor ? kmFrom(visitor.at, p.at) / 10 : 0);
   return { ads: new Set(first.map((p) => p.id)), list: [...first, ...list.filter((p) => !first.includes(p)).sort((a, b) => worth(b) - worth(a))] };
 }
-const tagText = (ad) => (ad ? `${say().sponsored}, ${say().sample}` : say().sample);
+const tagText = (ad) => (ad ? say().sponsored : "");
 
 /* ---------- cards ---------- */
 
@@ -291,7 +291,7 @@ function fillCard(p) {
   $(".where", el).textContent = `${p.area[n]}, ${DISTRICT[p.d][lang]}`;
   if (visitor && !visitor.town) $(".where", el).append(make("b", { textContent: `, ${distance(kmFrom(visitor.at, p.at))}` }));
   const rate = make("span", { className: "rate" }, icon("star"), num(p.rate));
-  rate.setAttribute("aria-label", `${s.rating} ${num(p.rate)}, ${s.sample}`);
+  rate.setAttribute("aria-label", `${s.rating} ${num(p.rate)}`);
   rate.setAttribute("role", "img");
   $(".facts", el).replaceChildren(rate, make("span", { textContent: price(p) }));
   const is = $(".is", el);
@@ -306,7 +306,7 @@ function fillCard(p) {
 const FIRST = 10;
 // box gets the first ten of the nodes and a button for ten more. In a list (ol) the button needs an li of its own
 function tens(box, nodes) {
-  const rest = [...nodes], button = make("button", { type: "button", className: "btn line", textContent: say().more }), more = box.tagName === "OL" ? make("li", { className: "rest" }, button) : button;
+  const rest = [...nodes], button = make("button", { type: "button", className: "btn line", textContent: say().more }), more = /^[OU]L$/.test(box.tagName) ? make("li", { className: "rest" }, button) : button;
   button.classList.add("rest");
   const next = () => { const now = rest.splice(0, FIRST); more.before(...now); if (!rest.length) more.remove(); return now; };
   button.addEventListener("click", () => { const [first] = next(); (first?.matches("button") ? first : $("button", first))?.focus({ preventScroll: true }); });
@@ -567,79 +567,154 @@ $("[data-districts]").addEventListener("change", (e) => { const was = now.distri
 
 /* ---------- account ---------- */
 
-// Prices and what a plan gives, as in ../src/config.js. Normal is free for the first 3 months
+// Prices as in ../src/config.js. Opening an account costs nothing and the first posts are free; a plan has no limit on posts
 const PLANS = [
-  { id: "normal", name: "Normal", price: 150, free: true, bn: ["সার্চ ও ম্যাপে দেখাবে", "৩টি ছবি", "কল ও WhatsApp বোতাম"], en: ["Shown in search and on the map", "3 photos", "Call and WhatsApp buttons"] },
+  { id: "normal", name: "Normal", price: 150, bn: ["যত খুশি পোস্ট", "৩টি ছবি", "কল ও WhatsApp বোতাম"], en: ["As many posts as you like", "3 photos", "Call and WhatsApp buttons"] },
   { id: "pro", name: "Pro", price: 500, bn: ["Normal-এর সবকিছু", "৮টি ছবি", "রিভিউ সমান হলে আগে দেখাবে"], en: ["Everything in Normal", "8 photos", "Shown first between equal reviews"] },
   { id: "max", name: "Max", price: 900, bn: ["Pro-এর সবকিছু", "১৫টি ছবি", "পালা করে সবার উপরে, “স্পনসর্ড” লেখা থাকবে"], en: ["Everything in Pro", "15 photos", "Takes turns at the top, marked “Sponsored”"] },
 ];
 const PAY_WAYS = ["bkash", "nagad", "card"];
 const [bnDay, enDay] = ["bn-BD", "en-GB"].map((l) => new Intl.DateTimeFormat(l, { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Dhaka" }));
 
-// The time and the bills of the demo owner: me.until and me.free (the end of the free days) in ms, me.bills what was "paid".
-// The same sums as approvePayment in ../src/worker.js: days left on another plan count for what was paid for them,
-// and free days stay only with Normal
-// A plan is bought for one month or for a year (12): the days it gives and how many months' money it costs, as TERMS in ../src/config.js
-const TERMS = { 1: { days: 30, pay: 1 }, 12: { days: 365, pay: 12 } };
-const DAY = 864e5, FREE_DAYS = 90, planOf = (id) => PLANS.find((p) => p.id === id);
-function afterPaying(plan, months, t = Date.now()) {
-  const free = Math.max(0, (me.free || 0) - t), paid = Math.max(0, (me.until || 0) - Math.max(t, me.free || 0));
-  return { until: t + TERMS[months].days * DAY + (plan.free ? free : 0) + (paid * (planOf(me.plan)?.price ?? 0)) / plan.price, free: plan.free ? me.free : 0, lost: plan.free ? 0 : Math.ceil(free / DAY) };
+// The time and the bills of the demo owner: me.until in ms, me.bills what was "paid", me.posts what was posted.
+// A plan is bought for 1 to 12 months of 30 days; twelve are a whole year. Days left on another plan count for what was paid for them
+const DAY = 864e5, FREE_POSTS = 3, daysOf = (months) => (months === 12 ? 365 : months * 30), planOf = (id) => PLANS.find((p) => p.id === id);
+const afterPaying = (plan, months, t = Date.now()) => t + daysOf(months) * DAY + (Math.max(0, (me.until || 0) - t) * (planOf(me.plan)?.price ?? 0)) / plan.price;
+const running = () => me?.until > Date.now(), mayPost = () => running() || me.posts.length < FREE_POSTS;
+
+/* What the owner sees about the business: sales by month and the taps of a week. The numbers of the demo are made up and say so
+   on the screen; the server has to count the taps, and sales are what the owner writes down, since guests pay at the place itself */
+const MONTHS = 6, TAPS = { viewed: [15, 13, 17, 18, 20, 19, 22, 14, 18, 16, 23, 21, 29, 34], chatted: [2, 3, 2, 3, 3, 3, 4, 2, 3, 2, 4, 3, 4, 6], called: [2, 2, 1, 3, 2, 3, 2, 3, 2, 2, 1, 2, 1, 1] };
+const dhaka = (t) => new Date(t + 216e5), monthOf = (t) => dhaka(t).getUTCFullYear() * 12 + dhaka(t).getUTCMonth(), dayOf = (t) => dhaka(t).getUTCDate(), total = (l) => l.reduce((n, x) => n + x, 0);
+const dayText = (t, o) => new Intl.DateTimeFormat(lang === "bn" ? "bn-BD" : "en-GB", { timeZone: "Asia/Dhaka", ...o }).format(t).replace("বৃহস্পতি", o.weekday === "short" ? "বৃহঃ" : "বৃহস্পতি");
+const monthText = (m, o) => dayText(Date.UTC(Math.floor(m / 12), m % 12, 15), o);
+function salesList() {
+  const end = Date.now(), usual = [2600, 2250, 2400, 2100, 1900, 2050, 1700], week = [0.8, 0.75, 0.85, 0.9, 1.1, 1.5, 1.2], list = [];
+  for (let t = end, back = 0; back < usual.length; t -= DAY, back = monthOf(end) - monthOf(t)) list.push({ at: t, amount: Math.round((usual[back] * week[dhaka(t).getUTCDay()] * (1 + (((dayOf(t) * 37) % 11) - 5) / 40) * (me.kind === "hotel" ? 4 : 1)) / 50) * 50 });
+  return [...me.sales, ...list].sort((a, b) => b.at - a.at);
 }
+// A month that still runs is compared with the same days of the month before, or it would always look like a fall
+function soldMonths() {
+  const all = salesList(), last = monthOf(Date.now()), sum = (m, until = 31) => total(all.filter((e) => monthOf(e.at) === m && dayOf(e.at) <= until).map((e) => e.amount));
+  return Array.from({ length: MONTHS }, (_, i) => { const m = last - MONTHS + 1 + i, now = m === last; return { month: m, now, value: sum(m), before: sum(m - 1, now ? dayOf(Date.now()) : 31) }; });
+}
+const changeOf = (now, before) => (before ? Math.round(((now - before) / before) * 100) : 0);
+const changeText = (n) => (n ? say()[n > 0 ? "rose" : "fell"](num(Math.abs(n))) : "");
+const change = (n) => (n ? [make("span", { className: `change ${n > 0 ? "rose" : "fell"}`, title: changeText(n) }, make("i"), `${num(Math.abs(n))}%`)] : []);
 
 // A demo without a server: only a name and a kind, kept in this browser. No password is asked for
 const box = $("[data-account]"), form = $("form", box);
-let me = recall("me", null), kind = "customer", panel = "", wanted = "normal", term = 1, payWay = "bkash"; // wanted: the marked plan; term: 1 or 12 months
+let me = recall("me", null), kind = "customer", panel = "", wanted = "normal", term = 1, payWay = "bkash", stat = "sold", column = -1, monthOn = 0, saleFrom = "mine"; // wanted: the marked plan; term: how many months
 if (!me || typeof me.name !== "string" || !["customer", "business"].includes(me.role)) me = null;
-if (me && !(planOf(me.plan) && me.until > 0 && Array.isArray(me.bills))) for (const k of ["plan", "until", "free", "bills"]) delete me[k];
-
-function drawBill(plan) {
-  $("[data-bill]").hidden = !plan;
-  if (!plan) return;
-  const s = say(), days = Math.max(0, Math.ceil((me.until - Date.now()) / DAY)), free = days > 0 && me.free === me.until, soon = days <= 15, last = me.bills[0]?.months || 1, cost = s.taka(plan.price * TERMS[last].pay);
-  $("[data-bill-plan]").textContent = plan.name;
-  $("[data-bill-price]").textContent = free ? s.freeNow(num(plan.price)) : s.monthly(num(plan.price));
-  $("[data-bill-lasts]").classList.toggle("soon", soon);
-  $("[data-bill-lasts] i").style.transform = `scaleX(${Math.min(1, days / (free ? FREE_DAYS : TERMS[last].days))})`;
-  $("[data-bill-say]").textContent = days ? s.daysLeft(days) : s.planOver;
-  $("[data-bill-next]").textContent = `${days ? s.date(me.until) : s.billNow}, ${last > 1 ? s.termBill(s.termOf[last], cost) : cost}`;
-  $("[data-bill-paid]").textContent = s.taka(me.bills.reduce((n, b) => n + b.amount, 0));
-  $("[data-bill-more]").textContent = days ? s.planMore : s.planAgain;
-  $("[data-bills-part]").hidden = !me.bills.length;
-  $("[data-bills]").replaceChildren(...me.bills.map((b) => make("li", {}, make("b", { textContent: `${planOf(b.plan)?.name}, ${s.termOf[b.months || 1]}` }), make("b", { textContent: s.taka(b.amount) }), make("span", { textContent: s.date(b.at) + (s.ways[b.way] ? `, ${s.ways[b.way]}` : "") }))));
-}
+if (me && !(planOf(me.plan) && me.until > 0 && me.bills?.length)) for (const k of ["plan", "until", "bills"]) delete me[k]; // an earlier demo gave free months: those are gone
+for (const k of ["posts", "sales"]) if (me && !Array.isArray(me[k])) me[k] = [];
 
 const choice = (name, value, on, ...inside) => make("label", {}, make("input", { type: "radio", name, value, checked: on }), ...inside);
-const spans = (name) => Object.keys(TERMS).map((m) => choice(name, m, +m === term, make("span", { textContent: say().spans[m] })));
-const costOf = (plan) => say().taka(plan.price * TERMS[term].pay);
-const freeNow = (plan) => !!plan.free && !me?.until; // the first three months, once
+const costOf = (plan) => say().taka(plan.price * term);
+const drawMonths = () => $$("[data-months]", box).forEach((l) => l.replaceChildren(...Array.from({ length: 12 }, (_, i) => make("option", { value: i + 1, textContent: say().termOf(i + 1), selected: i + 1 === term }))));
+
+// Four numbers; the marked one has its chart below: sales as a bar for every month, the taps as a line over the week
+function drawStats() {
+  const s = say(), months = soldMonths(), end = months.at(-1);
+  const tile = (k, value, n) => { const t = choice("stat", k, k === stat, make("span", { textContent: s[k] }), ...change(n), make("strong", { className: value.length > 8 ? "long" : "", textContent: value })); $("input", t).setAttribute("aria-label", [s[k], value, changeText(n)].filter(Boolean).join(", ")); return t; };
+  $("[data-stats]").replaceChildren(tile("sold", s.taka(end.value), changeOf(end.value, end.before)), ...Object.entries(TAPS).map(([k, l]) => { const [was, is] = [l.slice(0, 7), l.slice(7)].map(total); return tile(k, num(is), changeOf(is, was)); }));
+  drawChart(months);
+}
+function drawChart(months = soldMonths()) {
+  const s = say(), sold = stat === "sold", was = sold ? 0 : total(TAPS[stat].slice(0, 7)), week = sold ? 0 : total(TAPS[stat].slice(7));
+  const points = sold
+    ? months.map((m) => ({ ...m, short: monthText(m.month, { month: "short" }), name: monthText(m.month, { month: "long", year: "numeric" }), text: s.taka(m.value), n: changeOf(m.value, m.before), was: s.wasMonth(s.taka(m.before), m.now) }))
+    : TAPS[stat].slice(7).map((value, i) => { const t = Date.now() - (6 - i) * DAY; return { value, short: dayText(t, { weekday: "short" }), name: dayText(t, { weekday: "long" }), text: num(value), n: 0, was: s.wasWeek(num(week), num(was)) }; });
+  const most = Math.max(...points.map((p) => p.value), 1), step = 10 ** Math.floor(Math.log10(most)), top = [1, 1.5, 2, 3, 4, 5, 6, 8, 10].find((x) => x * step >= most) * step, y = (p) => (p.value / top) * 100;
+  const read = (i) => {
+    const p = points[i], inside = [make("span", { textContent: p.name }), make("strong", { textContent: p.text }), ...change(p.n), ...(sold ? [make("u", { textContent: s.details })] : []), make("small", { textContent: p.was })];
+    const line = make(sold ? "button" : "p", { className: "read" }, ...inside);
+    if (sold) { line.type = "button"; line.addEventListener("click", () => { monthOn = p.month; openAccount("sales"); }); }
+    $("[data-read]").replaceChildren(line);
+  };
+  if (!points[column]) column = points.length - 1;
+  const columns = points.map((p, i) => {
+    const b = make("button", { type: "button", className: sold ? `month ${p.n < 0 ? "fell" : "rose"}` : "" }, make("span", {}, make("i")), make("small", { textContent: p.short }));
+    b.style.setProperty("--y", `${y(p)}%`);
+    b.setAttribute("aria-label", [p.short, p.text, changeText(p.n)].filter(Boolean).join(", "));
+    b.setAttribute("aria-pressed", i === column);
+    b.addEventListener("click", () => { column = i; columns.forEach((c, k) => c.setAttribute("aria-pressed", k === i)); read(i); });
+    b.addEventListener("pointerenter", (e) => e.pointerType === "mouse" && read(i));
+    return b;
+  });
+  const plot = $("[data-plot]"), up = sold || changeOf(week, was) >= 0;
+  plot.className = `plot ${up ? "rose" : "fell"}`;
+  plot.onpointerleave = () => read(column);
+  plot.replaceChildren(make("small", { className: "most", textContent: sold ? s.taka(top) : num(top) }), ...columns);
+  if (!sold) {
+    const at = points.map((p, i) => `${((i + 0.5) / points.length) * 100},${100 - y(p)}`), art = svg("svg", { viewBox: "0 0 100 100", preserveAspectRatio: "none", "aria-hidden": "true" }), fade = svg("linearGradient", { id: "wash", x2: 0, y2: 1 });
+    fade.append(svg("stop", { offset: 0, class: "from" }), svg("stop", { offset: 1, class: "to" }));
+    art.append(fade, svg("path", { d: `M${at.join("L")}V100H${at[0].split(",")[0]}Z`, fill: "url(#wash)" }), svg("path", { d: `M${at.join("L")}`, class: "line" }));
+    plot.prepend(art);
+  }
+  read(column);
+  $("[data-panel=mine] [data-sale-new]").hidden = !sold;
+}
+function drawSales() {
+  const s = say(), list = salesList().filter((e) => monthOf(e.at) === monthOn), byDay = new Map();
+  for (const e of list) byDay.set(dayOf(e.at), { at: e.at, sum: (byDay.get(dayOf(e.at))?.sum || 0) + e.amount });
+  const days = [...byDay.values()], sum = total(days.map((d) => d.sum)), best = days.reduce((a, b) => (b.sum > a.sum ? b : a), { sum: 0, at: 0 }), day = (t) => dayText(t, { day: "numeric", month: "long" });
+  $("[data-sales-sum]").replaceChildren(...[[s.total, s.taka(sum)], [s.perDay, s.taka(Math.round(sum / (days.length || 1)))], [s.bestDay, `${day(best.at)}, ${s.taka(best.sum)}`]].map(([k, v], i) => make("div", { className: i ? "" : "sum" }, make("dt", { textContent: k }), make("dd", { textContent: v }))));
+  tens($("[data-sales]"), list.map((e) => {
+    const li = make("li", {}, make("span", { textContent: `${day(e.at)}, ${dayText(e.at, { weekday: "short" })}` }), make("b", { textContent: s.taka(e.amount) }));
+    if (me.sales.includes(e)) {
+      const drop = make("button", { type: "button", className: "plain", textContent: s.drop });
+      drop.setAttribute("aria-label", `${s.drop}: ${day(e.at)}, ${s.taka(e.amount)}`);
+      drop.addEventListener("click", () => { me.sales.splice(me.sales.indexOf(e), 1); keep("me", me); drawSales(); $("[data-account-title]").focus({ preventScroll: true }); });
+      li.append(make("small", { textContent: e.note || "" }), drop);
+    }
+    return li;
+  }));
+}
+
+function drawOwner(plan) {
+  const s = say(), days = plan ? Math.max(0, Math.ceil((me.until - Date.now()) / DAY)) : 0, last = plan ? me.bills[0].months || 1 : 1, can = mayPost(), hurry = plan ? days <= 15 : !can;
+  drawStats();
+  $("[data-posts-say]").textContent = running() ? s.anyPosts : s.freePosts(Math.max(0, FREE_POSTS - me.posts.length));
+  $("[data-post-new]").hidden = !can;
+  tens($("[data-posts]"), me.posts.map((p) => make("li", {}, make("b", { textContent: p.title }), ...(p.text ? [make("p", { textContent: p.text })] : []), make("span", { textContent: s.date(p.at) }))));
+  // One button of the page is the main one: posting, until the plan needs attention
+  $("[data-post-new]").classList.toggle("line", hurry);
+  $$("[data-bill-more], [data-plan-first]").forEach((b) => b.classList.toggle("line", !hurry));
+  $("[data-bill]").hidden = !plan;
+  $("[data-no-plan]").hidden = !!plan;
+  if (!plan) return;
+  const cost = s.taka(plan.price * last);
+  $("[data-bill-plan]").textContent = plan.name;
+  $("[data-bill-price]").textContent = s.monthly(num(plan.price));
+  $("[data-bill-lasts]").classList.toggle("soon", days <= 15);
+  $("[data-bill-lasts] i").style.transform = `scaleX(${Math.min(1, days / daysOf(last))})`;
+  $("[data-bill-say]").textContent = days ? s.daysLeft(days) : s.planOver;
+  $("[data-bill-next]").textContent = `${days ? s.date(me.until) : s.billNow}, ${last > 1 ? s.termBill(s.termOf(last), cost) : cost}`;
+  $("[data-bill-paid]").textContent = s.taka(me.bills.reduce((n, b) => n + b.amount, 0));
+  $("[data-bill-more]").textContent = days ? s.planMore : s.planAgain;
+  $("[data-bills]").replaceChildren(...me.bills.map((b) => make("li", {}, make("b", { textContent: `${planOf(b.plan)?.name}, ${s.termOf(b.months || 1)}` }), make("b", { textContent: s.taka(b.amount) }), make("span", { textContent: s.date(b.at) + (s.ways[b.way] ? `, ${s.ways[b.way]}` : "") }))));
+}
 function drawPlans(plan, next) {
   const s = say(), gets = (p) => p[lang].map((x) => [icon("check"), x]);
-  $("[data-span]").replaceChildren(...spans("span"));
-  $("[data-plans]").replaceChildren(...PLANS.map((p) => {
-    const mark = p === plan ? s.planMine : freeNow(p) ? s.freeTag : "";
-    return choice("plan", p.id, p === next, make("b", { textContent: p.name }), make("strong", { textContent: costOf(p) }), make("small", { textContent: s.per[term] }), ...(mark ? [make("i", { textContent: mark })] : []),
-      make("span", { className: "gets" }, ...gets(p).map((x) => make("span", {}, ...x))));
-  }));
+  $("[data-plans]").replaceChildren(...PLANS.map((p) => choice("plan", p.id, p === next, make("b", { textContent: p.name }), make("strong", { textContent: s.taka(p.price) }), make("small", { textContent: s.perMonth }), ...(p === plan ? [make("i", { textContent: s.planMine })] : []),
+    make("span", { className: "gets" }, ...gets(p).map((x) => make("span", {}, ...x))))));
   $("[data-gets]").replaceChildren(...gets(next).map((x) => make("li", {}, ...x)));
-  $("[data-plan-go]").textContent = freeNow(next) ? s.startFree : next === plan ? s.planMore : s.takePlan(next.name);
-  $("[data-plan-note]").textContent = freeNow(next) ? s.thenPay(costOf(next), term) : s.noAuto;
+  $("[data-plan-sum]").textContent = costOf(next);
+  $("[data-plan-go]").textContent = next === plan ? s.planMore : s.takePlan(next.name);
 }
 function drawPay(next) {
-  const s = say(), { until, lost } = afterPaying(next, term), cost = costOf(next);
-  $("[data-terms]").hidden = payFrom === "plan"; // chosen a moment ago
-  $("[data-terms]").replaceChildren(...spans("term"));
-  $("[data-pay-what]").textContent = `${s.payFor(next.name)}, ${s.termOf[term]}`;
+  const s = say(), cost = costOf(next);
+  $("[data-pay-months]").hidden = payFrom === "plan"; // chosen a moment ago
+  $("[data-pay-what]").textContent = `${s.payFor(next.name)}, ${s.termOf(term)}`;
   $("[data-pay-price]").textContent = $("[data-pay-sum]").textContent = cost;
-  $("[data-pay-until]").textContent = s.date(until);
-  $("[data-pay-lose]").hidden = !lost;
-  $("[data-pay-lose]").textContent = lost ? s.payLose(lost) : "";
+  $("[data-pay-until]").textContent = s.date(afterPaying(next, term));
   $("[data-ways]").replaceChildren(...PAY_WAYS.map((w) => choice("way", w, w === payWay, make("b", { textContent: s.ways[w] }))));
   $("[data-pay-go]").textContent = s.payNow(cost);
 }
 // Where the way back at the top leads from every step; "" closes the account
 let payFrom = "plan";
-const backTo = { ask: () => "", mine: () => "", form: () => (me ? "mine" : "ask"), plan: () => "mine", pay: () => payFrom, paid: () => "mine" };
+const backTo = { ask: () => "", mine: () => "", form: () => (me ? "mine" : "ask"), plan: () => "mine", post: () => "mine", sales: () => "mine", sale: () => saleFrom, pay: () => payFrom, paid: () => "mine" };
 const stepBack = () => { const to = backTo[panel]?.(); if (to) openAccount(to); else box.close(); };
 
 function drawAccount() {
@@ -648,18 +723,26 @@ function drawAccount() {
   if (!box.open) return;
   $$("[data-panel]", box).forEach((p) => (p.hidden = p.dataset.panel !== panel));
   box.dataset.now = panel;
+  box.dataset.role = me?.role ?? "";
   $("[data-business-part]", box).hidden = $("[data-business-part]", box).disabled = kind !== "business";
   const owner = me?.role === "business", plan = owner && planOf(me.plan), next = planOf(wanted);
-  $("[data-account-title]").textContent = { ask: s.askKind, form: me ? s.toBusiness : kind === "business" ? s.newBusiness : s.newCustomer, plan: s.planPick, pay: s.checkout, paid: s.paid, mine: owner ? me.shop : me?.name }[panel];
-  $("[data-form-go]").textContent = me ? s.makeBusiness : s.make;
+  const editing = kind === me?.role;
+  $("[data-account-title]").textContent = { ask: s.askKind, form: editing ? s.editTitle : me ? s.toBusiness : kind === "business" ? s.newBusiness : s.newCustomer, plan: s.planPick, pay: s.checkout, paid: s.paid, post: s.newPost, sale: s.newSale, sales: monthOn && s.soldIn(monthText(monthOn, { month: "long", year: "numeric" })), mine: s.accountTitle }[panel];
+  $("[data-form-go]").textContent = editing ? s.keepEdit : me ? s.makeBusiness : s.make;
   $("[data-shut]").hidden = !backTo[panel]?.(); // on a first step the way back already leaves
+  drawMonths();
   if (panel === "plan") drawPlans(plan, next);
   if (panel === "pay") drawPay(next);
-  $("[data-mine]").textContent = me ? (owner ? s.isBusiness(me.name) : s.isCustomer(num(saved.size))) : "";
-  $("[data-plan-mine]").hidden = !owner || !!plan; // a plan that runs has its own section
-  $("[data-plan-now]").textContent = s.planNone;
-  drawBill(plan);
+  if (!me) return;
+  $("[data-who-icon]").setAttribute("href", owner && me.kind !== "hotel" ? "#i-food" : owner ? "#i-pin" : "#i-me");
+  $("[data-who]").textContent = owner ? me.shop : me.name;
+  $("[data-who-is]").textContent = owner ? s.ownerOf(me.kind, me.name) : s.justCustomer;
+  $("[data-mine]").hidden = owner;
+  $("[data-mine]").textContent = owner ? "" : s.isCustomer(num(saved.size));
+  $$("[data-owner]", box).forEach((p) => (p.hidden = !owner));
   $("[data-upgrade]").hidden = owner;
+  if (owner && panel === "mine") drawOwner(plan);
+  if (owner && panel === "sales") drawSales();
 }
 function openAccount(to) {
   panel = to;
@@ -670,29 +753,53 @@ function openAccount(to) {
 }
 $$("[data-account-open]").forEach((b) => b.addEventListener("click", () => openAccount(me ? "mine" : "ask")));
 $$("[data-kind]").forEach((b) => b.addEventListener("click", () => { kind = b.dataset.kind; form.reset(); openAccount("form"); }));
+$("[data-edit]").addEventListener("click", () => { kind = me.role; for (const k of ["name", "shop", "kind"]) if (me[k]) form.elements[k].value = me[k]; openAccount("form"); });
 const toBusiness = () => { kind = "business"; form.reset(); if (me) form.elements.name.value = me.name; openAccount("form"); };
 $("[data-upgrade]").addEventListener("click", toBusiness);
 $$("[data-plan-open]").forEach((b) => b.addEventListener("click", () => { wanted = me.plan || "normal"; term = 1; openAccount("plan"); }));
 // A choice draws its step again and keeps the focus
 const pick = (part, set) => $(`[data-${part}]`).addEventListener("change", (e) => { const { name, value } = e.target; set(value); drawAccount(); $(`[data-${part}] [name=${name}][value="${value}"]`).focus({ preventScroll: true }); });
-pick("span", (v) => (term = +v));
-pick("terms", (v) => (term = +v));
 pick("ways", (v) => (payWay = v));
 pick("plans", (v) => (wanted = v));
-$("[data-panel=plan]").addEventListener("submit", (e) => {
+$$("[data-months]", box).forEach((l) => l.addEventListener("change", () => { term = +l.value; drawAccount(); }));
+$("[data-panel=plan]").addEventListener("submit", (e) => { e.preventDefault(); payFrom = "plan"; openAccount("pay"); });
+$("[data-stats]").addEventListener("change", (e) => { stat = e.target.value; column = -1; drawChart(); });
+// The owner writes down what was sold; it counts at once
+const sale = $("[data-panel=sale]"), isoDay = (t) => dhaka(t).toISOString().slice(0, 10);
+$$("[data-sale-new]").forEach((b) => b.addEventListener("click", () => {
+  const m = monthOf(Date.now()) - MONTHS + 1, today = isoDay(Date.now());
+  saleFrom = panel;
+  sale.reset();
+  Object.assign(sale.elements.day, { max: today, min: `${Math.floor(m / 12)}-${String((m % 12) + 1).padStart(2, "0")}-01`, value: today });
+  openAccount("sale");
+}));
+sale.addEventListener("submit", (e) => {
   e.preventDefault();
-  payFrom = "plan";
-  if (!freeNow(planOf(wanted))) return openAccount("pay");
-  const end = Date.now() + FREE_DAYS * DAY;
-  Object.assign(me, { plan: wanted, until: end, free: end, bills: [] });
+  const f = sale.elements, amount = +f.amount.value.replace(/[০-৯]/g, (d) => "০১২৩৪৫৬৭৮৯".indexOf(d)).replace(/\D/g, ""), at = f.day.value === isoDay(Date.now()) ? Date.now() : Date.parse(`${f.day.value}T12:00:00+06:00`);
+  if (!amount || !at) return f[amount ? "day" : "amount"].focus();
+  me.sales.push({ at, amount, note: f.note.value.trim() });
   keep("me", me);
+  stat = "sold";
+  column = monthOf(at) - monthOf(Date.now()) + MONTHS - 1;
+  monthOn = monthOf(at);
+  openAccount(saleFrom);
+});
+const post = $("[data-panel=post]");
+$("[data-post-new]").addEventListener("click", () => openAccount("post"));
+post.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const title = post.elements.title.value.trim(), text = post.elements.text.value.trim();
+  if (!title) return post.elements.title.focus();
+  me.posts.unshift({ at: Date.now(), title, text });
+  keep("me", me);
+  post.reset();
   openAccount("mine");
 });
 $("[data-bill-more]").addEventListener("click", () => { wanted = me.plan; term = me.bills[0]?.months || 1; payFrom = "mine"; openAccount("pay"); });
 $("[data-panel=pay]").addEventListener("submit", (e) => {
   e.preventDefault();
-  const plan = planOf(wanted), { until, free } = afterPaying(plan, term);
-  Object.assign(me, { plan: plan.id, until, free, bills: [{ at: Date.now(), plan: plan.id, months: term, way: payWay, amount: plan.price * TERMS[term].pay }, ...(me.bills || [])].slice(0, 24) });
+  const plan = planOf(wanted), until = afterPaying(plan, term);
+  Object.assign(me, { plan: plan.id, until, bills: [{ at: Date.now(), plan: plan.id, months: term, way: payWay, amount: plan.price * term }, ...(me.bills || [])].slice(0, 24) });
   keep("me", me);
   $("[data-paid-say]").textContent = say().paidSay(plan.name, say().date(until));
   openAccount("paid");
@@ -707,11 +814,9 @@ form.addEventListener("submit", (e) => {
   e.preventDefault();
   const f = form.elements, name = f.name.value.trim(), shop = f.shop.value.trim();
   if (!name || (kind === "business" && !shop)) return (name ? f.shop : f.name).focus();
-  me = kind === "business" ? { role: "business", name, shop, kind: f.kind.value } : { role: "customer", name };
+  me = { posts: [], sales: [], ...me, role: kind, name, ...(kind === "business" && { shop, kind: f.kind.value }) };
   keep("me", me);
-  wanted = "normal";
-  term = 1;
-  openAccount(kind === "business" ? "plan" : "mine");
+  openAccount("mine");
 });
 
 /* ---------- one place: details and reviews ---------- */
@@ -738,7 +843,7 @@ function drawPlace() {
   $("[data-place-name]").textContent = p[lang];
   $("[data-place-where]").textContent = `${p.area[lang === "bn" ? 0 : 1]}, ${DISTRICT[p.d][lang]}`;
   const rows = [
-    [s.rating, [starRow(p.rate), ` ${num(p.rate)} (${s.sample})`]],
+    [s.rating, [starRow(p.rate), ` ${num(p.rate)}`]],
     [s.priceWord, [price(p)]],
     [s.hours, [p.h ? `${clockTime(p.h[0])} – ${clockTime(p.h[1])}, ` : `${s.always}, `, make("b", { className: open ? "is" : "is closed", textContent: open ? s.open : s.shut })]],
     [p.type === "hotel" ? s.goodFor : s.foods, [p.likes.map((l) => TASTES.find((t) => t.id === l)[lang]).join(", ")]],
