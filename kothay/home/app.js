@@ -100,11 +100,11 @@ const EN = {
   skip: "Go to the list of places", menu: "Menu", explore: "Explore", food: "Food", saved: "Saved",
   pick: "What are you looking for", restaurant: "Restaurants", hotel: "Hotels", both: "Restaurants and hotels", what: "What are you looking for?", district: "District", area: "Upazila or area", areaHint: "Dhanmondi", search: "Search", near: "Search near me", scanNote: "Distances are rough, by area.", quick: "Quick search",
   shopFoods: "Which foods do you serve?", shopFoodsHint: "For example: kacchi, tehari, borhani", shopFoodsMore: "People find you by these names.",
-  sampleNote: "This is a demo: the places and ratings are not real yet. Real businesses will take their place.", filters: "Filters", all: "All", restaurants: "Restaurants", hotels: "Hotels", openNow: "Open now", low: "Low price", showAll: "Show all places", more: "Show more", account: "Account", close: "Close", asCustomer: "To find places", asCustomerText: "I will look for restaurants and hotels and save the ones I like. Free.", asBusiness: "To show my business", asBusinessText: "I will add my restaurant or hotel. Opening is free, and so is one post a day.", later: "A customer account can be turned into a business account later.", yourName: "Your name", shopName: "Business name", shopKind: "What kind of business?", reviews: "Reviews", writeReview: "Your review", starsLabel: "How many stars?", reviewText: "Write something (if you like)", send: "Add review", whereTitle: "Where it is", openMap: "Show the way", howFar: "How far from me?", giveSpot: "Share my location", spotOpen: "Everyone sees this location on the map, so do not give it from home.", spotCheck: "Compare on Google Maps", spotMust: "The location is required. Without it your business is not shown on the site.", spotNone: "No location yet", doProfile: "Profile", doSale: "Sale", doPost: "Post", doPlan: "Plan", doSpot: "Location", viewOpen: "What people see", onlyLook: "This is what people see. They can look and like; they cannot change anything.", uploading: "Uploading the photo", mySpot: "My location", nowSpot: "Look from where I am now", keepSpot: "Save this location", news: "New posts", samplePlace: "Demo: the map and the distance are for the area only.", back: "Go back", demo: "This is a demo. Nothing is sent anywhere; it stays in this browser.", upgrade: "Make it a business account", leave: "Log out",
+  sampleNote: "This is a demo: the places and ratings are not real yet. Real businesses will take their place.", filters: "Filters", all: "All", restaurants: "Restaurants", hotels: "Hotels", openNow: "Open now", low: "Low price", showAll: "Show all places", more: "Show more", account: "Account", close: "Close", asCustomer: "To find places", asCustomerText: "I will look for restaurants and hotels and save the ones I like. Free.", asBusiness: "To show my business", asBusinessText: "I will add my restaurant or hotel. Opening is free, and so is one post a day.", later: "A customer account can be turned into a business account later.", yourName: "Your name", shopName: "Business name", shopKind: "What kind of business?", reviews: "Reviews", writeReview: "Your review", starsLabel: "How many stars?", reviewText: "Write something (if you like)", send: "Add review", whereTitle: "Where it is", openMap: "Show the way", howFar: "How far from me?", giveSpot: "Share my location", spotOpen: "Everyone sees this location on the map, so do not give it from home.", spotCheck: "Compare on Google Maps", spotMust: "The location is required. Without it your business is not shown on the site.", spotNone: "No location yet", doProfile: "Profile", doSale: "Sale", doPost: "Post", doPlan: "Plan", doSpot: "Location", viewOpen: "What people see", onlyLook: "This is what people see. They can look and like; they cannot change anything.", uploading: "Uploading the photo", mySpot: "My location", nowSpot: "Look from where I am now", keepSpot: "Save your location", news: "New posts", samplePlace: "Demo: the map and the distance are for the area only.", back: "Go back", demo: "This is a demo. Nothing is sent anywhere; it stays in this browser.", upgrade: "Make it a business account", leave: "Log out",
   staysTitle: "What kind of hotel?",
   tableTitle: "What will you eat today?", findHint: "District, food or name",
  
-  bill: "Plan and bills", noAuto: "Never charged by itself.", edit: "Edit", stats: "Your numbers", statsNote: "Demo: these numbers are made up. The real ones come when the site is live.", saleNew: "Write down a sale", dropFace: "Remove the photo", saleAmount: "How much was sold?", saleDay: "Which day?", saleNote: "Note (if you like)", saleGo: "Add", posts: "Posts", postTitle: "What is the post about?", postHint: "For example: kacchi today Tk 250", postGo: "Post it", planNone: "You have no plan now.", planSee: "See the plans", nextBill: "Next bill", paidSoFar: "Paid so far", planChange: "Change plan", oldBills: "Earlier bills", forHow: "How many months?", payDemo: "This is a demo. No money will be taken.",
+  bill: "Plan and bills", noAuto: "Never charged by itself.", edit: "Edit", stats: "Your numbers", statsNote: "Demo: these numbers are made up. The real ones come when the site is live.", saleNew: "Write down a sale", dropFace: "Remove the photo", saleAmount: "How much was sold?", saleDay: "Which day?", saleNote: "Note (if you like)", saleGo: "Add", posts: "Posts", postTitle: "What is the post about?", postHint: "For example: kacchi today Tk 250", postGo: "Post it", nextBill: "Next bill", paidSoFar: "Paid so far", planChange: "Change plan", oldBills: "Earlier bills", forHow: "How many months?", payDemo: "This is a demo. No money will be taken.",
   footText: "A place to find restaurants and hotels in Bangladesh.", contact: "Contact", credits: "Photo and map credits", villages: "Villages and areas", back: "Go back", runsTo: "Runs until", total: "Total", payHow: "How will you pay?", ok: "OK", paidDemo: "This is a demo. No money was really taken.",
 };
 // Words that app.js puts on the page itself
@@ -1013,7 +1013,8 @@ function drawChart(months = soldMonths()) {
   plot.replaceChildren(levels, show, arrow, level(top), level(low), ...columns, mark);
   read();
 
-  /* The run: the arrow comes from the left edge along the line, up and down as the sales did. The line and its colours appear behind it, the
+  /* Never remove this animation: the owner of the site asked for it to stay.
+     The run: the arrow comes from the left edge along the line, up and down as the sales did. The line and its colours appear behind it, the
      amount travels over it and counts along. Only whole layers are moved: the drawing itself is painted once, so it stays even on a slow phone */
   const line2 = art.lastChild, whole = line2.getTotalLength(), spots = Array.from({ length: 121 }, (_, i) => { const p = line2.getPointAtLength((whole * i) / 120); return [p.x, p.y]; });
   const land = () => {
@@ -1090,7 +1091,7 @@ function drawView() {
   tens($("[data-view-posts]"), me.posts.length ? me.posts.map((p) => postCard(p, `m${p.at}`)) : [make("li", {}, make("p", { textContent: s.noPosts }))]);
 }
 function drawOwner(plan) {
-  const s = say(), days = plan ? Math.max(0, Math.ceil((me.until - Date.now()) / DAY)) : 0, last = plan ? me.bills[0].months || 1 : 1, can = mayPost(), hurry = plan ? days <= 15 : !can;
+  const s = say(), days = plan ? Math.max(0, Math.ceil((me.until - Date.now()) / DAY)) : 0, last = plan ? me.bills[0].months || 1 : 1, can = mayPost(), hurry = !!plan && days <= 15;
   drawStats();
   $("[data-posts-say]").textContent = running() ? s.anyPosts : s.freePosts(can);
   $("[data-post-new]").setAttribute("aria-disabled", !can);
@@ -1112,9 +1113,8 @@ function drawOwner(plan) {
   }));
   // One thing of the page is the main one: the plus, until the plan needs attention
   fan.classList.toggle("quiet", hurry);
-  $$("[data-bill-more], [data-plan-first]").forEach((b) => b.classList.toggle("line", !hurry));
+  $("[data-bill-more]").classList.toggle("line", !hurry);
   $("[data-bill]").hidden = !plan;
-  $("[data-no-plan]").hidden = !!plan;
   if (!plan) return;
   const cost = s.taka(plan.price * last);
   $("[data-bill-plan]").textContent = plan.name;
@@ -2638,12 +2638,37 @@ function bend(el, i) {
   $("[data-drops]").append(f);
   el.style.setProperty("--bend", `url(#${id})`);
 }
-const glasses = [...$$("[data-type]", hero), $("[data-find] .box"), $(".top .lang")];
-const bendAll = () => { if (document.documentElement.dataset.glass && navigator.userAgentData && !now.type) glasses.forEach(bend); };
+const dock = $(".dock"), glasses = [...$$("[data-type]", hero), $("[data-find] .box"), $(".top .lang")];
+const bendAll = () => {
+  if (!document.documentElement.dataset.glass || !navigator.userAgentData) return;
+  if (!now.type) glasses.forEach(bend);
+  bend(dock, "dock");
+};
 const glassOn = () => { document.documentElement.dataset.glass = "on"; bendAll(); }, glassOff = () => delete document.documentElement.dataset.glass;
 new ResizeObserver(() => requestAnimationFrame(bendAll)).observe(hero);
-// Where the finger is, for the light in the glass
-document.addEventListener("pointerdown", (e) => { const b = e.target.closest?.(".btn, .pick button"); if (!b) return; const r = b.getBoundingClientRect(); b.style.setProperty("--x", `${e.clientX - r.x}px`); b.style.setProperty("--y", `${e.clientY - r.y}px`); }, { passive: true });
+// The light in the glass follows the finger, and the glass leans a little after it
+let held = null, heldAt = 0;
+const light = (e) => { const r = held.getBoundingClientRect(); held.style.setProperty("--x", `${e.clientX - r.x}px`); held.style.setProperty("--y", `${e.clientY - r.y}px`); };
+const letGo = () => { held?.style.removeProperty("--pull"); held = null; };
+document.addEventListener("pointerdown", (e) => { letGo(); held = e.target.closest?.(".btn, .pick button") || null; if (held) { heldAt = e.clientX; light(e); } }, { passive: true });
+document.addEventListener("pointermove", (e) => {
+  if (!held || !e.buttons) return;
+  light(e);
+  if (motion() !== "none") held.style.setProperty("--pull", `${Math.max(-7, Math.min(7, (e.clientX - heldAt) / 9)).toFixed(1)}px`);
+}, { passive: true });
+["pointerup", "pointercancel"].forEach((n) => document.addEventListener(n, letGo, { passive: true }));
+// The drop in the menu: long and flat on its way, round again where it arrives
+let dropAt = 0;
+dock.addEventListener("pointerdown", (e) => {
+  const item = e.target.closest("a, button"), to = item ? [...dock.children].indexOf(item) : -1, from = dropAt, far = Math.abs(to - from);
+  if (to < 0) return;
+  dock.classList.add("wet");
+  dock.style.setProperty("--at", (dropAt = to));
+  if (motion() === "none") return;
+  const at = (n, x, y) => `translateX(${n * 100}%) scale(${x}, ${y})`;
+  dock.animate(far ? [{ transform: at(from, 1, 1) }, { transform: at((from + to) / 2, 1 + far * 0.3, 0.78), offset: 0.4 }, { transform: at(to, 0.92, 1.08), offset: 0.75 }, { transform: at(to, 1, 1) }] : [{ transform: at(to, 0.8, 0.8) }, { transform: at(to, 1.06, 0.96), offset: 0.6 }, { transform: at(to, 1, 1) }], { duration: 300 + far * 60, easing: "ease-out", pseudoElement: "::before" });
+}, { passive: true });
+["pointerup", "pointercancel", "pointerleave"].forEach((n) => dock.addEventListener(n, () => dock.classList.remove("wet"), { passive: true }));
 
 /* ---------- header and menu get smaller while scrolling down ---------- */
 
