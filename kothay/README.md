@@ -138,4 +138,9 @@ npm run dev
 - প্রায় ২১৩টা গ্রামের ও ৪১টা উপজেলার বাংলা বানান ইংরেজি নাম শুনে লেখা, মিলিয়ে দেখা দরকার। বাকি যেগুলোর বাংলা পাওয়া যায়নি সেগুলো উপজেলার ভেতরে ঢুকলে ইংরেজিতে দেখায়।
 - গ্রামের নাম: OpenStreetMap contributors, ODbL 1.0 (Overture Maps 2026-12-16 আর npm `bangladesh-geojson` থেকে)। উপজেলার সীমানা: geoBoundaries, Bangladesh Bureau of Statistics, CC BY 4.0। ইউনিয়নের বাংলা নাম: npm `bangladesh-geo-data` (MIT)। প্রথম দুটোর নাম পেজে রাখা বাধ্যতামূলক, ফুটারের “ছবি ও ম্যাপের সূত্র”-তে আছে।
 
-ফন্ট: Anek Bangla (SIL Open Font License)। বড় ম্যাপ: Natural Earth (public domain)।
+## ফন্ট
+
+- পুরো সাইট (`public/`): Anek Bangla। নতুন হোম পেজ (`home/fonts/`): শিরোনাম, নাম, বোতাম ও টাকায় বাংলার জন্য Noto Sans Bengali 800 আর ইংরেজির জন্য Bebas Neue। ছোট লেখা ও ফর্মে Hind Siliguri আর Albert Sans। সব SIL Open Font License, ওয়েবসাইটে রাখা যায়।
+- লিপিঘরের “স্বাধীনতা ২.০ মাত্রা” রাখা হয়নি: ওদের পেজে লেখা ফন্টের ফাইল অন্য ওয়েবসাইটে বিতরণ করা যাবে না, আর ওয়েবসাইটের ফন্ট প্রত্যেক দর্শকের ফোনে নামে। লিপিঘর লিখিত অনুমতি দিলে `style.css`-এর `--big` আর একটা `@font-face` বদলালেই হবে।
+
+বড় ম্যাপ: Natural Earth (public domain)।

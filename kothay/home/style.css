@@ -7,7 +7,8 @@
   --green: #1A4720; --leaf: #47752D; --cream: #E0D0AE; --orange: #BA5026; --red: #932822;
   --box: #123317; --deep: #0B2210; --pale: #FFF4DD; --soft: #BDB896;
   --rule: #36622F; --line: #7E9A68; --dim: #5F8250; --mint: #A9CC7C; --good: #B5DB8C; --bad: #F7B49C;
-  --font: "Hind Siliguri", "Noto Sans Bengali", sans-serif;
+  /* --font: sentences, small words and what people type. --big: names, headings, buttons and amounts */
+  --font: "Hind Siliguri", "Noto Sans Bengali", sans-serif; --big: "Bebas Letters", "Noto Bangla Big", "Hind Siliguri", "Noto Sans Bengali", sans-serif;
   --edge: 1.25rem; --gap: 3.5rem; --out: cubic-bezier(.2, .7, .2, 1);
 }
 @font-face { font-family: "Hind Siliguri"; src: url(fonts/hind-bn-400.woff2) format("woff2"); font-weight: 400 500; font-display: swap; unicode-range: U+964-965, U+980-983, U+985-98C, U+98F-990, U+993-9A8, U+9AA-9B0, U+9B2, U+9B6-9B9, U+9BC-9C4, U+9C7-9C8, U+9CB-9CE, U+9D7, U+9DC-9DD, U+9DF-9E3, U+9E6-9F1, U+9F3-9FB, U+200C-200D, U+20B9, U+25CC; }
@@ -15,7 +16,11 @@
 @font-face { font-family: "Hind Siliguri"; src: url(fonts/hind-en-400.woff2) format("woff2"); font-weight: 400 500; font-display: swap; unicode-range: U+20-7E, U+A1-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+2215; }
 @font-face { font-family: "Hind Siliguri"; src: url(fonts/hind-en-600.woff2) format("woff2"); font-weight: 600 700; font-display: swap; unicode-range: U+20-7E, U+A1-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+2215; }
 @font-face { font-family: "Albert Sans"; src: url(fonts/albert.woff2) format("woff2"); font-weight: 400 800; font-display: swap; unicode-range: U+20-7E, U+A1-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+2215; }
-:lang(en) { --font: "Albert Sans", "Hind Siliguri", sans-serif; }
+@font-face { font-family: "Noto Bangla Big"; src: url(fonts/noto-bn-800.woff2) format("woff2"); font-weight: 400 800; font-display: swap; unicode-range: U+964-965, U+980-9FE, U+200C-200D, U+20B9, U+25CC; }
+/* Bebas Neue has capitals only and is narrow, so it is set a little larger. In Bangla it takes over the Latin letters alone, not the spaces */
+@font-face { font-family: "Bebas Neue"; src: url(fonts/bebas.woff2) format("woff2"); font-weight: 400 800; font-display: swap; size-adjust: 116%; unicode-range: U+20-7E, U+A1-FF, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026; }
+@font-face { font-family: "Bebas Letters"; src: url(fonts/bebas.woff2) format("woff2"); font-weight: 400 800; font-display: swap; size-adjust: 112%; unicode-range: U+41-5A, U+61-7A; }
+:lang(en) { --font: "Albert Sans", "Hind Siliguri", sans-serif; --big: "Bebas Neue", "Noto Bangla Big", "Hind Siliguri", sans-serif; }
 *, ::before, ::after { box-sizing: border-box; }
 /* The account is the light room of the site: sand page, green words, the same orange button */
 [data-account] { color-scheme: light; --green: #E0D0AE; --box: #EDE2C9; --cream: #1A4720; --soft: #4B5639; --rule: #C3B48E; --line: #6B774C; --mint: #47752D; --bad: #932822; }
@@ -27,7 +32,9 @@ body { margin: 0; background: var(--green); color: var(--cream); font: 400 1.062
 h1, h2, h3, p, ul { margin: 0; }
 h1, h2, h3 { font-weight: 700; line-height: 1.2; text-wrap: balance; }
 h2 { font-size: clamp(1.9rem, 1.4rem + 2.2vw, 3rem); }
-:lang(en) :is(h1, h2) { letter-spacing: -.02em; line-height: 1.1; }
+:is(h1, h2, h3, h4, b, strong, .is, .read u, .face span, .btn, .plain, .back, .logo, .tag, .change, .mark, .sum, .pick button, .filters button, .lang button, .quick button, .links a, .dock a, .dock button, .sheet i, .plans i, .ways span) { font-family: var(--big); }
+:lang(en) :is(h1, h2, h3, h4, b, strong, .is, .read u, .face span, .btn, .plain, .back, .logo, .tag, .change, .mark, .sum, .pick button, .filters button, .lang button, .quick button, .links a, .dock a, .dock button, .sheet i, .plans i, .ways span) { letter-spacing: .025em; }
+:lang(en) :is(h1, h2) { letter-spacing: .01em; line-height: 1.05; }
 img { display: block; max-width: 100%; object-fit: cover; }
 button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
@@ -500,7 +507,6 @@ svg { width: 1.4rem; height: 1.4rem; flex: none; }
 .account .read .change { margin-block: .2rem .3rem; padding: .3rem .75rem .2rem .65rem; font-size: 1rem; }
 .read small { font-size: .95rem; }
 .read u { font-weight: 600; text-underline-offset: .25em; }
-.notes { position: absolute; top: .8rem; right: .7rem; width: min(33%, 11rem); height: auto; }
 .plot { position: relative; display: flex; height: 16rem; margin: .5rem -.4rem .25rem; --tone: var(--up); }
 .plot svg { position: absolute; inset: 0; width: 100%; height: calc(100% - 32px); overflow: visible; transform-origin: bottom; animation: climb .5s cubic-bezier(.2, .7, .2, 1) both; }
 .plot path.level { stroke: var(--rule); fill: none; }
@@ -523,7 +529,7 @@ svg { width: 1.4rem; height: 1.4rem; flex: none; }
 .plot .mark::after { content: ""; position: absolute; left: calc(50% + var(--to) - 6px); top: calc(100% - 1px); width: 12px; height: 7px; background: inherit; clip-path: polygon(0 0, 100% 0, 50% 100%); }
 .plot button.mark::before { content: ""; position: absolute; inset: -.5rem -.3rem -.4rem; } /* easier to press */
 .plot span.mark { pointer-events: none; }
-@media (max-width: 359px) { .tiles strong { font-size: 1.25rem; } .account .tiles label > span:first-of-type { flex-basis: 100%; } .tiles .change { order: 1; } .notes { display: none; } }
+@media (max-width: 359px) { .tiles strong { font-size: 1.25rem; } .account .tiles label > span:first-of-type { flex-basis: 100%; } .tiles .change { order: 1; } }
 .tiles .long { font-size: 1.15rem; white-space: normal; overflow-wrap: anywhere; }
 @keyframes climb { from { transform: scaleY(0); } }
 .days { margin: 1rem 0 0; padding: 0; list-style: none; }

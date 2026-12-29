@@ -674,7 +674,6 @@ function drawChart(months = soldMonths()) {
   const level = (v) => { const l = make("small", { className: "level", textContent: money(v) }); l.style.top = `${y(v)}px`; return l; };
   plot.replaceChildren(art, level(top), level(low), ...columns, mark);
   read();
-  $("[data-notes]").toggleAttribute("hidden", !sold);
   $("[data-panel=mine] [data-sale-new]").hidden = !sold;
 }
 let plotWide = 0;

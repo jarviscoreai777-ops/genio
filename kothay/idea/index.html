@@ -7,7 +7,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="বাংলাদেশে রেস্টুরেন্ট ও হোটেল খোঁজার একটা ওয়েবসাইটের আইডিয়া: কেন দরকার, কীভাবে চলে, কত খরচ, কত দূর হয়েছে।">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=Noto+Sans+Bengali:wght@800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&text=ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz&display=swap">
 <style>
 /* The colours of the website itself */
 :root { --green: #1A4720; --box: #123317; --deep: #0B2210; --paper: #E0D0AE; --orange: #BA5026; --pale: #FFF4DD; --cream: #E0D0AE; --soft: #BDB896; --mint: #A9CC7C; --edge: max(5vw, 20px, 50vw - 600px); }
@@ -15,6 +16,7 @@
 html { -webkit-tap-highlight-color: transparent; }
 body { margin: 0; color-scheme: dark; background: var(--green); color: var(--cream); font: 400 17px/1.65 "Hind Siliguri", "Noto Sans Bengali", sans-serif; overflow-x: clip; }
 h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; }
+h1, h2, h3, .logo, .btn, .plans b, .plans strong { font-family: "Bebas Neue", "Noto Sans Bengali", "Hind Siliguri", sans-serif; font-synthesis: none; }
 h1, h2, h3 { line-height: 1.25; text-wrap: balance; }
 h1 { font-size: clamp(34px, 4.6vw, 54px); }
 h2 { font-size: clamp(28px, 3.4vw, 42px); margin-bottom: 1.6rem; }
@@ -53,7 +55,7 @@ h1 + p { max-width: 30rem; margin-top: 1.1rem; font-size: 19px; }
 .plans li { padding: 0 1.5rem; }
 .plans li + li { border-left: 1px solid rgb(26 71 32 / .3); }
 .plans li:first-child { padding-left: 0; }
-.plans b { display: block; font-weight: 600; }
+.plans b { display: block; font-size: 24px; font-weight: 600; line-height: 1.3; }
 .plans strong { display: block; font-size: clamp(30px, 6.4vw, 72px); line-height: 1.15; }
 .plans span { display: block; margin-top: .6rem; }
 .cost > p { max-width: 44rem; margin-top: 2rem; font-size: 19px; }
