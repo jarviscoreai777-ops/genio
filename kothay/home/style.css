@@ -222,7 +222,39 @@ main:has(> .start) .backdrop { opacity: 1; visibility: visible; transition: opac
 [data-view-offer] { margin: .75rem 0 .25rem; }
 [data-offer] label { margin: .6rem 0 0; }
 #foods-more { margin-bottom: 1rem; }
-[data-peak] { margin-top: .6rem; font-weight: 600; }
+/* Photos and videos: a shelf for the owner, a strip to push sideways for everyone else */
+.shelf, .strip { margin: 0; padding: 0; list-style: none; }
+.shelf { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; margin-top: .8rem; }
+@media (min-width: 1000px) { .shelf { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.shelf li:not(.rest) { position: relative; aspect-ratio: 1; }
+.shelf .rest { grid-column: 1 / -1; }
+.shelf img, .shelf .film { width: 100%; height: 100%; object-fit: cover; border-radius: .7rem; }
+.shelf .film span { display: none; }
+.film { display: grid; place-content: center; justify-items: center; gap: .5rem; background: #14391A; color: #FFF4DD; font: 600 1rem/1.4 var(--big); text-align: center; text-decoration: none; }
+.film svg { width: 2.4rem; height: 2.4rem; }
+.account .shelf .off { position: absolute; top: 0; right: 0; width: auto; min-width: 44px; min-height: 44px; padding: 0 .35rem; border: 0; background: none; color: #FFF4DD; font: 600 .95rem/1 var(--big); }
+.shelf .off::before { content: ""; position: absolute; z-index: -1; inset: 6px 5px; border-radius: 99px; background: rgb(13 41 19 / .82); }
+.account .shelf .off { isolation: isolate; }
+.shelf .off svg { width: 1.1rem; height: 1.1rem; margin: auto; }
+.account .shelf .off[data-sure] { padding-inline: .9rem; }
+.off[data-sure]::before { background: var(--red); }
+.adds { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .9rem; }
+.account .adds .btn { position: relative; display: inline-flex; flex: 1 1 8rem; width: auto; margin: 0; padding-inline: .6rem; }
+.account .adds .btn[hidden] { display: none; }
+.account .adds input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; padding: 0; opacity: 0; cursor: pointer; }
+.adds .btn:has(:focus-visible) { outline: 3px solid var(--cream); outline-offset: 3px; }
+.adds .busy { opacity: .5; }
+[data-gallery] .load { margin-top: 1rem; }
+[data-film] label { margin: 1rem 0 0; }
+[data-gallery-note]:empty, [data-offer-say]:empty { display: none; }
+:is([data-gallery-note], [data-offer-say]) { margin-top: .7rem; }
+.strip { display: grid; grid-auto-flow: column; grid-auto-columns: min(78%, 22rem); gap: .6rem; margin: 1.25rem calc(-1 * var(--edge)) 0; padding-inline: var(--edge); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--edge); scrollbar-width: none; overscroll-behavior-x: contain; }
+.strip::-webkit-scrollbar { display: none; }
+.strip li { aspect-ratio: 4 / 3; scroll-snap-align: start; }
+.strip li:only-child { grid-column: 1 / span 2; }
+.strip img, .strip .film { width: 100%; height: 100%; object-fit: cover; border-radius: var(--round); }
+.view .strip { margin: .9rem -1.2rem 0; padding-inline: 1.2rem; scroll-padding-inline: 1.2rem; }
+.waiting { opacity: .8; }
 .save { position: absolute; z-index: 1; right: -.6rem; top: .5rem; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 50%; background: none; color: var(--cream); }
 .hollow { fill: var(--full, none); } /* a sign that is empty until it is chosen */
 :is(.save, [data-place-save])[aria-pressed=true] > svg { --full: currentColor; }
@@ -554,6 +586,12 @@ use.line { fill: none; stroke: rgb(255 255 255 / .55); stroke-width: 1; stroke-d
 .gets { margin: 1.25rem 0; padding: 0; list-style: none; }
 .gets li, .plans .gets span { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .6rem; padding-block: .25rem; }
 .gets svg { width: 1.1rem; height: 1.1rem; margin-top: .3rem; color: var(--mint); }
+/* What the marked plan gives stands on its colour: gold for Pro, blue for Max */
+.day { margin: 1.1rem 0 0; font-size: 1.1rem; text-align: center; }
+[data-gets] { padding: .8rem 1.1rem; border-radius: var(--round); background: var(--box); }
+.gets + .months { margin-top: 0; }
+[data-gets][data-of=pro] { background: linear-gradient(160deg, #F5DE9F, var(--box) 75%); box-shadow: inset 0 0 0 1.5px rgb(217 142 4 / .55); }
+[data-gets][data-of=max] { background: linear-gradient(160deg, #CFE3E4, var(--box) 75%); box-shadow: inset 0 0 0 1.5px rgb(0 122 199 / .4); }
 [data-panel=plan] .demo, [data-panel=pay] .demo { text-align: center; }
 /* Checkout */
 .order { margin: 0; }
@@ -729,7 +767,7 @@ use.line { fill: none; stroke: rgb(255 255 255 / .55); stroke-width: 1; stroke-d
 [data-mine] { margin-bottom: 1.25rem; }
 
 /* What people see, and the tick after a post: a blurred drop turns into place, then the tick is drawn */
-.view { display: grid; gap: 1rem; }
+.view { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
 .view .part { margin: 0; }
 .view .who { margin: 0; }
 .view .who .face { cursor: default; }

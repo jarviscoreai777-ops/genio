@@ -31,6 +31,7 @@
   <symbol id="i-back" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M20 12H5m6-7-7 7 7 7"/></symbol>
   <symbol id="i-radar" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20.500 12A8.500 8.500 0 1 1 12 3.500M16 12a4 4 0 1 1-4-4M12 12l6.500-6.500"/></g></symbol>
   <symbol id="i-photo" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.500" cy="9.500" r="1.500"/><path d="m4 18 5-5 3 3 4-4.500 5 5.500"/></g></symbol>
+  <symbol id="i-film" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="2.500" y="5" width="19" height="14" rx="3.500"/><path fill="currentColor" stroke-width="1.500" d="m10.200 9.200 4.900 2.800-4.900 2.800z"/></g></symbol>
   <symbol id="i-sale" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-9"/><path d="M15.500 6H21v5.500"/></g></symbol>
   <symbol id="i-plan" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4m8-4v4m-7 8.500 2 2 4-4"/></g></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="m5 12.5 5 5 9-11"/></symbol>
@@ -242,6 +243,7 @@
     <p data-place-where></p>
     <div class="acts"><span data-place-like></span><button class="btn line" type="button" data-place-save><svg aria-hidden="true"><use href="#i-keep"/></svg><span></span></button></div>
     <dl data-place-facts></dl>
+    <ul class="strip" data-place-strip hidden></ul>
     <section data-news hidden><h3 data-t="news">নতুন পোস্ট</h3><ul class="posts" data-news-list></ul></section>
     <h3 data-t="whereTitle">জায়গাটা কোথায়</h3>
     <div class="trail" data-trail>
@@ -316,6 +318,7 @@
     <p class="need" role="alert" data-shot-say></p>
     <label><span data-t="postTitle">কী নিয়ে পোস্ট?</span><input name="title" type="text" maxlength="60" data-t-hint="postHint" placeholder="যেমন: আজকের কাচ্চি ৳২৫০" required></label>
     <label><span data-t="reviewText">কিছু লিখুন (ইচ্ছা হলে)</span><textarea name="text" rows="4" maxlength="300"></textarea></label>
+    <label data-post-when hidden><span data-t="postWhen">কখন উঠবে?</span><select name="when"></select></label>
     <button class="btn" data-t="postGo">পোস্ট করুন</button>
     <p class="demo" data-t="demo">এটা ডেমো। কিছু কোথাও পাঠানো হয় না, শুধু এই ব্রাউজারে থাকে।</p>
   </form>
@@ -327,12 +330,14 @@
     <article class="part">
       <div class="who"><span class="face"><img data-face alt="" width="256" height="256" hidden><svg aria-hidden="true"><use data-who-icon href="#i-me"/></svg></span><p><b data-who></b><span data-view-where></span></p></div>
       <p class="deal" data-view-offer hidden></p>
+      <ul class="strip" data-view-strip hidden></ul>
       <ul class="posts" data-view-posts></ul>
     </article>
     <button class="btn" type="button" data-view-ok data-t="ok">ঠিক আছে</button>
   </div>
   <form data-panel="plan">
     <div class="plans" role="radiogroup" aria-labelledby="account-title" data-plans></div>
+    <p class="day" data-plan-day></p>
     <ul class="gets" data-gets></ul>
     <label class="months"><span data-t="forHow">কয় মাস নেবেন?</span><select data-months></select></label>
     <dl class="order"><div class="sum"><dt data-t="total">মোট</dt><dd data-plan-sum></dd></div></dl>
@@ -380,15 +385,37 @@
     <p data-mine></p>
     <p class="stands" data-spot-now><svg aria-hidden="true"><use href="#i-pin"/></svg><span></span></p>
     <section class="part" data-spot-need><h3 data-t="spotNone">লোকেশন এখনো দেননি</h3><p data-t="spotMust">লোকেশন দেওয়া বাধ্যতামূলক। এটা ছাড়া আপনার ব্যবসা সাইটে দেখাবে না।</p><button class="btn" type="button" data-spot-open><svg aria-hidden="true"><use href="#i-pin"/></svg><span data-t="giveSpot">লোকেশন দিন</span></button></section>
-    <section class="dash" data-owner data-t-label="stats" aria-label="হিসাব">
+    <div class="dash" data-owner>
       <div class="tiles" role="radiogroup" data-t-label="stats" aria-label="হিসাব" data-stats></div>
       <div class="part">
         <div data-read></div>
         <div class="plot" data-plot></div>
-        <p data-peak hidden></p>
         <p class="demo" data-t="statsNote">ডেমো: সংখ্যাগুলো বানানো। সাইট চালু হলে আসলগুলো আসবে।</p>
       </div>
-    </section>
+      <!-- Pro and Max: written anew from the numbers every week, nobody has to do anything for it -->
+      <section class="part" aria-labelledby="report-title" data-report hidden>
+        <h3 id="report-title" data-t="report">এই সপ্তাহের রিপোর্ট</h3>
+        <p data-report-say></p>
+        <p class="demo" data-t="reportAuto">প্রতি সপ্তাহে নিজে থেকে তৈরি হয়।</p>
+      </section>
+      <!-- As many as the plan allows. A video is a link to YouTube or Facebook: keeping films ourselves would cost too much -->
+      <section class="part" aria-labelledby="gallery-title" data-gallery>
+        <h3 id="gallery-title" data-t="gallery">ছবি ও ভিডিও</h3>
+        <p data-gallery-say></p>
+        <ul class="shelf" data-shelf></ul>
+        <div class="adds">
+          <label class="btn line" data-shots><svg aria-hidden="true"><use href="#i-photo"/></svg><span data-t="addShots">ছবি দিন</span><input type="file" accept="image/*" multiple data-shots-file></label>
+          <button class="btn line" type="button" aria-expanded="false" aria-controls="film-form" data-film-open><svg aria-hidden="true"><use href="#i-film"/></svg><span data-t="addFilm">ভিডিও দিন</span></button>
+        </div>
+        <span class="load" role="progressbar" aria-valuemin="0" aria-valuemax="100" data-t-label="uploading" aria-label="ছবি আপলোড হচ্ছে" data-shots-load hidden><span data-t="uploading">ছবি আপলোড হচ্ছে</span><em></em><i></i></span>
+        <form id="film-form" data-film hidden>
+          <label><span data-t="filmLink">ভিডিওর লিংক</span><input name="film" type="text" inputmode="url" autocomplete="off" maxlength="300" data-t-hint="filmHint" placeholder="YouTube বা Facebook-এর লিংক"></label>
+          <button class="btn line" data-t="filmGo">ভিডিও যোগ করুন</button>
+        </form>
+        <p role="status" data-gallery-note></p>
+        <button class="plain" type="button" data-gallery-up hidden></button>
+      </section>
+    </div>
     <div class="side" data-owner>
     <section class="part" aria-labelledby="posts-title">
       <h3 id="posts-title" data-t="posts">পোস্ট</h3>
@@ -396,10 +423,11 @@
       <ul class="posts" data-posts></ul>
       <button class="plain" type="button" data-view-open data-t="viewOpen">মানুষ যা দেখে</button>
     </section>
-    <!-- Only with Max: one line that stands beside the name wherever the place is shown -->
+    <!-- With Pro and Max: one line that stands beside the name wherever the place is shown. With Max it comes and goes by itself -->
     <form class="part" data-offer hidden>
       <h3 data-t="offer">অফার</h3>
       <label><span data-t="offerWhat">নামের পাশে সবাই দেখবে</span><input name="offer" maxlength="32" autocomplete="off" data-t-hint="offerHint" placeholder="যেমন: দুপুরে ১০% ছাড়"></label>
+      <label data-offer-when hidden><span data-t="offerWhen">কখন দেখাবে?</span><select name="hours"></select></label>
       <button class="btn line" data-t="offerKeep">অফার সেভ করুন</button>
       <p role="status" data-offer-say></p>
     </form>
