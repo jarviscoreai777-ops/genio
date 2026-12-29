@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>কোথায়: বাংলাদেশের রেস্টুরেন্ট ও হোটেল খুঁজুন</title>
-<meta name="claude:search" content="Home page of a restaurant and hotel finder for Bangladesh, in Bangla and English. A person chooses restaurants or hotels, searches by district, by pressing a district on an animated map that zooms in to its upazilas and village names, or with a radar that finds places nearby, turns a round food table for restaurants, slides large hotel photos over each other for hotels, saves places, and opens one to see its details, where it is on the map, and add a star review. A business account shows sales by month and a week of views, WhatsApp and call taps, green when up and red when down, in made-up demo numbers, and has three free posts, and plans for one to twelve months with a demo checkout that takes no money. Large food and room photos on deep green and wine red, with brass buttons. A travel and food directory; the places in this demo are made up.">
+<meta name="claude:search" content="Home page of a restaurant and hotel finder for Bangladesh, in Bangla and English. A person chooses restaurants or hotels, searches by district, by pressing a district on an animated map that zooms in to its upazilas and village names, or with a radar that finds places nearby, turns a round food table for restaurants, slides large hotel photos over each other for hotels, saves places, and opens one to see its details, where it is on the map, and add a star review. Everyone can add a photo to the account. A business account draws sales by month and a week of views, WhatsApp and call taps as a line, green when up and red when down, in made-up demo numbers, and has three free posts, and plans for one to twelve months with a demo checkout that takes no money. Large food and room photos on deep green and wine red, with brass buttons. A travel and food directory; the places in this demo are made up.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="বাংলাদেশের ৬৪ জেলার রেস্টুরেন্ট ও হোটেল খুঁজুন: এলাকা, দাম, আর এখন খোলা কি না দেখে।">
 <meta name="theme-color" content="#0B2519">
@@ -135,7 +135,7 @@
   <button type="button" data-ask-open><svg aria-hidden="true"><use href="#i-find"/></svg><span data-t="search">খুঁজুন</span></button>
   <a href="#table" data-go="table"><svg aria-hidden="true"><use href="#i-food"/></svg><span data-t="food">খাবার</span></a>
   <a href="#places" data-go="saved"><svg aria-hidden="true"><use href="#i-heart"/></svg><span data-t="saved">সেভ করা</span><b class="n" data-saved-n hidden></b></a>
-  <button type="button" data-account-open><svg aria-hidden="true"><use href="#i-me"/></svg><span data-t="account">অ্যাকাউন্ট</span></button>
+  <button type="button" data-account-open><img data-face alt="" width="256" height="256" hidden><svg aria-hidden="true"><use href="#i-me"/></svg><span data-t="account">অ্যাকাউন্ট</span></button>
 </nav>
 
 <!-- A food lifted off the table, or one of the hotel photos, and the places that have it -->
@@ -264,6 +264,7 @@
       <label><span data-t="shopKind">কী ধরনের ব্যবসা?</span><select name="kind"><option value="restaurant" data-t="restaurant">রেস্টুরেন্ট</option><option value="hotel" data-t="hotel">হোটেল</option></select></label>
     </fieldset>
     <button class="btn" data-form-go></button>
+    <button class="plain" type="button" data-face-drop data-t="dropFace" hidden>ছবি বাদ দিন</button>
     <p class="demo" data-t="demo">এটা ডেমো। কিছু কোথাও পাঠানো হয় না, শুধু এই ব্রাউজারে থাকে।</p>
   </form>
   <!-- Something new on the page of the business: an offer, a dish, a room. The first three are free -->
@@ -314,11 +315,16 @@
   </form>
   <!-- First who it is, then how the business does, then the plan -->
   <div data-panel="mine">
-    <div class="who"><svg aria-hidden="true"><use data-who-icon href="#i-me"/></svg><p><b data-who></b><span data-who-is></span></p><button class="plain" type="button" data-edit data-t="edit">বদলান</button></div>
+    <div class="who">
+      <label class="face"><img data-face alt="" width="256" height="256" hidden><svg aria-hidden="true"><use data-who-icon href="#i-me"/></svg><input type="file" accept="image/*" data-face-file><span data-face-word></span></label>
+      <p><b data-who></b><span data-who-is></span></p><button class="plain" type="button" data-edit data-t="edit">বদলান</button>
+      <p class="demo" role="status" data-face-say></p>
+    </div>
     <p data-mine></p>
     <section class="dash" data-owner data-t-label="stats" aria-label="হিসাব">
       <div class="tiles" role="radiogroup" data-t-label="stats" aria-label="হিসাব" data-stats></div>
       <div class="part">
+        <svg class="notes" viewBox="0 0 190 150" aria-hidden="true" data-notes><defs><linearGradient id="note" x2="1" y2="1"><stop stop-color="#2F6148"/><stop offset="1" stop-color="#234E39"/></linearGradient><g id="i-note"><path d="M4 26Q62 4 126 14q4 1 4 5l-7 52q-1 4-5 3Q64 66 14 88q-4 2-5-3L1 31q-1-4 3-5Z" fill="url(#note)" stroke="#3E7358"/><circle cx="66" cy="45" r="17" fill="#1A422F"/><text x="66" y="53" text-anchor="middle" font-size="23" font-weight="700" fill="#9CC7AC">৳</text><circle cx="23" cy="53" r="6" fill="#1A422F"/><circle cx="108" cy="41" r="6" fill="#1A422F"/></g></defs><use href="#i-note" transform="translate(48 0) rotate(-8 65 45)"/><use href="#i-note" transform="translate(28 26) rotate(-2 65 45)"/><use href="#i-note" transform="translate(6 54) rotate(4 65 45)"/></svg>
         <div data-read></div>
         <div class="plot" data-plot></div>
         <button class="btn line" type="button" data-sale-new data-t="saleNew">বিক্রি লিখুন</button>
