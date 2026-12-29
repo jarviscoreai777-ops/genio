@@ -38,7 +38,7 @@ Two files without dependencies, in `kit/`: `liquid-glass.css` and `liquid-glass.
 
 Every part sends `lg:change` with `event.detail.value`.
 
-A row of your own (a site's menu, a language switch) gets the flowing drop without the look of `lg-tabs`: put `data-lg-drop` on it. The drop follows `aria-current` or `aria-pressed="true"` as the page sets them, and hides when nothing is chosen.
+A row of your own (a site's menu, a language switch) gets the flowing drop without the look of `lg-tabs`: put `data-lg-drop` on it. The drop follows `aria-current` or `aria-pressed="true"` as the page sets them, and hides when nothing is chosen. It is only moved and stretched (`transform`), so it keeps flowing while the page is busy with what was pressed; do not animate its width.
 
 ## Motion inside the glass
 

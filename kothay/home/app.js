@@ -342,6 +342,14 @@ function evenly(way, n) { // n + 1 points, each as far from the next one
 /* ---------- how much movement this device can carry ---------- */
 
 const still = matchMedia("(prefers-reduced-motion: reduce)");
+// The swipe back of some phones has shown the page before already: then nothing is moved a second time
+let uncut = 0;
+addEventListener("popstate", (e) => {
+  if (!e.hasUAVisualTransition) return;
+  document.documentElement.dataset.cut = "";
+  clearTimeout(uncut);
+  uncut = setTimeout(() => delete document.documentElement.dataset.cut, 400);
+}, true);
 const setMotion = (level) => { document.documentElement.dataset.motion = level; };
 const motion = () => document.documentElement.dataset.motion;
 
@@ -565,12 +573,13 @@ function drawDistricts() {
   $("[data-districts]").replaceChildren(make("option", { value: "", textContent: say().any }), ...Object.values(DISTRICT).sort((a, b) => a[lang].localeCompare(b[lang], lang)).map((d) => make("option", { value: d.slug, textContent: d[lang] })));
 }
 const goTo = (slug) => melt(() => {
+  ask.close();
   clear();
   now.district = slug;
   fillForm();
   drawPlaces(false);
   arriveAt("places");
-});
+}, { to: "places" });
 function districtButton(d, ...inside) {
   const b = make("button", { type: "button" }, ...inside);
   b.addEventListener("click", () => goTo(d.slug));
@@ -579,17 +588,17 @@ function districtButton(d, ...inside) {
 // The one box of the first screen: districts, foods and places are offered while typing
 const find = $("#find"), findHits = $("[data-hits]");
 function goGuess(h) {
-  ask.close();
-  if (h.p) return openPlace(h.p.id);
+  if (h.p) { stepAside(ask); return openPlace(h.p.id); }
   if (h.kind === "district") return goTo(h.d.slug);
   melt(() => {
+    ask.close();
     clear();
     if (h.kind === "type") choose(h.type);
     Object.assign(now, { dish: h.food?.id || "", what: h.food?.[lang] || "", district: h.d?.slug || "" });
     fillForm();
     drawPlaces(false);
     arriveAt("places");
-  });
+  }, { to: "places", kind: h.kind === "type" ? h.type : now.type });
 }
 // Enter, or the lens: the best guess, unless the words fit more than one place; what cannot be guessed is searched as it is
 function meant(text, type) {
@@ -612,7 +621,7 @@ $("[data-find]").addEventListener("submit", (e) => {
     fillForm();
     drawPlaces(false);
     arriveAt("places");
-  });
+  }, { to: "places" });
 });
 
 function drawAreas(slug = now.district) {
@@ -622,7 +631,7 @@ function drawAreas(slug = now.district) {
 
 /* ---------- hero ---------- */
 
-let shot = 0, clock = 0, heroSeen = true;
+let shot = 0, clock = 0, heroSeen = true, shotKind = ""; // shotKind: whose photos stand there
 const shotEls = {};
 function shotsOf(type) {
   return (shotEls[type] ||= WAYS[type].shots.map((name) => make("img", { alt: "", decoding: "async", width: 1600, height: 1000 })));
@@ -631,25 +640,39 @@ const fetchShot = (type, i) => { const el = shotsOf(type)[i]; if (!el.getAttribu
 // The first screen has no photo. The first ones of both kinds are fetched while it is looked at, so the right one is there at the press
 function drawHero() {
   clearTimeout(clock);
-  if (!now.type) return void (navigator.connection?.saveData || (window.requestIdleCallback || setTimeout)(() => { fetchShot("restaurant", 0); fetchShot("hotel", 0); }));
+  if (!now.type) shotKind = "";
+  if (!now.type) return void (navigator.connection?.saveData || (window.requestIdleCallback || setTimeout)(() => {
+    fetchShot("restaurant", 0); fetchShot("hotel", 0);
+    if (document.readyState === "complete") fetchWays(); else addEventListener("load", fetchWays);
+  }));
   shot = -1;
   nextShot();
 }
-// The next photo is shown only when it is ready. A photo of the other kind does not wait for it
+// The table with its plates and the kinds of hotel, before anybody asks for them: then they are there in the moment of the press
+const fetchWays = () => setTimeout(() => { make("img").src = "photos/table.webp"; for (const q of ["[data-feast] img", "[data-stays] img"]) $$(q).forEach((i) => (i.loading = "eager")); }, 800);
+// The next photo is shown only when it is ready. It comes over the old one, which stays whole under it, so it never gets dark in between
 function nextShot() {
   clearTimeout(clock);
-  const type = now.type, to = (shot + 1) % shotsOf(type).length, el = fetchShot(type, to), off = (l) => $$("[data-shots] img.on").forEach((i) => l(i) && i.classList.remove("on"));
+  const type = now.type, to = (shot + 1) % shotsOf(type).length, el = fetchShot(type, to), box = $("[data-shots]"), other = shot < 0, none = !shotKind;
   const show = () => {
     if (type !== now.type) return;
-    off((i) => i !== el);
+    const bare = () => $$(".was", box).forEach((i) => i.classList.remove("was"));
+    bare();
+    $$(".on", box).forEach((i) => i !== el && i.classList.replace("on", "was"));
     el.classList.add("on");
+    if (none || motion() === "none") bare(); // the whole box fades in then
+    else el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: other ? 400 : 900, easing: "ease" }).finished.then(() => el.classList.contains("on") && bare(), () => {});
     shot = to;
+    shotKind = type;
     clock = setTimeout(wait, 7000);
   };
   const wait = () => (document.hidden || !heroSeen || motion() === "none" ? (clock = setTimeout(wait, 1500)) : nextShot());
-  off((i) => !shotsOf(type).includes(i));
-  if (el.complete && el.naturalWidth) requestAnimationFrame(show);
-  else { el.addEventListener("load", show, { once: true }); el.addEventListener("error", () => { if (type === now.type) { shot = to; clock = setTimeout(wait, 3000); } }, { once: true }); }
+  if (el.complete && el.naturalWidth) el.decode().then(show, show);
+  else {
+    if (other) $$(".on, .was", box).forEach((i) => { i.classList.remove("on", "was"); if (!none && motion() !== "none") i.animate([{ opacity: 1 }, { opacity: 0 }], 300); }); // a photo of the other kind does not wait for it
+    el.addEventListener("load", show, { once: true });
+    el.addEventListener("error", () => { if (type === now.type) { shot = to; clock = setTimeout(wait, 3000); } }, { once: true });
+  }
 }
 
 /* ---------- quiet photos behind the first screen ---------- */
@@ -729,16 +752,19 @@ function drawKind() {
       Object.assign(now, { what: q.what?.[lang] || "", dish: "", district: q.district || "", area: "", open: !!q.open, low: !!q.low, saved: false });
       if (q.type && q.type !== now.type) choose(q.type); else { fillForm(); drawPlaces(false); }
       arriveAt("places");
-    }));
+    }, { to: "places", kind: q.type || now.type }));
     return b;
   }));
 }
 const ask = $("[data-ask]");
+/* Search, account and the look around are sheets over the page: style.css slides them up when they open and down when they close, so nothing
+   shines through. Where one leads to the next, the first stays where it is until the second lies over it */
+const comeOver = (el) => { el.classList.remove("under"); el.showModal(); };
+const stepAside = (el) => { if (!el.open) return; el.classList.add("under"); el.close(); };
 $$("[data-ask-open]").forEach((b) => b.addEventListener("click", () => {
-  ask.showModal();
+  comeOver(ask);
   ask.scrollTop = 0;
   $("[data-ask-title]").focus({ preventScroll: true }); // not the field: the keyboard would cover the rest
-  enter(ask, 0, 24);
 }));
 $("[data-ask-shut]").addEventListener("click", () => ask.close());
 ask.addEventListener("click", (e) => { if (e.target === ask) ask.close(); }); // a press beside the box
@@ -767,65 +793,105 @@ function changeKind(type) {
 
 // Restaurant, hotel or neither. The address gets #restaurants or #hotels, so Back works and the link can be sent
 const HASH = { "": "#home", restaurant: "#restaurants", hotel: "#hotels" };
+const addressOf = (type) => { if (location.hash !== HASH[type]) { history.replaceState({ ...history.state, y: Math.round(scrollY) }, ""); history.pushState(null, "", HASH[type]); } };
 let want = ""; // the last choice; the map shows only this kind
 function choose(type) {
   if (type) want = type;
-  if (location.hash !== HASH[type]) history.pushState(null, "", HASH[type]);
+  addressOf(type);
   changeKind(type);
 }
 const tasteInAddress = () => TASTES.find((t) => location.hash === `#see-${t.id}`);
 const scanInAddress = () => /^#near-(restaurant|hotel)s$/.exec(location.hash)?.[1];
 const fromAddress = () => tasteInAddress()?.type || scanInAddress() || Object.keys(HASH).find((t) => t && HASH[t] === location.hash) || "";
-addEventListener("popstate", () => { if (!placeInAddress() && fromAddress() !== now.type) melt(() => changeKind(fromAddress())); });
+// The browser would move the page before it has changed; so it is told where it stood by us. After loading again the browser does it
+history.scrollRestoration = "manual";
+addEventListener("pagehide", () => (history.scrollRestoration = "auto"));
+addEventListener("pageshow", () => (history.scrollRestoration = "manual"));
+addEventListener("popstate", () => {
+  if (placeInAddress()) return;
+  const held = turnover;
+  if (held) held.changes = []; // gone back before the page had changed: then it does not change
+  if (fromAddress() === now.type && !held) return;
+  const y = history.state?.y || 0;
+  melt(() => { changeKind(fromAddress()); atEnd(() => scrollTo({ top: y, behavior: "instant" })); }, { y, kind: fromAddress() });
+});
 
 const clear = () => Object.assign(now, { what: "", dish: "", district: "", area: "", open: false, low: false, saved: false });
 
 /* ---------- presses ---------- */
 
-// A change on the page itself. What goes stays for a moment as a copy and fades, what comes is there at once under it, so nothing
-// blinks and nothing goes dark. Written by hand: with the view transitions of the browser the whole page turned black on an Android phone
+// Every change is one calm move: what goes fades away, the page is changed while nothing of it is seen, and what comes fades in. So two texts
+// never lie on each other, and the moment a phone needs to build something new is not a hitch in the middle of a movement. When the page stays
+// where it is only the parts that change do this; on the way to another place of the page a cover in the colour of that place comes over all of
+// it, and it stands there at once. Written by hand: with the view transitions of the browser the whole page turned black on an Android phone
 const onScreen = (el) => { const r = el?.isConnected && !el.closest("[hidden]") && el.getBoundingClientRect(); return !!r && r.width > 0 && r.bottom > 0 && r.top < innerHeight; };
-const ways = () => [$("[data-feast]"), $("[data-stays]")];
-let goes = null; // where the page goes after a change: only when everything else is done, or it would be laid out twice
-function melt(change) {
-  if (motion() === "none" || document.hidden) return change();
-  $$(".ghost").forEach((g) => g.remove());
-  // Everything is measured first and copied then: reading and writing in turns makes the phone lay out the page each time.
-  // Of a long list only what is in view gets a copy; the rest just keeps its place
-  const old = [$("[data-w=heading]"), $("[data-find]"), $("[data-seek]"), $("[data-cards]"), ...ways()].filter(onScreen).map((el) => ({ el, r: el.getBoundingClientRect(), said: el.textContent, seen: el.matches("[data-cards]") && [...el.children].map((x) => { const { top, bottom } = x.getBoundingClientRect(); return { x, high: bottom - top, on: bottom > 0 && top < innerHeight }; }) }));
-  for (const o of old) {
-    const g = o.g = o.el.cloneNode(!o.seen);
-    if (o.seen) g.append(...o.seen.map(({ x, high, on }) => { const c = x.cloneNode(on); if (!on) c.style.height = `${high}px`; return c; }));
-    for (const x of [g, ...$$("*", g)]) for (const a of [...x.attributes]) if (a.name === "id" || a.name === "for" || a.name === "name" || a.name.startsWith("data-")) x.removeAttribute(a.name);
-    $$("img", g).forEach((i) => { i.loading = "eager"; i.decoding = "sync"; });
-    g.classList.add("ghost");
-    g.inert = true;
-  }
-  goes = [];
-  try { change(); } finally { const go = goes; goes = null; fadeOld(old.filter((o) => o.el.hidden || o.el.textContent !== o.said), old, go); }
-}
-function fadeOld(gone, old, go) {
-  const comes = ways().find((el) => !el.hidden);
-  for (const { el, g, r } of gone) { Object.assign(g.style, { width: `${r.width}px`, height: `${r.height}px` }); el.after(g); }
-  const peek = parseFloat(getComputedStyle(hero).getPropertyValue("--peek")) * 16, at = gone.map(({ g }) => g.getBoundingClientRect());
-  go.forEach((f) => f());
-  gone.forEach(({ el, g, r }, i) => {
-    Object.assign(g.style, { left: `${r.x - at[i].x}px`, top: `${r.y - at[i].y}px` });
-    const under = ways().includes(el); // the next one slides over it, or it slides away itself
-    if (el.matches("h1")) el.animate([{ opacity: 0 }, { opacity: 0, offset: 0.35 }, { opacity: 1 }], 380);
-    const run = under && comes ? g.animate([{ opacity: 1 }, { opacity: 1 }], 520) : g.animate([{ opacity: 1 }, { opacity: 0, ...(under && { transform: `translateY(${peek}px)` }) }], { duration: el.matches("h1") ? 160 : 320, easing: "ease-out" });
-    run.finished.then(() => g.remove(), () => g.remove());
+const cover = $("[data-cover]"), fades = new Map(), roomy = matchMedia("(min-width: 700px)");
+let turnover = null, goes = null, leap = false; // goes: where the page goes after a change, only when everything else is done, or it would be laid out twice
+// What changes between two kinds, and what changes with every new list
+const changing = (from, to) => [
+  ...(from === to ? [] : [$("[data-w=heading]"), $("[data-feast]"), $("[data-stays]"), ...(!now.type ? [$("[data-find]"), $("[data-map-box]"), backdrop] : from && to ? [$("[data-seek-name]")] : [$("[data-seek]"), $("[data-shots]")])]),
+  $("[data-places-head]"), $("[data-count]"), $("[data-cards]"), $("[data-none]"),
+].filter(onScreen);
+function fadeTo(els, to, o) {
+  const from = els.map((el) => (fades.has(el) || !to || el === cover ? getComputedStyle(el).opacity : 0)); // pressed again in between: it goes on from where it is
+  return els.map((el, i) => {
+    const run = el.animate([{ opacity: from[i] }, { opacity: to }], { fill: "forwards", ...o });
+    fades.get(el)?.cancel();
+    fades.set(el, run);
+    return run.finished;
   });
-  if (comes && !old.some((o) => o.el === comes)) comes.animate([{ transform: `translateY(${peek}px)` }, { transform: "none" }], { duration: 520, easing: "cubic-bezier(.2, .7, .2, 1)" });
 }
-// The page glides to a place of its own; it does not jump there
+// to: the id of the place the page goes to, "" for its top; y: a height instead; kind: what is looked for after it; same: nothing but the place changes
+function melt(change, { to, y, kind = now.type, same = false } = {}) {
+  const over = $("dialog[open]"), hid = over && !(over === ask && roomy.matches), job = turnover;
+  if (motion() === "none" || document.hidden || hid || "cut" in document.documentElement.dataset) { // nobody sees the page now, or nothing may move
+    turnover = null;
+    return turnPage([...(job?.changes ?? []), change], true);
+  }
+  if (fromAddress() !== kind) addressOf(kind); // at once, so Back is right even while the old is still fading
+  const place = to && document.getElementById(to), far = place ? Math.abs(place.getBoundingClientRect().top - 64) : to === undefined && y === undefined ? 0 : Math.abs(scrollY - (y || 0));
+  const next = turnover = { changes: [...(job?.changes ?? []), change], covers: job?.covers || (kind !== now.type && (!!to || far > 40)) || far > innerHeight / 2 }, went = [];
+  if (next.covers) {
+    cover.style.background = getComputedStyle(place || (y > innerHeight / 2 ? $("#places") : document.body)).backgroundColor;
+    cover.hidden = false;
+    $("main").classList.add("unseen-now");
+    if (place) document.documentElement.classList.add("away"); // on a light cover the name in the header needs its pane
+    went.push(...fadeTo([cover], 1, { duration: 130, easing: "ease-out" }));
+  } else if (!same) went.push(...fadeTo(changing(now.type, kind), 0, { duration: 110, easing: "ease-out" }));
+  const go = () => { if (turnover !== next) return; turnover = null; turnPage(next.changes, next.covers); };
+  Promise.allSettled(went).then(go);
+  setTimeout(go, 500); // a phone that is asleep ends no movement
+}
+function turnPage(changes, unseen) {
+  const from = now.type;
+  goes = [];
+  try { changes.forEach((f) => f()); } finally {
+    const go = goes;
+    goes = null;
+    leap = unseen;
+    go.forEach((f) => f());
+    leap = false;
+    const covers = !cover.hidden, comes = covers ? [] : fades.size || from !== now.type ? changing(from, now.type) : [];
+    for (const [el, run] of fades) if (el !== cover && !comes.includes(el)) { run.cancel(); fades.delete(el); }
+    if (!unseen || covers) for (const [el, seen] of covers ? [[cover, 0]] : comes.map((c) => [c, 1])) {
+      fadeTo([el], seen, { duration: covers ? 300 : 260, easing: "cubic-bezier(.3, 0, .3, 1)" })[0].then(() => {
+        fades.get(el)?.cancel();
+        fades.delete(el);
+        if (el === cover) { cover.hidden = true; $("main").classList.remove("unseen-now"); }
+      }, () => {});
+    }
+  }
+}
+// The page glides to a place of its own when that is near
 const atEnd = (f) => (goes ? goes.push(f) : f());
 // A second press or a change of the height can cut the glide short: then it goes on to its end. A finger on the page ends it for good
 let aimed = 0;
 for (const n of ["pointerdown", "touchstart", "wheel", "keydown"]) addEventListener(n, () => aimed++, { passive: true, capture: true });
 const standAt = (id) => atEnd(() => {
-  const mine = ++aimed, began = performance.now(), behavior = motion() === "none" ? "instant" : "smooth", go = () => (id ? document.getElementById(id).scrollIntoView({ behavior, block: "start" }) : scrollTo({ top: 0, behavior }));
+  const mine = ++aimed, began = performance.now(), behavior = leap || motion() === "none" ? "instant" : "smooth", go = () => (id ? document.getElementById(id).scrollIntoView({ behavior, block: "start" }) : scrollTo({ top: 0, behavior }));
+  if (!id && !scrollY) return; // there already
   go();
+  if (leap) return;
   // It stands still: go on. When that moves nothing it has arrived
   const look = (before, tried) => setTimeout(() => {
     const y = scrollY;
@@ -837,11 +903,11 @@ const standAt = (id) => atEnd(() => {
 });
 const arriveAt = (id) => { atEnd(() => document.getElementById(id).focus({ preventScroll: true })); standAt(id); };
 $$("[data-type]").forEach((b) => b.addEventListener("click", () => melt(() => {
-  ask.close();
+  if (ask.contains(b)) ask.close();
   clear();
   choose(b.dataset.type === now.type ? "" : b.dataset.type);
   standAt();
-})));
+}, { to: "", kind: b.dataset.type === now.type ? "" : b.dataset.type })));
 // The other language. Nothing fades here, that only made it slow: what is in view changes in one go, the rest of the page right after it
 function speak(to) {
   if (to === lang) return;
@@ -863,7 +929,7 @@ const LETTERS = { bn: [['400 1em "Albert Sans"', "a"], ['700 1em "Bebas Neue"', 
 addEventListener("load", () => setTimeout(() => { if (!navigator.connection?.saveData) LETTERS[lang].forEach(([font, text]) => document.fonts.load(font, text).catch(() => {})); }, 1500));
 $$("[data-go]").forEach((a) => a.addEventListener("click", (e) => {
   e.preventDefault();
-  const to = a.dataset.go;
+  const to = a.dataset.go, kind = { home: "", saved: "", table: "restaurant" }[to] ?? now.type, plain = !(now.what || now.dish || now.district || now.area || now.open || now.low || now.saved);
   melt(() => {
     if (to === "home") { clear(); choose(""); return standAt(); }
     if (to === "saved") { clear(); now.saved = true; if (now.type) choose(""); }
@@ -871,9 +937,9 @@ $$("[data-go]").forEach((a) => a.addEventListener("click", (e) => {
     if (to === "table" && now.type !== "restaurant") { clear(); choose("restaurant"); } // the table is there only for restaurants
     if (to === "saved" || to === "explore") { fillForm(); drawPlaces(false); }
     arriveAt({ explore: "places", saved: "places" }[to] || to);
-  });
+  }, { to: { home: "", explore: "places", saved: "places" }[to] ?? to, kind, same: kind === now.type && (to === "saved" ? now.saved : to === "table" || plain) });
 }));
-$("[data-home-back]").addEventListener("click", () => melt(() => { clear(); choose(""); standAt(); }));
+$("[data-home-back]").addEventListener("click", () => melt(() => { clear(); choose(""); standAt(); }, { to: "", kind: "" }));
 $$("[data-filter]").forEach((b) => b.addEventListener("click", () => melt(() => {
   const f = b.dataset.filter, type = f === "all" ? "" : f, was = b.getBoundingClientRect().top;
   now.saved = false;
@@ -886,7 +952,7 @@ $$("[data-filter]").forEach((b) => b.addEventListener("click", () => melt(() => 
   drawPlaces(false);
   // The table above may come or go; the pressed button stays under the finger
   scrollBy({ top: b.getBoundingClientRect().top - was, behavior: "instant" });
-})));
+}, { kind: ["open", "low"].includes(b.dataset.filter) ? now.type : b.dataset.filter === "all" || b.dataset.filter === now.type ? "" : b.dataset.filter })));
 $("[data-clear]").addEventListener("click", () => melt(() => { clear(); fillForm(); drawPlaces(false); $("#places").focus({ preventScroll: true }); }));
 const askHits = $("[data-ask-hits]"), whatBox = $("[data-search]").elements.what;
 whatBox.addEventListener("input", () => drawGuesses(askHits, guess(whatBox.value, now.type).slice(0, 4), (h) => {
@@ -908,7 +974,7 @@ $("[data-search]").addEventListener("submit", (e) => {
     fillForm();
     drawPlaces(false);
     arriveAt("places");
-  });
+  }, { to: "places" });
 });
 $("[data-districts]").addEventListener("change", (e) => drawAreas(e.target.value));
 
@@ -1466,14 +1532,14 @@ function showStep(to, back) {
   if (to === "spot" && panel !== "spot") found = null;
   if (to !== panel || first) galleryNote = null;
   panel = to;
-  if (first) { $$("[data-panel]", box).forEach((p) => (p.hidden = true)); box.showModal(); } // it opens empty: what was in it before need not be laid out
+  if (first) { $$("[data-panel]", box).forEach((p) => (p.hidden = true)); comeOver(box); } // it opens empty: what was in it before need not be laid out
   drawAccount();
   if (to === "mine" && me?.role === "business" && me.spot) runStats();
   if (to === "sales") $$("[data-sales-sum] dd").forEach((d, i) => roll(d, false, i * 80));
   box.scrollTop = 0;
   $("[data-account-title]").focus({ preventScroll: true });
   // A step comes from the right, the way back from the left
-  if (first) enter(box, 0, 24); else for (const el of [$("[data-account-title]"), $(`[data-panel=${to}]`, box)]) enter(el, back ? -16 : 16, 0);
+  if (!first) for (const el of [$("[data-account-title]"), $(`[data-panel=${to}]`, box)]) enter(el, back ? -16 : 16, 0);
 }
 function openAccount(to) {
   const over = spread; // the open plus is a step too: what is chosen there takes its place
@@ -1888,7 +1954,7 @@ function carry(from, back) {
     sheet.append(ground);
     sheet.classList.add("flying");
     all.push(run(ground, [{ opacity: 0 }, { opacity: 1, offset: 0.45 }, { opacity: 1 }]), ...$$(".bar, .about", sheet).map((el) => run(el, [{ opacity: 0 }, { opacity: 0, offset: 0.35 }, { opacity: 1 }])));
-  } else all.push(run(sheet, [{ opacity: 0, transform: "translateY(24px)" }, { opacity: 1, transform: "none" }]));
+  } else all.push(run(sheet, [{ transform: "translateY(100%)" }, { transform: "none" }], { easing: back ? "cubic-bezier(.7, .2, .9, .8)" : "cubic-bezier(.2, .8, .2, 1)" }));
   return Promise.all(all.map((x) => x.finished)).catch(() => {}).then(() => {
     if (mine !== carryRun) return false; // pressed again meanwhile
     if (back) sheet.close();
@@ -2783,9 +2849,8 @@ async function lookAround(again) {
 }
 function openScan() {
   $("[data-scan-name]").textContent = say().around(now.type);
-  if (!scan.open) scan.showModal();
+  if (!scan.open) comeOver(scan);
   $("[data-scan-name]").focus({ preventScroll: true });
-  if (!still.matches) scan.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300 });
   lookAround();
 }
 function leaveScan() {
@@ -2799,7 +2864,7 @@ function closeScan() {
   history.replaceState(null, "", HASH[now.type]);
   leaveScan();
 }
-$("[data-scan-open]").addEventListener("click", () => { ask.close(); history.pushState(null, "", `#near-${now.type}s`); scanPushed = true; openScan(); });
+$("[data-scan-open]").addEventListener("click", () => { stepAside(ask); history.pushState(null, "", `#near-${now.type}s`); scanPushed = true; openScan(); });
 addEventListener("popstate", () => {
   if (scanInAddress()) { if (!scan.open) openScan(); }
   else if (!placeInAddress()) { scanPushed = false; leaveScan(); }

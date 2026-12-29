@@ -71,7 +71,8 @@ svg { width: 1.4rem; height: 1.4rem; flex: none; }
 .like { overflow: visible; } /* the drops of a like fly out */
 @media (hover: hover) { .btn:hover { --orange: #A54420; } .btn.line:hover { background: rgb(255 246 224 / .8); } }
 /* Under a finger the glass gives way like a drop, leans after it and springs back */
-.btn, .pick button { translate: var(--pull, 0) 0; transition: transform .45s cubic-bezier(.3, 1.9, .5, 1), translate .5s cubic-bezier(.3, 1.9, .5, 1), color .35s; }
+.btn, .pick button { translate: var(--pull, 0) 0; transition: transform .45s cubic-bezier(.3, 1.9, .5, 1), translate .5s cubic-bezier(.3, 1.9, .5, 1); }
+.pick button { transition: transform .45s cubic-bezier(.3, 1.9, .5, 1), translate .5s cubic-bezier(.3, 1.9, .5, 1), color .35s; }
 :is(.btn, .pick button):active { transform: scale(1.035, .95); transition-duration: .16s, .1s, .35s; }
 .plain { min-height: 44px; padding: .4rem .6rem; border: 0; background: none; font-weight: 600; }
 @media (hover: hover) { .plain:hover { text-decoration: underline; text-underline-offset: .3em; } }
@@ -133,24 +134,25 @@ svg { width: 1.4rem; height: 1.4rem; flex: none; }
 .seek { width: 100%; min-height: 3.25rem; margin-top: .9rem; font-size: 1.2rem; }
 .seek[hidden] { display: none; }
 .scene { position: relative; flex: 1; min-height: 0; margin: 1.1rem calc(-1 * var(--edge)) 0; }
-.shots { position: absolute; inset: 0; overflow: hidden; background: var(--box); opacity: 0; transition: opacity .45s; }
+.shots { position: absolute; inset: 0; overflow: hidden; isolation: isolate; background: var(--box); opacity: 0; }
 .hero:not(.start) .shots { opacity: 1; }
-.shots img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; filter: brightness(.75); transition: opacity .9s; } /* a little darker, so the button beside it stays the first thing seen */
-.shots img.on { opacity: 1; }
-/* What goes: a copy that fades, made by melt in app.js */
-.ghost { position: absolute !important; z-index: 0 !important; left: 0; top: 0; margin: 0 !important; pointer-events: none; }
+.shots img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; filter: brightness(.75); } /* a little darker, so the button beside it stays the first thing seen */
+.shots img:is(.on, .was) { opacity: 1; } /* the old one stays whole under the new one, so it never gets dark in between */
+.shots img.on { z-index: 1; }
+/* Lies over the page between two places of it, in the colour of the place it goes to: see melt in app.js */
+.cover { position: fixed; z-index: 9; inset: 0; opacity: 0; }
+.unseen-now :is(.filters *, .pick *) { transition: none; } /* under the cover everything is there at once */
 main, .places { position: relative; }
 .feast, .stays { position: relative; z-index: 1; }
 
 /* Behind the first screen, under the header and the menu too: photos, held back so that words and buttons stay in front */
-.backdrop { position: absolute; z-index: -1; inset: -4rem 0 auto; height: calc(max(38rem, 100svh - 4rem - var(--dock)) + 4rem + var(--dock)); overflow: hidden; opacity: 0; visibility: hidden; transition: opacity .45s, visibility 0s .45s; }
-main:has(> .start) .backdrop { opacity: 1; visibility: visible; transition: opacity .45s; }
+.backdrop { position: absolute; z-index: -1; inset: -4rem 0 auto; height: calc(max(38rem, 100svh - 4rem - var(--dock)) + 4rem + var(--dock)); overflow: hidden; opacity: 0; visibility: hidden; }
+main:has(> .start) .backdrop { opacity: 1; visibility: visible; }
 .backdrop picture { position: absolute; inset: 0; opacity: 0; transition: opacity .9s linear; will-change: opacity; }
 .backdrop img { width: 100%; height: 100%; object-fit: cover; }
 .backdrop .on { z-index: 1; opacity: 1; }
 .backdrop .was { opacity: 1; transition: none; }
 .backdrop::after { content: ""; position: absolute; z-index: 2; inset: 0; background: linear-gradient(rgb(26 71 32), rgb(26 71 32 / .7) 6.5rem, rgb(26 71 32 / .56) 45%, rgb(26 71 32 / .66) 80%, rgb(26 71 32 / .9)); }
-.hero { transition: background-color .45s; }
 .hero.start { background-color: transparent; }
 .hero.start { margin-bottom: var(--dock); } /* the photos go on behind the menu */
 
@@ -286,8 +288,8 @@ main:has(> .start) .backdrop { opacity: 1; visibility: visible; transition: opac
 .hits button + button { border-top: 1px solid var(--rule); }
 .hits button:hover, .hits button:focus-visible { background: var(--green); }
 .hits button:focus-visible { outline-offset: -4px; outline-color: var(--cream); }
-.map { position: absolute; left: 50%; top: 0; height: calc(100% - 1rem); aspect-ratio: 462 / 628; transform: translateX(-50%); transition: opacity .4s, visibility 0s; }
-.hero:not(.start) .map { opacity: 0; visibility: hidden; transition: opacity .4s, visibility 0s .4s; }
+.map { position: absolute; left: 50%; top: 0; height: calc(100% - 1rem); aspect-ratio: 462 / 628; transform: translateX(-50%); }
+.hero:not(.start) .map { opacity: 0; visibility: hidden; }
 .map svg { display: block; width: 100%; height: 100%; overflow: visible; cursor: pointer; }
 /* The national flag in its own colours, inside the outline of the country */
 .flag-green { fill: #006A4E; animation: show .9s both; }
@@ -403,7 +405,7 @@ use.line { fill: none; stroke: rgb(255 255 255 / .55); stroke-width: 1; stroke-d
 .found > button:not(.rest):focus-visible { outline-offset: 6px; outline-color: currentColor; }
 
 /* The map of the first screen, closer. The svg fills the screen and is drawn anew at every size, so its edges stay sharp */
-.map.gone { opacity: 0; } /* not visibility: the closer map uses its outline */
+.map.gone { opacity: 0; transition: opacity .4s; } /* not visibility: the closer map uses its outline */
 .land { width: 100vw; max-width: none; height: 100dvh; max-height: none; padding: 0; border: 0; background: none; color: var(--cream); overflow: hidden auto; overscroll-behavior: contain; }
 .land::backdrop { background: none; }
 .land .cloth { background: var(--green); }
@@ -450,7 +452,7 @@ use.line { fill: none; stroke: rgb(255 255 255 / .55); stroke-width: 1; stroke-d
 .scan { width: 100vw; max-width: none; height: 100dvh; max-height: none; padding: 0 var(--edge); border: 0; background: var(--green); color: var(--cream); overflow: hidden auto; overscroll-behavior: contain; }
 .scan .bar { margin-inline: calc(-1 * var(--edge)); }
 .radar { position: relative; width: min(100%, 46svh); aspect-ratio: 1; margin-inline: auto; border-radius: 50%; border: 1.5px solid var(--line); background: repeating-radial-gradient(circle closest-side, transparent 0 calc(33.33% - 1.5px), var(--rule) calc(33.33% - 1.5px) 33.33%), linear-gradient(90deg, transparent calc(50% - .75px), var(--rule) 0 calc(50% + .75px), transparent 0), linear-gradient(transparent calc(50% - .75px), var(--rule) 0 calc(50% + .75px), transparent 0), var(--box); }
-@media (max-width: 999px) { .scan[open] { display: flex; flex-direction: column; } .scan > * { flex: none; } .scan .around { flex: 1 0 auto; } } /* room for the questions */
+@media (max-width: 999px) { .scan { flex-direction: column; } .scan[open] { display: flex; } .scan > * { flex: none; } .scan .around { flex: 1 0 auto; } } /* room for the questions */
 .sweep { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(transparent 0 70%, rgb(224 208 174 / .08) 72%, rgb(224 208 174 / .6)); opacity: 0; will-change: transform; }
 .radar > i { position: absolute; inset: calc(50% - .5rem); border-radius: 50%; background: var(--cream); box-shadow: 0 0 0 .35rem rgb(224 208 174 / .25); }
 .myspot { position: absolute; left: 50%; top: calc(50% + .95rem); color: var(--cream); font-size: .95rem; font-weight: 600; line-height: 1.4; transform: translateX(-50%); white-space: nowrap; }
@@ -480,6 +482,17 @@ use.line { fill: none; stroke: rgb(255 255 255 / .55); stroke-width: 1; stroke-d
 .place { width: min(62rem, 100vw); max-width: none; height: 100dvh; max-height: none; padding: 0; border: 0; color: var(--cream); overflow-y: auto; overscroll-behavior: contain; }
 .place::backdrop, .account::backdrop, .scan::backdrop { background: none; }
 @media (min-width: 700px) { .place::backdrop, .account::backdrop { background: rgb(8 26 12 / .7); } }
+/* Search, account and radar come up over the page as a closed sheet and go down again: nothing shines through, and only a finished picture is
+   moved. A browser that does not know this opens and closes them at once. .under: another sheet comes over it, until then it stays */
+:is(.account, .scan) { position: fixed; z-index: 20; inset: 0; margin: auto; transition: transform .36s cubic-bezier(.2, .8, .2, 1), opacity .2s, display .36s allow-discrete, overlay .36s allow-discrete; }
+:is(.account, .scan):not([open]) { transform: translateY(100%); pointer-events: none; transition-duration: .26s; transition-timing-function: cubic-bezier(.5, .1, .8, .6); }
+@starting-style { :is(.account, .scan)[open] { transform: translateY(100%); } }
+@media (min-width: 700px) {
+  .account:not([open]) { transform: translateY(1rem); opacity: 0; transition-duration: .16s; }
+  @starting-style { .account[open] { transform: translateY(1rem); opacity: 0; } }
+}
+:is(.account, .scan).under:not([open]) { transform: none; transition-duration: .4s; }
+[data-cut] :is(.account, .scan) { transition: none; }
 .place > img { width: 100%; height: auto; aspect-ratio: 4 / 3; background: var(--rule); }
 .about { padding: 1.5rem var(--edge) 2.5rem; }
 .about h2 { font-size: 2rem; }
@@ -884,7 +897,7 @@ use.line { fill: none; stroke: rgb(255 255 255 / .55); stroke-width: 1; stroke-d
 [data-myspot] .btn + .plain { margin-top: .35rem; }
 
 /* Movement. app.js puts data-motion="full", "soft" or "none" on <html>; only opacity and transform ever move */
-[data-motion=full] .shots img.on { animation: near 14s linear both; }
+[data-motion=full] .shots img:is(.on, .was) { animation: near 14s linear both; }
 @keyframes near { from { transform: scale(1); } to { transform: scale(1.09); } }
 [data-motion=none] *, [data-motion=none] ::before, [data-motion=none] ::after { animation: none !important; transition: none !important; }
 
@@ -921,7 +934,8 @@ use.line { fill: none; stroke: rgb(255 255 255 / .55); stroke-width: 1; stroke-d
   .night .up img { height: 50svh; border-radius: 6px; }
   .found { grid-template-columns: 1fr 1fr; padding: 2rem 0 4rem; align-content: center; min-height: calc(100dvh - 3.5rem); }
   .found > button:only-child { grid-column: 1 / -1; }
-  .scan[open] { display: grid; grid-template-columns: 1fr 1fr; gap: 0 3rem; align-items: start; padding: 0 0 0 max(var(--edge), 50vw - 620px); }
+  .scan { grid-template-columns: 1fr 1fr; gap: 0 3rem; align-items: start; padding: 0 0 0 max(var(--edge), 50vw - 620px); }
+  .scan[open] { display: grid; } /* the rest holds while it goes down too */
   .radar { position: sticky; top: 4.5rem; width: min(100%, 100svh - 7rem); }
   .around { margin: 0; padding: 1rem max(var(--edge), 50vw - 620px) 4rem 3rem; min-height: calc(100dvh - 3.5rem); }
   .land .bar { padding-inline: max(var(--edge), 50vw - 620px); }

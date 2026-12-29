@@ -294,11 +294,12 @@ const LiquidGlass = (() => {
       drop.classList.toggle("lg-none", !now);
       if (!now?.offsetWidth) { at = null; return; }
       const x = now.offsetLeft, w = now.offsetWidth;
-      at = { x, w };
+      at = { x, w, now };
       Object.assign(drop.style, { width: `${w}px`, transform: `translateX(${x}px)` });
-      if (jump === true || !was || calm.matches || was.x === x) return;
-      const far = Math.abs(x - was.x), mid = (was.x + x) / 2;
-      drop.animate([{ width: `${was.w}px`, transform: `translateX(${was.x}px)` }, { transform: `translateX(${mid}px) scale(${1 + Math.min(0.55, far / 420)}, .8)`, offset: 0.4 }, { transform: `translateX(${x}px) scale(.94, 1.07)`, offset: 0.76 }, { width: `${w}px`, transform: `translateX(${x}px)` }], { duration: 360 + far * 0.35, easing: "ease-out" });
+      if (jump === true || !was || calm.matches || was.now === now || was.x === x) return; // the same button, only drawn a little wider: the drop flows on
+      // Only moved and stretched, never given another width on the way: so it keeps flowing while the page is busy with what was pressed
+      const wide = was.w / w, from = was.x + (was.w - w) / 2, far = Math.abs(x - from), step = (at, sx, sy, offset) => ({ transform: `translateX(${at}px) scale(${sx}, ${sy})`, offset });
+      drop.animate([step(from, wide, 1, 0), step((from + x) / 2, ((wide + 1) / 2) * (1 + Math.min(0.55, far / 420)), 0.8, 0.4), step(x, 0.94, 1.07, 0.76), step(x, 1, 1, 1)], { duration: 360 + far * 0.35, easing: "ease-out" });
     };
     nav.addEventListener("pointerdown", (e) => { const b = e.target.closest("button, a"); if (!b) return; clearTimeout(wait); held = b; place(); }, lets);
     for (const n of ["pointerup", "pointercancel", "pointerleave"]) nav.addEventListener(n, () => { clearTimeout(wait); wait = setTimeout(() => { held = null; place(); }, 280); }, lets);
