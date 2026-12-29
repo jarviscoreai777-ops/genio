@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<title>কোথায়: ওয়েবসাইটের আইডিয়া</title>
+<meta name="claude:search" content="A one-page pitch, in Bangla, for a website that helps people in Bangladesh find restaurants and hotels. It says why the site is needed, shows four ways to search with pictures of the working demo, lists the three monthly plans for owners, answers common questions and tells what is ready and what is still to do. Deep green and wine red with brass, phone screens in the first view. An idea page, one-pager or project introduction to read or send to someone.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="বাংলাদেশে রেস্টুরেন্ট ও হোটেল খোঁজার একটা ওয়েবসাইটের আইডিয়া: কেন দরকার, কীভাবে চলে, কত খরচ, কত দূর হয়েছে।">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap">
+<style>
+/* The three colours of the website itself */
+:root { --green: #0B2519; --box: #1A422F; --wine: #6E1D2B; --brass: #D9B25A; --cream: #F3EBD6; --soft: #B7C4B6; --mint: #9CC7AC; --edge: max(5vw, 20px, 50vw - 600px); }
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; color-scheme: dark; background: var(--green); color: var(--cream); font: 400 17px/1.65 "Hind Siliguri", "Noto Sans Bengali", sans-serif; overflow-x: clip; }
+h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; }
+h1, h2, h3 { line-height: 1.25; text-wrap: balance; }
+h1 { font-size: clamp(34px, 4.6vw, 54px); }
+h2 { font-size: clamp(28px, 3.4vw, 42px); margin-bottom: 1.6rem; }
+h3 { font-size: 22px; }
+img { display: block; width: 100%; height: auto; }
+section, footer { padding: clamp(48px, 7vw, 96px) var(--edge); }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--cream); outline-offset: 3px; }
+
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; padding-block: 0; background: linear-gradient(90deg, var(--green) 50%, var(--wine) 50%); min-height: min(720px, 92svh, 78vw); }
+.words { padding: 2rem 3rem 2rem 0; }
+.logo { display: flex; align-items: center; gap: .5rem; margin-bottom: 1.75rem; font-size: 26px; font-weight: 700; line-height: 1; }
+.logo svg { width: 26px; height: 34px; }
+.words > p + p { margin-top: 1.25rem; }
+h1 + p { max-width: 30rem; margin-top: 1.1rem; font-size: 19px; }
+.btn { display: inline-flex; align-items: center; min-height: 54px; padding: .3rem 2rem 0; border-radius: 6px; background: var(--brass); color: var(--green); font-size: 19px; font-weight: 600; text-decoration: none; }
+.small { color: var(--soft); font-size: 16px; }
+.phones { position: relative; align-self: stretch; overflow: hidden; margin-right: calc(-1 * var(--edge)); min-height: 30rem; }
+.phones img { position: absolute; width: min(270px, 46%); border: 7px solid #04110B; border-radius: 32px; }
+.phones img:nth-child(1) { left: 50%; top: 20%; transform: translateX(-104%) rotate(-7deg); }
+.phones img:nth-child(2) { left: 50%; top: 24%; transform: translateX(4%) rotate(7deg); }
+.phones img:nth-child(3) { left: 50%; top: 9%; transform: translateX(-50%); }
+
+.why { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem 4rem; background: var(--box); }
+.why h2 { grid-column: 1 / -1; margin: 0; }
+.why p { margin-top: .5rem; }
+
+.ways { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem 1.5rem; }
+.ways img { aspect-ratio: 1; object-fit: contain; border-radius: 8px; }
+.ways .food { background: #6E1D2B; object-position: bottom; }
+.ways .fill { object-fit: cover; }
+.ways h3 { margin: 1rem 0 .25rem; }
+
+.cost { background: var(--wine); }
+.plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
+.plans li { padding: 0 1.5rem; }
+.plans li + li { border-left: 1px solid rgb(243 235 214 / .3); }
+.plans li:first-child { padding-left: 0; }
+.plans b { display: block; font-weight: 600; }
+.plans strong { display: block; font-size: clamp(30px, 6.4vw, 72px); line-height: 1.15; }
+.plans span { display: block; margin-top: .6rem; }
+.cost > p { max-width: 44rem; margin-top: 2rem; font-size: 19px; }
+
+.ask dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem 3rem; }
+.ask dt { margin-bottom: .5rem; font-size: 22px; font-weight: 700; line-height: 1.3; }
+
+.now { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem 4rem; background: var(--box); }
+.now h2 { grid-column: 1 / -1; margin: 0; }
+.now ul { margin: 1rem 0 0; padding: 0; list-style: none; }
+.now li { display: grid; grid-template-columns: 1.7rem minmax(0, 1fr); gap: .9rem; padding-block: .5rem; }
+.now svg { width: 1.7rem; height: 1.7rem; padding: .4rem; border-radius: 50%; background: var(--mint); fill: none; stroke: var(--green); stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+.now .todo svg { background: none; box-shadow: inset 0 0 0 2px #7F9F8D; }
+
+footer { display: grid; justify-items: start; gap: 1.25rem; }
+footer h2 { margin: 0; }
+summary { min-height: 44px; padding-top: .5rem; cursor: pointer; font-weight: 600; }
+details ul { padding-left: 1.2rem; font-size: 16px; overflow-wrap: anywhere; }
+
+@media (max-width: 899px) {
+  .ways { grid-template-columns: 1fr 1fr; }
+  .ask dl { grid-template-columns: 1fr; }
+}
+@media (max-width: 699px) {
+  .hero { grid-template-columns: minmax(0, 1fr); background: none; min-height: 0; }
+  .words { padding: 1.5rem 0 2.25rem; }
+  .logo { margin-bottom: 1.25rem; }
+  .phones { min-height: 0; height: 88vw; max-height: 30rem; margin-inline: calc(-1 * var(--edge)); background: var(--wine); }
+  .phones img { border-width: 5px; border-radius: 24px; }
+  .why, .now { grid-template-columns: minmax(0, 1fr); }
+  .ways { gap: 1.75rem 1rem; }
+  .ways h3 { font-size: 19px; }
+  .ways p { font-size: 16px; line-height: 1.55; }
+  .plans li { padding: 0 .7rem; }
+  .plans span { font-size: 16px; line-height: 1.45; }
+}
+</style>
+</head>
+<body>
+<main>
+<section class="hero">
+  <div class="words">
+    <p class="logo"><svg viewBox="-16 -44 32 45" aria-hidden="true"><path fill="#D9B25A" d="M0 0C-5-9-15-17-15-28a15 15 0 0 1 30 0C15-17 5-9 0 0Z"/><circle cy="-28" r="5.5" fill="#0B2519"/></svg>কোথায়</p>
+    <h1>বাংলাদেশে কোথায় খাবেন, কোথায় থাকবেন</h1>
+    <p>রেস্টুরেন্ট আর হোটেল খোঁজার একটা ওয়েবসাইট। জেলা বাছুন বা ম্যাপে চাপ দিন, কাছের জায়গাগুলো দাম আর রিভিউসহ চলে আসবে।</p>
+    <p><a class="btn" href="https://claude.ai/artifact/AxUz1UNE1tK8XLmVes5orB">ডেমো খুলুন</a></p>
+    <p class="small">এখনো চালু হয়নি। ডেমোর সব জায়গা, দাম আর রেটিং নমুনা।</p>
+  </div>
+  <div class="phones">
+    <img src="phone-map.webp" width="600" height="1231" alt="">
+    <img src="phone-place.webp" width="600" height="1231" alt="">
+    <img src="phone-home.webp" width="600" height="1231" alt="ফোনে তিনটা পেজ: বাংলাদেশের ম্যাপসহ হোম, কক্সবাজার জেলার ম্যাপ, আর একটা রিসোর্টের পেজ">
+  </div>
+</section>
+
+<section class="why">
+  <h2>কেন দরকার</h2>
+  <div><h3>যিনি খুঁজছেন</h3><p>নতুন জেলায় গেলে কোথায় খাবেন বা থাকবেন, সেটা অনেক সময় চেনা মানুষকে বা ফেসবুক গ্রুপে জিজ্ঞেস করতে হয়। এখানে জেলা বাছলেই দাম, রিভিউ আর দূরত্ব একসাথে। খোঁজা পুরো ফ্রি।</p></div>
+  <div><h3>যাঁর রেস্টুরেন্ট বা হোটেল</h3><p>নিজের ওয়েবসাইট বানানো আর চালানো খরচের কাজ। এখানে মাসে অল্প টাকায় নিজের একটা পেজ: ছবি, দাম, ম্যাপ, আর সরাসরি কল ও WhatsApp বোতাম।</p></div>
+</section>
+
+<section>
+  <h2>চারভাবে খোঁজা যায়</h2>
+  <div class="ways">
+    <figure><img src="way-map.webp" width="780" height="680" loading="lazy" alt="সিলেট জেলার ম্যাপ, উপজেলা আর এলাকার নামসহ"><h3>ম্যাপে চাপ দিয়ে</h3><p>জেলা বড় হয়, ভেতরে উপজেলা আর অনেক গ্রামের নাম আসে।</p></figure>
+    <figure><img class="food" src="way-food.webp" width="780" height="576" loading="lazy" alt="গোল টেবিলে বিরিয়ানি, মিষ্টি আর অন্য খাবারের প্লেট"><h3>খাবার বেছে</h3><p>টেবিল ঘুরিয়ে একটা প্লেট ধরুন। যেখানে ওই খাবার আছে, সেগুলো আসে।</p></figure>
+    <figure><img class="fill" src="way-hotel.webp" width="780" height="780" loading="lazy" alt="হোটেলের ধরন: সমুদ্রের কাছে, ফ্যামিলি হোটেল"><h3>হোটেলের ধরন দেখে</h3><p>সমুদ্রের কাছে, পাহাড়ে, ফ্যামিলি বা সুইমিং পুল।</p></figure>
+    <figure><img src="way-radar.webp" width="780" height="714" loading="lazy" alt="রাডারে আশেপাশের সাতটা রেস্টুরেন্ট"><h3>আশেপাশে রাডারে</h3><p>নিজের লোকেশন দিলে সবচেয়ে কাছেরগুলো দূরত্বসহ।</p></figure>
+  </div>
+</section>
+
+<section class="cost">
+  <h2>আয় আসে মালিকদের মাসিক প্ল্যান থেকে</h2>
+  <ul class="plans">
+    <li><b>Normal</b><strong>৳১৫০</strong><span>৩টি ছবি, সার্চ ও ম্যাপে দেখাবে</span></li>
+    <li><b>Pro</b><strong>৳৫০০</strong><span>৮টি ছবি, রিভিউ সমান হলে আগে</span></li>
+    <li><b>Max</b><strong>৳৯০০</strong><span>১৫টি ছবি, পালা করে সবার উপরে</span></li>
+  </ul>
+  <p>Normal প্ল্যানে প্রথম ৩ মাস ফ্রি, যাতে মালিক আগে ফল দেখে তারপর টাকা দেন। কোনো কমিশন নেই।</p>
+</section>
+
+<section class="ask">
+  <h2>যে প্রশ্নগুলো আসবে</h2>
+  <dl>
+    <div><dt>Google Maps তো আছেই, এটা কেন?</dt><dd>Google Maps-এ সব ধরনের জায়গা একসাথে। এখানে শুধু খাওয়া আর থাকা, তাই খাবার বা হোটেলের ধরন ধরে বাছা সহজ। পুরোটা বাংলায়, ইংরেজিও আছে।</dd></div>
+    <div><dt>Booking.com থেকে আলাদা কোথায়?</dt><dd>Booking.com বুকিং থেকে কমিশন নেয়। এখানে মাসে একটা নির্দিষ্ট টাকা, আর হোটেলের পাশে রেস্টুরেন্টও আছে। তবে অনলাইন বুকিং এখনো নেই, গ্রাহক সরাসরি কল করবেন।</dd></div>
+    <div><dt>টাকা দিলেই কি সবার আগে?</dt><dd>না। শুধু প্রথম ২টা জায়গা বিজ্ঞাপনের, পাশে “স্পনসর্ড” লেখা থাকে। বাকিগুলো রিভিউ দেখে সাজানো। মালিক রিভিউ মুছতে পারবেন না।</dd></div>
+  </dl>
+</section>
+
+<section class="now">
+  <h2>কত দূর হয়েছে</h2>
+  <div><h3>হয়েছে</h3><ul>
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5 9.5 18 20 6.5"/></svg>চাপ দিয়ে দেখার মতো ডেমো: ম্যাপ, সার্চ, খাবারের টেবিল, রাডার</li>
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5 9.5 18 20 6.5"/></svg>পেছনের সিস্টেম: অ্যাকাউন্ট, রিভিউ, প্ল্যান ও বিল</li>
+  </ul></div>
+  <div class="todo"><h3>বাকি</h3><ul>
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"></svg>ডেমো আর সিস্টেম জোড়া দিয়ে ইন্টারনেটে চালু করা</li>
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"></svg>আসল রেস্টুরেন্ট ও হোটেল যোগ করা</li>
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"></svg>bKash ও Nagad-এ নিজে থেকে টাকা নেওয়া</li>
+  </ul></div>
+</section>
+
+</main>
+
+<footer>
+  <h2>নিজে চালিয়ে দেখুন</h2>
+  <p>ম্যাপে যেকোনো একটা জেলায় চাপ দিয়ে শুরু করুন।</p>
+  <p><a class="btn" href="https://claude.ai/artifact/AxUz1UNE1tK8XLmVes5orB">ডেমো খুলুন</a></p>
+  <details class="small"><summary>ছবি ও ম্যাপের সূত্র</summary><ul>
+    <li><a href="https://www.flickr.com/photos/thms/3565623761" rel="nofollow noopener">Curaçao Marriott</a>, Thomas van de Weerd, CC BY 2.0</li>
+    <li><a href="https://flickr.com/97402086@N00/12162868025" rel="nofollow noopener">Vincci Selección Estrella del Mar Pool</a>, Nan Palmero, CC BY 2.0</li>
+    <li><a href="https://www.flickr.com/photos/tewumero/6328134243" rel="nofollow noopener">Terrace cultivation, Pfutsero, Nagaland</a>, Tewu, CC BY 2.0</li>
+    <li><a href="https://www.flickr.com/photos/jenniferphoon/3043610388" rel="nofollow noopener">2008-1011 (7002) The Chedi, Chiangmai</a>, Jennifer, CC BY 2.0</li>
+    <li><a href="https://commons.wikimedia.org/wiki/File:Basmati_Kacchi_Biryani_(2).jpg" rel="nofollow noopener">Basmati Kacchi Biryani (2)</a>, Nahian, CC BY 4.0</li>
+    <li><a href="https://www.flickr.com/photos/madebymark/5471969983" rel="nofollow noopener">Grand Turk Swim-Up Bar</a>, Mark McElroy, CC BY 2.0</li>
+    <li><a href="https://www.flickr.com/photos/bennyschophouse/8436827452" rel="nofollow noopener">Carrot Cake by Pastry Chef Aaron Lindgren</a>, Benny&#x27;s Chop House, CC BY 2.0</li>
+    <li><a href="https://www.flickr.com/photos/triller/5058423320" rel="nofollow noopener">Siem Reap: Garden Village guesthouse</a>, @felixtriller, CC BY 2.0</li>
+    <li><a href="https://www.flickr.com/photos/caboosespiceco/10350234764" rel="nofollow noopener">Beef Shish Kabob Recipe | Juicy Steak Skewers Square Photo on Plate with Fork</a>, Caboose Spice &amp; Company, CC BY 2.0</li>
+    <li><a href="https://www.flickr.com/photos/79474454@N00/261332816" rel="nofollow noopener">DSC02465</a>, tamsomlao, CC BY 2.0</li>
+    <li><a href="https://www.flickr.com/photos/depenbusch/2462342855" rel="nofollow noopener">Kyrgyzstan 9/2007</a>, Thomas Depenbusch, CC BY 2.0</li>
+    <li><a href="https://www.flickr.com/photos/vscript/19357668058" rel="nofollow noopener">Panang curry soup with rice</a>, Vee Satayamas, CC BY 2.0</li>
+    <li><a href="https://www.flickr.com/photos/glossmania/8527994760" rel="nofollow noopener">Cravings Chicken Tandoori</a>, Yvette  Tan, CC BY 2.0</li>
+    <li><a href="https://www.flickr.com/photos/irwandy/2251454463" rel="nofollow noopener">Udang</a>, Irwandy Mazwir, CC BY 2.0</li>
+    <li><a href="https://www.flickr.com/photos/preetamrai/3685231" rel="nofollow noopener">onion oil la mian</a>, Yosomono, CC BY 2.0</li>
+    <li><a href="https://www.flickr.com/photos/hitolonen/3062809675" rel="nofollow noopener">Thanksgiving lunch</a>, Hanna Iris Tolonen, CC BY 2.0</li>
+    <li><a href="https://www.flickr.com/photos/coolinsights/15256923880" rel="nofollow noopener">Cappuccino! #lunch</a>, Walter Lim, CC BY 2.0</li>
+    <li><a href="https://www.flickr.com/photos/ilove9and23/16314771038" rel="nofollow noopener">•Gulab Jamun•  Indian dessert made of milk-based balls soaked in sweet syrup</a>, Debbie Tingzon, CC BY 2.0</li>
+    <li>গ্রামের নাম: <a href="https://www.openstreetmap.org/copyright" rel="nofollow noopener">OpenStreetMap contributors</a>, ODbL 1.0</li>
+    <li>উপজেলার সীমানা: <a href="https://www.geoboundaries.org/" rel="nofollow noopener">geoBoundaries, Bangladesh Bureau of Statistics</a>, CC BY 4.0</li>
+  </ul></details>
+</footer>
+</body>
+</html>
