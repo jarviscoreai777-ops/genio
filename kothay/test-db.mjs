@@ -6,7 +6,7 @@ import { build } from "./src/tables.js";
 import { score, BEST, mayLead, arrange } from "./src/order.js";
 import { freeReviews, keepRanks } from "./src/api.js";
 import { badPassword, nameKey, network, tooMany, cleanUp, weekStart, dayStart, now } from "./src/lib.js";
-const steps = ["001", "002", "003", "004"].map((n) => readFileSync(new URL(`./sql/${n}.sql`, import.meta.url), "utf8"));
+const steps = ["001", "002", "003", "004", "005"].map((n) => readFileSync(new URL(`./sql/${n}.sql`, import.meta.url), "utf8"));
 const ok = (name) => console.log("ok  " + name);
 
 // The few calls of Cloudflare D1 that the site uses, over SQLite; a batch is one transaction, as it is there

@@ -46,10 +46,11 @@ export const offerNow = (l) => { const [a, b] = OFFER_HOURS[l.offer_at] || OFFER
 /* ---------- the places and their news, for everybody ---------- */
 
 const rateOf = (l) => (l.reviews ? Math.round((l.stars / l.reviews) * 10) / 10 : 0);
+const offOf = (l) => (l.days_off ? l.days_off.split(",").map(Number) : undefined);
 const areaOf = (l) => [l.area, l.area_en || l.area];
 export async function places(db) {
   const [list, posts] = await db.batch([
-    db.prepare(`SELECT l.id, l.slug, l.type, l.name, l.district, l.area, l.area_en, l.lat, l.lng, l.price, l.stars, l.reviews, l.opens, l.closes, l.tags, l.foods, l.plan, l.paid_until, l.start_until, l.offer, l.offer_at, l.demo,
+    db.prepare(`SELECT l.id, l.slug, l.type, l.name, l.district, l.area, l.area_en, l.lat, l.lng, l.price, l.stars, l.reviews, l.opens, l.closes, l.days_off, l.tags, l.foods, l.plan, l.paid_until, l.start_until, l.offer, l.offer_at, l.demo,
       (SELECT id FROM photos WHERE listing_id = l.id AND post = 0 ORDER BY id DESC LIMIT 1) AS photo FROM listings l WHERE ${LIVE} ORDER BY ${BEST} LIMIT 3000`),
     db.prepare(`SELECT p.id, p.listing_id, p.title, p.text, p.photo, p.at, p.likes FROM posts p JOIN listings l ON l.id = p.listing_id WHERE ${LIVE} AND p.at BETWEEN ? AND ? ORDER BY p.at DESC LIMIT 2000`).bind(now() - 30 * 86400, now()),
   ]);
@@ -58,7 +59,7 @@ export async function places(db) {
   return list.results.map((l) => ({
     id: l.id, slug: l.slug, type: l.type, name: l.name, d: l.district, at: [l.lat, l.lng], area: areaOf(l), price: l.price || 0,
     rate: rateOf(l), n: l.reviews, score: Math.round(score(l) * 1000) / 1000,
-    h: l.opens == null ? undefined : [l.opens, l.closes], likes: tastesOf(l), foods: l.foods ? l.foods.split("|") : undefined,
+    h: l.opens == null ? undefined : [l.opens, l.closes], off: offOf(l), likes: tastesOf(l), foods: l.foods ? l.foods.split("|") : undefined,
     img: l.photo || 0, plan: planNow(l) || undefined, offer: offerNow(l) || undefined, demo: l.demo || undefined, news: news.get(l.id),
   }));
 }
@@ -109,7 +110,7 @@ export async function meOf(db, user) {
   const asks = l.asks ? JSON.parse(l.asks) : null, [wants, months] = l.wants.split(" ");
   return {
     ...me, id: l.id, slug: l.slug, shop: l.name, kind: l.type, foods: l.foods ? l.foods.split("|") : [], tastes: tastesOf(l), phone: l.phone.replace(/^88/, ""), price: l.price || "",
-    h: l.opens == null ? null : [l.opens, l.closes], status: l.status, note: l.note, asks: asks && Object.keys(asks),
+    h: l.opens == null ? null : [l.opens, l.closes], off: offOf(l) || [], status: l.status, note: l.note, asks: asks && Object.keys(asks),
     spot: l.lat == null ? null : { at: [l.lat, l.lng], acc: l.acc, town: l.district, near: areaOf(l) }, spotAt: l.spot_at * 1000,
     plan: l.paid_until ? l.plan : null, until: l.paid_until * 1000, start: l.start_until * 1000, wants: wants && { plan: wants, months: +months },
     bills: paid.results.map((b) => ({ at: b.created_at * 1000, plan: b.plan, months: b.months, amount: b.amount })),
@@ -136,17 +137,12 @@ function readShop(v) {
   if (price !== null && !(Number.isInteger(price) && price > 0 && price <= 1000000)) no("দাম শুধু সংখ্যায় লিখুন।", "Write the price in digits only.", "price");
   const list = (x) => (Array.isArray(x) ? x.map((t) => clean(t, 40).replace(/\|/g, " ")).filter(Boolean) : []);
   const foods = type === "restaurant" ? [...new Set(list(v.foods))].slice(0, 40).join("|") : "", tags = list(v.tastes).filter((t) => Object.hasOwn(TASTES[type], t)).map((t) => TASTES[type][t]).join("|");
-  let [opens, closes] = Array.isArray(v.h) ? v.h.map(Number) : [null, null];
-  if (opens !== null) {
-    if (![opens, closes].every((x) => Number.isInteger(x) && x >= 0 && x <= 24) || opens === closes) no("খোলার সময় ঠিক নেই।", "The opening hours are not right.", "opens");
-    if (closes < opens) closes += 24; // past midnight
-  }
-  return { type, phone, price, foods, tags, opens, closes };
+  return { type, phone, price, foods, tags };
 }
 const newShop = (db, email, shop, name) => db.prepare(
-  `INSERT INTO listings (user_id, type, slug, name, district, area, address, phone, whatsapp, about, tags, price, foods, opens, closes, created_at, updated_at)
-   SELECT id, ?2, ?3, ?4, '', '', '', ?5, ?5, '', ?6, ?7, ?8, ?9, ?10, ?11, ?11 FROM users WHERE email = ?1`,
-).bind(email, shop.type, makeSlug(name, shop.type, "bd"), name, shop.phone, shop.tags, shop.price, shop.foods, shop.opens, shop.closes, now());
+  `INSERT INTO listings (user_id, type, slug, name, district, area, address, phone, whatsapp, about, tags, price, foods, created_at, updated_at)
+   SELECT id, ?2, ?3, ?4, '', '', '', ?5, ?5, '', ?6, ?7, ?8, ?9, ?9 FROM users WHERE email = ?1`,
+).bind(email, shop.type, makeSlug(name, shop.type, "bd"), name, shop.phone, shop.tags, shop.price, shop.foods, now());
 const holdName = (db, email, kind, name) => db.prepare("INSERT INTO names (key, user_id, kind) SELECT ?, id, ? FROM users WHERE email = ?").bind(nameKey(name), kind, email);
 // A batch is all or nothing, so of two people who send the same name in one moment only one gets it
 const together = (db, all) => db.batch(all).catch((e) => { if (/UNIQUE/.test(e.message)) no("নাম বা ইমেইলটা এইমাত্র আরেকজন নিয়েছেন। আরেকটা দিন।", "Somebody else has just taken this name or email. Use another one."); throw e; });
@@ -218,8 +214,8 @@ async function profile(ctx) {
   todo.push(holdName(db, user.email, "name", name));
   if (pro) todo.push(holdName(db, user.email, "shop", shown));
   if (l) todo.push(db.prepare(
-    `UPDATE listings SET type = ?, name = ?, phone = ?, whatsapp = ?, tags = ?, price = ?, foods = ?, opens = ?, closes = ?, asks = ?, status = CASE status WHEN 'rejected' THEN 'pending' ELSE status END, updated_at = ? WHERE id = ?`,
-  ).bind(shop.type, shown, phone, live ? l.whatsapp : phone, shop.tags, shop.price, shop.foods, shop.opens, shop.closes, Object.keys(asks).length ? JSON.stringify(asks) : "", now(), l.id));
+    `UPDATE listings SET type = ?, name = ?, phone = ?, whatsapp = ?, tags = ?, price = ?, foods = ?, asks = ?, status = CASE status WHEN 'rejected' THEN 'pending' ELSE status END, updated_at = ? WHERE id = ?`,
+  ).bind(shop.type, shown, phone, live ? l.whatsapp : phone, shop.tags, shop.price, shop.foods, Object.keys(asks).length ? JSON.stringify(asks) : "", now(), l.id));
   else if (pro) todo.push(newShop(db, user.email, shop, shopName), db.prepare("DELETE FROM reviews WHERE user_id = ? AND held = 1").bind(user.id));
   await together(db, todo);
 }
@@ -304,6 +300,16 @@ async function offer(ctx, l) {
   await ctx.db.prepare("UPDATE listings SET offer = ?, offer_at = ?, updated_at = ? WHERE id = ?").bind(said, at, now(), l.id).run();
 }
 
+// When it is open: whole or half hours, and the days of the week it stays shut. Closing before opening means after midnight
+async function hours(ctx, l) {
+  const v = await readJson(ctx.req), wrong = () => no("খোলার সময় ঠিক নেই।", "The opening hours are not right."), [opens, closes] = Array.isArray(v.h) && v.h.length === 2 ? v.h : wrong();
+  if (![opens, closes].every((x) => Number.isInteger(x * 2) && typeof x === "number" && x >= 0 && x <= 24) || opens === closes || opens === 24) wrong();
+  const off = Array.isArray(v.off) ? [...new Set(v.off)].sort() : wrong();
+  if (!off.every((d) => Number.isInteger(d) && d >= 0 && d <= 6) || off.length > 6) wrong();
+  if (await tooMany(ctx.db, `profile:${ctx.user.id}`, 30, 3600)) wait();
+  await ctx.db.prepare("UPDATE listings SET opens = ?, closes = ?, days_off = ?, updated_at = ? WHERE id = ?").bind(opens, closes < opens ? closes + 24 : closes, off.join(), now(), l.id).run();
+}
+
 // Nothing is paid on the site yet: the wish is written down, the admin takes the money and starts the plan
 async function want(ctx, l) {
   const v = await readJson(ctx.req), months = idOf(v.months);
@@ -383,7 +389,7 @@ export const keepRanks = (db) => db.prepare(
 
 /* ---------- the addresses ---------- */
 
-const MINE = { spot, photo, film, post, offer, plan: want }; // for the owner of a business, whose page is `l`
+const MINE = { spot, hours, photo, film, post, offer, plan: want }; // for the owner of a business, whose page is `l`
 export async function api(ctx, [what, extra], isPost) {
   const { db, url } = ctx;
   try {

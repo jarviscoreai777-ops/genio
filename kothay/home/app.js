@@ -16,7 +16,7 @@ if (LIVE) CONTACT.email = LIVE.contact;
 // "Low price" means up to this much: one person's meal, or one night
 const LOW = { restaurant: 250, hotel: 3000 };
 
-// Made-up places for the demo; the real site never shows them. h: opening hours in 24-hour time; 26 means 2 at night. No h: always open. plan: what the owner has bought; no plan: only the free posts
+// Made-up places for the demo; the real site never shows them. h: opening hours in 24-hour time; 26 means 2 at night. off: the days of the week it is shut, 0 is Sunday. plan: what the owner has bought; no plan: only the free posts
 const PLACES = LIVE ? (self.KOTHAY_PLACES || []).map(({ name, img, offer, ...p }) => ({ ...p, bn: name, en: name, img: img || `none-${p.type}`, offer: offer && [offer, offer], foods: p.foods || [] })) : [
   { id: 1, type: "restaurant", bn: "নবান্ন হাঁড়ি", en: "Nabanno Hari", d: "dhaka", at: [23.746, 90.376], area: ["ধানমন্ডি", "Dhanmondi"], price: 320, rate: 4.6, h: [11, 23], likes: ["biryani", "bangla"], img: "nabanno", plan: "pro" },
   { id: 2, type: "hotel", bn: "নীল মোহনা রিসোর্ট", en: "Neel Mohona Resort", d: "coxs-bazar", at: [21.415, 91.983], area: ["কলাতলী", "Kolatoli"], price: 4500, rate: 4.7, likes: ["sea", "pool", "family"], img: "mohona", plan: "pro", offer: ["সকালের নাশতা ফ্রি", "Free breakfast"] },
@@ -80,6 +80,7 @@ const EATS = {
   1: "kacchi tehari morog chickenbiryani borhani khichuri ilish", 3: "prawn rupchanda crab loitta koral", 5: "coffee coldcoffee tea cake waffle sandwich icecream", 7: "shik grill tandoori naan chaap haleem",
   9: "noodles friedrice soup chillichicken wonton prawn", 11: "bhorta fishrice kalabhuna khichuri ilish roshogolla doi pitha", 13: "burger fries friedchicken sandwich shawarma pasta pizza",
 };
+if (!LIVE) PLACES.forEach((p) => (p.h ??= [0, 24]));
 if (!LIVE) PLACES.forEach((p) => (p.eats = (EATS[p.id] || "").split(" ").filter(Boolean)));
 
 // Everything that changes when someone chooses restaurant or hotel. "" is the page before any choice.
@@ -108,7 +109,7 @@ const WAYS = {
 
 // Bangla for the fixed parts is in index.html; here is their English, by data-t name
 const EN = {
-  firstGo: "Add my business", haveOne: "I have an account", email: "Email", password: "Password", passwordHint: "At least 8 characters", forgot: "Forgotten your password?", login: "Sign in", phone: "Mobile number", phoneHint: "For example: 01712345678", goodFor: "What fits?", priceIs: "Price from (Tk)", opens: "Opens", closes: "Closes", agree: "I agree to the rules and privacy", rules: "Read them", codeWhy: "With this code you can set a new password if you forget yours. Write it down; it is not shown again.", copy: "Copy the code", security: "Email and password", answer: "Reviews and answers", tell: "Tell us what is wrong here", fillIn: "Edit",
+  firstGo: "Add my business", haveOne: "I have an account", email: "Email", password: "Password", passwordHint: "At least 8 characters", forgot: "Forgotten your password?", login: "Sign in", phone: "Mobile number", phoneHint: "For example: 01712345678", goodFor: "What fits?", priceIs: "Price from (Tk)", opens: "Opens", closes: "Closes", alwaysOpen: "Open 24 hours", offDays: "Which days are you closed?", offShown: "People will see", hoursKeep: "Save the hours", agree: "I agree to the rules and privacy", rules: "Read them", codeWhy: "With this code you can set a new password if you forget yours. Write it down; it is not shown again.", copy: "Copy the code", security: "Email and password", answer: "Reviews and answers", tell: "Tell us what is wrong here", fillIn: "Edit",
   skip: "Go to the list of places", menu: "Menu", explore: "Explore", food: "Food", saved: "Saved", offer: "Offer", offerWhat: "Everyone sees it beside the name", offerHint: "Such as: 10% off at lunch", offerKeep: "Save the offer", offerWhen: "When does it show?", postWhen: "When does it go up?", report: "This week's report", reportAuto: "Made by itself every week.", gallery: "Photos and videos", addShots: "Add photos", addFilm: "Add a video", filmLink: "Link of the video", filmHint: "YouTube or Facebook", filmGo: "Add the video",
   pick: "What are you looking for", restaurant: "Restaurants", hotel: "Hotels", both: "Restaurants and hotels", what: "What are you looking for?", district: "District", area: "Upazila or area", areaHint: "Dhanmondi", search: "Search", near: "Search near me", scanNote: "Distances are rough, by area.", quick: "Quick search",
   shopFoods: "Which foods do you serve?", shopFoodsHint: "For example: kacchi, tehari, borhani", shopFoodsMore: "People find you by these names.",
@@ -122,8 +123,8 @@ const EN = {
 // Words that app.js puts on the page itself
 const SAY = {
   bn: {
-    brandNew: "নতুন", firstOnes: { noneTitle: "জায়গা যোগ হচ্ছে", noneText: "আপনার রেস্টুরেন্ট বা হোটেল থাকলে সবার আগে যোগ করুন। পেজ খোলা ফ্রি।" }, codeTitle: "রিকভারি কোড", wished: "লিখে রাখা হয়েছে", wishSay: (p, t) => `অনলাইন পেমেন্ট এখনো চালু হয়নি। আপনার পছন্দ লিখে রাখলাম: ${p}, ${t}। চালু করার আগে আমরা ফোনে জানাব।`, startEnds: (d) => `শুরুর বাড়তি সুবিধা চলবে ${d} পর্যন্ত`, peakDemo: "রাত ৮টা থেকে ১০টায়", peakAt: (t) => `${t}র দিকে`, offline: "ইন্টারনেট পাওয়া যাচ্ছে না। আবার চেষ্টা করুন।", reviewCount: (n) => `${n}টি রিভিউ`, noneYet: "এখনো কোনো রিভিউ নেই।", heldSay: "নতুন অ্যাকাউন্ট, তাই এক দিন পরে সবাই দেখবে।", hiddenSay: (w) => `সরানো হয়েছে। কারণ: ${w}`, answered: "মালিকের উত্তর", callIt: "কল করুন", alwaysOpen: "সব সময় খোলা", copied: "কপি হয়েছে", copyBy: "হাতে লিখে রাখুন", agreeFirst: "আগে টিক দিন।",
-    states: { pending: ["অনুমোদনের অপেক্ষায়", "আমরা দেখে চালু করব। তারপর সবাই আপনার পেজ দেখবে।"], rejected: ["ফেরত এসেছে", "ঠিক করে আবার সেভ করুন।"], asks: ["নতুন তথ্য দেখা হচ্ছে", "অনুমোদনের পর বদলাবে। তত দিন আগেরটাই দেখাবে।"], fill: ["দাম ও সময় দেননি", "দাম দেখে মানুষ জায়গা বাছে।"] },
+    brandNew: "নতুন", firstOnes: { noneTitle: "জায়গা যোগ হচ্ছে", noneText: "আপনার রেস্টুরেন্ট বা হোটেল থাকলে সবার আগে যোগ করুন। পেজ খোলা ফ্রি।" }, codeTitle: "রিকভারি কোড", wished: "লিখে রাখা হয়েছে", wishSay: (p, t) => `অনলাইন পেমেন্ট এখনো চালু হয়নি। আপনার পছন্দ লিখে রাখলাম: ${p}, ${t}। চালু করার আগে আমরা ফোনে জানাব।`, startEnds: (d) => `শুরুর বাড়তি সুবিধা চলবে ${d} পর্যন্ত`, peakDemo: "রাত ৮টা থেকে ১০টায়", peakAt: (t) => `${t}র দিকে`, offline: "ইন্টারনেট পাওয়া যাচ্ছে না। আবার চেষ্টা করুন।", reviewCount: (n) => `${n}টি রিভিউ`, noneYet: "এখনো কোনো রিভিউ নেই।", heldSay: "নতুন অ্যাকাউন্ট, তাই এক দিন পরে সবাই দেখবে।", hiddenSay: (w) => `সরানো হয়েছে। কারণ: ${w}`, answered: "মালিকের উত্তর", callIt: "কল করুন", hoursTitle: "খোলার সময়", noHours: "সময় দেননি", addHours: "যোগ করুন", change: "বদলান", shutOn: (days) => `${days.join(" ও ").replace(/ ও (?=.* ও )/g, ", ")} বন্ধ`, offAll: "অন্তত একটা দিন খোলা রাখুন।", sameHours: "খোলা আর বন্ধের সময় একই। আলাদা দিন, অথবা “২৪ ঘণ্টা খোলা” টিক দিন।", copied: "কপি হয়েছে", copyBy: "হাতে লিখে রাখুন", agreeFirst: "আগে টিক দিন।",
+    states: { pending: ["অনুমোদনের অপেক্ষায়", "আমরা দেখে চালু করব। তারপর সবাই আপনার পেজ দেখবে।"], rejected: ["ফেরত এসেছে", "ঠিক করে আবার সেভ করুন।"], asks: ["নতুন তথ্য দেখা হচ্ছে", "অনুমোদনের পর বদলাবে। তত দিন আগেরটাই দেখাবে।"], fill: ["দাম দেননি", "দাম দেখে মানুষ জায়গা বাছে।"] },
     away: (d, unit) => `${d} ${unit === "m" ? "মিটার" : "কিমি"} দূরে`, arrived: "আপনি পৌঁছে গেছেন", straight: "সোজা পথে মাপা, রাস্তায় আরও বেশি হবে।", rough: "আপনার লোকেশন এখন মোটামুটি, তাই দূরত্বও আনুমানিক।", youAre: "আপনি", ring: (n) => (n < 1 ? `${num(n * 1000)} মিটার` : `${num(n)} কিমি`),
     title: `${BRAND.bn}: বাংলাদেশের রেস্টুরেন্ট ও হোটেল খুঁজুন`, any: "সব জেলা", sponsored: "স্পনসর্ড", open: "এখন খোলা", shut: "এখন বন্ধ", person: "জনপ্রতি", night: "প্রতি রাত", rating: "রেটিং",
     save: (n) => `${n} সেভ করুন`, unsave: (n) => `${n} সেভ থেকে সরান`, count: (n) => `${n}টি জায়গা`, savedTitle: "সেভ করা জায়গা", inPlace: (d) => `${d}: জায়গাগুলো`, seeHotels: "হোটেল দেখুন", haveStay: (n) => `${n}টি হোটেল আছে`, ofFive: (n) => `৫-এর মধ্যে ${n} তারা`, priceWord: "দাম", hours: "সময়", always: "সারাদিন খোলা", goodFor: "সুবিধা", foods: "খাবার", saveWord: "সেভ করুন", savedWord: "সেভ করা আছে", you: "আপনি", oneReview: "১টি রিভিউ", noReview: "এখনো কোনো রিভিউ নেই। প্রথম রিভিউটা আপনি দিন।", dropReview: "রিভিউ মুছুন", needStars: "আগে তারা বাছুন।",
@@ -138,8 +139,8 @@ const SAY = {
     districtWord: "জেলা", kindWord: { restaurant: "রেস্টুরেন্ট", hotel: "হোটেল" }, aKind: { restaurant: "রেস্টুরেন্ট", hotel: "হোটেল" }, noneTitle: "কিছু মেলেনি", noneText: "এই বাছাইয়ে কোনো জায়গা নেই। অন্য জেলা বা খাবার দিয়ে দেখুন।", noSaved: "এখনো কিছু সেভ করেননি", noSavedText: "কোনো জায়গা ভালো লাগলে ছবির পাশের সেভ চিহ্নে চাপুন। এখানে জমা থাকবে।"
   },
   en: {
-    brandNew: "New", firstOnes: { noneTitle: "Places are being added", noneText: "Do you have a restaurant or hotel? Be the first here. Opening a page is free." }, codeTitle: "Recovery code", wished: "Written down", wishSay: (p, t) => `Paying online is not open yet. We have written down your choice: ${p}, ${t}. We will call before it starts.`, startEnds: (d) => `Extra help for the start until ${d}`, peakDemo: "between 8 and 10 in the evening", peakAt: (t) => `around ${t}`, offline: "No connection. Please try again.", reviewCount: (n) => `${n} ${n === "1" ? "review" : "reviews"}`, noneYet: "No reviews yet.", heldSay: "The account is new, so everyone sees this after a day.", hiddenSay: (w) => `Taken away. Reason: ${w}`, answered: "Answer of the owner", callIt: "Call", alwaysOpen: "Always open", copied: "Copied", copyBy: "Write it down", agreeFirst: "Tick this first.",
-    states: { pending: ["Waiting for approval", "We look at it and then everyone sees your page."], rejected: ["Sent back", "Correct it and save again."], asks: ["We are looking at the changes", "They show after approval. Until then the old ones stay."], fill: ["No price and hours yet", "People choose by the price."] },
+    brandNew: "New", firstOnes: { noneTitle: "Places are being added", noneText: "Do you have a restaurant or hotel? Be the first here. Opening a page is free." }, codeTitle: "Recovery code", wished: "Written down", wishSay: (p, t) => `Paying online is not open yet. We have written down your choice: ${p}, ${t}. We will call before it starts.`, startEnds: (d) => `Extra help for the start until ${d}`, peakDemo: "between 8 and 10 in the evening", peakAt: (t) => `around ${t}`, offline: "No connection. Please try again.", reviewCount: (n) => `${n} ${n === "1" ? "review" : "reviews"}`, noneYet: "No reviews yet.", heldSay: "The account is new, so everyone sees this after a day.", hiddenSay: (w) => `Taken away. Reason: ${w}`, answered: "Answer of the owner", callIt: "Call", hoursTitle: "Opening hours", noHours: "No hours yet", addHours: "Add", change: "Edit", shutOn: (days) => `closed on ${days.join(" and ").replace(/ and (?=.* and )/g, ", ")}`, offAll: "Leave at least one day open.", sameHours: "Opening and closing are the same. Change one, or tick “Open 24 hours”.", copied: "Copied", copyBy: "Write it down", agreeFirst: "Tick this first.",
+    states: { pending: ["Waiting for approval", "We look at it and then everyone sees your page."], rejected: ["Sent back", "Correct it and save again."], asks: ["We are looking at the changes", "They show after approval. Until then the old ones stay."], fill: ["No price yet", "People choose by the price."] },
     away: (d, unit) => `${d} ${unit} away`, arrived: "You are there", straight: "In a straight line; the road is longer.", rough: "Your location is only roughly known now, so the distance is too.", youAre: "You", ring: (n) => (n < 1 ? `${num(n * 1000)} m` : `${num(n)} km`),
     title: `${BRAND.en}: find restaurants and hotels in Bangladesh`, any: "All districts", sponsored: "Sponsored", open: "Open now", shut: "Closed now", person: "per person", night: "per night", rating: "Rating",
     save: (n) => `Save ${n}`, unsave: (n) => `Remove ${n} from saved`, count: (n) => `${n} ${n === "1" ? "place" : "places"}`, savedTitle: "Saved places", inPlace: (d) => `Places in ${d}`, seeHotels: "See hotels", haveStay: (n) => `${n} ${n === "1" ? "hotel" : "hotels"}`, ofFive: (n) => `${n} out of 5 stars`, priceWord: "Price", hours: "Hours", always: "Open all day", goodFor: "Good for", foods: "Food", saveWord: "Save", savedWord: "Saved", you: "You", oneReview: "1 review", noReview: "No reviews yet. Write the first one.", dropReview: "Delete review", needStars: "Choose the stars first.",
@@ -268,10 +269,16 @@ const rateTag = (p) => {
 };
 const costTag = (p) => !p.price ? "" : make("span", { className: "cost" }, make("b", { textContent: say().taka(p.price) }), ` ${say()[p.type === "hotel" ? "night" : "person"]}`);
 
-function isOpen(p) {
-  if (!p.h) return true;
-  const t = ((Date.now() / 3600000 + 6) % 24); // Bangladesh is 6 hours ahead of UTC, all year
-  return (t >= p.h[0] && t < p.h[1]) || t + 24 < p.h[1];
+// Open, shut, or null where the owner has given no hours: then nothing is said about it
+function isOpen({ h, off = [] }) {
+  if (!h) return null;
+  const at = new Date(Date.now() + 216e5), t = at.getUTCHours() + at.getUTCMinutes() / 60, day = at.getUTCDay(); // Bangladesh is 6 hours ahead of UTC, all year
+  return (t >= h[0] && t < h[1] && !off.includes(day)) || (t + 24 < h[1] && !off.includes((day + 6) % 7)); // after midnight it is still the evening before
+}
+// "সকাল ১১টা – রাত ১১টা, শুক্রবার বন্ধ, এখন খোলা"
+function hoursLine({ h, off = [] }) {
+  const s = say(), open = isOpen({ h, off }), days = off.map((d) => weekday(d, "long"));
+  return [`${h[0] === 0 && h[1] === 24 ? s.always : `${hourText(h[0])} – ${hourText(h[1])}`}, `, ...(off.length ? [`${s.shutOn(days)}, `] : []), make("b", { className: open ? "is" : "is closed", textContent: open ? s.open : s.shut })];
 }
 
 /* ---------- finding by name ---------- */
@@ -532,7 +539,7 @@ function fillCard(p) {
   $(".where", el).textContent = `${p.area[n]}, ${DISTRICT[p.d][lang]}`;
   if (stands()) $(".where", el).append(make("b", { textContent: `, ${distance(kmFrom(visitor.at, p.at))}` }));
   $(".facts", el).replaceChildren(rateTag(p), costTag(p), ...(p.offer ? [make("span", { className: "deal", textContent: p.offer[n] })] : []));
-  $(".is", el).textContent = open ? "" : s.shut; // most are open: only a closed one says so
+  $(".is", el).textContent = open === false ? s.shut : ""; // most are open: only a closed one says so
   const heart = $(".save", el);
   heart.setAttribute("aria-pressed", on);
   heart.setAttribute("aria-label", on ? s.unsave(p[lang]) : s.save(p[lang]));
@@ -1074,6 +1081,8 @@ function isShot(t) { return /^data:image\/jpeg;base64,[\w+/=]+$/.test(t || ""); 
 if (me && !isShot(me.photo)) delete me.photo;
 if (me && !(planOf(me.plan) && me.until > 0 && me.bills?.length)) for (const k of ["plan", "until", "bills"]) delete me[k]; // an earlier demo gave free months: those are gone
 if (me && !(DISTRICT[me.spot?.town] && me.spot.at?.length === 2 && me.spot.at.every(Number.isFinite))) delete me.spot;
+if (me && !(Array.isArray(me.h) && me.h.length === 2 && me.h.every(Number.isFinite))) delete me.h;
+if (me && !Array.isArray(me.off)) delete me.off;
 if (me && !Array.isArray(me.posts)) me.posts = [];
 for (const p of me?.posts ?? []) if (!isShot(p.photo)) delete p.photo;
 }
@@ -1273,10 +1282,60 @@ function drawView() {
   spotMap(me.spot, $("[data-view-map]"), "view");
   $("[data-view-offer]").hidden = !(proOn() && me.offer && inHours());
   $("[data-view-offer]").textContent = me.offer || "";
+  $("[data-view-hours]").hidden = !me.h;
+  if (me.h) $("[data-view-hours] span").replaceChildren(...hoursLine(me));
   drawStrip($("[data-view-strip]"), seenOf(gallery));
   const up = me.posts.filter((p) => p.at <= Date.now()).sort((a, b) => b.at - a.at);
   tens($("[data-view-posts]"), up.length ? up.map((p) => (LIVE ? postCard(shown(p), `n${p.id}`) : postCard(p, `m${p.at}`))) : [make("li", {}, make("p", { textContent: s.noPosts }))]);
 }
+
+/* The hours: two times, or the whole day, and the days of the week it stays shut. What people will see is written under it at once */
+const hoursForm = $("[data-panel=hours]"), offDays = new Set();
+const hoursNow = () => {
+  const f = hoursForm.elements, a = +f.opens.value, z = +f.closes.value;
+  return { h: f.always.checked ? [0, 24] : [a, z <= a ? z + 24 : z], off: [...offDays].sort() };
+};
+function drawHours() {
+  const s = say(), f = hoursForm.elements, half = (from) => Array.from({ length: 48 }, (_, i) => from + i / 2);
+  for (const [e, list] of [[f.opens, half(0)], [f.closes, half(0.5)]]) {
+    const was = e.value;
+    e.replaceChildren(...list.map((h) => make("option", { value: h, textContent: hourText(h) })));
+    if (was) e.value = was;
+  }
+  // The week begins on Saturday here
+  $("[data-off]").replaceChildren(...[6, 0, 1, 2, 3, 4, 5].map((d) => {
+    const i = make("input", { type: "checkbox", value: d, checked: offDays.has(d) });
+    i.addEventListener("change", () => { offDays[i.checked ? "add" : "delete"](d); showHours(); });
+    return make("label", {}, i, make("span", { textContent: weekday(d, "short") }));
+  }));
+  showHours();
+}
+function showHours() {
+  $("[data-hours-pair]").hidden = hoursForm.elements.always.checked;
+  $("[data-hours-shows]").replaceChildren(...hoursLine(hoursNow()));
+  $("[data-hours-say]").textContent = "";
+}
+hoursForm.addEventListener("change", showHours);
+$("[data-hours-open]").addEventListener("click", () => {
+  const f = hoursForm.elements, [a, z] = me.h || (me.kind === "hotel" ? [0, 24] : [10, 22]); // most hotels never shut
+  offDays.clear();
+  for (const d of me.off || []) offDays.add(d);
+  f.always.checked = a === 0 && z === 24;
+  openAccount("hours");
+  [f.opens.value, f.closes.value] = f.always.checked ? [10, 22] : [a, z > 24 ? z - 24 : z];
+  showHours();
+});
+hoursForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const { h, off } = hoursNow(), tell = $("[data-hours-say]"), go = $(".btn", hoursForm);
+  if (off.length === 7) return (tell.textContent = say().offAll);
+  if (h[1] - h[0] === 24 && h[0]) return (tell.textContent = say().sameHours);
+  if (LIVE) {
+    go.disabled = true;
+    try { await send("hours", { h: [h[0], h[1] > 24 ? h[1] - 24 : h[1]], off }); } catch (x) { return (tell.textContent = x.said[lang]); } finally { go.disabled = false; }
+  } else { Object.assign(me, { h, off }); keep("me", me); }
+  landOn("mine", 1);
+});
 const proOn = () => running() && ["pro", "max"].includes(me.plan), offerForm = $("[data-offer]"); // Pro or Max
 // The offer has hours of its own: it comes and goes without the owner
 const HOURS = [[0, 24], [8, 12], [12, 16], [16, 19], [19, 24]], hourNow = () => dhaka(Date.now()).getUTCHours(), hoursOf = () => (proOn() && HOURS[me.offerAt]) || HOURS[0], inHours = ([a, b] = hoursOf()) => hourNow() >= a && hourNow() < b;
@@ -1549,7 +1608,7 @@ function drawAccount() {
   $("[data-foods-part]").hidden = form.elements.kind.value === "hotel";
   const owner = me?.role === "business", plan = owner && planOf(me.plan), next = planOf(wanted);
   const editing = kind === me?.role;
-  $("[data-account-title]").textContent = { ask: s.askKind, form: editing ? s.editTitle : me ? s.toBusiness : kind === "business" ? s.newBusiness : s.newCustomer, plan: s.planPick, pay: s.checkout, paid: LIVE ? s.wished : s.paid, post: s.newPost, spot: s.spotTitle, login: s.login, code: s.codeTitle, view: fresh ? s.posted : s.viewTitle, month: monthOn && s.ratedIn(monthText(monthOn, { month: "long", year: "numeric" })), mine: s.accountTitle }[panel];
+  $("[data-account-title]").textContent = { ask: s.askKind, form: editing ? s.editTitle : me ? s.toBusiness : kind === "business" ? s.newBusiness : s.newCustomer, plan: s.planPick, pay: s.checkout, paid: LIVE ? s.wished : s.paid, post: s.newPost, spot: s.spotTitle, login: s.login, code: s.codeTitle, hours: s.hoursTitle, view: fresh ? s.posted : s.viewTitle, month: monthOn && s.ratedIn(monthText(monthOn, { month: "long", year: "numeric" })), mine: s.accountTitle }[panel];
   if (LIVE) drawLive(owner, editing);
   $("[data-form-go]").textContent = editing ? s.keepEdit : me ? s.makeBusiness : s.make;
   $("[data-shut]").hidden = steps < 2; // on a first step the way back already leaves
@@ -1566,7 +1625,13 @@ function drawAccount() {
   $$("[data-owner]", box).forEach((p) => (p.hidden = !owner || !me.spot));
   $("[data-spot-need]").hidden = !owner || !!me.spot;
   $("[data-spot-now]").hidden = !owner || !me.spot;
+  $("[data-hours-now]").hidden = !owner || !me.spot;
+  if (owner && me.spot) {
+    $("[data-hours-now] span").replaceChildren(...(me.h ? hoursLine(me) : [s.noHours]));
+    $("[data-hours-open]").textContent = me.h ? s.change : s.addHours;
+  }
   if (owner && panel === "spot") drawSpot();
+  if (owner && panel === "hours") drawHours();
   $("[data-upgrade]").hidden = owner;
   $(".who [data-edit]").hidden = owner && !!me.spot; // behind the plus
   const up = owner && me.spot && betterPlan();
@@ -1585,7 +1650,7 @@ const enter = (el, x, y) => still.matches || el.animate([{ opacity: 0, transform
 // The numbers, posts, plans and bills are for a business account only: a customer or a visitor never gets to them, and a business
 // itself only after it has given its location.
 // Forward can also lead to a step that is not there any more
-const mySteps = () => (!me ? ["ask", "form", ...(LIVE ? ["login"] : [])] : me.role !== "business" ? ["form", "mine"] : !me.spot ? ["form", "mine", "spot"] : ["form", "mine", "spot", "plan", "pay", "paid", "post", "view", ...(monthOn ? ["month"] : [])]);
+const mySteps = () => (!me ? ["ask", "form", ...(LIVE ? ["login"] : [])] : me.role !== "business" ? ["form", "mine"] : !me.spot ? ["form", "mine", "spot"] : ["form", "mine", "spot", "hours", "plan", "pay", "paid", "post", "view", ...(monthOn ? ["month"] : [])]);
 function showStep(to, back) {
   const first = !box.open;
   if (codeNow) to = "code"; else if (!mySteps().includes(to)) to = me ? "mine" : "ask";
@@ -1957,6 +2022,8 @@ const clockTime = (h, min) => {
   const x = h % 24, n = `${num(x % 12 || 12)}${min == null ? (lang === "en" ? "" : "টা") : `:${num(Math.floor(min / 10))}${num(min % 10)}`}`;
   return lang === "en" ? `${n} ${x < 12 ? "am" : "pm"}` : `${x < 4 ? "রাত" : x < 12 ? "সকাল" : x < 16 ? "দুপুর" : x < 18 ? "বিকাল" : "রাত"} ${n}`;
 };
+const hourText = (h) => clockTime(Math.floor(h), h % 1 ? 30 : null);
+const weekday = (d, length) => dayText(Date.UTC(2023, 0, 1 + d, 6), { weekday: length }); // 1 January 2023 was a Sunday
 // The day and the time in Bangladesh
 const momentOf = (t) => `${say().date(t)}, ${clockTime(dhaka(t).getUTCHours(), dhaka(t).getUTCMinutes())}`;
 
@@ -1966,7 +2033,7 @@ const wayTo = (at, words) => `https://www.google.com/maps/dir/?api=1&destination
 const foodList = (p) => p.serves ? [...p.serves].sort((a, b) => (b[1] === now.dish) - (a[1] === now.dish)).flatMap(([t, id], i) => [i ? ", " : "", id && id === now.dish ? make("b", { textContent: t }) : t]) : [...p.eats].sort((a, b) => (b === now.dish) - (a === now.dish)).flatMap((id, i) => { const t = DISHES.find((x) => x.id === id)[lang]; return [i ? ", " : "", id === now.dish ? make("b", { textContent: t }) : t]; });
 function drawPlace(early) {
   if ((!sheet.open && !early) || !shownPlace) return;
-  const p = shownPlace, s = say(), open = isOpen(p), mine = reviews[p.id], on = saved.has(p.id);
+  const p = shownPlace, s = say(), mine = reviews[p.id], on = saved.has(p.id);
   const img = $("[data-place-photo]");
   if (img.getAttribute("src") !== photo(p.img)) img.src = photo(p.img);
   $("[data-place-name]").replaceChildren(...named(p[lang], planOf(p.plan)));
@@ -1975,7 +2042,7 @@ function drawPlace(early) {
     ...(p.offer ? [[s.offerWord, [make("span", { className: "deal", textContent: p.offer[lang === "bn" ? 0 : 1] })]]] : []),
     [s.rating, p.rate ? [starRow(p.rate), ` ${num(p.rate)}`] : [s.brandNew]],
     ...(p.price ? [[s.priceWord, [price(p)]]] : []),
-    [s.hours, [p.h ? `${clockTime(p.h[0])} – ${clockTime(p.h[1])}, ` : `${s.always}, `, make("b", { className: open ? "is" : "is closed", textContent: open ? s.open : s.shut })]],
+    ...(p.h ? [[s.hours, hoursLine(p)]] : []),
     [p.type === "hotel" ? s.goodFor : s.foods, p.eats.length || p.serves?.length ? foodList(p) : [p.likes.map((l) => TASTES.find((t) => t.id === l)[lang]).join(", ")]],
     ...(p.plan ? [[s.badgeWord, [s.badgeSays(planOf(p.plan))]]] : []),
   ].filter(([, v]) => v.some((x) => x !== ""));
@@ -3096,7 +3163,7 @@ loginForm.addEventListener("submit", async (e) => {
   welcome();
 });
 function sayWrong(field, said, free = []) {
-  const e = form.elements[field === "opens" ? "price" : field], where = $(`[data-wrong="${field}"]`, form) || $("[data-wrong=all]", form);
+  const e = form.elements[field], where = $(`[data-wrong="${field}"]`, form) || $("[data-wrong=all]", form);
   where.replaceChildren(make("p", { textContent: said }));
   if (!e?.matches) return where.scrollIntoView({ block: "center" });
   e.setAttribute("aria-invalid", "true");
@@ -3117,15 +3184,11 @@ function drawLive(owner, editing) {
   join.hidden = join.disabled = !!me;
   shop.hidden = false;
   shop.disabled = kind !== "business";
-  const known = editing && owner; // price, hours and kinds wait until the account is there: opening it stays short
+  const known = editing && owner; // the price and the kinds wait until the account is there: opening it stays short
   $("[data-more-part]").hidden = !known;
   $("[data-tastes-part]").hidden = !known && type !== "hotel";
   f.kind.disabled = known && me.status === "approved";
   $("[data-tastes]").replaceChildren(...TASTES.filter((t) => t.type === type).map((t) => { const i = make("input", { type: "checkbox", checked: ticked.has(t.id) }); i.addEventListener("change", () => ticked[i.checked ? "add" : "delete"](t.id)); return make("label", {}, i, make("span", { textContent: t[lang] })); }));
-  const hours = (list, one, first) => { const was = one.value; one.replaceChildren(...first, ...list.map((h) => make("option", { value: h, textContent: clockTime(h) }))); if (was) one.value = was; };
-  hours(Array.from({ length: 24 }, (_, i) => i), f.opens, [make("option", { value: "", textContent: s.alwaysOpen })]);
-  hours(Array.from({ length: 24 }, (_, i) => i + 1), f.closes, []);
-  $("[data-closes]").hidden = !f.opens.value;
   $("[data-code]").textContent = codeNow;
   // What the business waits for
   const is = owner && me.spot && (me.status !== "approved" ? me.status : me.asks ? "asks" : !me.price ? "fill" : "");
@@ -3134,19 +3197,16 @@ function drawLive(owner, editing) {
   $("[data-answer]").hidden = !owner || me.status !== "approved";
   if (owner) $("[data-answer]").href = `/place/${me.slug}#reviews`;
 }
-form.elements.opens.addEventListener("change", (e) => { $("[data-closes]").hidden = !e.target.value; if (e.target.value && !form.elements.closes.value) form.elements.closes.value = 22; });
 function fillLive() {
   const f = form.elements;
   fill(ticked, me.tastes);
   f.phone.value = me.phone || "";
   f.price.value = me.price || "";
   drawAccount();
-  f.opens.value = me.h ? me.h[0] : "";
-  f.closes.value = me.h ? me.h[1] % 24 || 24 : 22;
 }
 async function sendForm(f, name, shop) {
   const go = $("[data-form-go]"), isNew = !me, foods = foodsIn(f.foods.value), type = me?.status === "approved" ? me.kind : f.kind.value, owner = me?.role === "business";
-  const v = { role: kind, name, ...(kind === "business" && { shop, kind: type, foods, phone: f.phone.value, tastes: owner || type === "hotel" ? [...ticked] : tastesIn(foods), price: digitsIn(f.price.value), h: f.opens.value === "" ? null : [+f.opens.value, +f.closes.value] }), ...(isNew && { email: f.email.value, password: f.password.value, agree: f.agree.checked }) };
+  const v = { role: kind, name, ...(kind === "business" && { shop, kind: type, foods, phone: f.phone.value, tastes: owner || type === "hotel" ? [...ticked] : tastesIn(foods), price: digitsIn(f.price.value) }), ...(isNew && { email: f.email.value, password: f.password.value, agree: f.agree.checked }) };
   clearWrong();
   go.disabled = true;
   try { const got = await send(isNew ? "join" : "profile", v); codeNow = got.code || ""; } catch (x) { return sayWrong(x.field, x.said[lang]); } finally { go.disabled = false; }

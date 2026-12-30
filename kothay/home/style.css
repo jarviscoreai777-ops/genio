@@ -1056,8 +1056,14 @@ use.line { fill: none; stroke: rgb(255 255 255 / .55); stroke-width: 1; stroke-d
 }
 @media (min-width: 1240px) { .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); } .tiles strong:not(.long) { font-size: 1.5rem; } .account .tiles label { padding-inline: .7rem; } .account .tiles .change { padding-inline: .35rem; } }
 
-/* ---------- only on the real site: what an account needs beyond the demo ---------- */
+/* ---------- pills to tick, two boxes side by side: opening hours, and on the real site the kinds ---------- */
 
+.stands:has(+ .stands) { margin-bottom: .25rem; }
+[data-panel=hours] .tick { margin-bottom: 1.25rem; }
+.account .week { display: grid; grid-template-columns: repeat(4, 1fr); }
+.account .week span { padding-inline: .25rem; font-weight: 600; }
+.account .week + .part { margin: 1.25rem 0; }
+.shows { font-size: 1.15rem; }
 .ask { margin-bottom: .4rem; font-weight: 600; }
 .tastes { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
 .account .tastes label { position: relative; margin: 0; }
@@ -1066,7 +1072,7 @@ use.line { fill: none; stroke: rgb(255 255 255 / .55); stroke-width: 1; stroke-d
 .tastes :checked + span { background: var(--cream); box-shadow: none; color: var(--green); }
 .tastes :focus-visible + span { outline: 3px solid var(--cream); outline-offset: 3px; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0 .75rem; }
-.pair label:first-child { grid-column: 1 / -1; }
+/* only on the real site: what an account needs beyond the demo */
 .account a.plain { display: flex; align-items: center; justify-content: center; color: inherit; }
 .account .tick a.plain { justify-content: start; }
 .code { padding: .8rem 1.2rem; border-radius: var(--round); background: var(--box); font-size: 1.7rem; letter-spacing: .06em; }

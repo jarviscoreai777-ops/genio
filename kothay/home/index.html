@@ -32,6 +32,7 @@
   <symbol id="i-radar" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20.500 12A8.500 8.500 0 1 1 12 3.500M16 12a4 4 0 1 1-4-4M12 12l6.500-6.500"/></g></symbol>
   <symbol id="i-photo" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.500" cy="9.500" r="1.500"/><path d="m4 18 5-5 3 3 4-4.500 5 5.500"/></g></symbol>
   <symbol id="i-film" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="2.500" y="5" width="19" height="14" rx="3.500"/><path fill="currentColor" stroke-width="1.500" d="m10.200 9.200 4.900 2.800-4.900 2.800z"/></g></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2"/></g></symbol>
   <symbol id="i-plan" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4m8-4v4m-7 8.500 2 2 4-4"/></g></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="m5 12.5 5 5 9-11"/></symbol>
   <!-- The badge of a plan: silver, gold, diamond. A star with twelve points and a tick -->
@@ -306,7 +307,7 @@
       <!-- data-live…: only on the real site, the demo asks for none of it -->
       <fieldset data-live-shop hidden disabled>
         <div data-tastes-part><p class="ask" id="tastes-name" data-t="goodFor">কোনগুলো মেলে?</p><div class="tastes" role="group" aria-labelledby="tastes-name" data-tastes></div></div>
-        <div class="pair" data-more-part><label><span data-t="priceIs">দাম শুরু (৳)</span><input name="price" type="text" inputmode="numeric" maxlength="7" autocomplete="off" aria-describedby="price-wrong"></label><label><span data-t="opens">খোলে</span><select name="opens"></select></label><label data-closes><span data-t="closes">বন্ধ হয়</span><select name="closes"></select></label></div>
+        <label data-more-part><span data-t="priceIs">দাম শুরু (৳)</span><input name="price" type="text" inputmode="numeric" maxlength="7" autocomplete="off" aria-describedby="price-wrong"></label>
         <div class="wrong" id="price-wrong" role="alert" data-wrong="price"></div>
         <label><span data-t="phone">মোবাইল নম্বর</span><input name="phone" type="tel" maxlength="20" autocomplete="tel" data-t-hint="phoneHint" placeholder="যেমন: 01712345678" aria-describedby="phone-wrong" required></label>
         <div class="wrong" id="phone-wrong" role="alert" data-wrong="phone"></div>
@@ -384,6 +385,7 @@
     <article class="part">
       <div class="who"><span class="face"><img data-face alt="" width="256" height="256" hidden><svg aria-hidden="true"><use data-who-icon href="#i-me"/></svg></span><p><b data-who></b><a class="onmap" href="https://www.google.com/maps" target="_blank" rel="noopener" data-view-way><svg aria-hidden="true"><use href="#i-pin"/></svg><span data-view-where></span></a></p></div>
       <p class="deal" data-view-offer hidden></p>
+      <p class="stands" data-view-hours hidden><svg aria-hidden="true"><use href="#i-clock"/></svg><span></span></p>
       <ul class="strip" data-view-strip hidden></ul>
       <ul class="posts" data-view-posts></ul>
       <h3 data-t="whereTitle">জায়গাটা কোথায়</h3>
@@ -393,6 +395,16 @@
     <a class="btn line" href="/" data-answer data-t="answer" hidden>রিভিউ ও উত্তর</a>
     <button class="btn" type="button" data-view-ok data-t="ok">ঠিক আছে</button>
   </div>
+  <!-- When the business is open, and the days of the week it stays shut -->
+  <form data-panel="hours" hidden>
+    <div class="tick"><label><span class="tickbox"><input name="always" type="checkbox"><span aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 8.5 6.750 11.250 12 5" pathLength="1"/></svg></span></span><span><b data-t="alwaysOpen">২৪ ঘণ্টা খোলা</b></span></label></div>
+    <div class="pair" data-hours-pair><label><span data-t="opens">খোলে</span><select name="opens"></select></label><label><span data-t="closes">বন্ধ হয়</span><select name="closes"></select></label></div>
+    <p class="ask" id="off-name" data-t="offDays">সপ্তাহে কোন দিন বন্ধ?</p>
+    <div class="tastes week" role="group" aria-labelledby="off-name" data-off></div>
+    <div class="part" aria-live="polite"><p data-t="offShown">মানুষ দেখবে</p><p class="shows" data-hours-shows></p></div>
+    <p class="need" role="alert" data-hours-say></p>
+    <button class="btn" data-t="hoursKeep">সময় সেভ করুন</button>
+  </form>
   <form data-panel="plan">
     <div class="plans" role="radiogroup" aria-labelledby="account-title" data-plans></div>
     <ul class="gets" data-gets></ul>
@@ -432,6 +444,7 @@
     </div>
     <p data-mine></p>
     <p class="stands" data-spot-now><svg aria-hidden="true"><use href="#i-pin"/></svg><span></span><button class="plain" type="button" data-spot-open data-t="edit">বদলান</button></p>
+    <p class="stands" data-hours-now><svg aria-hidden="true"><use href="#i-clock"/></svg><span></span><button class="plain" type="button" data-hours-open></button></p>
     <section class="part" data-spot-need><h3 data-t="spotNone">লোকেশন এখনো দেননি</h3><p data-t="spotMust">লোকেশন দেওয়া বাধ্যতামূলক। এটা ছাড়া আপনার ব্যবসা সাইটে দেখাবে না।</p><button class="btn" type="button" data-spot-open><svg aria-hidden="true"><use href="#i-pin"/></svg><span data-t="giveSpot">লোকেশন দিন</span></button></section>
     <section class="part" data-state hidden><h3 data-state-title></h3><p data-state-say></p><button class="btn line" type="button" data-edit data-state-edit data-t="fillIn">বদলান</button></section>
     <div class="dash" data-owner>

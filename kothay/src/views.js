@@ -85,7 +85,10 @@ ${type === "restaurant" ? html`<h2>খাবার ধরে</h2>${chips(FOODS.m
 
 /* ---------- one place ---------- */
 
-const HOUR = (h) => { const x = h % 24; return `${x < 4 ? "রাত" : x < 12 ? "সকাল" : x < 16 ? "দুপুর" : x < 18 ? "বিকাল" : "রাত"} ${bnNum(x % 12 || 12)}টা`; };
+const HOUR = (h) => { const x = Math.floor(h % 24); return `${x < 4 ? "রাত" : x < 12 ? "সকাল" : x < 16 ? "দুপুর" : x < 18 ? "বিকাল" : "রাত"} ${bnNum(x % 12 || 12)}${h % 1 ? ":৩০" : "টা"}`; };
+const DAYS = [["Su", "রবিবার"], ["Mo", "সোমবার"], ["Tu", "মঙ্গলবার"], ["We", "বুধবার"], ["Th", "বৃহস্পতিবার"], ["Fr", "শুক্রবার"], ["Sa", "শনিবার"]];
+const shutOn = (l) => (l.days_off ? l.days_off.split(",").map(Number) : []);
+const HOURS = (l) => [l.opens === 0 && l.closes === 24 ? "সারাদিন" : `${HOUR(l.opens)} – ${HOUR(l.closes)}`, shutOn(l).length && `${shutOn(l).map((d) => DAYS[d][1]).join(" ও ").replace(/ ও (?=.* ও )/g, ", ")} বন্ধ`].filter(Boolean).join(", ");
 const field = (label, name, v = "", attrs = "", hint = "") => html`<label class="f">${label}<input name="${name}" value="${v ?? ""}" ${raw(attrs)}>${hint ? html`<small>${hint}</small>` : ""}</label>`;
 
 // What people say about a place. mine: the viewer owns it and may answer
@@ -112,7 +115,7 @@ export function place(ctx, l, { photos, posts, films, reviews, own, preview, not
     "@context": "https://schema.org", "@type": t.schema, name: l.name, url: ctx.origin + path, description: about, ...(calls && { telephone: `+${l.phone}` }),
     address: { "@type": "PostalAddress", addressLocality: l.area, addressRegion: d?.en, addressCountry: "BD" }, geo: { "@type": "GeoCoordinates", latitude: l.lat, longitude: l.lng },
     ...(l.price && { priceRange: `৳${l.price}+` }), ...(l.type === "restaurant" && tags.length && { servesCuisine: tags }),
-    ...(l.opens != null && { openingHours: `Mo-Su ${[l.opens, l.closes].map((h) => `${String(h === 24 ? 23 : h % 24).padStart(2, "0")}:${h === 24 ? "59" : "00"}`).join("-")}` }),
+    ...(l.opens != null && { openingHours: `${shutOn(l).length ? DAYS.filter((_, d) => !shutOn(l).includes(d)).map(([d]) => d).join(",") : "Mo-Su"} ${[l.opens, l.closes].map((h) => `${String(h === 24 ? 23 : Math.floor(h % 24)).padStart(2, "0")}:${h === 24 ? "59" : h % 1 ? "30" : "00"}`).join("-")}` }),
     ...(l.reviews && { aggregateRating: { "@type": "AggregateRating", ratingValue: average(l), reviewCount: l.reviews, bestRating: 5, worstRating: 1 } }),
     ...(photos.length && { image: photos.map((p) => `${ctx.origin}/img/${p.id}`) }),
   };
@@ -123,7 +126,7 @@ ${message(note.bad)}${message(note.ok, "ok")}${preview ? message("এটা এ�
 ${c.view}<h1>${l.name}${badge(l)}</h1><p class="lead">${where}</p>
 ${photos.length ? html`<div class="shots">${photos.map((p, i) => html`<img src="/img/${p.id}" alt="${l.name}, ছবি ${bnNum(i + 1)}" width="800" height="600"${i ? raw(' loading="lazy"') : ""}>`)}</div>` : ""}
 ${l.lat != null ? html`<div class="acts"><a class="btn" rel="nofollow noopener" target="_blank" href="https://www.google.com/maps/dir/?api=1&amp;destination=${l.lat},${l.lng}">রাস্তা দেখুন</a>${calls ? html`<a class="btn line" data-count="call" href="tel:+${l.phone}">কল করুন</a><a class="btn line" data-count="chat" rel="nofollow noopener" target="_blank" href="https://wa.me/${l.whatsapp || l.phone}">WhatsApp</a>` : ""}</div>` : ""}
-<dl class="facts">${offer ? html`<dt>অফার</dt><dd><b>${offer}</b></dd>` : ""}${l.price ? html`<dt>দাম</dt><dd><b>${taka(l.price)}</b> ${t.priceUnit}</dd>` : ""}<dt>খোলা</dt><dd>${l.opens == null ? "সব সময়" : `${HOUR(l.opens)} – ${HOUR(l.closes)}`}</dd>${has ? html`<dt>${l.type === "hotel" ? "যা আছে" : "খাবার"}</dt><dd>${has}</dd>` : ""}</dl>
+<dl class="facts">${offer ? html`<dt>অফার</dt><dd><b>${offer}</b></dd>` : ""}${l.price ? html`<dt>দাম</dt><dd><b>${taka(l.price)}</b> ${t.priceUnit}</dd>` : ""}${l.opens == null ? "" : html`<dt>সময়</dt><dd>${HOURS(l)}</dd>`}${has ? html`<dt>${l.type === "hotel" ? "যা আছে" : "খাবার"}</dt><dd>${has}</dd>` : ""}</dl>
 ${posts.length ? html`<h2>নতুন পোস্ট</h2><ul class="feed">${posts.map((p) => html`<li>${p.photo ? html`<img src="/img/${p.photo}" alt="" loading="lazy" width="800" height="600">` : ""}${p.title ? html`<b>${p.title}</b>` : ""}${p.text ? html`<p>${p.text}</p>` : ""}<small>${bnDate(p.at)}</small></li>`)}</ul>` : ""}
 ${films.length ? html`<h2>ভিডিও</h2><ul class="chips">${films.map((f, i) => html`<li><a target="_blank" rel="noopener nofollow" href="${f.href}">ভিডিও ${bnNum(i + 1)}</a></li>`)}</ul>` : ""}
 ${reviewPart(ctx, l, { reviews, own }, !preview)}

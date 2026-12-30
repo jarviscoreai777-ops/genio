@@ -11,12 +11,13 @@ import step1 from "../sql/001.sql";
 import step2 from "../sql/002.sql";
 import step3 from "../sql/003.sql";
 import step4 from "../sql/004.sql";
+import step5 from "../sql/005.sql";
 import {
   now, randomHex, hashPassword, checkPassword, badPassword, sameText, sha256, bnNum, tooMany, network, cleanUp, esc, nameKey,
   Stop, readBody, readForm, clean, newCode, hashCode, OWNER, ADMIN, startSession, renewSession, endSession, currentUser, isAdmin,
 } from "./lib.js";
 
-const STEPS = [step1, step2, step3, step4];
+const STEPS = [step1, step2, step3, step4, step5];
 
 const HEADERS = {
   "content-type": "text/html; charset=utf-8",

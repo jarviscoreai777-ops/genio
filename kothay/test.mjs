@@ -68,11 +68,11 @@ ok("one set of plans");
 
 // opening an account
 const person = (n) => ({ role: "customer", name: `${n} ${uid}`, email: `${n}-${uid}@example.com`, password: "secret-pass-1", agree: true });
-const shopOf = (n) => ({ ...person(n), role: "business", shop: `${n} Hotel ${uid}`, kind: "hotel", phone: "০১৭১২৩৪৫৬৭৮", price: 1200, tastes: ["pool", "constructor"], foods: [], h: null });
+const shopOf = (n) => ({ ...person(n), role: "business", shop: `${n} Hotel ${uid}`, kind: "hotel", phone: "০১৭১২৩৪৫৬৭৮", price: 1200, tastes: ["pool", "constructor"], foods: [] });
 const bad = async (more, field) => { const r = await owner.api("join", { ...shopOf("owner"), ...more }); assert.equal(r.status, 422, JSON.stringify(more)); assert.equal(r.field, field); assert.equal(r.error.length, 2); };
 await bad({ name: " " }, "name"); await bad({ shop: "" }, "shop"); await bad({ kind: "constructor" }, "kind"); await bad({ phone: "12" }, "phone");
 await bad({ price: "x" }, "price"); await bad({ email: "a b@c" }, "email"); await bad({ password: "01712345678" }, "password"); await bad({ agree: "yes" }, "agree");
-await bad({ h: [5, 5] }, "opens"); await bad({ shop: shopOf("owner").name.toUpperCase() }, "shop");
+await bad({ shop: shopOf("owner").name.toUpperCase() }, "shop");
 const joined = await owner.api("join", shopOf("owner"));
 assert.equal(joined.status, 201);
 assert.match(joined.code, /^[A-Z2-9-]{14}$/);
@@ -82,8 +82,8 @@ assert.deepEqual(joined.me.tastes, ["pool"]);
 assert.equal((await owner.api("join", person("again"))).status, 422, "signed in already");
 assert.equal((await rival.api("join", { ...shopOf("rival"), shop: ` OWNER  hotel-${uid}` })).field, "shop", "one name for one account, whatever its capitals and signs");
 assert.equal((await rival.api("join", { ...shopOf("rival"), email: person("owner").email })).field, "email");
-assert.equal((await rival.api("join", { ...shopOf("rival"), shop: `<b>Rival</b> ${uid}`, kind: "restaurant", foods: ["Kacchi", "kacchi|x", "Kacchi", 5], tastes: ["biryani"], h: [18, 2] })).status, 201);
-assert.deepEqual([(await rival.me()).foods, (await rival.me()).h], [["Kacchi", "kacchi x", "5"], [18, 26]]);
+assert.equal((await rival.api("join", { ...shopOf("rival"), shop: `<b>Rival</b> ${uid}`, kind: "restaurant", foods: ["Kacchi", "kacchi|x", "Kacchi", 5], tastes: ["biryani"] })).status, 201);
+assert.deepEqual([(await rival.me()).foods, (await rival.me()).h], [["Kacchi", "kacchi x", "5"], null]);
 const same = browser(), same2 = browser(), twice = await Promise.all([same, same2].map((b, i) => b.api("join", { ...person("twin"), email: `twin${i}-${uid}@example.com` })));
 assert.deepEqual(twice.map((r) => r.status).sort(), [201, 422], "two people, one name, one moment");
 const taken = await guest.api(`free?t=${encodeURIComponent(shopOf("owner").shop)}`);
@@ -145,6 +145,10 @@ assert.equal((await owner.api("film", { href: "https://youtu.be/abc" })).status,
 assert.equal((await owner.api("offer", { text: "১০% ছাড়", at: 0 })).status, 403);
 const pic = await owner.photo(png, "?for=post");
 assert.equal((await rival.api("spot", { ...here, at: [24.849, 89.374] })).status, 200);
+// the hours: after midnight, half hours, the days it stays shut
+assert.deepEqual((({ h, off }) => ({ h, off }))((await rival.api("hours", { h: [18, 2], off: [] })).me), { h: [18, 26], off: [] });
+for (const no of [{ h: [5, 5], off: [] }, { h: [5.25, 8], off: [] }, { h: [24, 3], off: [] }, { h: [1, 25], off: [] }, { h: ["1", 2], off: [] }, { h: null, off: [] }, { h: [1, 2] }, { h: [1, 2], off: [7] }, { h: [1, 2], off: [0, 1, 2, 3, 4, 5, 6] }]) assert.equal((await rival.api("hours", no)).status, 422, JSON.stringify(no));
+assert.deepEqual((({ h, off }) => ({ h, off }))((await rival.api("hours", { h: [10.5, 23], off: [6, 5, 5] })).me), { h: [10.5, 23], off: [5, 6] });
 assert.equal((await rival.api("post", { title: "steal", photo: pic.id })).status, 422, "not with the photo of somebody else");
 assert.equal((await owner.api("post", { title: "<b>First</b>", text: "<script>alert(1)</script>", photo: pic.id, when: Date.now() + 9e6 })).status, 422, "later needs Pro");
 const posted = (await owner.api("post", { title: "<b>First</b>", text: "<script>alert(1)</script>", photo: pic.id })).me;
@@ -184,6 +188,8 @@ await admin(`/admin/listing/${rivalId}/approve`, {});
 assert.equal((await rival.me()).start, 0, "the same phone number has had it");
 const rivalPage = (await guest(`/place/${(await rival.me()).slug}`)).text;
 assert.doesNotMatch(rivalPage, /href="tel:|<b>Rival/);
+assert.match(rivalPage, /সকাল ১০:৩০ – রাত ১১টা, শুক্রবার ও শনিবার বন্ধ/);
+assert.match(rivalPage, /"openingHours":"Su,Mo,Tu,We,Th 10:30-23:00"/);
 assert.match(rivalPage, /&lt;b&gt;Rival/);
 assert.doesNotMatch(JSON.stringify(await guest.api(`place?id=${rivalId}`)), /8801712345678/, "a number that nobody pays for stays private");
 assert.match(JSON.stringify(await guest.api(`place?id=${id}`)), /8801712345678/);
