@@ -8,7 +8,7 @@ import { dropPost, freeReviews, keepRanks } from "./src/api.js";
 import { emptyBin, look, lookAgain, warn, warningsOf, shut } from "./src/look.js";
 import { split } from "./restore.mjs";
 import { badPassword, nameKey, network, tooMany, cleanUp, weekStart, dayStart, now } from "./src/lib.js";
-const steps = ["001", "002", "003", "004", "005", "006", "007", "008"].map((n) => readFileSync(new URL(`./sql/${n}.sql`, import.meta.url), "utf8"));
+const steps = ["001", "002", "003", "004", "005", "006", "007", "008", "009"].map((n) => readFileSync(new URL(`./sql/${n}.sql`, import.meta.url), "utf8"));
 const ok = (name) => console.log("ok  " + name);
 
 // The few calls of Cloudflare D1 that the site uses, over SQLite; a batch is one transaction, as it is there
@@ -207,8 +207,8 @@ assert.equal(network("2400:c600::1"), network("2400:c600:0:0:9::"));
 assert.notEqual(network("2400:c600:1:2::1"), network("2400:c600:1:3::1"));
 ok("addresses");
 
-for (const p of ["short", "12345678", "01712345678", "০১৭১২৩৪৫৬৭৮", "aaaaaaaa", "password123", "Bangladesh@2026", "rahim.uddin", "rahim.uddin@example.com"]) assert.ok(badPassword(p, "rahim.uddin@example.com"), p);
-for (const p of ["secret-pass-1", "আমার নীল ছাতা", "passwordless cow 9", "tin bondhu 71"]) assert.equal(badPassword(p, "rahim.uddin@example.com"), "", p);
+for (const p of ["short", "fourteen signs", "0171234567801712", "০১৭১২৩৪৫৬৭৮০১৭১২", "aaaaaaaaaaaaaaaa", "password1234567890", "password password", "Dhaka2024Dhaka2024", "admin-Welcome-2026", "Bangladesh@@@@2026", "rahim.uddin", "rahim.uddin@example.com"]) assert.ok(badPassword(p, "rahim.uddin@example.com"), p);
+for (const p of ["secret-pass-number-1", "আমার নীল ছাতা কোথায়", "passwordless cow 9", "tin bondhu 71 taka", "blue umbrella seven boats", "আমি আমি যাই না কোথাও"]) assert.equal(badPassword(p, "rahim.uddin@example.com"), "", p);
 ok("passwords");
 
 // a saved copy with a big photo goes in again, in commands that D1 takes, with every byte in its place

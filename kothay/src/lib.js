@@ -1,4 +1,5 @@
 // Small helpers: safe HTML, reading requests, passwords, sessions, throttling
+import { CONFIRM } from "./config.js";
 
 const ESC = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ESC[c]);
@@ -64,10 +65,14 @@ export async function readForm(req) {
 export const clean = (value, max = 80) => String(value ?? "").normalize("NFC").replace(/[\0-\x08\x0b\x0c\x0e-\x1f\x7f]/g, "").trim().slice(0, max);
 
 // Why a new password will not do, or "". Digits alone (a phone number, a birthday) and well-known words are what others try first
-const COMMON = /^(password|passw0rd|qwerty|asdfgh|iloveyou|bangladesh|abcd?|admin|welcome|kothay)[\W\d]*$/i;
+// The password is the only step of the login, so it is long: a few words are easier to remember than signs
+export const PASS_MIN = 15;
+export const LOCAL_ADMIN = "local-admin-password"; // for tests on the own computer (README.md)
+// Nothing but such words, with any signs and digits between them; or one piece again and again
+const COMMON = /^([^\p{L}\p{M}]*(password|passw0rd|qwerty|asdfgh|zxcvbn|iloveyou|bangladesh|dhaka|abcd?|admin|welcome|kothay|local))+[^\p{L}\p{M}]*$/iu, AGAIN = /^(.{1,20}?)[^\p{L}\p{M}\p{N}]*(\1[^\p{L}\p{M}\p{N}]*)+$/iu;
 export function badPassword(p, email = "") {
-  if (p.length < 8 || p.length > 100) return "পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের দিন।";
-  if (/^[\p{Nd}\s+-]+$/u.test(p) || new Set(p).size < 4 || COMMON.test(p) || p.toLowerCase() === email || p.toLowerCase() === email.split("@")[0]) {
+  if (p.length < PASS_MIN || p.length > 100) return `পাসওয়ার্ড কমপক্ষে ${bnNum(PASS_MIN)} অক্ষরের দিন। পাশাপাশি চারটা শব্দ দিলে মনে রাখা সহজ।`;
+  if (/^[\p{Nd}\s+-]+$/u.test(p) || new Set(p).size < 4 || COMMON.test(p) || AGAIN.test(p) || p.toLowerCase() === email || p.toLowerCase() === email.split("@")[0]) {
     return "এই পাসওয়ার্ড সহজে অনুমান করা যায়। শুধু সংখ্যা, চেনা শব্দ বা নিজের ইমেইল দেবেন না।";
   }
   return "";
@@ -137,7 +142,7 @@ export async function endSession(req, db, name, pass) {
 }
 
 // The parts of an account that a page may show; never the password or the recovery code
-export const PERSON = `u.id, u.role, u.name, u.email, u.phone, u.business, u.handle, u.color, u.about, u.district, u.website, u.facebook,
+export const PERSON = `u.id, u.role, u.name, u.email, u.phone, u.business, u.handle, u.color, u.about, u.district, u.website, u.facebook, u.confirm,
   (SELECT id FROM pictures WHERE user_id = u.id AND kind = 'face') AS face, (SELECT id FROM pictures WHERE user_id = u.id AND kind = 'cover') AS cover`;
 
 // 60 random bits, without letters that look alike. Only a hash is stored.
@@ -179,9 +184,11 @@ export async function tooMany(db, key, max, seconds) {
 }
 
 // Runs every hour, so that no visitor has to wait for it
-export const cleanUp = (db) => db.batch([
+export const cleanUp = (db, mail) => db.batch([
   db.prepare("DELETE FROM sessions WHERE expires < ?").bind(now()),
   db.prepare("DELETE FROM tries WHERE until < ?").bind(now()),
+  // An account whose email was never confirmed gives the email and the name free again. While no mail can go out, nobody could confirm
+  db.prepare("DELETE FROM users WHERE confirm LIKE 'new|%' AND created_at < ?").bind(mail ? now() - CONFIRM.days * 86400 : 0),
   db.prepare("DELETE FROM log WHERE at < ?").bind(now() - 365 * 86400),
   db.prepare("DELETE FROM warnings WHERE at < ?").bind(now() - 365 * 86400),
   db.prepare("DELETE FROM visits WHERE hour < ?").bind(Math.floor(now() / 3600) - 24 * 60),

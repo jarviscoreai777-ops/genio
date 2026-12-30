@@ -318,11 +318,12 @@
     <fieldset data-live-join hidden disabled>
       <label><span data-t="email">ইমেইল</span><input name="email" type="email" maxlength="120" autocomplete="username" aria-describedby="email-wrong" required></label>
       <div class="wrong" id="email-wrong" role="alert" data-wrong="email"></div>
-      <label><span data-t="password">পাসওয়ার্ড</span><input name="password" type="password" minlength="8" maxlength="100" autocomplete="new-password" data-t-hint="passwordHint" placeholder="অন্তত ৮ অক্ষর" aria-describedby="password-wrong" required></label>
+      <label><span data-t="password">পাসওয়ার্ড</span><input name="password" type="password" minlength="15" maxlength="100" autocomplete="new-password" data-t-hint="passwordHint" placeholder="১৫ অক্ষর, যেমন ৪টা শব্দ" aria-describedby="password-wrong" required></label>
       <div class="wrong" id="password-wrong" role="alert" data-wrong="password"></div>
       <div class="tick"><label><span class="tickbox"><input name="agree" type="checkbox" required><span aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 8.5 6.750 11.250 12 5" pathLength="1"/></svg></span></span><span><b data-t="agree">বয়স ১৮+, নিয়ম ও গোপনীয়তা মেনে নিচ্ছি</b></span></label><a class="plain" href="/privacy" target="_blank" data-t="rules">পড়ে দেখুন</a></div>
     </fieldset>
     <div class="wrong" role="alert" data-wrong="all"></div>
+    <div data-proof="join" hidden></div>
     <button class="btn" data-form-go></button>
     <button class="plain" type="button" data-face-drop data-t="dropFace" hidden>ছবি বাদ দিন</button>
     <p class="demo" data-t="demo">এটা ডেমো। কিছু কোথাও পাঠানো হয় না, শুধু এই ব্রাউজারে থাকে।</p>
@@ -331,6 +332,7 @@
     <label><span data-t="email">ইমেইল</span><input name="email" type="email" maxlength="120" autocomplete="username" required></label>
     <label><span data-t="password">পাসওয়ার্ড</span><input name="password" type="password" maxlength="100" autocomplete="current-password" required></label>
     <p class="need" role="alert" data-login-say></p>
+    <div data-proof="login" hidden></div>
     <button class="btn" data-t="login">লগইন</button>
     <a class="plain" href="/forgot" data-t="forgot">পাসওয়ার্ড ভুলে গেছেন?</a>
   </form>
@@ -340,6 +342,14 @@
     <button class="btn line" type="button" data-code-copy data-t="copy">কোড কপি করুন</button>
     <button class="btn" type="button" data-code-ok data-t="ok">ঠিক আছে</button>
   </div>
+  <form data-panel="confirm" hidden>
+    <p><span data-t="confirmSent">এই ইমেইলে ৬ সংখ্যার একটা কোড পাঠিয়েছি:</span> <span class="to" data-confirm-to></span></p>
+    <label><span data-t="confirmCode">কোড</span><input name="code" type="text" inputmode="numeric" maxlength="12" autocomplete="one-time-code" aria-describedby="confirm-say" required></label>
+    <p class="need" id="confirm-say" role="alert" data-confirm-say></p>
+    <button class="btn" data-t="confirmGo">যাচাই করুন</button>
+    <button class="btn line" type="button" data-confirm-again data-t="confirmAgain">আবার পাঠান</button>
+    <a class="plain" href="/account/security" data-t="confirmOther">ইমেইল ভুল হলে বদলান</a>
+  </form>
   <!-- Where the business stands: taken by the phone of the owner on the spot, never typed, and changed at most once in 30 days. Without it the business is not on the site -->
   <form data-panel="spot" novalidate>
     <div data-spot-ask>

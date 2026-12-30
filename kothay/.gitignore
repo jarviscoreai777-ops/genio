@@ -1,4 +1,13 @@
 node_modules
 .wrangler
-.dev.vars
+.dev.vars*
+.env*
+*.pem
+*.key
 dist
+# copies of the database and what restore.mjs makes of them: names, emails and passwords of people
+*.json.gz
+ready.sql
+films-*.json
+kothay.sql
+Kothay backup

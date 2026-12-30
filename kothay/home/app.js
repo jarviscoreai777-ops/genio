@@ -109,7 +109,7 @@ const WAYS = {
 
 // Bangla for the fixed parts is in index.html; here is their English, by data-t name
 const EN = {
-  firstGo: "Add my business", haveOne: "I have an account", email: "Email", password: "Password", passwordHint: "At least 8 characters", forgot: "Forgotten your password?", login: "Sign in", phone: "Mobile number", phoneHint: "For example: 01712345678", goodFor: "What fits?", priceIs: "Price from (Tk)", opens: "Opens", closes: "Closes", alwaysOpen: "Open 24 hours", offDays: "Which days are you closed?", offShown: "People will see", hoursKeep: "Save the hours", agree: "I am 18 or older and agree to the rules and privacy", install: "Get the app", rules: "Read them", codeWhy: "With this code you can set a new password if you forget yours. Write it down; it is not shown again.", copy: "Copy the code", security: "Email and password", answer: "Reviews and answers", tell: "Tell us what is wrong here", fillIn: "Edit",
+  firstGo: "Add my business", haveOne: "I have an account", email: "Email", password: "Password", passwordHint: "15 characters, such as 4 words", confirmSent: "We have sent a code of 6 digits to:", confirmCode: "Code", confirmGo: "Confirm", confirmAgain: "Send it again", confirmOther: "Wrong email? Change it", forgot: "Forgotten your password?", login: "Sign in", phone: "Mobile number", phoneHint: "For example: 01712345678", goodFor: "What fits?", priceIs: "Price from (Tk)", opens: "Opens", closes: "Closes", alwaysOpen: "Open 24 hours", offDays: "Which days are you closed?", offShown: "People will see", hoursKeep: "Save the hours", agree: "I am 18 or older and agree to the rules and privacy", install: "Get the app", rules: "Read them", codeWhy: "With this code you can set a new password if you forget yours. Write it down; it is not shown again.", copy: "Copy the code", security: "Email and password", answer: "Reviews and answers", tell: "Tell us what is wrong here", fillIn: "Edit",
   skip: "Go to the list of places", menu: "Menu", explore: "Explore", food: "Food", saved: "Saved", offer: "Offer", offerWhat: "Everyone sees it beside the name", offerHint: "Such as: 10% off at lunch", offerKeep: "Save the offer", offerWhen: "When does it show?", postWhen: "When does it go up?", report: "This week's report", reportAuto: "Made by itself every week.", addPost: "Add a post", addFilm: "Add a link of a longer video", dropClip: "Remove the video", filmGoes: "Sending the video", filmLink: "Link of the video", filmHint: "YouTube or Facebook", fared: "How your posts are doing",
   pick: "What are you looking for", restaurant: "Restaurants", hotel: "Hotels", both: "Restaurants and hotels", what: "What are you looking for?", district: "District", area: "Upazila or area", areaHint: "Dhanmondi", search: "Search", near: "Search near me", scanNote: "Distances are rough, by area.", quick: "Quick search",
   shopFoods: "Which foods do you serve?", shopFoodsHint: "For example: kacchi, tehari, borhani", shopFoodsMore: "People find you by these names.",
@@ -123,7 +123,7 @@ const EN = {
 // Words that app.js puts on the page itself
 const SAY = {
   bn: {
-    brandNew: "নতুন", firstOnes: { noneTitle: "জায়গা যোগ হচ্ছে", noneText: "আপনার রেস্টুরেন্ট বা হোটেল থাকলে সবার আগে যোগ করুন। পেজ খোলা ফ্রি।" }, codeTitle: "রিকভারি কোড", wished: "লিখে রাখা হয়েছে", wishSay: (p, t) => `অনলাইন পেমেন্ট এখনো চালু হয়নি। আপনার পছন্দ লিখে রাখলাম: ${p}, ${t}। চালু করার আগে আমরা ফোনে জানাব।`, startEnds: (d) => `শুরুর বাড়তি সুবিধা চলবে ${d} পর্যন্ত`, peakDemo: "রাত ৮টা থেকে ১০টায়", peakAt: (t) => `${t}র দিকে`, offline: "ইন্টারনেট পাওয়া যাচ্ছে না। আবার চেষ্টা করুন।", reviewCount: (n) => `${n}টি রিভিউ`, noneYet: "এখনো কোনো রিভিউ নেই।", heldSay: "নতুন অ্যাকাউন্ট, তাই এক দিন পরে সবাই দেখবে।", hiddenSay: (w) => `সরানো হয়েছে। কারণ: ${w}`, answered: "মালিকের উত্তর", callIt: "কল করুন", hoursTitle: "খোলার সময়", noHours: "সময় দেননি", addHours: "যোগ করুন", change: "বদলান", shutOn: (days) => `${days.join(" ও ").replace(/ ও (?=.* ও )/g, ", ")} বন্ধ`, offAll: "অন্তত একটা দিন খোলা রাখুন।", sameHours: "খোলা আর বন্ধের সময় একই। আলাদা দিন, অথবা “২৪ ঘণ্টা খোলা” টিক দিন।", copied: "কপি হয়েছে", copyBy: "হাতে লিখে রাখুন", agreeFirst: "আগে টিক দিন।",
+    brandNew: "নতুন", firstOnes: { noneTitle: "জায়গা যোগ হচ্ছে", noneText: "আপনার রেস্টুরেন্ট বা হোটেল থাকলে সবার আগে যোগ করুন। পেজ খোলা ফ্রি।" }, codeTitle: "রিকভারি কোড", confirmTitle: "ইমেইল যাচাই", sentAgain: "আবার পাঠিয়েছি। স্প্যাম ফোল্ডারও দেখুন।", wished: "লিখে রাখা হয়েছে", wishSay: (p, t) => `অনলাইন পেমেন্ট এখনো চালু হয়নি। আপনার পছন্দ লিখে রাখলাম: ${p}, ${t}। চালু করার আগে আমরা ফোনে জানাব।`, startEnds: (d) => `শুরুর বাড়তি সুবিধা চলবে ${d} পর্যন্ত`, peakDemo: "রাত ৮টা থেকে ১০টায়", peakAt: (t) => `${t}র দিকে`, offline: "ইন্টারনেট পাওয়া যাচ্ছে না। আবার চেষ্টা করুন।", reviewCount: (n) => `${n}টি রিভিউ`, noneYet: "এখনো কোনো রিভিউ নেই।", heldSay: "নতুন অ্যাকাউন্ট, তাই এক দিন পরে সবাই দেখবে।", hiddenSay: (w) => `সরানো হয়েছে। কারণ: ${w}`, answered: "মালিকের উত্তর", callIt: "কল করুন", hoursTitle: "খোলার সময়", noHours: "সময় দেননি", addHours: "যোগ করুন", change: "বদলান", shutOn: (days) => `${days.join(" ও ").replace(/ ও (?=.* ও )/g, ", ")} বন্ধ`, offAll: "অন্তত একটা দিন খোলা রাখুন।", sameHours: "খোলা আর বন্ধের সময় একই। আলাদা দিন, অথবা “২৪ ঘণ্টা খোলা” টিক দিন।", copied: "কপি হয়েছে", copyBy: "হাতে লিখে রাখুন", agreeFirst: "আগে টিক দিন।",
     states: { pending: ["অনুমোদনের অপেক্ষায়", "আমরা দেখে চালু করব। তারপর সবাই আপনার পেজ দেখবে।"], rejected: ["ফেরত এসেছে", "ঠিক করে আবার সেভ করুন।"], asks: ["নতুন তথ্য দেখা হচ্ছে", "অনুমোদনের পর বদলাবে। তত দিন আগেরটাই দেখাবে।"], fill: ["দাম দেননি", "দাম দেখে মানুষ জায়গা বাছে।"], warned: ["সতর্কতা"] },
     away: (d, unit) => `${d} ${unit === "m" ? "মিটার" : "কিমি"} দূরে`, arrived: "আপনি পৌঁছে গেছেন", straight: "সোজা পথে মাপা, রাস্তায় আরও বেশি হবে।", rough: "আপনার লোকেশন এখন মোটামুটি, তাই দূরত্বও আনুমানিক।", youAre: "আপনি", ring: (n) => (n < 1 ? `${num(n * 1000)} মিটার` : `${num(n)} কিমি`),
     title: `${BRAND.bn}: বাংলাদেশের রেস্টুরেন্ট ও হোটেল খুঁজুন`, any: "সব জেলা", sponsored: "স্পনসর্ড", open: "এখন খোলা", shut: "এখন বন্ধ", person: "জনপ্রতি", night: "প্রতি রাত", rating: "রেটিং",
@@ -139,7 +139,7 @@ const SAY = {
     districtWord: "জেলা", kindWord: { restaurant: "রেস্টুরেন্ট", hotel: "হোটেল" }, aKind: { restaurant: "রেস্টুরেন্ট", hotel: "হোটেল" }, noneTitle: "কিছু মেলেনি", noneText: "এই বাছাইয়ে কোনো জায়গা নেই। অন্য জেলা বা খাবার দিয়ে দেখুন।", noSaved: "এখনো কিছু সেভ করেননি", noSavedText: "কোনো জায়গা ভালো লাগলে ছবির পাশের সেভ চিহ্নে চাপুন। এখানে জমা থাকবে।"
   },
   en: {
-    brandNew: "New", firstOnes: { noneTitle: "Places are being added", noneText: "Do you have a restaurant or hotel? Be the first here. Opening a page is free." }, codeTitle: "Recovery code", wished: "Written down", wishSay: (p, t) => `Paying online is not open yet. We have written down your choice: ${p}, ${t}. We will call before it starts.`, startEnds: (d) => `Extra help for the start until ${d}`, peakDemo: "between 8 and 10 in the evening", peakAt: (t) => `around ${t}`, offline: "No connection. Please try again.", reviewCount: (n) => `${n} ${n === "1" ? "review" : "reviews"}`, noneYet: "No reviews yet.", heldSay: "The account is new, so everyone sees this after a day.", hiddenSay: (w) => `Taken away. Reason: ${w}`, answered: "Answer of the owner", callIt: "Call", hoursTitle: "Opening hours", noHours: "No hours yet", addHours: "Add", change: "Edit", shutOn: (days) => `closed on ${days.join(" and ").replace(/ and (?=.* and )/g, ", ")}`, offAll: "Leave at least one day open.", sameHours: "Opening and closing are the same. Change one, or tick “Open 24 hours”.", copied: "Copied", copyBy: "Write it down", agreeFirst: "Tick this first.",
+    brandNew: "New", firstOnes: { noneTitle: "Places are being added", noneText: "Do you have a restaurant or hotel? Be the first here. Opening a page is free." }, codeTitle: "Recovery code", confirmTitle: "Confirm your email", sentAgain: "Sent again. Look in the spam folder too.", wished: "Written down", wishSay: (p, t) => `Paying online is not open yet. We have written down your choice: ${p}, ${t}. We will call before it starts.`, startEnds: (d) => `Extra help for the start until ${d}`, peakDemo: "between 8 and 10 in the evening", peakAt: (t) => `around ${t}`, offline: "No connection. Please try again.", reviewCount: (n) => `${n} ${n === "1" ? "review" : "reviews"}`, noneYet: "No reviews yet.", heldSay: "The account is new, so everyone sees this after a day.", hiddenSay: (w) => `Taken away. Reason: ${w}`, answered: "Answer of the owner", callIt: "Call", hoursTitle: "Opening hours", noHours: "No hours yet", addHours: "Add", change: "Edit", shutOn: (days) => `closed on ${days.join(" and ").replace(/ and (?=.* and )/g, ", ")}`, offAll: "Leave at least one day open.", sameHours: "Opening and closing are the same. Change one, or tick “Open 24 hours”.", copied: "Copied", copyBy: "Write it down", agreeFirst: "Tick this first.",
     states: { pending: ["Waiting for approval", "We look at it and then everyone sees your page."], rejected: ["Sent back", "Correct it and save again."], asks: ["We are looking at the changes", "They show after approval. Until then the old ones stay."], fill: ["No price yet", "People choose by the price."], warned: ["Warning"] },
     away: (d, unit) => `${d} ${unit} away`, arrived: "You are there", straight: "In a straight line; the road is longer.", rough: "Your location is only roughly known now, so the distance is too.", youAre: "You", ring: (n) => (n < 1 ? `${num(n * 1000)} m` : `${num(n)} km`),
     title: `${BRAND.en}: find restaurants and hotels in Bangladesh`, any: "All districts", sponsored: "Sponsored", open: "Open now", shut: "Closed now", person: "per person", night: "per night", rating: "Rating",
@@ -1571,7 +1571,7 @@ function drawAccount() {
   $("[data-foods-part]").hidden = form.elements.kind.value === "hotel";
   const owner = me?.role === "business", plan = owner && planOf(me.plan), next = planOf(wanted);
   const editing = kind === me?.role;
-  $("[data-account-title]").textContent = { ask: s.askKind, form: editing ? s.editTitle : me ? s.toBusiness : kind === "business" ? s.newBusiness : s.newCustomer, plan: s.planPick, pay: s.checkout, paid: LIVE ? s.wished : s.paid, post: s.newPost, spot: s.spotTitle, login: s.login, code: s.codeTitle, hours: s.hoursTitle, view: fresh ? s.posted : s.viewTitle, month: monthOn && s.ratedIn(monthText(monthOn, { month: "long", year: "numeric" })), mine: s.accountTitle }[panel];
+  $("[data-account-title]").textContent = { ask: s.askKind, form: editing ? s.editTitle : me ? s.toBusiness : kind === "business" ? s.newBusiness : s.newCustomer, plan: s.planPick, pay: s.checkout, paid: LIVE ? s.wished : s.paid, post: s.newPost, spot: s.spotTitle, login: s.login, code: s.codeTitle, confirm: s.confirmTitle, hours: s.hoursTitle, view: fresh ? s.posted : s.viewTitle, month: monthOn && s.ratedIn(monthText(monthOn, { month: "long", year: "numeric" })), mine: s.accountTitle }[panel];
   if (LIVE) drawLive(owner, editing);
   $("[data-form-go]").textContent = editing ? s.keepEdit : me ? s.makeBusiness : s.make;
   $("[data-shut]").hidden = steps < 2; // on a first step the way back already leaves
@@ -1617,7 +1617,7 @@ const enter = (el, x, y) => still.matches || el.animate([{ opacity: 0, transform
 const mySteps = () => (!me ? ["ask", "form", ...(LIVE ? ["login"] : [])] : me.role !== "business" ? ["form", "mine"] : !me.spot ? ["form", "mine", "spot"] : ["form", "mine", "spot", "hours", "plan", "pay", "paid", "post", "view", ...(monthOn ? ["month"] : [])]);
 function showStep(to, back) {
   const first = !box.open;
-  if (codeNow) to = "code"; else if (!mySteps().includes(to)) to = me ? "mine" : "ask";
+  if (codeNow) to = "code"; else if (me?.confirm) to = "confirm"; else if (!mySteps().includes(to)) to = me ? "mine" : "ask";
   stopSeek();
   hush();
   spreadFan(false);
@@ -3196,6 +3196,7 @@ async function send(what, body, step) {
   try { r = await (step ? haul(`/api/${what}`, body, step) : fetch(`/api/${what}`, body === undefined ? {} : { method: "POST", ...(!raw && { headers: { "content-type": "application/json" } }), body: raw ? body : JSON.stringify(body) })); v = await r.json(); } catch { throw lost; }
   if (r.ok) { if ("me" in v) setMe(v.me); return v; }
   if (r.status === 401 && v.field === "login") { setMe(null); if (box.open) landOn("login", 1); else openAccount("login"); }
+  if (v.field === "confirm" && !box.open) openAccount("mine"); // the code from the mail comes first
   throw Object.assign(new Error(what), { said: v.error ? { bn: v.error[0], en: v.error[1] } : lost.said, field: v.field });
 }
 const asFile = (url) => new Blob([Uint8Array.from(atob(url.split(",")[1]), (x) => x.charCodeAt(0))], { type: "image/jpeg" });
@@ -3229,7 +3230,7 @@ loginForm.addEventListener("submit", async (e) => {
   const f = loginForm.elements, go = $(".btn", loginForm), tell = $("[data-login-say]");
   tell.textContent = "";
   go.disabled = true;
-  try { await send("login", { email: f.email.value, password: f.password.value }); } catch (x) { tell.textContent = x.said[lang]; shake(f.password); return f.password.focus(); } finally { go.disabled = false; }
+  try { await send("login", { email: f.email.value, password: f.password.value, proof: await proofOf("login") }); } catch (x) { proofAgain("login"); tell.textContent = x.said[lang]; shake(f.password); return f.password.focus(); } finally { go.disabled = false; }
   loginForm.reset();
   landOn("mine", 1);
   welcome();
@@ -3262,6 +3263,8 @@ function drawLive(owner, editing) {
   f.kind.disabled = known && me.status === "approved";
   $("[data-tastes]").replaceChildren(...TASTES.filter((t) => t.type === type).map((t) => { const i = make("input", { type: "checkbox", checked: ticked.has(t.id) }); i.addEventListener("change", () => ticked[i.checked ? "add" : "delete"](t.id)); return make("label", {}, i, make("span", { textContent: t[lang] })); }));
   $("[data-code]").textContent = codeNow;
+  $("[data-confirm-to]").textContent = me?.email ?? "";
+  if (!me && (panel === "login" || panel === "form")) askProof(panel === "form" ? "join" : "login");
   // What the business waits for
   const is = owner && me.spot && (me.status !== "approved" ? me.status : me.warned ? "warned" : me.asks ? "asks" : !me.price ? "fill" : "");
   state.hidden = !is;
@@ -3281,17 +3284,53 @@ async function sendForm(f, name, shop) {
   const v = { role: kind, name, ...(kind === "business" && { shop, kind: type, foods, phone: f.phone.value, tastes: owner || type === "hotel" ? [...ticked] : tastesIn(foods), price: digitsIn(f.price.value) }), ...(isNew && { email: f.email.value, password: f.password.value, agree: f.agree.checked }) };
   clearWrong();
   go.disabled = true;
-  try { const got = await send(isNew ? "join" : "profile", v); codeNow = got.code || ""; } catch (x) { return sayWrong(x.field, x.said[lang]); } finally { go.disabled = false; }
+  try { const got = await send(isNew ? "join" : "profile", isNew ? { ...v, proof: await proofOf("join") } : v); codeNow = got.code || ""; } catch (x) { if (isNew) proofAgain("join"); return sayWrong(x.field, x.said[lang]); } finally { go.disabled = false; }
   if (isNew) { form.reset(); landOn("code", 1); return welcome(); }
   toMine();
 }
 const digitsIn = (t) => t.replace(/[০-৯]/g, (d) => "০১২৩৪৫৬৭৮৯".indexOf(d)).replace(/[\s,৳]/g, "");
 function toMine() {
-  landOn("mine", 1);
-  if (me.role === "business" && !me.spot) openAccount("spot");
+  landOn("mine", 1); // or the code from the mail, while that is still missing
+  if (me.role === "business" && !me.spot && !me.confirm) openAccount("spot");
 }
 $("[data-code-ok]").addEventListener("click", () => { codeNow = ""; toMine(); });
 $("[data-code-copy]").addEventListener("click", async (e) => { const b = e.currentTarget; try { await navigator.clipboard.writeText(codeNow); b.textContent = say().copied; } catch { b.textContent = say().copyBy; } });
+/* The code that was sent to the email */
+const confirmForm = $("[data-panel=confirm]"), confirmSay = $("[data-confirm-say]");
+confirmForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const go = $(".btn", confirmForm), code = confirmForm.elements.code;
+  confirmSay.textContent = "";
+  go.disabled = true;
+  try { await send("confirm", { code: code.value }); } catch (x) { confirmSay.textContent = x.said[lang]; shake(code); return code.focus(); } finally { go.disabled = false; }
+  confirmForm.reset();
+  toMine();
+});
+$("[data-confirm-again]").addEventListener("click", async (e) => {
+  const b = e.currentTarget;
+  b.disabled = true;
+  try { await send("confirm/again", {}); confirmSay.textContent = say().sentAgain; } catch (x) { confirmSay.textContent = x.said[lang]; } finally { b.disabled = false; }
+});
+/* Is it a person? Cloudflare Turnstile looks, and shows itself only when it is not sure. It is fetched when a form needs it. LIVE.guard: its key; without one nobody asks */
+const proofs = {}; // for each form: its number at Cloudflare, and the token once it is there
+let proofFile = null;
+const proofScript = () => (proofFile ??= new Promise((ok, no) => {
+  const s = make("script", { src: "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit", async: true });
+  s.onload = () => self.turnstile.ready(ok);
+  s.onerror = () => { proofFile = null; s.remove(); no(); };
+  document.head.append(s);
+}));
+async function askProof(which) {
+  if (!LIVE.guard || proofs[which]) return;
+  const p = (proofs[which] = { token: "", wait: [] }), where = $(`[data-proof=${which}]`);
+  const got = (token) => { p.token = token; if (token) p.wait.splice(0).forEach((ok) => ok(token)); };
+  try { await proofScript(); } catch { delete proofs[which]; return; }
+  where.hidden = false;
+  p.id = self.turnstile.render(where, { sitekey: LIVE.guard, action: which, theme: "light", appearance: "interaction-only", "response-field": false, callback: got, "expired-callback": () => { got(""); self.turnstile.reset(p.id); }, "error-callback": () => { got(""); return true; } });
+}
+// Pressed before Cloudflare is ready: a short wait, longer while a person has something to tick there
+const proofOf = (which) => { if (!LIVE.guard) return; askProof(which); const p = proofs[which]; return p.token || new Promise((ok) => { p.wait.push(ok); setTimeout(ok, 12000, ""); }); };
+const proofAgain = (which) => { const p = proofs[which]; if (p?.id) { p.token = ""; self.turnstile.reset(p.id); } }; // a token counts once
 // Nothing is paid on the site yet: the choice is written down for the admin
 async function wish() {
   const plan = planOf(wanted), go = $("[data-plan-go]");

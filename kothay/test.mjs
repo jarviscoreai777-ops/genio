@@ -74,7 +74,7 @@ assert.match(words, new RegExp(`CLIP = \\{ seconds: ${CLIP.seconds}, mb: ${CLIP.
 ok("one set of plans");
 
 // opening an account
-const person = (n) => ({ role: "customer", name: `${n} ${uid}`, email: `${n}-${uid}@example.com`, password: "secret-pass-1", agree: true });
+const person = (n) => ({ role: "customer", name: `${n} ${uid}`, email: `${n}-${uid}@example.com`, password: "secret-pass-number-1", agree: true });
 const shopOf = (n) => ({ ...person(n), role: "business", shop: `${n} Hotel ${uid}`, kind: "hotel", phone: "০১৭১২৩৪৫৬৭৮", price: 1200, tastes: ["pool", "constructor"], foods: [] });
 const bad = async (more, field) => { const r = await owner.api("join", { ...shopOf("owner"), ...more }); assert.equal(r.status, 422, JSON.stringify(more)); assert.equal(r.field, field); assert.equal(r.error.length, 2); };
 await bad({ name: " " }, "name"); await bad({ shop: "" }, "shop"); await bad({ kind: "constructor" }, "kind"); await bad({ phone: "12" }, "phone");
@@ -101,7 +101,7 @@ assert.equal((await fan2.api("join", person("second"))).status, 201);
 assert.equal((await owner.api("leave", {})).me, null);
 assert.equal(await owner.me(), null);
 assert.equal((await owner.api("login", { email: person("owner").email, password: "wrong" })).status, 401);
-assert.equal((await owner.api("login", { email: person("owner").email.toUpperCase(), password: "secret-pass-1" })).me.shop, shopOf("owner").shop);
+assert.equal((await owner.api("login", { email: person("owner").email.toUpperCase(), password: "secret-pass-number-1" })).me.shop, shopOf("owner").shop);
 ok("accounts and names");
 
 // a customer's own things
@@ -367,15 +367,15 @@ ok("from customer to business");
 // email, password, code
 const page = (await owner("/account/security")).text;
 assert.ok(page.includes(person("owner").email));
-assert.equal((await owner("/account/password", { old: "wrong", password: "other-pass-2" })).status, 422);
-assert.equal((await owner("/account/email", { old: "secret-pass-1", email: person("fan").email })).status, 422, "an email that another has");
-await owner("/account/password", { old: "secret-pass-1", password: "other-pass-2" });
+assert.equal((await owner("/account/password", { old: "wrong", password: "other-pass-number-2" })).status, 422);
+assert.equal((await owner("/account/email", { old: "secret-pass-number-1", email: person("fan").email })).status, 422, "an email that another has");
+await owner("/account/password", { old: "secret-pass-number-1", password: "other-pass-number-2" });
 assert.ok(await owner.me(), "this phone stays signed in");
-assert.equal((await guest("/forgot", { email: person("owner").email, code: "AAAA-AAAA-AAAA", password: "third-pass-3" })).status, 401);
-const back = await guest("/forgot", { email: person("owner").email, code: joined.code, password: "third-pass-3" });
+assert.equal((await guest("/forgot", { email: person("owner").email, code: "AAAA-AAAA-AAAA", password: "third-pass-number-3" })).status, 401);
+const back = await guest("/forgot", { email: person("owner").email, code: joined.code, password: "third-pass-number-3" });
 assert.match(back.text, /data-code/);
 assert.equal(await owner.me(), null, "a new password ends the old sessions");
-await owner.api("login", { email: person("owner").email, password: "third-pass-3" });
+await owner.api("login", { email: person("owner").email, password: "third-pass-number-3" });
 const reset = (await admin("/admin/reset", { email: person("owner").email })).text.match(/পাসওয়ার্ড: (\w+)/)[1];
 assert.equal(await owner.me(), null);
 assert.equal((await owner.api("login", { email: person("owner").email, password: reset })).status, 200);
@@ -409,6 +409,6 @@ assert.deepEqual([(await owner.me()).status, (await owner.me()).note], ["rejecte
 assert.equal((await owner("/account/delete", { old: "wrong" })).status, 422);
 assert.equal((await owner("/account/delete", { old: reset })).to, "/");
 assert.equal((await guest.api(`free?t=${encodeURIComponent(`New Name ${uid}`)}`)).taken, false);
-await rival("/account/delete", { old: "secret-pass-1" }); await turned("/account/delete", { old: "secret-pass-1" });
+await rival("/account/delete", { old: "secret-pass-number-1" }); await turned("/account/delete", { old: "secret-pass-number-1" });
 assert.equal((await guest(`/cdn-cgi/handler/scheduled?cron=17+*+*+*+*`)).status, 200, "the hourly job runs");
 ok("closing, deleting, the hourly job");

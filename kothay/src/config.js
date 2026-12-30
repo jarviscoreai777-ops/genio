@@ -22,6 +22,10 @@ export const SPOT = { rough: 50, days: 30, kmAsks: 1 }; // moved further than km
 export const WATCH = { most: 3, days: 30, seconds: 8, hourly: 10 };
 // A review of an account younger than `young` days is seen by everyone after `hours`
 export const HOLD = { young: 7, hours: 24 };
+// The code that goes to a new email is good for so many minutes; mails: how many one address gets in a day; days: an account whose email was never confirmed goes after that
+export const CONFIRM = { minutes: 60, tries: 10, mails: 5, days: 3 };
+// More than `least` new accounts in an hour, and `times` as many as usual, is an alarm for the admin, once in `quiet` hours
+export const ALARM = { least: 20, times: 5, quiet: 6 };
 export const OFFER_HOURS = [[0, 24], [8, 12], [12, 16], [16, 19], [19, 24]];
 
 // A video from the phone: the browser makes it smaller and keeps its first seconds (home/video/). mb: the largest file that is taken;

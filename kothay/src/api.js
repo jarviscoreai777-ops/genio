@@ -1,12 +1,13 @@
 // What the page at / asks for and sends (home/app.js): accounts, the page of a business, posts, photos, likes and reviews.
 // Everything comes and goes as JSON, photos as they are. Every rule that costs somebody something is decided here, never in the browser
-import { PLANS, TYPES, NOTHING, START, SPOT, HOLD, CLIP, OFFER_HOURS } from "./config.js";
+import { PLANS, TYPES, NOTHING, START, SPOT, HOLD, CLIP, OFFER_HOURS, CONFIRM } from "./config.js";
 import { BY_SLUG, km } from "./districts.js";
 import { BEST, planNow, score } from "./order.js";
 import {
-  now, hashPassword, checkPassword, badPassword, tooMany, Stop, readBody, clean, nameKey, dayStart, weekStart,
+  now, hashPassword, checkPassword, tooMany, Stop, readBody, clean, nameKey, dayStart, weekStart,
   newCode, hashCode, OWNER, startSession, endSession, currentUser,
 } from "./lib.js";
+import { ROBOT, isPerson, weakPassword, mailReady, maySend, sendCode, sixDigits, waiting } from "./guard.js";
 import { look, warn, askWarnings, warningsOf, warningText, shut } from "./look.js";
 import { LIVE, COVER, mobile, inCountry, makeSlug, isEmail, noRoom, readImage, recount, liveById } from "./common.js";
 
@@ -94,7 +95,7 @@ export async function meOf(db, user) {
     db.prepare(LAST).bind(user.id),
   ]);
   const me = {
-    role: user.role, name: user.name, email: user.email, photo: user.face ? `/pic/${user.face}` : "",
+    role: user.role, name: user.name, email: user.email, confirm: user.confirm ? true : undefined, photo: user.face ? `/pic/${user.face}` : "",
     saved: saved.results.map((x) => x.id), likes: likes.results.map((x) => x.thing), reviews: Object.fromEntries(said.results.map(({ id, ...r }) => [id, r])),
   };
   const l = own.results[0];
@@ -149,33 +150,56 @@ async function join(ctx) {
   const pro = v.role === "business", name = readName(v, "name"), shopName = pro ? readName(v, "shop") : "", shop = pro && readShop(v);
   const email = clean(v.email, 120).toLowerCase(), password = String(v.password ?? "");
   if (!isEmail(email)) no("ইমেইল ঠিক নেই।", "The email is not right.", "email");
-  const weak = badPassword(password, email);
-  if (weak) no(weak, "Use at least 8 characters, not only digits or a common word.", "password");
   if (v.agree !== true) no("নিয়ম ও গোপনীয়তার ঘরে টিক দিন।", "Tick that you agree to the rules and privacy.", "agree");
   if (pro && nameKey(name) === nameKey(shopName)) no("নিজের নাম আর ব্যবসার নাম আলাদা দিন।", "Your own name and the name of the business must differ.", "shop");
   for (const [field, t] of [["name", name], ["shop", shopName]]) if (t && await holder(db, nameKey(t))) no(...TAKEN, field);
   // Generous, because thousands of phones can share one address with their mobile company
   if (await tooMany(db, `signup:${ctx.ip}`, 30, 3600)) wait();
+  const weak = await weakPassword(password, email);
+  if (weak) no(...weak, "password");
+  if (!(await isPerson(ctx, v.proof, "join"))) no(...ROBOT, "all", 403);
   if (await db.prepare("SELECT 1 FROM users WHERE email = ?").bind(email).first()) no("এই ইমেইলে অ্যাকাউন্ট আছে। লগইন করুন।", "This email has an account. Sign in instead.", "email");
-  const code = newCode();
+  const code = newCode(), digits = sixDigits(), confirm = mailReady(ctx.env) ? await waiting("new", digits) : "";
   await together(db, [
-    db.prepare("INSERT INTO users (role, email, name, phone, business, recovery, pass, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
-      .bind(pro ? "business" : "customer", email, name, pro ? shop.phone : "", shopName, await hashCode(code), await hashPassword(password), now()),
+    db.prepare("INSERT INTO users (role, email, name, phone, business, recovery, pass, confirm, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")
+      .bind(pro ? "business" : "customer", email, name, pro ? shop.phone : "", shopName, await hashCode(code), await hashPassword(password), confirm, now()),
     holdName(db, email, "name", name), ...(pro ? [holdName(db, email, "shop", shopName), newShop(db, email, shop, shopName)] : []),
   ]);
   const { id } = await db.prepare("SELECT id FROM users WHERE email = ?").bind(email).first();
-  return json({ code, me: await meOf(db, { id, role: pro ? "business" : "customer", name, email }) }, 201, await startSession(req, db, OWNER, id));
+  if (confirm && await maySend(db, email)) ctx.wait(sendCode(ctx.env, email, digits));
+  return json({ code, me: await meOf(db, { id, role: pro ? "business" : "customer", name, email, confirm }) }, 201, await startSession(req, db, OWNER, id));
 }
 
 async function login(ctx) {
   const { db, req } = ctx, v = await readJson(req), email = clean(v.email, 120).toLowerCase();
   // The third count is for one account being guessed at from many addresses
   if (await tooMany(db, `login:${email}:${ctx.ip}`, 8, 900) || await tooMany(db, `login:${ctx.ip}`, 100, 900) || await tooMany(db, `login:${email}`, 50, 3600)) wait();
-  const u = await db.prepare("SELECT id, role, name, email, pass, (SELECT id FROM pictures WHERE user_id = users.id AND kind = 'face') AS face FROM users WHERE email = ?").bind(email).first();
+  if (!(await isPerson(ctx, v.proof, "login"))) no(...ROBOT, "all", 403);
+  const u = await db.prepare("SELECT id, role, name, email, pass, confirm, (SELECT id FROM pictures WHERE user_id = users.id AND kind = 'face') AS face FROM users WHERE email = ?").bind(email).first();
   // An unknown email takes the same time as a wrong password
   const ok = await checkPassword(String(v.password ?? "").slice(0, 100), u?.pass ?? `${"0".repeat(32)}:x`);
   if (!u || !ok) no("ইমেইল বা পাসওয়ার্ড মেলেনি।", "The email or the password is wrong.", "password", 401);
+  if (!mailReady(ctx.env)) u.confirm = "";
   return json({ me: await meOf(db, u) }, 200, await startSession(req, db, OWNER, u.id));
+}
+
+// The code from the mail, or the wish for a new one. An address that somebody typed wrongly is changed on the page for email and password
+async function confirm(ctx, again) {
+  const { db, user, env } = ctx, [kind, until, hash] = user.confirm.split("|");
+  if (!kind) return;
+  if (again) {
+    if (!(await maySend(db, user.email))) wait();
+    const code = sixDigits();
+    await db.prepare("UPDATE users SET confirm = ? WHERE id = ?").bind(await waiting(kind, code), user.id).run();
+    if (!(await sendCode(env, user.email, code))) no("ইমেইলটা পাঠানো যায়নি। একটু পর আবার চেষ্টা করুন।", "The mail could not be sent. Please try again later.", "code", 503);
+    return;
+  }
+  const v = await readJson(ctx.req);
+  if (await tooMany(db, `confirm:${user.id}`, CONFIRM.tries, 3600)) wait();
+  const digits = clean(v.code, 20).replace(/[০-৯]/g, (d) => "০১২৩৪৫৬৭৮৯".indexOf(d)).replace(/\D/g, "");
+  if (+until < now()) no("কোডটার সময় শেষ। নতুন কোড নিন।", "This code is too old. Get a new one.", "code");
+  if (await hashCode(digits) !== hash) no("কোড মেলেনি।", "The code is not right.", "code");
+  await db.prepare("UPDATE users SET confirm = '' WHERE id = ? AND confirm = ?").bind(user.id, user.confirm).run();
 }
 
 // Is a name free? If not, a person gets three that are
@@ -444,8 +468,10 @@ export async function api(ctx, [what, extra], isPost) {
     if (what === "login") return await login(ctx);
     if (!ctx.user) no("আগে লগইন করুন।", "Sign in first.", "login", 401);
     if (what === "leave") return json({ me: null }, 200, await endSession(ctx.req, db, OWNER));
-    if (what === "like") return await like(ctx);
     if (what === "save") return await save(ctx);
+    // Before the email is confirmed nothing can be done that others see
+    if (what !== "confirm" && ctx.user.confirm) no("আগে ইমেইলে পাঠানো কোডটা দিন।", "First enter the code from the mail.", "confirm", 403);
+    if (what === "like") return await like(ctx);
     if (what === "review") {
       const v = await readJson(ctx.req), id = idOf(v.id);
       if (extra === "drop") { await dropReview(ctx, id); return json({ ok: true }); }
@@ -453,6 +479,7 @@ export async function api(ctx, [what, extra], isPost) {
     }
     let more = {};
     if (what === "profile") await profile(ctx);
+    else if (what === "confirm") await confirm(ctx, extra === "again");
     else if (what === "face") await face(ctx, extra === "drop");
     else {
       const l = ctx.user.role === "business" && Object.hasOwn(MINE, what) && await mineOf(db, ctx.user);

@@ -1,0 +1,7 @@
+# Keys never go into the repository
+.env*
+.dev.vars*
+*.pem
+*.key
+*.jks
+node_modules

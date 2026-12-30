@@ -1,9 +1,10 @@
 // The pages that stand beside the first page (home/): one for each place, district and food, made here so that search engines and slow
 // phones get everything at once; and the pages for the password and for the admin
 import { shut, whyOf } from "./look.js";
-import { SITE, PLANS, REMIND_DAYS, WATCH, TYPES, FOODS, ORDER, HOLD, SPOT, enough } from "./config.js";
+import { SITE, PLANS, REMIND_DAYS, WATCH, TYPES, FOODS, ORDER, HOLD, SPOT, CONFIRM, enough } from "./config.js";
 import { DISTRICTS, BY_SLUG } from "./districts.js";
-import { html, raw, jsonLd, bnNum, taka, bnDate, bnTime, now } from "./lib.js";
+import { html, raw, jsonLd, bnNum, taka, bnDate, bnTime, now, PASS_MIN } from "./lib.js";
+import { siteKey, mailReady } from "./guard.js";
 import { planNow } from "./order.js";
 import { roomOf, starting, offerNow } from "./api.js";
 import front from "../home/index.html";
@@ -148,8 +149,8 @@ export const privacy = (ctx) => page(ctx, {
 <h2>ছবি ও ভিডিও</h2><p>ব্যবসার প্রতিটা ছবি, আর প্রতিটা ভিডিওর ৬টা মুহূর্ত, রাখার আগে Cloudflare-এর একটা প্রোগ্রাম দেখে। অশালীন কিছু, রক্ত বা মারামারি, গালি আর মাদক রাখা হয় না, আর মালিককে সতর্ক করা হয়। প্রোগ্রাম ভুল করতে পারে, তাই আমরাও দেখি।</p>
 <h2>রিভিউ</h2><p>এক জায়গায় একজনের একটাই রিভিউ, আর ব্যবসার অ্যাকাউন্ট থেকে দেওয়া যায় না। নতুন অ্যাকাউন্টের রিভিউ ${bnNum(HOLD.hours)} ঘণ্টা পর সবাই দেখে। মালিক উত্তর দিতে পারেন, মুছতে পারেন না। গালি, মিথ্যা বা কারও ব্যক্তিগত তথ্য থাকলে আমরা সরাই। কেউ সেখানে সত্যিই গেছেন কি না আমরা যাচাই করতে পারি না।</p>
 <h2>কে আগে দেখায়</h2><p>যারা Max প্ল্যান নেন তাদের থেকে সর্বোচ্চ ${bnNum(ORDER.sponsored)}টি জায়গা পালা করে তালিকার উপরে থাকে, সেখানে “স্পনসর্ড” লেখা থাকে। বাকি সব রিভিউ দিয়ে সাজানো; রিভিউ সমান হলে বড় প্ল্যান আগে। নামের পাশের ব্যাজ বলে কে কোন প্ল্যান নিয়েছেন, কে ভালো সেটা নয়।</p>
-<h2>গোনা ও নিরাপত্তা</h2><p>কোন পেজ আর পোস্ট কত বার দেখা হলো আর কল বোতাম কত বার চাপা হলো, সেটা গোনা হয়, কে করলেন তা নয়। বারবার ভুল পাসওয়ার্ড ঠেকাতে ইন্টারনেট ঠিকানার একটা সংকেত এক দিন পর্যন্ত থাকে। পাসওয়ার্ড ও রিকভারি কোড এমন রূপে রাখি যা থেকে আসলটা পড়া যায় না। লগইন মনে রাখতে একটা কুকি লাগে; বিজ্ঞাপনের কুকি নেই। তথ্য থাকে Cloudflare-এর সার্ভারে, দেশের বাইরে।</p>
-<h2>অ্যাকাউন্ট মুছে ফেলা</h2><p>অ্যাকাউন্টের “ইমেইল ও পাসওয়ার্ড” পেজ থেকে নিজেই মুছতে পারেন। প্রোফাইল, ব্যবসা, ছবি, ভিডিও, পোস্ট, রিভিউ, লাইক সব সাথে সাথে মুছে যায়; ছবি আর ভিডিও পুরোপুরি যেতে এক দিন লাগতে পারে। শুধু পেমেন্টের হিসাব থাকে, নাম ছাড়া। একই নম্বরে শুরুর সুবিধা যেন দুইবার না নেওয়া হয়, সেজন্য ব্যবসার নাম ও নম্বরও থাকে।</p>
+<h2>গোনা ও নিরাপত্তা</h2><p>কোন পেজ আর পোস্ট কত বার দেখা হলো আর কল বোতাম কত বার চাপা হলো, সেটা গোনা হয়, কে করলেন তা নয়। বারবার ভুল পাসওয়ার্ড ঠেকাতে ইন্টারনেট ঠিকানার একটা সংকেত এক দিন পর্যন্ত থাকে। পাসওয়ার্ড ও রিকভারি কোড এমন রূপে রাখি যা থেকে আসলটা পড়া যায় না। নতুন পাসওয়ার্ড আগে কোথাও ফাঁস হয়েছে কি না haveibeenpwned.com-এর তালিকায় দেখি; পাসওয়ার্ডটা পাঠাই না, শুধু তার সংকেতের প্রথম ৫টা অক্ষর।${siteKey(ctx.env) ? " অ্যাকাউন্ট খোলা, লগইন আর পাসওয়ার্ড বদলের সময় রোবট কি না দেখে Cloudflare Turnstile।" : ""}${mailReady(ctx.env) ? ` ইমেইল যাচাইয়ের কোড যায় Google-এর মাধ্যমে; ${bnNum(CONFIRM.days)} দিনে যাচাই না হলে অ্যাকাউন্টটা মুছে যায়।` : ""} লগইন মনে রাখতে একটা কুকি লাগে; বিজ্ঞাপনের কুকি নেই। তথ্য থাকে Cloudflare-এর সার্ভারে, দেশের বাইরে।${ctx.env.BACKUP_KEY ? " হারিয়ে গেলে ফেরানোর জন্য একটা কপি থাকে আমাদের Google Drive-এ।" : ""}</p>
+<h2>অ্যাকাউন্ট মুছে ফেলা</h2><p>অ্যাকাউন্টের “ইমেইল ও পাসওয়ার্ড” পেজ থেকে নিজেই মুছতে পারেন। প্রোফাইল, ব্যবসা, ছবি, ভিডিও, পোস্ট, রিভিউ, লাইক সব সাথে সাথে মুছে যায়; ছবি আর ভিডিও পুরোপুরি যেতে এক দিন লাগতে পারে।${ctx.env.BACKUP_KEY ? " ব্যাকআপের কপি থেকে যেতে দুই মাস পর্যন্ত লাগে।" : ""} শুধু পেমেন্টের হিসাব থাকে, নাম ছাড়া। একই নম্বরে শুরুর সুবিধা যেন দুইবার না নেওয়া হয়, সেজন্য ব্যবসার নাম ও নম্বরও থাকে।</p>
 <h2>আপনার তথ্য, আপনার অধিকার</h2><p>নিজের তথ্য অ্যাকাউন্টে দেখতে, বদলাতে ও মুছতে পারেন। আপনার তথ্য আমরা কাউকে বিক্রি করি না।</p>
 <h2>আপনার ছবি কেউ দিয়ে থাকলে</h2><p>আপনার তোলা ছবি বা ভিডিও, বা আপনার ছবি অনুমতি ছাড়া এখানে থাকলে লিখে জানান, সাথে সেই পেজের লিংক দিন।${ctx.env.CONTACT_EMAIL ? html` ঠিকানা: <a href="mailto:${ctx.env.CONTACT_EMAIL}">${ctx.env.CONTACT_EMAIL}</a>।` : ""} আমরা দেখে দ্রুত সরাব আর আপনাকে লিখে উত্তর দেব।</p>
 <h2>ভুল তথ্য জানান</h2><p>লগইন করে যেকোনো জায়গার পেজের নিচ থেকে জানাতে পারেন।${ctx.env.CONTACT_EMAIL ? html` অন্য কথা থাকলে <a href="mailto:${ctx.env.CONTACT_EMAIL}">${ctx.env.CONTACT_EMAIL}</a>।` : ""}</p>`,
@@ -167,15 +168,18 @@ export const broken = (id) => `<!doctype html><html lang="bn"><meta charset="utf
 
 const priv = (ctx, title, body) => page(ctx, { title, desc: title, index: false, bare: true, body });
 const EMAIL = 'type="email" required maxlength="120" autocomplete="email"';
-const NEW_PASSWORD = 'type="password" required minlength="8" maxlength="100" autocomplete="new-password"';
+const NEW_PASSWORD = `type="password" required minlength="${PASS_MIN}" maxlength="100" autocomplete="new-password"`;
+const PASS_HINT = `কমপক্ষে ${bnNum(PASS_MIN)} অক্ষর। পাশাপাশি চারটা শব্দ দিলে মনে রাখা সহজ।`;
+// Shows itself only when Cloudflare is not sure that a person is there
+const proof = (ctx, action) => (siteKey(ctx.env) ? html`<div class="cf-turnstile" data-sitekey="${siteKey(ctx.env)}" data-action="${action}" data-appearance="interaction-only" data-theme="light"></div><script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>` : "");
 const OLD = 'type="password" required maxlength="100" autocomplete="current-password"';
 const PRO = (u) => u.role === "business";
 
 export const security = (ctx, note, err) => priv(ctx, "ইমেইল ও পাসওয়ার্ড", html`<h1>ইমেইল ও পাসওয়ার্ড</h1>${message(note, "ok")}${message(err)}
-<h2>ইমেইল বদলান</h2><p>এখন আছে: <b class="mail">${ctx.user.email}</b></p>
+<h2>ইমেইল বদলান</h2><p>এখন আছে: <b class="mail">${ctx.user.email}</b>${ctx.user.confirm ? html`। এখনো যাচাই হয়নি: <a href="/?account">কোডটা দিন</a>` : ""}</p>
 <form method="post" action="/account/email">${field("নতুন ইমেইল", "email", "", EMAIL)}${field("এখনকার পাসওয়ার্ড", "old", "", OLD)}<button class="btn line">ইমেইল বদলান</button></form>
 <h2>পাসওয়ার্ড বদলান</h2>
-<form method="post" action="/account/password">${field("এখনকার পাসওয়ার্ড", "old", "", OLD)}${field("নতুন পাসওয়ার্ড", "password", "", NEW_PASSWORD, "কমপক্ষে ৮ অক্ষর, শুধু সংখ্যা নয়। বদলালে অন্য সব ফোন ও কম্পিউটার থেকে লগআউট হবে।")}<button class="btn">পাসওয়ার্ড বদলান</button></form>
+<form method="post" action="/account/password">${field("এখনকার পাসওয়ার্ড", "old", "", OLD)}${field("নতুন পাসওয়ার্ড", "password", "", NEW_PASSWORD, `${PASS_HINT} বদলালে অন্য সব ফোন ও কম্পিউটার থেকে লগআউট হবে।`)}<button class="btn">পাসওয়ার্ড বদলান</button></form>
 <h2>নতুন রিকভারি কোড</h2><p>পাসওয়ার্ড ভুলে গেলে এই কোড দিয়ে নিজেই নতুন পাসওয়ার্ড দিতে পারবেন। কোড হারালে এখান থেকে নতুন নিন, আগেরটা বাতিল হবে।</p>
 <form method="post" action="/account/recovery">${field("এখনকার পাসওয়ার্ড", "old", "", OLD)}<button class="btn line">নতুন কোড নিন</button></form>
 <h2>অ্যাকাউন্ট মুছুন</h2><p>${PRO(ctx.user) ? "প্রোফাইল, ব্যবসা, পোস্ট, সব ছবি ও ভিডিও মুছে যাবে। প্ল্যানের বাকি দিনের টাকা ফেরত হবে না।" : "প্রোফাইল, সেভ করা জায়গা ও আপনার রিভিউ মুছে যাবে।"} আর ফেরত আনা যাবে না।</p>
@@ -189,17 +193,17 @@ ${message("কোডটা আর দেখানো হবে না। কা�
 <p><a class="btn" href="${next}">লিখে রেখেছি, এগিয়ে যান</a></p>`);
 
 export const forgot = (ctx, v = {}, err) => priv(ctx, "পাসওয়ার্ড ভুলে গেছেন", html`<h1>নতুন পাসওয়ার্ড দিন</h1><p class="lead">অ্যাকাউন্ট খোলার সময় যে রিকভারি কোড পেয়েছিলেন সেটা লাগবে।</p>${message(err)}
-<form method="post" action="/forgot">${field("ইমেইল", "email", v.email, EMAIL)}${field("রিকভারি কোড", "code", v.code, 'required maxlength="30" autocomplete="off" autocapitalize="characters" placeholder="XXXX-XXXX-XXXX"')}${field("নতুন পাসওয়ার্ড", "password", "", NEW_PASSWORD, "কমপক্ষে ৮ অক্ষর, শুধু সংখ্যা নয়")}<button class="btn">পাসওয়ার্ড বদলান</button></form><p>কোড হারিয়ে গেলে আমাদের জানান। আপনি আসল মালিক কি না মিলিয়ে নতুন পাসওয়ার্ড দেব।</p><p><a href="/?account">লগইনে ফিরুন</a></p>`);
+<form method="post" action="/forgot">${field("ইমেইল", "email", v.email, EMAIL)}${field("রিকভারি কোড", "code", v.code, 'required maxlength="30" autocomplete="off" autocapitalize="characters" placeholder="XXXX-XXXX-XXXX"')}${field("নতুন পাসওয়ার্ড", "password", "", NEW_PASSWORD, PASS_HINT)}${proof(ctx, "forgot")}<button class="btn">পাসওয়ার্ড বদলান</button></form><p>কোড হারিয়ে গেলে আমাদের জানান। আপনি আসল মালিক কি না মিলিয়ে নতুন পাসওয়ার্ড দেব।</p><p><a href="/?account">লগইনে ফিরুন</a></p>`);
 
 /* ---------- admin ---------- */
 
-export const adminLogin = (ctx, err) => priv(ctx, "অ্যাডমিন", html`<h1>অ্যাডমিন লগইন</h1>${message(err)}<form method="post" action="/admin/login">${field("পাসওয়ার্ড", "password", "", 'type="password" required autocomplete="current-password"')}<button class="btn">ঢুকুন</button></form>`);
+export const adminLogin = (ctx, err) => priv(ctx, "অ্যাডমিন", html`<h1>অ্যাডমিন লগইন</h1>${message(err)}<form method="post" action="/admin/login">${field("পাসওয়ার্ড", "password", "", 'type="password" required autocomplete="current-password"')}${proof(ctx, "admin")}<button class="btn">ঢুকুন</button></form>`);
 
 
 // Bytes as MB; the free plan of the database holds 500 MB
 const FULL = 500;
 const DONE = {
-  login: "লগইন", reset: "পাসওয়ার্ড রিসেট", "listing plan": "প্ল্যান চালু", "listing approve": "ব্যবসা অনুমোদন", "listing reject": "ব্যবসা বন্ধ বা ফেরত",
+  login: "লগইন", alarm: "সতর্কতা, হঠাৎ অনেক অ্যাকাউন্ট", reset: "পাসওয়ার্ড রিসেট", "listing plan": "প্ল্যান চালু", "listing approve": "ব্যবসা অনুমোদন", "listing reject": "ব্যবসা বন্ধ বা ফেরত",
   "listing change": "নতুন তথ্য মেনে নেওয়া", "listing keep": "আগের তথ্য রাখা", "post drop": "পোস্ট সরানো", "photo drop": "ছবি সরানো", "photo fine": "ছবি ঠিক আছে বলা", "clip drop": "ভিডিও সরানো", "clip fine": "ভিডিও ঠিক আছে বলা", "listing forgive": "ছবির সতর্কতা মোছা", "review hide": "রিভিউ সরানো", "review show": "রিভিউ দেখানো", "report done": "অভিযোগ দেখা",
 };
 const act = (to, words, line = true) => html`<form method="post" action="/admin/${to}"><button class="btn${line ? " line" : ""}">${words}</button></form>`;
@@ -209,9 +213,12 @@ const head = (l) => html`<h3><a href="/place/${l.slug}">${l.name}</a></h3><p>${T
 const planForm = (l) => { const [plan = "pro", months = 1] = l.wants ? l.wants.split(" ") : []; return html`<form class="inline" method="post" action="/admin/listing/${l.id}/plan"><select name="plan" aria-label="প্ল্যান">${Object.entries(PLANS).map(([k, p]) => html`<option value="${k}"${k === plan ? raw(" selected") : ""}>${p.name}, ${taka(p.price)}</option>`)}</select><select name="months" aria-label="কত মাস">${Array.from({ length: 12 }, (_, i) => html`<option value="${i + 1}"${i + 1 === +months ? raw(" selected") : ""}>${i === 11 ? "১ বছর" : `${bnNum(i + 1)} মাস`}</option>`)}</select><button class="btn line">টাকা পেয়েছি, চালু করুন</button></form>`; };
 const ASKS = { shop: "নাম", phone: "নম্বর", spot: "লোকেশন" };
 
-export const admin = (ctx, { pending, asking, wanting, held, reports, posts, photos, clips, warned, blind, ending, recent, q, log, size, counts }, note) => priv(ctx, "অ্যাডমিন", html`<div class="bar"><h1>অ্যাডমিন</h1>${act("logout", "লগআউট")}</div>${message(note, "ok")}
+export const admin = (ctx, { pending, asking, wanting, held, reports, posts, photos, clips, warned, blind, ending, recent, q, log, marks, size, counts }, note) => priv(ctx, "অ্যাডমিন", html`<div class="bar"><h1>অ্যাডমিন</h1>${act("logout", "লগআউট")}</div>${message(note, "ok")}
 <p>চালু ব্যবসা ${bnNum(counts.live)}টি। গত ৩০ দিনে টাকা ${taka(counts.money)}। সাধারণ অ্যাকাউন্ট ${bnNum(counts.customers)}টি, ব্যবসার অ্যাকাউন্ট ${bnNum(counts.businesses)}টি।</p>
 ${ctx.env.CONTACT_EMAIL ? "" : message("যোগাযোগের ইমেইল দেওয়া নেই। সবার জন্য খোলার আগে Cloudflare-এ CONTACT_EMAIL বসান।")}
+${marks.alarm?.at > now() - 86400 ? message(`হঠাৎ অনেক অ্যাকাউন্ট খুলেছে: ${bnTime(marks.alarm.at)}-এর আগের এক ঘণ্টায় ${bnNum(marks.alarm.n)}টি। ভুয়া কি না দেখুন।`) : ""}
+${ctx.env.BACKUP_KEY && marks.backup?.at > now() - 2 * 86400 ? "" : message(ctx.env.BACKUP_KEY ? (marks.backup ? `শেষ ব্যাকআপ হয়েছে ${bnTime(marks.backup.at)}। দুই দিনের বেশি হলো, script.google.com-এ দেখুন।` : "এখনো কোনো ব্যাকআপ শেষ হয়নি। script.google.com-এ দেখুন।") : "ব্যাকআপ চালু নেই। README-র “ব্যাকআপ” অংশ দেখুন।")}
+${siteKey(ctx.env) && mailReady(ctx.env) ? "" : message(`এখনো চালু হয়নি: ${[!siteKey(ctx.env) && "রোবট আটকানো (Turnstile)", !mailReady(ctx.env) && "ইমেইল যাচাই"].filter(Boolean).join(", ")}। কোথায় কোন চাবি বসাতে হয় KEYS.md-তে আছে।`, "info")}
 ${size > FULL * 0.7e6 ? message(`ডেটাবেসে ${bnNum(Math.round(size / 1e6))} MB জমেছে। ফ্রি প্ল্যানে ${bnNum(FULL)} MB পর্যন্ত রাখা যায়। ছবি R2-তে সরানোর সময় হয়েছে।`) : ""}
 <h2>নতুন ব্যবসা (${bnNum(pending.length)})</h2>${pending.map((l) => html`<section class="mine">${head(l)}<p>${at(l)}, ${bnNum(l.acc)} মিটার এদিক-ওদিক</p>${l.had ? message(`এই নম্বরে আগেও শুরুর সুবিধা নেওয়া হয়েছে: ${l.had}। এবার পাবে না।`, "info") : ""}<div class="acts">${act(`listing/${l.id}/approve`, "অনুমোদন দিন", false)}${why(`listing/${l.id}/reject`, "ফেরত দিন", "কারণ")}</div></section>`)}
 <h2>তথ্য বদলাতে চান (${bnNum(asking.length)})</h2>${asking.map((l) => { const a = JSON.parse(l.asks); return html`<section class="mine">${head(l)}<p>${Object.keys(a).map((k) => html`নতুন ${ASKS[k]}: ${k === "spot" ? html`${a.spot[4]}, ${BY_SLUG[a.spot[3]].bn}, ${at(l, a.spot[0], a.spot[1])}` : html`<b>${k === "phone" ? "+" : ""}${a[k]}</b>`}<br>`)}</p><div class="acts">${act(`listing/${l.id}/change`, "মেনে নিন", false)}${act(`listing/${l.id}/keep`, "আগেরটা রাখুন")}</div></section>`; })}

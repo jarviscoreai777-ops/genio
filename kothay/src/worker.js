@@ -7,6 +7,8 @@ import { BEST, arrange, planNow } from "./order.js";
 import { build } from "./tables.js";
 import { LIVE, COLS, isEmail, recount, liveById } from "./common.js";
 import { api, meOf, places, writeReview, dropReview, dropPost, freeReviews, keepRanks } from "./api.js";
+import { ROBOT, isPerson, weakPassword, siteKey, adminReady, mailReady, maySend, sendCode, sixDigits, waiting, watchSignups } from "./guard.js";
+import { backup } from "./backup.js";
 import front from "../home/index.html";
 import step1 from "../sql/001.sql";
 import step2 from "../sql/002.sql";
@@ -16,12 +18,13 @@ import step5 from "../sql/005.sql";
 import step6 from "../sql/006.sql";
 import step7 from "../sql/007.sql";
 import step8 from "../sql/008.sql";
+import step9 from "../sql/009.sql";
 import {
-  now, randomHex, hashPassword, checkPassword, badPassword, sameText, sha256, bnNum, tooMany, network, cleanUp, esc, nameKey,
+  now, randomHex, hashPassword, checkPassword, PASS_MIN, sameText, sha256, bnNum, tooMany, network, cleanUp, esc, nameKey,
   Stop, readBody, readForm, clean, newCode, hashCode, OWNER, ADMIN, startSession, renewSession, endSession, currentUser, isAdmin,
 } from "./lib.js";
 
-const STEPS = [step1, step2, step3, step4, step5, step6, step7, step8];
+const STEPS = [step1, step2, step3, step4, step5, step6, step7, step8, step9];
 
 const HEADERS = {
   "content-type": "text/html; charset=utf-8",
@@ -29,10 +32,11 @@ const HEADERS = {
   "x-content-type-options": "nosniff",
   "referrer-policy": "strict-origin-when-cross-origin",
   "strict-transport-security": "max-age=31536000",
+  "x-frame-options": "DENY",
   "permissions-policy": "geolocation=(self), camera=(), microphone=(), payment=()",
   "cross-origin-opener-policy": "same-origin",
   "content-security-policy":
-    "default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
+    "default-src 'self'; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
 };
 const page = (body, status = 200, cookie) => new Response(body, { status, headers: { ...HEADERS, ...(cookie && { "set-cookie": cookie }) } });
 const go = (to, cookie) => new Response(null, { status: 303, headers: { location: to, ...(cookie && { "set-cookie": cookie }) } });
@@ -66,7 +70,7 @@ const inScript = (v) => JSON.stringify(v).replace(/</g, "\\u003c");
 async function home(ctx) {
   const first = await memo("home", 300, async () => (await best(ctx.db, "l.demo = 0", [], 10)).map((l) => `<article class="card"><div><h3><a href="/place/${l.slug}">${esc(l.name)}</a></h3><p class="where">${esc(l.area)}, ${BY_SLUG[l.district].bn}</p></div></article>`).join(""));
   const about = { "@context": "https://schema.org", "@type": "WebSite", name: "কোথায়", alternateName: "Kothay", url: `${ctx.origin}/` };
-  const live = { me: await meOf(ctx.db, ctx.user), contact: ctx.env.CONTACT_EMAIL || "" };
+  const live = { me: await meOf(ctx.db, ctx.user), contact: ctx.env.CONTACT_EMAIL || "", guard: siteKey(ctx.env) || undefined };
   return page(front
     .replace(/<meta name="claude:search"[^>]*>\n?/, "")
     .replace("</head>", () => `<link rel="canonical" href="${ctx.origin}/">\n<link rel="manifest" href="/manifest.webmanifest">\n<link rel="apple-touch-icon" href="/apple-touch-icon.png">\n<meta property="og:title" content="কোথায়: বাংলাদেশের রেস্টুরেন্ট ও হোটেল খুঁজুন">\n<meta property="og:image" content="${ctx.origin}/og.jpg">\n<meta property="og:url" content="${ctx.origin}/">\n<script type="application/ld+json">${inScript(about)}</script>\n${DATA}${inScript(live)}</script>\n</head>`)
@@ -107,12 +111,14 @@ async function placePage(ctx, slug, note, status = 200) {
   return page(view.place(ctx, l, { posts: posts.results, reviews: reviews.results, own: own.results[0], preview: !live, note }), status);
 }
 
+// Seen by everybody: what stands in a post that is out. What the owner has only sent, or keeps for a later day, is still theirs alone
+const OUT = (what) => `(${LIVE} AND EXISTS (SELECT 1 FROM posts WHERE ${what} AND at <= unixepoch()))`;
 async function image(ctx, id) {
   // One copy per photo: words added to the address must not make the database read the photo again
   const cache = caches.default, one = new Request(`${ctx.url.origin}/img/${id}`);
   const hit = await cache.match(one);
   if (hit) return hit;
-  const row = await ctx.db.prepare(`SELECT p.mime, p.data, l.user_id, ${LIVE} AS live FROM photos p JOIN listings l ON l.id = p.listing_id WHERE p.id = ?`).bind(id).first();
+  const row = await ctx.db.prepare(`SELECT p.mime, p.data, l.user_id, ${OUT("photo = p.id")} AS live FROM photos p JOIN listings l ON l.id = p.listing_id WHERE p.id = ?`).bind(id).first();
   if (!row || (!row.live && !(await mayPreview(ctx, row.user_id)))) return text("Not found", 404);
   const res = new Response(new Uint8Array(row.data), {
     // A phone keeps a photo for a week; the shared cache only for an hour, so that a closed place soon loses its photos too
@@ -124,7 +130,7 @@ async function image(ctx, id) {
 
 // A video, whole or the part that the player asks for: phones of Apple play nothing without the parts
 async function reel(ctx, id) {
-  const row = await ctx.db.prepare(`SELECT c.mime, c.size, l.user_id, ${LIVE} AS live FROM clips c JOIN listings l ON l.id = c.listing_id WHERE c.id = ? AND c.size > 0`).bind(id).first();
+  const row = await ctx.db.prepare(`SELECT c.mime, c.size, l.user_id, ${OUT("clip = c.id")} AS live FROM clips c JOIN listings l ON l.id = c.listing_id WHERE c.id = ? AND c.size > 0`).bind(id).first();
   if (!row || (!row.live && !(await mayPreview(ctx, row.user_id)))) return text("Not found", 404);
   const [, a = "", b = ""] = /^bytes=(\d*)-(\d*)$/.exec(ctx.req.headers.get("range") || "") || [], part = !!(a || b), end = row.size - 1;
   const from = a ? +a : b ? Math.max(0, row.size - b) : 0, to = a && b ? Math.min(+b, end) : end, whole = from === 0 && to === end;
@@ -148,7 +154,7 @@ async function profilePicture(ctx, id) {
 }
 
 async function sitemap(ctx) {
-  const { results } = await ctx.db.prepare(`SELECT l.slug, l.type, l.tags, l.district, l.updated_at FROM listings l WHERE ${LIVE} AND l.demo = 0 LIMIT 40000`).all();
+  const { results } = await memo("sitemap", 600, () => ctx.db.prepare(`SELECT l.slug, l.type, l.tags, l.district, l.updated_at FROM listings l WHERE ${LIVE} AND l.demo = 0 LIMIT 40000`).all());
   const urls = new Map([["/", { t: 0, n: 1 }]]);
   const add = (path, t, narrow) => { const u = urls.get(path) || { t: 0, n: 0, narrow }; urls.set(path, { ...u, t: Math.max(u.t, t), n: u.n + 1 }); };
   for (const l of results) {
@@ -191,9 +197,10 @@ async function forgot(ctx) {
   const f = await readForm(ctx.req);
   const v = { email: words(f, "email", 120).toLowerCase(), code: words(f, "code", 30) }, password = String(f.get("password") || "");
   const bad = (e, status = 422) => page(view.forgot(ctx, v, e), status);
-  const weak = badPassword(password, v.email);
-  if (weak) return bad(weak);
   if (await tooMany(ctx.db, `forgot:${ctx.ip}`, 10, 900)) return bad("অনেকবার চেষ্টা হয়েছে। ১৫ মিনিট পর আবার করুন।", 429);
+  const weak = await weakPassword(password, v.email);
+  if (weak) return bad(weak[0]);
+  if (!(await isPerson(ctx, f.get("cf-turnstile-response"), "forgot"))) return bad(ROBOT[0], 403);
   const code = newCode();
   const u = await ctx.db.prepare("UPDATE users SET pass = ?, recovery = ? WHERE email = ? AND recovery = ? RETURNING id, role")
     .bind(await hashPassword(password), await hashCode(code), v.email, await hashCode(v.code)).first();
@@ -214,8 +221,8 @@ async function security(ctx, action, post) {
     const bad = (e, status = 422) => page(view.security(ctx, "", e), status);
     if (await tooMany(db, `password:${user.id}`, 8, 900)) return bad("অনেকবার চেষ্টা হয়েছে। ১৫ মিনিট পর আবার করুন।", 429);
     const fresh = String(f.get("password") || ""), email = words(f, "email", 120).toLowerCase();
-    const weak = action === "password" && badPassword(fresh, user.email);
-    if (weak) return bad(weak);
+    const weak = action === "password" && await weakPassword(fresh, user.email);
+    if (weak) return bad(weak[0]);
     if (action === "email" && !isEmail(email)) return bad("নতুন ইমেইল ঠিক নেই।");
     const { pass } = await db.prepare("SELECT pass FROM users WHERE id = ?").bind(user.id).first();
     if (!(await checkPassword(String(f.get("old") || "").slice(0, 100), pass))) return bad("এখনকার পাসওয়ার্ড মেলেনি।");
@@ -231,13 +238,16 @@ async function security(ctx, action, post) {
       return page(view.codePage(ctx, code, "/account/security", "আপনার নতুন কোড"));
     }
     if (action === "email") {
-      const done = await db.prepare("UPDATE OR IGNORE users SET email = ? WHERE id = ? RETURNING id").bind(email, user.id).first();
+      // A new address is confirmed like the first one. An account that never was goes on being a new one
+      const code = sixDigits(), confirm = !mailReady(ctx.env) ? "" : email === user.email ? user.confirm : await waiting(user.confirm.startsWith("new") ? "new" : "old", code);
+      const done = await db.prepare("UPDATE OR IGNORE users SET email = ?, confirm = ? WHERE id = ? RETURNING id").bind(email, confirm, user.id).first();
       if (!done) return bad("এই ইমেইলে আরেকটা অ্যাকাউন্ট আছে।");
-      ctx.user = { ...user, email };
+      if (confirm && email !== user.email && await maySend(db, email)) ctx.wait(sendCode(ctx.env, email, code));
+      ctx.user = { ...user, email, confirm };
     } else await db.prepare("UPDATE users SET pass = ? WHERE id = ?").bind(await hashPassword(fresh), user.id).run();
     // Every other phone and computer has to sign in again
     await db.prepare("DELETE FROM sessions WHERE user_id = ?").bind(user.id).run();
-    return page(view.security(ctx, action === "email" ? "ইমেইল বদলানো হয়েছে। এখন থেকে নতুন ইমেইল দিয়ে লগইন করবেন।" : "পাসওয়ার্ড বদলানো হয়েছে।"), 200, await startSession(req, db, OWNER, user.id));
+    return page(view.security(ctx, action === "email" ? `ইমেইল বদলানো হয়েছে। এখন থেকে নতুন ইমেইল দিয়ে লগইন করবেন।${ctx.user.confirm ? " সেখানে একটা কোড গেছে, অ্যাকাউন্টে গিয়ে সেটা দিন।" : ""}` : "পাসওয়ার্ড বদলানো হয়েছে।"), 200, await startSession(req, db, OWNER, user.id));
   }
 
   return page(view.notFound(ctx), 404);
@@ -319,15 +329,16 @@ const logged = (db, what, target) => db.prepare("INSERT INTO log (at, what, targ
 async function adminArea(ctx, parts, post) {
   const { db, req, env } = ctx;
   if (parts[0] === "login" && post) {
-    if (!env.ADMIN_PASSWORD || env.ADMIN_PASSWORD.length < 12) return page(view.adminLogin(ctx, "ADMIN_PASSWORD সেট করা নেই, বা ১২ অক্ষরের কম। README দেখুন।"), 503);
+    if (!adminReady(ctx)) return page(view.adminLogin(ctx, `ADMIN_PASSWORD সেট করা নেই, ${bnNum(PASS_MIN)} অক্ষরের কম, বা পরীক্ষারটাই রয়ে গেছে। README দেখুন।`), 503);
     // The second count is for guesses from many addresses. It stops new logins only: whoever is signed in stays signed in
     if (await tooMany(db, `admin:${ctx.ip}`, 8, 900) || await tooMany(db, "admin", 60, 3600)) return page(view.adminLogin(ctx, "অনেকবার চেষ্টা হয়েছে। ১৫ মিনিট পর আবার করুন।"), 429);
-    const given = String((await readForm(req)).get("password") || "");
+    const f = await readForm(req), given = String(f.get("password") || "");
+    if (!(await isPerson(ctx, f.get("cf-turnstile-response"), "admin"))) return page(view.adminLogin(ctx, ROBOT[0]), 403);
     if (!sameText(await sha256(given), await sha256(env.ADMIN_PASSWORD))) return page(view.adminLogin(ctx, "পাসওয়ার্ড মেলেনি।"), 401);
     await logged(db, "login", ctx.ip);
     return go("/admin", await startSession(req, db, ADMIN, null, env.ADMIN_PASSWORD));
   }
-  if (!(ctx.seen.admin = await isAdmin(req, db, env.ADMIN_PASSWORD))) return parts.length ? go("/admin") : page(view.adminLogin(ctx));
+  if (!(ctx.seen.admin = adminReady(ctx) && await isAdmin(req, db, env.ADMIN_PASSWORD))) return parts.length ? go("/admin") : page(view.adminLogin(ctx));
   if (!post && parts[0] === "sheet") {
     const c = await db.prepare("SELECT sheet FROM clips WHERE id = ?").bind(+parts[1] || 0).first();
     return c ? new Response(new Uint8Array(c.sheet), { headers: { "content-type": "image/jpeg", "cache-control": "private, max-age=3600", "x-content-type-options": "nosniff" } }) : text("Not found", 404);
@@ -393,7 +404,7 @@ async function adminArea(ctx, parts, post) {
       note = "অভিযোগটি তালিকা থেকে সরানো হয়েছে।";
     } else if (what === "reset") {
       const email = target = words(await readForm(req), "email", 120).toLowerCase();
-      const fresh = randomHex(6);
+      const fresh = randomHex(8);
       const u = await db.prepare("UPDATE users SET pass = ?, recovery = '' WHERE email = ? RETURNING id").bind(await hashPassword(fresh), email).first();
       if (u) await db.prepare("DELETE FROM sessions WHERE user_id = ?").bind(u.id).run();
       note = u ? `নতুন পাসওয়ার্ড: ${fresh} (একবারই দেখাবে, মালিককে ফোনে জানান)` : "এই ইমেইলে কোনো অ্যাকাউন্ট নেই।";
@@ -404,7 +415,7 @@ async function adminArea(ctx, parts, post) {
 
   // Any business by its name or number, a closed one too; without a word the ones that changed last
   const q = (ctx.url.searchParams.get("q") || "").trim().slice(0, 60), like = `%${q.replace(/[\\%_]/g, "\\$&")}%`;
-  const [pend, ask, want, held, told, posts, pics, clips, warned, blind, ending, rec, live, money, people, log] = await db.batch([
+  const [pend, ask, want, held, told, posts, pics, clips, warned, blind, ending, rec, live, money, people, log, marks] = await db.batch([
     db.prepare("SELECT l.*, (SELECT GROUP_CONCAT(name, ', ') FROM free_given g WHERE g.phone = l.phone) AS had FROM listings l WHERE status = 'pending' AND lat IS NOT NULL ORDER BY id LIMIT 50"),
     db.prepare("SELECT * FROM listings WHERE asks != '' AND status = 'approved' LIMIT 50"),
     db.prepare("SELECT * FROM listings WHERE wants != '' AND status = 'approved' LIMIT 50"),
@@ -422,8 +433,9 @@ async function adminArea(ctx, parts, post) {
     db.prepare("SELECT COALESCE(SUM(amount), 0) AS n FROM payments WHERE status = 'approved' AND created_at > ?").bind(now() - 30 * 86400),
     db.prepare("SELECT COUNT(*) FILTER (WHERE role = 'customer') AS customers, COUNT(*) FILTER (WHERE role = 'business') AS businesses FROM users"),
     db.prepare("SELECT * FROM log ORDER BY id DESC LIMIT 30"),
+    db.prepare("SELECT * FROM marks"),
   ]);
-  return page(view.admin(ctx, { pending: pend.results, asking: ask.results, wanting: want.results, held: held.results, reports: told.results, posts: posts.results, photos: pics.results, clips: clips.results, warned: warned.results, blind: blind.results[0].n, ending: ending.results, recent: rec.results, q, log: log.results, size: log.meta.size_after, counts: { live: live.results[0].n, money: money.results[0].n, ...people.results[0] } }, note));
+  return page(view.admin(ctx, { pending: pend.results, asking: ask.results, wanting: want.results, held: held.results, reports: told.results, posts: posts.results, photos: pics.results, clips: clips.results, warned: warned.results, blind: blind.results[0].n, ending: ending.results, recent: rec.results, q, log: log.results, marks: Object.fromEntries(marks.results.map((m) => [m.key, m])), size: log.meta.size_after, counts: { live: live.results[0].n, money: money.results[0].n, ...people.results[0] } }, note));
 }
 
 /* ---------- entry ---------- */
@@ -446,18 +458,21 @@ async function handle(req, env, exec, seen) {
   if (a === "img" && /^\d+$/.test(b || "") && !post) return image(ctx, +b);
   if (a === "film" && /^\d+$/.test(b || "") && !post) return reel(ctx, +b);
   if (a === "pic" && /^\d+$/.test(b || "") && !post) return profilePicture(ctx, +b);
-  if (a === "robots.txt") return text(`User-agent: *\nDisallow: /admin\nDisallow: /account\nDisallow: /api\n\nSitemap: ${ctx.origin}/sitemap.xml\n`);
+  if (a === "robots.txt") return text(`User-agent: *\nDisallow: /admin\nDisallow: /account\nDisallow: /api\nDisallow: /backup\n\nSitemap: ${ctx.origin}/sitemap.xml\n`);
   if (a === "sitemap.xml") return sitemap(ctx);
   if (a === "places.js" && !post) return placesFile(ctx);
+  if (a === "backup" && !post) return backup(ctx, b, parts[2]);
 
   // One address per page: no trailing slash
   if (!post && url.pathname.length > 1 && url.pathname.endsWith("/")) return Response.redirect(`${url.origin}/${parts.join("/")}${url.search}`, 301);
 
   ctx.user = seen.user = await currentUser(req, db);
+  if (ctx.user && !mailReady(env)) ctx.user.confirm = ""; // nobody waits for a mail that cannot come
   if (a === "api") return b === "hit" && post ? hit(ctx) : api(ctx, parts.slice(1), post);
   if (a === "admin") return adminArea(ctx, parts.slice(1), post);
   if (a === "account" && parts.length <= 2) return security(ctx, b, post);
   if (post && /^\d+$/.test(b || "")) {
+    if (ctx.user?.confirm) return go(ACCOUNT);
     if (a === "review") return review(ctx, +b, parts[2] === "delete");
     if (a === "reply") return reply(ctx, +b);
     if (a === "report") return report(ctx, +b);
@@ -508,8 +523,9 @@ export default {
     await ready(env.DB);
     await freeReviews(env.DB);
     await keepRanks(env.DB);
-    await cleanUp(env.DB);
+    await cleanUp(env.DB, mailReady(env));
     await lookAgain(env);
     await emptyBin(env);
+    await watchSignups(env);
   },
 };

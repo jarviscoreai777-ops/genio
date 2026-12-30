@@ -16,7 +16,8 @@
   // Errors are kept so that a problem number leads to its cause. Addresses of visits are not: they can hold somebody's location
   "observability": { "enabled": true, "logs": { "invocation_logs": false } },
   // Set in the Cloudflare dashboard (Settings, Variables and Secrets), so that a new deploy keeps them:
-  //   ADMIN_PASSWORD  secret, at least 12 characters. The admin page stays closed without it
+  //   ADMIN_PASSWORD  secret, at least 15 characters. The admin page stays closed without it
+  //   TURNSTILE_KEY, TURNSTILE_SECRET (secret), BACKUP_KEY (secret), MAIL_URL (secret), MAIL_KEY (secret), ALERT_EMAIL  see KEYS.md
   //   CONTACT_EMAIL  shown at the foot of the pages and in the rules
   //   SITE_URL  full address of the live site once it has its own domain, e.g. "https://kothaybd.com"
   //   MAX_DB_MB  photos are refused when the database is larger than this: 400 without it, 8000 fits the paid plan
