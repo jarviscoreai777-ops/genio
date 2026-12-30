@@ -7,3 +7,5 @@
   Cache-Control: public, max-age=604800
 /map/*
   Cache-Control: public, max-age=604800
+/heic/*
+  Cache-Control: public, max-age=604800
