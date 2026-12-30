@@ -380,6 +380,7 @@ use.line { fill: none; stroke: rgb(255 255 255 / .55); stroke-width: 1; stroke-d
 .up h2 { font-size: clamp(2.2rem, 1.5rem + 3vw, 4rem); line-height: 1.2; }
 .up p { font-weight: 600; }
 .found { position: relative; z-index: 1; display: grid; gap: 1.75rem; padding: 1.5rem var(--edge) 3rem; }
+.rise .news { position: relative; z-index: 1; margin: 0; padding: 0 var(--edge) 4rem; }
 .found > button:not(.rest) { display: grid; gap: .1rem; align-content: start; padding: 0; border: 0; background: none; color: inherit; text-align: left; }
 .found .shot { position: relative; display: block; margin-bottom: .5rem; border-radius: var(--round); overflow: hidden; }
 .found .shot img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; background: var(--rule); }
@@ -599,6 +600,13 @@ use.line { fill: none; stroke: rgb(255 255 255 / .55); stroke-width: 1; stroke-d
 .gets li, .plans .gets span { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .6rem; padding-block: .25rem; }
 .gets svg { width: 1.1rem; height: 1.1rem; margin-top: .3rem; color: var(--mint); }
 /* What the marked plan gives stands on its colour: gold for Pro, blue for Max */
+.later { display: flex; align-items: center; gap: .8rem; margin: 0 0 1.25rem; padding: .9rem 1.1rem; border: 1.5px dashed var(--line); border-radius: var(--round); line-height: 1.4; }
+@media (max-width: 359px) { .later { flex-wrap: wrap; } .later > span { flex: 1 0 70%; } .later i { margin-left: 2.4rem; } }
+.later > svg { flex: none; width: 1.6rem; height: 1.6rem; }
+.later > span { margin-right: auto; }
+.later b { display: block; font-size: 1.1rem; }
+.later span span { color: var(--soft); }
+.later i { flex: none; padding: .2rem .7rem .1rem; border-radius: 99px; background: var(--rule); font: 600 .95rem/1.5 var(--big); }
 [data-gets] { padding: .8rem 1.1rem; border-radius: var(--round); background: var(--box); }
 [data-gets][data-of=pro] { background: #F6E6B9; }
 [data-gets][data-of=max] { background: #DCE6DC; }
@@ -692,6 +700,12 @@ use.line { fill: none; stroke: rgb(255 255 255 / .55); stroke-width: 1; stroke-d
 .part .btn { margin-top: .9rem; padding-inline: 1rem; }
 /* Four numbers and the chart of the marked one. Up is green, down is red, and an arrow says it too */
 .dash { --up: var(--leaf); --down: var(--red); }
+.dash .trio { display: grid; grid-template-columns: .85fr 1.3fr .85fr; margin: 0 0 .6rem; padding: .9rem 0 .7rem; }
+.trio div { display: flex; flex-direction: column; padding-inline: clamp(.5rem, 3.4vw, 1.1rem); }
+.trio div + div { border-left: 1px solid var(--rule); }
+.trio dt { line-height: 1.35; }
+.trio dd { display: flex; flex-wrap: wrap; align-items: center; gap: 0 .4rem; margin: auto 0 0; }
+.trio strong { font-size: clamp(1.35rem, 6vw, 1.75rem); line-height: 2.2rem; white-space: nowrap; }
 .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; margin-bottom: .6rem; }
 .account .tiles label { position: relative; display: flex; flex-wrap: wrap; align-items: center; align-content: start; gap: 0 .3rem; margin: 0; padding: .8rem clamp(.6rem, 3.6vw, .9rem) .7rem; border-radius: var(--round); background: var(--box); line-height: 1.35; cursor: pointer; }
 .account .tiles label:has(:checked) { box-shadow: inset 0 0 0 2.5px var(--cream); }
@@ -754,12 +768,13 @@ use.line { fill: none; stroke: rgb(255 255 255 / .55); stroke-width: 1; stroke-d
 .account[data-now] .wheel > span { display: inline; margin: 0; opacity: 0; font: inherit; }
 .wheel i { position: absolute; inset: 0 0 auto; font-style: normal; will-change: transform; }
 .wheel i::before { content: attr(data-tape); display: block; white-space: pre; text-align: center; }
-.days { margin: 1rem 0 0; padding: 0; list-style: none; }
-.days li:not(.rest) { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 1rem; padding-block: .6rem; border-top: 1px solid var(--rule); overflow-wrap: anywhere; }
-.days b { margin-left: auto; }
-.days small { flex: 1 0 60%; color: var(--soft); font-size: 1rem; }
-.days .plain { min-height: 44px; }
-[data-panel=sales] .btn { width: 100%; margin-top: 1rem; }
+/* How many gave five stars, four, … */
+.bars { margin: 1rem 0; padding: 1rem 1.2rem; border-radius: var(--round); background: var(--box); list-style: none; }
+.bars li { display: grid; grid-template-columns: 2.6rem minmax(0, 1fr) 2rem; align-items: center; gap: .7rem; min-height: 2.4rem; }
+.bars span { display: inline-flex; align-items: center; gap: .3rem; }
+.bars svg, .trio svg { width: 1.05rem; height: 1.05rem; color: #E8B000; --star: #E8B000; --star-edge: #8F5E00; }
+.bars i { height: .55rem; border-radius: 99px; background: linear-gradient(var(--leaf) 0 0) 0 / calc(var(--part) * 100%) no-repeat var(--rule); }
+.bars b { text-align: right; }
 .posts, .bill ul { margin: 0; padding: 0; list-style: none; }
 .posts li:not(.rest) { margin-top: .9rem; padding-top: .9rem; border-top: 1px solid var(--rule); overflow-wrap: anywhere; line-height: 1.45; }
 .posts b { display: block; font-size: 1.15rem; }
@@ -773,7 +788,27 @@ use.line { fill: none; stroke: rgb(255 255 255 / .55); stroke-width: 1; stroke-d
 [data-view-open] { text-decoration: underline; text-underline-offset: .3em; }
 [data-news] { margin-top: 2.25rem; }
 .about [data-news] h3 { margin-top: 0; }
-[data-news-list] li:first-child { border-top: 0; padding-top: 0; }
+/* Posts as visitors meet them: one panel each, the photo from edge to edge, the date and the heart on one line */
+.news { margin-top: 2.5rem; }
+.feed { display: grid; gap: 1rem; margin: 1rem 0 0; padding: 0; list-style: none; }
+.feed li:not(.rest) { position: relative; display: flex; flex-direction: column; padding: 1.1rem 1.1rem .6rem; border-radius: var(--round); background: var(--box); overflow: hidden; overflow-wrap: anywhere; line-height: 1.45; }
+.feed li > img { width: calc(100% + 2.2rem); max-width: none; margin: -1.1rem -1.1rem .9rem; aspect-ratio: 16 / 10; background: var(--rule); }
+.feed .by + img { margin-top: 0; }
+.feed li > b { font-size: 1.25rem; line-height: 1.35; }
+.feed li > p { margin-top: .2rem; }
+/* Wide screens: newest first down each column, so that a post without a photo leaves no hole */
+@media (min-width: 700px) { .news .feed { display: block; columns: 21rem 3; column-gap: 1.25rem; } .news .feed li { break-inside: avoid; margin-bottom: 1.25rem; } .news .feed .rest { column-span: all; } }
+.by { display: flex; align-items: center; gap: .7rem; margin-bottom: .9rem; }
+.by img { flex: none; width: 2.75rem; height: 2.75rem; border-radius: 50%; background: var(--rule); }
+.by p { line-height: 1.35; }
+.by p > span { display: block; color: var(--soft); font-size: 1rem; }
+.by button { padding: 0; border: 0; background: none; color: inherit; font: 600 1.1rem/1.35 var(--font); text-align: left; }
+.by button::after { content: ""; position: absolute; inset: 0; }
+.by button:focus-visible { outline: none; }
+.feed li:has(.by :focus-visible) { outline: 3px solid var(--cream); outline-offset: 3px; }
+.when { color: var(--soft); font-size: 1rem; }
+.feed .when { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3rem; margin-top: auto; padding-top: .35rem; }
+.feed li .when .like.like { position: relative; z-index: 1; margin: 0 -.6rem 0 0; padding: .2rem .6rem; box-shadow: none; }
 .bill h4 { margin-top: .75rem; padding-top: 1rem; border-top: 1px solid var(--rule); margin-bottom: 0; font-size: 1.05rem; }
 .costs { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .6rem; margin-top: .4rem; line-height: 1.4; }
 .costs b { font-size: 1.75rem; }
@@ -830,11 +865,10 @@ use.line { fill: none; stroke: rgb(255 255 255 / .55); stroke-width: 1; stroke-d
 .drops { position: absolute; left: calc(50% - 156px); top: calc(50% - 200px); width: 312px; height: 240px; overflow: visible; pointer-events: none; }
 .drops circle { fill: var(--goo); transition: transform .26s cubic-bezier(.5, 0, .75, .4), fill .2s; }
 .flow .drops g { filter: url(#goo); }
-.fan :is(li, circle):nth-child(1) { --x: -124px; --y: -14px; --wait: 0s; }
-.fan :is(li, circle):nth-child(2) { --x: -80px; --y: -98px; --wait: .04s; }
-.fan :is(li, circle):nth-child(3) { --x: 0px; --y: -132px; --wait: .08s; }
-.fan :is(li, circle):nth-child(4) { --x: 80px; --y: -98px; --wait: .12s; }
-.fan :is(li, circle):nth-child(5) { --x: 124px; --y: -14px; --wait: .16s; }
+.fan :is(li, circle):nth-child(1) { --x: -116px; --y: -34px; --wait: 0s; }
+.fan :is(li, circle):nth-child(2) { --x: -46px; --y: -118px; --wait: .05s; }
+.fan :is(li, circle):nth-child(3) { --x: 46px; --y: -118px; --wait: .1s; }
+.fan :is(li, circle):nth-child(4) { --x: 116px; --y: -34px; --wait: .15s; }
 .open .drops circle:not(:last-child) { transform: translate(var(--x), var(--y)); transition: transform .5s var(--wait) cubic-bezier(.3, 1.45, .5, 1), fill .2s; }
 .fan button { padding: 0; border: 0; border-radius: 50%; background: none; color: var(--pale); }
 .fan :focus-visible { outline: 3px solid var(--cream); outline-offset: 3px; }
@@ -854,7 +888,7 @@ use.line { fill: none; stroke: rgb(255 255 255 / .55); stroke-width: 1; stroke-d
 .like { --love: #C0243A; }
 .like[aria-pressed=true] svg { --full: currentColor; color: var(--love); }
 .like:not(.btn) { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; margin-top: .6rem; padding: .2rem 1rem; font: 600 1rem/1.4 var(--big); }
-.posts .like > span { display: inline-flex; color: inherit; font-size: inherit; }
+:is(.posts, .feed) .like > span { display: inline-flex; color: inherit; font-size: inherit; }
 .like .beat { position: relative; display: inline-flex; }
 .beat svg { width: 1.35rem; height: 1.35rem; }
 .like[aria-pressed=true] .beat:has(.burst) svg { animation: beat .5s cubic-bezier(.3, 1.4, .5, 1); }
@@ -944,6 +978,7 @@ use.line { fill: none; stroke: rgb(255 255 255 / .55); stroke-width: 1; stroke-d
   .account[data-now=plan] .plans .gets { display: block; margin: 1rem 0 0; font-weight: 400; }
   .account .plans .gets span { font-weight: 400; }
   [data-gets] { display: none; }
+  .later { margin-top: 1.25rem; }
 }
 @media (min-width: 1000px) {
   .account[data-now=mine][data-role=business] { width: min(72rem, 100vw - 4rem); }
@@ -955,6 +990,10 @@ use.line { fill: none; stroke: rgb(255 255 255 / .55); stroke-width: 1; stroke-d
   .rise[open] { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 0 4rem; align-items: start; padding-inline: max(var(--edge), 50vw - 620px); }
   .rise .bar, .scan .bar { grid-column: 1 / -1; margin-inline: 0; padding-inline: 0; }
   .up, .night .up { position: sticky; top: 3.5rem; min-height: calc(100dvh - 3.5rem); padding: 0; display: flex; flex-direction: column; justify-content: center; text-align: left; }
+  .rise .up { grid-row: 2 / span 2; }
+  .rise .news { grid-column: 2; padding: 0 0 4rem; }
+  .rise .news .feed { columns: 2; }
+  .rise .found:has(+ .news:not([hidden])) { min-height: auto; padding-bottom: 3rem; }
   .up img { width: min(100%, 56svh); margin: 0 0 1.5rem; }
   .night .up img { height: 50svh; border-radius: var(--round); }
   .found { grid-template-columns: 1fr 1fr; padding: 2rem 0 4rem; align-content: center; min-height: calc(100dvh - 3.5rem); }
@@ -1015,4 +1054,4 @@ use.line { fill: none; stroke: rgb(255 255 255 / .55); stroke-width: 1; stroke-d
   .sheet.on > b { max-width: none; transform: scale(1.7); }
   .sheet > i, .sheet .pickof { left: 1.25rem; }
 }
-@media (min-width: 1240px) { .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); } .tiles strong:not(.long) { font-size: 1.5rem; } }
+@media (min-width: 1240px) { .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); } .tiles strong:not(.long) { font-size: 1.5rem; } .account .tiles label { padding-inline: .7rem; } .account .tiles .change { padding-inline: .35rem; } }

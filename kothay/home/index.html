@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>কোথায়: বাংলাদেশের রেস্টুরেন্ট ও হোটেল খুঁজুন</title>
-<meta name="claude:search" content="Home page of a restaurant and hotel finder for Bangladesh, in Bangla and English. A person chooses restaurants or hotels, searches by the name of a food in any spelling, by district, by the name of a place, by pressing a district on an animated map that zooms in to its upazilas and village names, or with the place mark in the search box: a radar that finds places within 20 km of the phone's location or in its district (inside Claude it assumes Savar and says so), turns a round food table for restaurants, slides large hotel photos over each other for hotels, both naming a well-reviewed Pro or Max place that changes every week, likes and saves places, and opens one to see its details, where it is on the map, and add a star review. Everyone can save their own location in the browser, and distances and the radar then work from it. Everyone can add a photo to the account, and a name can belong to one account only. A plus button splits into everything an owner can do. A business account first has to give its location with the phone, standing at the place; then it draws sales by month and a week of views, WhatsApp and call taps as a line, green when up and red when down, in made-up demo numbers, with an arrow that travels along the line and numbers that roll into place, and has one free post a day, with a photo, which visitors can look at and like, and three plans, Pro marked as recommended, for one to twelve months, each with the day and time it ends, and a demo checkout that takes no money. A photo band with seven changing photos and one search box over its edge, a deep green part with the national flag as a district map to press, lists and pages on sand with large food and room photos, and flat burnt orange for the main button. A travel and food directory; the places in this demo are made up.">
+<meta name="claude:search" content="Home page of a restaurant and hotel finder for Bangladesh, in Bangla and English. A person chooses restaurants or hotels, searches by the name of a food in any spelling, by district, by the name of a place, by pressing a district on an animated map that zooms in to its upazilas and village names, or with the place mark in the search box: a radar that finds places within 20 km of the phone's location or in its district (inside Claude it assumes Savar and says so), turns a round food table for restaurants, slides large hotel photos over each other for hotels, both naming a well-reviewed Pro or Max place that changes every week, likes and saves places, and opens one to see its details, where it is on the map, and add a star review. Everyone can save their own location in the browser, and distances and the radar then work from it. Everyone can add a photo to the account, and a name can belong to one account only. A plus button splits into everything an owner can do. A business account first has to give its location with the phone, standing at the place; then it shows the rating, the rank and the posts and draws reviews by month and a week of views, WhatsApp and call taps as a line, green when up and red when down, in made-up demo numbers, with an arrow that travels along the line and numbers that roll into place, and has one free post a day, with a photo, which visitors can look at and like, and three plans, Pro marked as recommended, for one to twelve months, each with the day and time it ends, and a demo checkout that takes no money. A photo band with seven changing photos and one search box over its edge, a deep green part with the national flag as a district map to press, lists and pages on sand with large food and room photos, and flat burnt orange for the main button. A travel and food directory; the places in this demo are made up.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="বাংলাদেশের ৬৪ জেলার রেস্টুরেন্ট ও হোটেল খুঁজুন: এলাকা, দাম, আর এখন খোলা কি না দেখে।">
 <meta name="theme-color" content="#1A4720">
@@ -32,7 +32,6 @@
   <symbol id="i-radar" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20.500 12A8.500 8.500 0 1 1 12 3.500M16 12a4 4 0 1 1-4-4M12 12l6.500-6.500"/></g></symbol>
   <symbol id="i-photo" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.500" cy="9.500" r="1.500"/><path d="m4 18 5-5 3 3 4-4.500 5 5.500"/></g></symbol>
   <symbol id="i-film" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="2.500" y="5" width="19" height="14" rx="3.500"/><path fill="currentColor" stroke-width="1.500" d="m10.200 9.200 4.900 2.800-4.900 2.800z"/></g></symbol>
-  <symbol id="i-sale" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-9"/><path d="M15.500 6H21v5.500"/></g></symbol>
   <symbol id="i-plan" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4m8-4v4m-7 8.500 2 2 4-4"/></g></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="m5 12.5 5 5 9-11"/></symbol>
   <!-- The badge of a plan: silver, gold, diamond. A star with twelve points and a tick -->
@@ -148,6 +147,7 @@
   <div class="cards" data-cards></div>
   <p class="more" data-more hidden><button class="btn line" type="button" data-t="more">আরও দেখুন</button></p>
   <div class="none" data-none hidden><h3 data-none-title></h3><p data-none-text></p><button class="btn" type="button" data-clear data-t="showAll">সব জায়গা দেখুন</button></div>
+  <section class="news" data-feed hidden><h2 data-t="news">নতুন পোস্ট</h2><ul class="feed" data-feed-list></ul></section>
 </section>
 
 </main>
@@ -179,6 +179,7 @@
     <p data-rise-have></p>
   </div>
   <div class="found" data-found></div>
+  <section class="news" data-rise-news hidden><h2 data-t="news">নতুন পোস্ট</h2><ul class="feed"></ul></section>
 </dialog>
 
 <!-- The map of the first screen, closer: one district as a map of its own with the names of its villages, then one upazila, then one village.
@@ -253,7 +254,7 @@
     <div class="acts"><span data-place-like></span><button class="btn line" type="button" data-place-save><svg aria-hidden="true"><use href="#i-keep"/></svg><span></span></button></div>
     <dl data-place-facts></dl>
     <ul class="strip" data-place-strip hidden></ul>
-    <section data-news hidden><h3 data-t="news">নতুন পোস্ট</h3><ul class="posts" data-news-list></ul></section>
+    <section data-news hidden><h3 data-t="news">নতুন পোস্ট</h3><ul class="feed" data-news-list></ul></section>
     <h3 data-t="whereTitle">জায়গাটা কোথায়</h3>
     <div class="trail" data-trail>
       <a href="https://www.google.com/maps" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true" data-spot-way><svg aria-hidden="true" data-trail-map><g class="land" data-trail-ground><use href="#outline"/></g><g data-trail-towns></g><circle class="ring" data-trail-ring/><text class="ringname" data-trail-ringname></text><circle class="blur" data-trail-blur/><line data-trail-line/><g class="me" data-trail-me><circle class="wave" r="9"/><circle r="8"/><text y="-15" data-trail-you></text></g><g class="pin" data-spot><path d="M0 0C-5-9-15-17-15-28a15 15 0 0 1 30 0C15-17 5-9 0 0Z"/><circle cy="-28" r="5.5"/></g></svg></a>
@@ -363,6 +364,8 @@
   <form data-panel="plan">
     <div class="plans" role="radiogroup" aria-labelledby="account-title" data-plans></div>
     <ul class="gets" data-gets></ul>
+    <!-- Only for hotels. The commission on bookings is not there yet -->
+    <p class="later" data-booking hidden><svg aria-hidden="true"><use href="#i-bed"/></svg><span><b data-t="booking">অনলাইন বুকিং</b> <span data-t="bookingCut">প্রতি বুকিংয়ে কমিশন</span></span><i data-t="soon">শিগগির আসছে</i></p>
     <div class="go buy"><label class="months"><span data-t="forHow">কয় মাস নেবেন?</span><select data-months></select></label><dl><dt data-t="total">মোট</dt><dd data-plan-sum></dd></dl><button class="btn" data-plan-go></button><p><span data-t="ends">শেষ হবে</span> <b data-plan-ends></b></p></div>
   </form>
   <!-- As any checkout: what, how much, how to pay, one button. A demo: it takes no money and asks for no number.
@@ -381,20 +384,12 @@
     <p class="demo" data-t="paidDemo">এটা ডেমো। আসলে কোনো টাকা কাটেনি।</p>
     <button class="btn" type="button" data-paid-ok data-t="ok">ঠিক আছে</button>
   </div>
-  <!-- What was sold in one month, day by day -->
-  <div data-panel="sales">
-    <dl class="order" data-sales-sum></dl>
-    <button class="btn line" type="button" data-sale-new data-t="saleNew">বিক্রি লিখুন</button>
-    <ul class="days" data-sales></ul>
+  <!-- The reviews of one month, by stars -->
+  <div data-panel="month">
+    <dl class="order" data-month-sum></dl>
+    <ul class="bars" data-month-stars></ul>
     <p class="demo" data-t="statsNote">ডেমো: সংখ্যাগুলো বানানো। সাইট চালু হলে আসলগুলো আসবে।</p>
   </div>
-  <form data-panel="sale">
-    <label><span data-t="saleAmount">কত টাকা বিক্রি হলো?</span><input name="amount" type="text" inputmode="numeric" pattern="[0-9০-৯, ]{1,12}" required></label>
-    <label><span data-t="saleDay">কোন দিন?</span><input name="day" type="date" required></label>
-    <label><span data-t="saleNote">নোট (ইচ্ছা হলে)</span><input name="note" type="text" maxlength="60"></label>
-    <button class="btn" data-t="saleGo">যোগ করুন</button>
-    <p class="demo" data-t="demo">এটা ডেমো। কিছু কোথাও পাঠানো হয় না, শুধু এই ব্রাউজারে থাকে।</p>
-  </form>
   <!-- First who it is, then how the business does, then the plan -->
   <div data-panel="mine">
     <div class="who">
@@ -407,6 +402,7 @@
     <p class="stands" data-spot-now><svg aria-hidden="true"><use href="#i-pin"/></svg><span></span><button class="plain" type="button" data-spot-open data-t="edit">বদলান</button></p>
     <section class="part" data-spot-need><h3 data-t="spotNone">লোকেশন এখনো দেননি</h3><p data-t="spotMust">লোকেশন দেওয়া বাধ্যতামূলক। এটা ছাড়া আপনার ব্যবসা সাইটে দেখাবে না।</p><button class="btn" type="button" data-spot-open><svg aria-hidden="true"><use href="#i-pin"/></svg><span data-t="giveSpot">লোকেশন দিন</span></button></section>
     <div class="dash" data-owner>
+      <dl class="trio part" data-standing></dl>
       <div class="tiles" role="radiogroup" data-t-label="stats" aria-label="হিসাব" data-stats></div>
       <div class="part">
         <div data-read></div>
@@ -478,14 +474,13 @@
     <button class="btn" type="button" data-upgrade data-t="upgrade">ব্যবসা অ্যাকাউন্ট বানান</button>
     <button class="plain" type="button" data-leave data-t="leave">লগআউট</button>
   </div>
-  <!-- All that an owner can do, behind one plus: a drop that splits into five -->
+  <!-- All that an owner can do, behind one plus: a drop that splits into four -->
   <div class="veil" data-veil hidden></div>
   <div class="fan" data-fan hidden>
-    <svg class="drops" viewBox="-156 -200 312 240" aria-hidden="true"><filter id="goo" x="-170" y="-200" width="340" height="240" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="8"/><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 24 -10"/></filter><g><circle r="28"/><circle r="28"/><circle r="28"/><circle r="28"/><circle r="28"/><circle r="30"/></g></svg>
+    <svg class="drops" viewBox="-156 -200 312 240" aria-hidden="true"><filter id="goo" x="-170" y="-200" width="340" height="240" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="8"/><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 24 -10"/></filter><g><circle r="28"/><circle r="28"/><circle r="28"/><circle r="28"/><circle r="30"/></g></svg>
     <button class="plus" type="button" aria-expanded="false" aria-controls="fan-list" data-plus><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" d="M12 5v14M5 12h14"/></svg></button>
     <ul id="fan-list">
       <li><button type="button" data-edit><svg aria-hidden="true"><use href="#i-me"/></svg><span data-t="doProfile">প্রোফাইল</span></button></li>
-      <li><button type="button" data-sale-new><svg aria-hidden="true"><use href="#i-sale"/></svg><span data-t="doSale">বিক্রি</span></button></li>
       <li><button type="button" data-post-new><svg aria-hidden="true"><use href="#i-photo"/></svg><span data-t="doPost">পোস্ট</span></button></li>
       <li><button type="button" data-plan-open><svg aria-hidden="true"><use href="#i-plan"/></svg><span data-t="doPlan">প্ল্যান</span></button></li>
       <li><button type="button" data-spot-open><svg aria-hidden="true"><use href="#i-pin"/></svg><span data-t="doSpot">লোকেশন</span></button></li>
