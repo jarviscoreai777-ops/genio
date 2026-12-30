@@ -8,8 +8,8 @@ import { planNow } from "./order.js";
 import { roomOf, starting, offerNow } from "./api.js";
 import front from "../home/index.html";
 
-const word = raw(/<g id="word-bn">([\s\S]*?)<\/g>/.exec(front)[1]); // the name as it is drawn on the first page
-const logo = html`<svg viewBox="3 -66 300 80" role="img" aria-label="${SITE.name}">${word}</svg>`;
+const word = raw(/<symbol id="word"[^>]*>([\s\S]*?)<\/symbol>/.exec(front)[1]); // the name as it is drawn on the first page
+const logo = html`<svg viewBox="0 0 176 54.5" role="img" aria-label="${SITE.name}">${word}</svg>`;
 // The badges are drawn there too
 const BADGES = Object.fromEntries([["normal", "silver"], ["pro", "gold"], ["max", "diamond"]].map(([plan, n]) => [plan, raw(new RegExp(`<symbol id="i-${n}"[^>]*>([\\s\\S]*?)</symbol>`).exec(front)[1])]));
 

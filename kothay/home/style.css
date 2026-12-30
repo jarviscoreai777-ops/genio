@@ -3,7 +3,7 @@
   color-scheme: dark;
   /* Five colours. Deep green: the frame of the site, the first screen and the maps, darker for its boxes (--box). Sand: everything
      that is read, lists, pages and forms, with green words. Burnt orange: only the main button of a screen (what you see when you
-     squint) and the dot of the name. Leaf green: ratings, and numbers that go up. Brick red: closed, and numbers that go down.
+     squint). In the name it is a shade lighter, or it would sink into the green. Leaf green: ratings, and numbers that go up. Brick red: closed, and numbers that go down.
      The flag on the map has its own colours. The food table keeps its own pistachio, see .feast below */
   --green: #1A4720; --leaf: #47752D; --cream: #E0D0AE; --orange: #BA5026; --red: #932822;
   --box: #123317; --deep: #0B2210; --pale: #FFF4DD; --soft: #D6D0B2;
@@ -98,11 +98,9 @@ svg { width: 1.4rem; height: 1.4rem; flex: none; }
 .small .dock span:not(.n) { opacity: 0; transform: scale(.7); }
 .small .dock :is(svg, img) { transform: translateY(.62rem) scale(1.2); }
 .top .wrap { display: flex; align-items: center; gap: .25rem; min-height: 4rem; }
-/* The name is a drawing, see #word-bn in index.html */
+/* The name is a drawing, see #word in index.html */
 .logo { display: inline-flex; align-items: center; min-height: 44px; margin-right: auto; color: var(--cream); }
-.logo svg { width: auto; height: 1.85rem; }
-.logo .en, :lang(en) .logo .bn { display: none; }
-:lang(en) .logo .en { display: block; }
+.logo svg { width: auto; height: 2.3rem; }
 .links { display: none; }
 /* The two languages, a thin line between them */
 .lang { display: flex; margin-right: -.55rem; }

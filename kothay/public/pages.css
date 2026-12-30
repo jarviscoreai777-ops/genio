@@ -26,15 +26,15 @@ main > * + h2, .place > * + h2, .place > * + #reviews { margin-top: 2.5rem; }
 
 .top { background: var(--green); color: var(--pale); }
 .top .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 1rem; min-height: 4rem; }
-.top svg { display: block; height: 2rem; width: auto; }
+.top svg { display: block; height: 2.3rem; width: auto; }
 .top nav { display: flex; }
 .top .wrap > a, .foot .wrap > a { display: inline-flex; align-items: center; min-height: 44px; }
 .top nav a { display: flex; align-items: center; min-height: 44px; padding: 0 .6rem; font-weight: 600; text-decoration: none; }
 .top nav a:last-child { margin-right: -.6rem; }
-@media (max-width: 480px) { .top nav a { padding: 0 .4rem; font-size: 1rem; } .top nav a:last-child { margin-right: -.4rem; } .top svg { height: 1.75rem; } }
+@media (max-width: 480px) { .top nav a { padding: 0 .4rem; font-size: 1rem; } .top nav a:last-child { margin-right: -.4rem; } .top svg { height: 2.1rem; } }
 .top :focus-visible, .foot :focus-visible { outline-color: var(--pale); }
 .foot { padding: 2.5rem 0; background: var(--green); color: var(--pale); }
-.foot svg { display: block; height: 2rem; width: auto; margin-bottom: .5rem; }
+.foot svg { display: block; height: 2.3rem; width: auto; margin-bottom: .5rem; }
 .foot p a { display: inline-flex; align-items: center; min-height: 44px; }
 
 .lead { color: var(--soft); font-size: 1.15rem; }
