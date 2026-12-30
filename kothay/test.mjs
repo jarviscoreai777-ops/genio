@@ -179,7 +179,7 @@ assert.match((await guest("/sitemap.xml")).text, new RegExp(slug));
 assert.match((await guest("/sitemap.xml")).text, /hotels\/bogura/);
 let mine = await owner.me();
 assert.ok(Math.abs(mine.start - Date.now() - START.days * 864e5) < 60000, "help for the first days");
-assert.equal((await owner.photo(png)).status, 200, "eight a week now");
+assert.equal((await owner.photo(png)).status, 200, "twelve a week now");
 assert.equal((await owner.api("film", { href: "https://youtu.be/abc" })).me.gallery.length, 3);
 assert.equal((await owner.api("film", { href: "https://youtu.be/abd" })).status, 409);
 for (const href of ["javascript:alert(1)", "https://youtube.com.evil.example/x", "http://youtu.be/abc", "https://evil.example/youtu.be/x", "https://a@youtu.be/x"]) assert.equal((await owner.api("film", { href })).status, 422, href);
@@ -221,6 +221,15 @@ assert.equal((await guest.api(`place?id=${id}`)).posts.length, 2);
 assert.equal((await fan.api("like", { thing: `n${later[0].id}`, on: true })).status, 404);
 assert.match((await guest("/hotels/bogura")).text, /স্পনসর্ড/);
 assert.match((await admin(`/admin/post/${later[0].id}/drop`, {})).text, /পোস্ট সরানো হয়েছে/);
+// the admin sees every new photo and takes a bad one away, for good and for everybody
+const badPic = (await owner.photo(png)).id;
+assert.equal((await guest(`/img/${badPic}`)).status, 200);
+assert.ok((await admin("/admin")).text.includes(`/admin/photo/${badPic}/drop`));
+await owner(`/admin/photo/${badPic}/drop`, {});
+assert.equal((await guest(`/img/${badPic}`)).status, 200, "only the admin takes a photo away");
+assert.match((await admin(`/admin/photo/${badPic}/drop`, {})).text, /ছবি সরানো হয়েছে/);
+assert.equal((await guest(`/img/${badPic}`)).status, 404, "a photo that was taken away is gone");
+assert.match((await admin(`/admin/photo/${badPic}/drop`, {})).text, /ছবিটা আর নেই/);
 assert.equal((await owner.me()).posts.length, 2);
 ok("plans, offers, posts for later");
 
@@ -335,7 +344,11 @@ assert.deepEqual(guesses, [...Array(8).fill(401), 429], "guessing stops after ei
 ok("hostile requests");
 
 // closing and deleting
+const find = async (q) => (await admin(`/admin?q=${encodeURIComponent(q)}`)).text.split('id="find"')[1];
+assert.ok((await find(`new NAME ${uid}`)).includes(`/place/${slug}`) && (await find("8801812345678")).includes(`/admin/listing/${id}/reject`), "any business by its name or number");
+assert.match(await find("100%_"), /কোনো ব্যবসা নেই/, "signs are not wild cards");
 await admin(`/admin/listing/${id}/reject`, { note: "পরীক্ষা" });
+assert.match(await find("8801812345678"), /বন্ধ: পরীক্ষা[^]*আবার চালু করুন/);
 assert.equal((await guest(at)).status, 404);
 assert.deepEqual([(await owner.me()).status, (await owner.me()).note], ["rejected", "পরীক্ষা"]);
 assert.equal((await owner("/account/delete", { old: "wrong" })).status, 422);

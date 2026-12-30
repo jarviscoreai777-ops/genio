@@ -13,7 +13,7 @@ export const REMIND_DAYS = 15;
 // photos: how many people see; week: how many new ones a week, counted anew every Saturday; videos: links to YouTube or Facebook
 export const NOTHING = { photos: 1, videos: 0 };
 // Every new business has this for its first days, once, beside the free page: about four tenths of Pro. Only its owner is told, with the last day
-export const START = { days: 90, photos: Infinity, week: 8, videos: 1, contact: true };
+export const START = { days: 90, photos: Infinity, week: 12, videos: 1, contact: true };
 // A location comes from the phone of the owner at the door: not further off than this, and it stays for some days
 export const SPOT = { rough: 50, days: 30, kmAsks: 1 }; // moved further than kmAsks: the admin has a look first
 // A review of an account younger than `young` days is seen by everyone after `hours`
@@ -28,8 +28,8 @@ export const ORDER = { sponsored: 2, minutes: 10, enough: 5, lowest: 3.5, middle
 
 // rank: between places with equal reviews the higher one is first. The same plans, with their words, are in home/app.js; test.mjs compares them
 export const PLANS = {
-  normal: { name: "Normal", price: 150, photos: 3, videos: 0, rank: 1, contact: true },
-  pro: { name: "Pro", price: 350, photos: Infinity, week: 20, videos: 3, rank: 2, contact: true, offer: true, later: true },
+  normal: { name: "Normal", price: 150, photos: Infinity, week: 15, videos: 0, rank: 1, contact: true },
+  pro: { name: "Pro", price: 350, photos: Infinity, week: 30, videos: 3, rank: 2, contact: true, offer: true, later: true },
   max: { name: "Max", price: 550, photos: Infinity, week: 50, videos: Infinity, rank: 3, contact: true, offer: true, later: true },
 };
 

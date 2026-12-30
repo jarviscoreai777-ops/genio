@@ -93,6 +93,9 @@ input:not([type=radio]), select, textarea { min-height: 3.25rem; width: 100%; pa
 .code { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; padding: 1.25rem; border-radius: var(--r); background: var(--box); }
 .code b { font-size: 1.6rem; letter-spacing: .06em; }
 .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
+.pics { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: 1rem; padding: 0; list-style: none; }
+.pics li { display: grid; gap: .5rem; align-content: start; overflow-wrap: anywhere; }
+.pics img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--r); }
 .mine { padding: 1.25rem; border-radius: var(--r); background: var(--box); }
 .mine > * + * { margin-top: .6rem; }
 .inline { display: flex; flex-wrap: wrap; gap: .5rem; }

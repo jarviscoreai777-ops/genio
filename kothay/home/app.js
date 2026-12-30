@@ -1030,8 +1030,8 @@ $("[data-districts]").addEventListener("change", (e) => drawAreas(e.target.value
 // Prices as in ../src/config.js. Opening an account costs nothing and one post a day is free; a plan has no limit on posts
 // photos, videos: how many people see; week: how many new photos a week, counted anew every Saturday. Without a plan it is one photo
 const PLANS = [
-  { id: "normal", name: "Normal", badge: "silver", price: 150, photos: 3, videos: 0, bn: ["সিলভার ব্যাজ", "যত খুশি পোস্ট", "৩টি ছবি", "কল ও WhatsApp বোতাম"], en: ["Silver badge", "As many posts as you like", "3 photos", "Call and WhatsApp buttons"] },
-  { id: "pro", name: "Pro", badge: "gold", price: 350, photos: Infinity, week: 20, videos: 3, bn: ["গোল্ড ব্যাজ", "Normal-এর সবকিছু", "সপ্তাহে ২০টি ছবি, ৩টি ভিডিও", "নামের পাশে নিজের অফার", "অফার ও পোস্ট নিজে থেকে চালু", "ভালো রিভিউ হলে প্রথম পেজে", "সমান রিভিউতে আগে দেখাবে", "সাপ্তাহিক রিপোর্ট"], en: ["Gold badge", "Everything in Normal", "20 photos a week, 3 videos", "Your own offer beside the name", "Offers and posts that start by themselves", "On the front page with good reviews", "Ahead when reviews are equal", "Weekly report"] },
+  { id: "normal", name: "Normal", badge: "silver", price: 150, photos: Infinity, week: 15, videos: 0, bn: ["সিলভার ব্যাজ", "যত খুশি পোস্ট", "সপ্তাহে ১৫টি ছবি", "কল ও WhatsApp বোতাম"], en: ["Silver badge", "As many posts as you like", "15 photos a week", "Call and WhatsApp buttons"] },
+  { id: "pro", name: "Pro", badge: "gold", price: 350, photos: Infinity, week: 30, videos: 3, bn: ["গোল্ড ব্যাজ", "Normal-এর সবকিছু", "সপ্তাহে ৩০টি ছবি, ৩টি ভিডিও", "নামের পাশে নিজের অফার", "অফার ও পোস্ট নিজে থেকে চালু", "ভালো রিভিউ হলে প্রথম পেজে", "সমান রিভিউতে আগে দেখাবে", "সাপ্তাহিক রিপোর্ট"], en: ["Gold badge", "Everything in Normal", "30 photos a week, 3 videos", "Your own offer beside the name", "Offers and posts that start by themselves", "On the front page with good reviews", "Ahead when reviews are equal", "Weekly report"] },
   { id: "max", name: "Max", badge: "diamond", price: 550, photos: Infinity, week: 50, videos: Infinity, bn: ["ডায়মন্ড ব্যাজ", "Pro-এর সবকিছু", "সপ্তাহে ৫০টি ছবি, যত খুশি ভিডিও", "প্রথম পেজে দ্বিগুণ সময়", "কোন সময়ে বেশি মানুষ দেখে", "সার্চে সবার উপরে"], en: ["Diamond badge", "Everything in Pro", "50 photos a week, unlimited videos", "Twice the time on the front page", "The hours when most people look", "At the top of search"] },
 ];
 const BEST = "pro"; // the plan we recommend: it is marked, and chosen for whoever has none yet
@@ -1368,7 +1368,7 @@ function filmOf(text = "") {
 let gallery = (LIVE && me?.gallery) || [];
 if (!LIVE && me?.role === "business") store.all().then((l) => { gallery = l.filter((x) => isShot(x.photo) || filmOf(x.film)); if (box.open) drawAccount(); }, () => {});
 // What people see: the newest ones, as many as the plan holds
-const roomOf = () => (running() && planOf(me.plan)) || (me?.start > Date.now() ? { photos: Infinity, week: 8, videos: 1 } : { photos: 1, videos: 0 }), // the first days of a business: START in ../src/config.js
+const roomOf = () => (running() && planOf(me.plan)) || (me?.start > Date.now() ? { photos: Infinity, week: 12, videos: 1 } : { photos: 1, videos: 0 }), // the first days of a business: START in ../src/config.js
   countOf = (kind) => gallery.filter((x) => x[kind]).length;
 // The week turns where the front page turns: Saturday 00:00 in Bangladesh. A photo that is taken away gives its place back
 const photosLeft = () => { const { photos, week } = roomOf(); return week ? week - gallery.filter((x) => x.photo && weekOf(x.at) === weekOf()).length : photos - countOf("photo"); };

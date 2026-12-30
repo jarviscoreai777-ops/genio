@@ -329,6 +329,13 @@ async function adminArea(ctx, parts, post) {
       if (p) await dropPost(db, +id, p.listing_id);
       target = p?.name;
       note = p ? "পোস্ট সরানো হয়েছে।" : "পোস্টটা আর নেই।";
+    } else if (what === "photo" && action === "drop") {
+      const p = await db.prepare("SELECT l.name FROM photos p JOIN listings l ON l.id = p.listing_id WHERE p.id = ?").bind(+id).first();
+      // A post that was nothing but this photo goes with it
+      if (p) await db.batch([db.prepare("DELETE FROM posts WHERE photo = ? AND title = '' AND text = ''").bind(+id), db.prepare("DELETE FROM photos WHERE id = ?").bind(+id)]);
+      await caches.default.delete(new Request(`${ctx.url.origin}/img/${+id}`));
+      target = p?.name;
+      note = p ? "ছবি সরানো হয়েছে। সব জায়গা থেকে যেতে এক ঘণ্টা লাগতে পারে।" : "ছবিটা আর নেই।";
     } else if (what === "review" && action === "show") {
       const r = await db.prepare("UPDATE reviews SET held = 0 WHERE id = ? AND held = 1 RETURNING listing_id").bind(+id).first();
       if (r) await recount(db, [r.listing_id]).run();
@@ -353,21 +360,25 @@ async function adminArea(ctx, parts, post) {
     kept.clear();
   } else if (parts.length) return go("/admin");
 
-  const [pend, ask, want, held, told, posts, ending, rec, live, money, people, log] = await db.batch([
+  // Any business by its name or number, a closed one too; without a word the ones that changed last
+  const q = (ctx.url.searchParams.get("q") || "").trim().slice(0, 60), like = `%${q.replace(/[\\%_]/g, "\\$&")}%`;
+  const [pend, ask, want, held, told, posts, pics, ending, rec, live, money, people, log] = await db.batch([
     db.prepare("SELECT l.*, (SELECT GROUP_CONCAT(name, ', ') FROM free_given g WHERE g.phone = l.phone) AS had FROM listings l WHERE status = 'pending' AND lat IS NOT NULL ORDER BY id LIMIT 50"),
     db.prepare("SELECT * FROM listings WHERE asks != '' AND status = 'approved' LIMIT 50"),
     db.prepare("SELECT * FROM listings WHERE wants != '' AND status = 'approved' LIMIT 50"),
     db.prepare("SELECT r.id, r.stars, r.text, u.name AS who, l.name, l.slug FROM reviews r JOIN listings l ON l.id = r.listing_id JOIN users u ON u.id = r.user_id WHERE r.held = 1 AND r.hidden = '' ORDER BY r.at LIMIT 50"),
     db.prepare("SELECT p.*, l.name, l.slug, r.text, r.stars FROM reports p JOIN listings l ON l.id = p.listing_id LEFT JOIN reviews r ON r.id = p.review_id ORDER BY p.id LIMIT 50"),
     db.prepare("SELECT p.id, p.title, p.at, l.name, l.slug FROM posts p JOIN listings l ON l.id = p.listing_id ORDER BY p.id DESC LIMIT 20"),
+    db.prepare("SELECT p.id, l.name, l.slug FROM photos p JOIN listings l ON l.id = p.listing_id WHERE l.status != 'rejected' ORDER BY p.id DESC LIMIT 30"),
     db.prepare(`SELECT * FROM listings l WHERE ${LIVE} AND l.demo = 0 AND l.paid_until BETWEEN ? AND ? ORDER BY l.paid_until LIMIT 50`).bind(now(), now() + REMIND_DAYS * 86400),
-    db.prepare("SELECT * FROM listings WHERE status = 'approved' AND lat IS NOT NULL AND demo = 0 ORDER BY updated_at DESC LIMIT 20"),
+    q ? db.prepare("SELECT * FROM listings WHERE lat IS NOT NULL AND (name LIKE ?1 ESCAPE '\\' OR phone LIKE ?1 ESCAPE '\\') ORDER BY updated_at DESC LIMIT 20").bind(like)
+      : db.prepare("SELECT * FROM listings WHERE status = 'approved' AND lat IS NOT NULL AND demo = 0 ORDER BY updated_at DESC LIMIT 20"),
     db.prepare(`SELECT COUNT(*) AS n FROM listings l WHERE ${LIVE} AND l.demo = 0`),
     db.prepare("SELECT COALESCE(SUM(amount), 0) AS n FROM payments WHERE status = 'approved' AND created_at > ?").bind(now() - 30 * 86400),
     db.prepare("SELECT COUNT(*) FILTER (WHERE role = 'customer') AS customers, COUNT(*) FILTER (WHERE role = 'business') AS businesses FROM users"),
     db.prepare("SELECT * FROM log ORDER BY id DESC LIMIT 30"),
   ]);
-  return page(view.admin(ctx, { pending: pend.results, asking: ask.results, wanting: want.results, held: held.results, reports: told.results, posts: posts.results, ending: ending.results, recent: rec.results, log: log.results, size: log.meta.size_after, counts: { live: live.results[0].n, money: money.results[0].n, ...people.results[0] } }, note));
+  return page(view.admin(ctx, { pending: pend.results, asking: ask.results, wanting: want.results, held: held.results, reports: told.results, posts: posts.results, photos: pics.results, ending: ending.results, recent: rec.results, q, log: log.results, size: log.meta.size_after, counts: { live: live.results[0].n, money: money.results[0].n, ...people.results[0] } }, note));
 }
 
 /* ---------- entry ---------- */
