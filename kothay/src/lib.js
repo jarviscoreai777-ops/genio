@@ -92,8 +92,11 @@ export const checkPassword = async (password, stored) =>
 // Two cookies, so that the admin can also be signed in as an owner
 export const OWNER = "k_owner";
 export const ADMIN = "k_admin";
-// People stay signed in on their own phone: a year, counted again from their visits. The admin signs in every day
-const DAYS = { [OWNER]: 365, [ADMIN]: 1 };
+// People stay signed in on their own phone: a year, counted again from their visits
+const YEAR = 365 * 86400;
+
+// What the database keeps of a session. For the admin the password is part of it: a new ADMIN_PASSWORD signs out every phone
+const kept = (token, pass) => sha256(pass ? `${token}|${pass}` : token);
 
 // On https the __Host- name makes the browser refuse this cookie from any other address, a subdomain included
 const secure = (req) => new URL(req.url).protocol === "https:";
@@ -106,24 +109,23 @@ const cookie = (req, name, value, age) =>
   `${label(req, name)}=${value}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${age}${secure(req) ? "; Secure" : ""}`;
 
 // Only a hash of the token is stored, so a leaked database gives nobody a session
-export async function startSession(req, db, name, userId) {
+export async function startSession(req, db, name, userId, pass) {
   const token = randomHex(32);
-  const age = DAYS[name] * 86400;
-  await db.prepare("INSERT INTO sessions (token, user_id, expires) VALUES (?, ?, ?)").bind(await sha256(token), userId, now() + age).run();
-  return cookie(req, name, token, age);
+  await db.prepare("INSERT INTO sessions (token, user_id, expires) VALUES (?, ?, ?)").bind(await kept(token, pass), userId, now() + YEAR).run();
+  return cookie(req, name, token, YEAR);
 }
 
 // Once a month the year of a visitor who is still coming starts again. Gives the new cookie, or nothing
-export async function renewSession(req, db, user) {
-  const token = readCookie(req, OWNER), age = DAYS[OWNER] * 86400;
-  if (!token || !user || user.session_ends > now() + age - 30 * 86400) return;
-  const { meta } = await db.prepare("UPDATE sessions SET expires = ? WHERE token = ? AND expires > ?").bind(now() + age, await sha256(token), now()).run();
-  if (meta.changes) return cookie(req, OWNER, token, age);
+export async function renewSession(req, db, name, ends, pass) {
+  const token = readCookie(req, name);
+  if (!token || !ends || ends > now() + YEAR - 30 * 86400) return;
+  const { meta } = await db.prepare("UPDATE sessions SET expires = ? WHERE token = ? AND expires > ?").bind(now() + YEAR, await kept(token, pass), now()).run();
+  if (meta.changes) return cookie(req, name, token, YEAR);
 }
 
-export async function endSession(req, db, name) {
+export async function endSession(req, db, name, pass) {
   const token = readCookie(req, name);
-  if (token) await db.prepare("DELETE FROM sessions WHERE token = ?").bind(await sha256(token)).run();
+  if (token) await db.prepare("DELETE FROM sessions WHERE token = ?").bind(await kept(token, pass)).run();
   return cookie(req, name, "", 0);
 }
 
@@ -144,11 +146,12 @@ export async function currentUser(req, db) {
   ).bind(await sha256(token), now()).first();
 }
 
-export async function isAdmin(req, db) {
+// When the session of the admin ends; 0 for anybody else
+export async function isAdmin(req, db, pass) {
   const token = readCookie(req, ADMIN);
-  if (!token) return false;
-  return !!(await db.prepare("SELECT 1 FROM sessions WHERE token = ? AND user_id IS NULL AND expires > ?")
-    .bind(await sha256(token), now()).first());
+  if (!token || !pass) return 0;
+  return (await db.prepare("SELECT expires FROM sessions WHERE token = ? AND user_id IS NULL AND expires > ?")
+    .bind(await kept(token, pass), now()).first())?.expires || 0;
 }
 
 // Who is asking, for counting tries. One phone line can use any address of its IPv6 /64, so that whole block counts as one

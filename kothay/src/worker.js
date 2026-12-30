@@ -203,7 +203,7 @@ const foodCounts = (db) => memo("foods", 600, async () => {
 // A place that is not public yet, or not any more, is seen by its owner and the admin only
 const mayPreview = async (ctx, ownerId) => {
   const user = ctx.user || await currentUser(ctx.req, ctx.db);
-  return (!!user && user.id === ownerId) || isAdmin(ctx.req, ctx.db);
+  return (!!user && user.id === ownerId) || !!(await isAdmin(ctx.req, ctx.db, ctx.env.ADMIN_PASSWORD));
 };
 
 async function placePage(ctx, slug, note, status = 200) {
@@ -675,13 +675,13 @@ async function adminArea(ctx, parts, post) {
     const given = String((await readForm(req)).get("password") || "");
     if (!sameText(await sha256(given), await sha256(env.ADMIN_PASSWORD))) return page(view.adminLogin(ctx, "পাসওয়ার্ড মেলেনি।"), 401);
     await logged(db, "login", ctx.ip);
-    return go("/admin", await startSession(req, db, ADMIN, null));
+    return go("/admin", await startSession(req, db, ADMIN, null, env.ADMIN_PASSWORD));
   }
-  if (!(await isAdmin(req, db))) return parts.length ? go("/admin") : page(view.adminLogin(ctx));
+  if (!(ctx.seen.admin = await isAdmin(req, db, env.ADMIN_PASSWORD))) return parts.length ? go("/admin") : page(view.adminLogin(ctx));
   let note = "";
   if (post) {
     const [what, id, action] = parts;
-    if (what === "logout") return go("/admin", await endSession(req, db, ADMIN));
+    if (what === "logout") return go("/admin", await endSession(req, db, ADMIN, env.ADMIN_PASSWORD));
     // Read before the change; written down after it. A new password never goes into the log
     let target = what === "listing" ? (await db.prepare("SELECT name FROM listings WHERE id = ?").bind(+id).first())?.name
       : what === "payment" ? (await db.prepare("SELECT trxid FROM payments WHERE id = ?").bind(+id).first())?.trxid : "";
@@ -740,7 +740,7 @@ async function adminArea(ctx, parts, post) {
 async function handle(req, env, exec, seen) {
   const url = new URL(req.url), db = env.DB;
   const ctx = {
-    req, env, db, url, user: null,
+    req, env, db, url, seen, user: null,
     origin: (env.SITE_URL || url.origin).replace(/\/+$/, ""),
     ip: network(req.headers.get("cf-connecting-ip") || "local"),
     wait: (p) => exec.waitUntil(p),
@@ -829,7 +829,7 @@ export default {
       await ready(env.DB);
       const seen = {}, res = await handle(req, env, exec, seen);
       // A page that signs somebody in or out has its own cookie
-      const again = !res.headers.has("set-cookie") && await renewSession(req, env.DB, seen.user);
+      const again = !res.headers.has("set-cookie") && (seen.admin ? await renewSession(req, env.DB, ADMIN, seen.admin, env.ADMIN_PASSWORD) : await renewSession(req, env.DB, OWNER, seen.user?.session_ends));
       if (!again) return res;
       const fresh = new Response(res.body, res);
       fresh.headers.append("set-cookie", again);
