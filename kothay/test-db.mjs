@@ -6,6 +6,7 @@ import { build } from "./src/tables.js";
 import { score, BEST, mayLead, arrange } from "./src/order.js";
 import { dropPost, freeReviews, keepRanks } from "./src/api.js";
 import { emptyBin, look, lookAgain, warn, warningsOf, shut } from "./src/look.js";
+import { split } from "./restore.mjs";
 import { badPassword, nameKey, network, tooMany, cleanUp, weekStart, dayStart, now } from "./src/lib.js";
 const steps = ["001", "002", "003", "004", "005", "006", "007", "008"].map((n) => readFileSync(new URL(`./sql/${n}.sql`, import.meta.url), "utf8"));
 const ok = (name) => console.log("ok  " + name);
@@ -209,3 +210,15 @@ ok("addresses");
 for (const p of ["short", "12345678", "01712345678", "০১৭১২৩৪৫৬৭৮", "aaaaaaaa", "password123", "Bangladesh@2026", "rahim.uddin", "rahim.uddin@example.com"]) assert.ok(badPassword(p, "rahim.uddin@example.com"), p);
 for (const p of ["secret-pass-1", "আমার নীল ছাতা", "passwordless cow 9", "tin bondhu 71"]) assert.equal(badPassword(p, "rahim.uddin@example.com"), "", p);
 ok("passwords");
+
+// a saved copy with a big photo goes in again, in commands that D1 takes, with every byte in its place
+{
+  const db = new DatabaseSync(":memory:"), data = Uint8Array.from({ length: 150001 }, (_, i) => (i * 31) % 256), hex = Buffer.from(data).toString("hex");
+  const sql = `CREATE TABLE photos (id INTEGER PRIMARY KEY, mime TEXT, data BLOB NOT NULL, at INTEGER);\nINSERT INTO "photos" ("id","mime","data","at") VALUES(7,'image/jpeg',X'${hex}',5);\nINSERT INTO "photos" ("id","mime","data","at") VALUES(8,'image/png',X'00ff',6);`;
+  const ready = split(sql);
+  assert.ok(ready.split("\n").every((l) => l.length < 95000));
+  db.exec(ready);
+  const [big, small] = db.prepare("SELECT *, typeof(data) AS kind FROM photos ORDER BY id").all();
+  assert.deepEqual([Buffer.from(big.data).toString("hex") === hex, big.kind, big.at, Buffer.from(small.data).toString("hex")], [true, "blob", 5, "00ff"]);
+  ok("a copy of the database goes in again");
+}

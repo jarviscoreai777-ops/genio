@@ -4,9 +4,10 @@
   "compatibility_date": "2026-12-22",
   "build": { "command": "node build.mjs", "watch_dir": ["home", "public"] },
   "assets": { "directory": "./dist" },
-  // No database_id: the first deploy makes the database, the first visit makes its tables
+  // Before the first deploy: make both by hand and write "database_id" and "id" here (README, "লাইভ করা"). Cloudflare's own builds may not be
+  // allowed to make a database, and a database made there may lie far from Bangladesh. The first visit makes the tables
   "d1_databases": [{ "binding": "DB", "database_name": "kothay" }],
-  // The short videos of the owners. No id: the first deploy makes it, as the database. Free up to 1 GB
+  // The short videos of the owners. Free up to 1 GB
   "kv_namespaces": [{ "binding": "FILMS" }],
   // Looks at the photos of the owners (src/look.js). It exists on Cloudflare only: `npm run dev` runs without it
   "ai": { "binding": "AI" },
