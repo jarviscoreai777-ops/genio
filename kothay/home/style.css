@@ -351,14 +351,11 @@ use.line { fill: none; stroke: rgb(255 255 255 / .55); stroke-width: 1; stroke-d
 .foot .wrap { display: grid; gap: 2rem; }
 .foot h2 { font: 600 1.1rem/1.4 var(--big); margin-bottom: .35rem; }
 .foot .logo + p { margin-top: .25rem; max-width: 22em; color: var(--soft); }
-.foot nav a { display: flex; align-items: center; width: fit-content; min-height: 44px; color: var(--soft); text-decoration: none; }
-@media (hover: hover) { .foot nav a:hover { color: var(--cream); text-decoration: underline; text-underline-offset: .3em; } }
-.foot .last { padding-top: 1rem; border-top: 1px solid var(--rule); font-size: 1rem; }
-.foot .last .demo { margin: 0; font-size: inherit; }
-.foot summary { min-height: 44px; padding-top: .6rem; color: var(--soft); cursor: pointer; }
-.foot ul { padding-left: 1.1rem; }
-.foot li { margin-bottom: .3rem; overflow-wrap: anywhere; }
-.foot :is(li, [data-contact]) a { color: inherit; }
+.credits { margin-top: 1.5rem; font-size: 1rem; }
+.credits summary { min-height: 44px; padding-top: .6rem; color: var(--soft); cursor: pointer; }
+.credits ul { padding-left: 1.1rem; }
+.credits li { margin-bottom: .3rem; overflow-wrap: anywhere; }
+.credits a, .foot [data-contact] a { color: inherit; }
 .foot [data-contact] a { display: inline-flex; align-items: center; min-height: 44px; }
 
 /* Phone menu: a pane of glass over the page. A drop flows to what is pressed, and stays on what is open */
@@ -936,9 +933,7 @@ use.line { fill: none; stroke: rgb(255 255 255 / .55); stroke-width: 1; stroke-d
   .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1.5rem; }
   .card.first { grid-column: 1 / -1; margin: 0; padding-inline: 0; }
   .card.first .pic { aspect-ratio: 16 / 9; margin: 0; border-radius: var(--round); }
-  .foot .wrap { grid-template-columns: 2fr 1fr 1fr; }
-  .foot .last { grid-column: 1 / -1; display: grid; grid-template-columns: auto auto; justify-content: space-between; gap: 0 2rem; }
-  .foot .last .demo { padding-top: .6rem; }
+  .foot .wrap { grid-template-columns: 2fr 1fr; }
   .account[data-now=plan] { width: min(54rem, 100vw - 2rem); }
   [data-now=plan] .plans { gap: 1rem; }
   .buy { bottom: -1.5rem; grid-template: "months sum go" auto "ends ends go" auto / auto auto 14rem; justify-content: center; gap: .15rem 1.75rem; margin-inline: -1.5rem; }
@@ -949,7 +944,6 @@ use.line { fill: none; stroke: rgb(255 255 255 / .55); stroke-width: 1; stroke-d
   .account[data-now=plan] .plans .gets { display: block; margin: 1rem 0 0; font-weight: 400; }
   .account .plans .gets span { font-weight: 400; }
   [data-gets] { display: none; }
-  .foot details[open] { grid-column: 1 / -1; }
 }
 @media (min-width: 1000px) {
   .account[data-now=mine][data-role=business] { width: min(72rem, 100vw - 4rem); }
