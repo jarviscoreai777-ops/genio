@@ -9,11 +9,12 @@ export const SITE = {
 export const daysOf = (months) => (months === 12 ? 365 : months * 30);
 export const REMIND_DAYS = 15;
 
-// A page without a plan is free for good: one photo, one post a day, nobody pays for being found.
-// photos: how many people see; week: how many new ones a week, counted anew every Saturday; videos: links to YouTube or Facebook
-export const NOTHING = { photos: 1, videos: 0 };
+// A page without a plan is free for good: one post a day with a photo in it, nobody pays for being found.
+// week: how many of its posts may bring a photo in one week, counted anew every Saturday; videos: how many of its posts may
+// hold one, a link to YouTube or Facebook. Where a week is given, one may post as often as one likes
+export const NOTHING = { videos: 0 };
 // Every new business has this for its first days, once, beside the free page: about four tenths of Pro. Only its owner is told, with the last day
-export const START = { days: 90, photos: Infinity, week: 12, videos: 1, contact: true };
+export const START = { days: 90, week: 12, videos: 1, contact: true };
 // A location comes from the phone of the owner at the door: not further off than this, and it stays for some days
 export const SPOT = { rough: 50, days: 30, kmAsks: 1 }; // moved further than kmAsks: the admin has a look first
 // A program looks at every photo (src/look.js). After `most` warnings in `days` days no new photo is taken until the admin has looked.
@@ -31,9 +32,9 @@ export const ORDER = { sponsored: 2, minutes: 10, enough: 5, lowest: 3.5, middle
 
 // rank: between places with equal reviews the higher one is first. The same plans, with their words, are in home/app.js; test.mjs compares them
 export const PLANS = {
-  normal: { name: "Normal", price: 150, photos: Infinity, week: 15, videos: 0, rank: 1, contact: true },
-  pro: { name: "Pro", price: 350, photos: Infinity, week: 30, videos: 3, rank: 2, contact: true, offer: true, later: true },
-  max: { name: "Max", price: 550, photos: Infinity, week: 50, videos: Infinity, rank: 3, contact: true, offer: true, later: true },
+  normal: { name: "Normal", price: 150, week: 15, videos: 0, rank: 1, contact: true },
+  pro: { name: "Pro", price: 350, week: 30, videos: 3, rank: 2, contact: true, offer: true, later: true },
+  max: { name: "Max", price: 550, week: 50, videos: Infinity, rank: 3, contact: true, offer: true, later: true },
 };
 
 export const TYPES = {

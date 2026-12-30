@@ -7,7 +7,7 @@ import { score, BEST, mayLead, arrange } from "./src/order.js";
 import { freeReviews, keepRanks } from "./src/api.js";
 import { look, lookAgain, warn, warningsOf, shut } from "./src/look.js";
 import { badPassword, nameKey, network, tooMany, cleanUp, weekStart, dayStart, now } from "./src/lib.js";
-const steps = ["001", "002", "003", "004", "005", "006"].map((n) => readFileSync(new URL(`./sql/${n}.sql`, import.meta.url), "utf8"));
+const steps = ["001", "002", "003", "004", "005", "006", "007"].map((n) => readFileSync(new URL(`./sql/${n}.sql`, import.meta.url), "utf8"));
 const ok = (name) => console.log("ok  " + name);
 
 // The few calls of Cloudflare D1 that the site uses, over SQLite; a batch is one transaction, as it is there
@@ -45,6 +45,15 @@ assert.equal(one(old, "SELECT name || reviews || stars FROM listings"), "Old Hot
 assert.equal(one(old, "SELECT email FROM users"), "a@example.com");
 ok("an older database is brought up to date");
 
+// before step 7 photos and videos stood in a gallery; each becomes a post
+const walls = d1();
+await build(walls, steps.slice(0, 6));
+walls.db.exec("INSERT INTO listings (type, slug, name, district, area, address, phone, about, created_at, updated_at) VALUES ('hotel', 's', 'x', 'dhaka', 'a', 'b', '1', 'c', 50, 50); INSERT INTO photos (id, listing_id, mime, data, at, post) VALUES (1, 1, 'image/png', x'01', 0, 0), (2, 1, 'image/png', x'01', 70, 0), (3, 1, 'image/png', x'01', 80, 1); INSERT INTO posts (listing_id, title, photo, at, made) VALUES (1, 'old', 3, 80, 80); INSERT INTO films (listing_id, href, at) VALUES (1, 'https://youtu.be/x', 90)");
+await build(walls, steps);
+assert.equal(one(walls, "SELECT GROUP_CONCAT(at || ':' || COALESCE(photo, film), ' ') FROM (SELECT * FROM posts ORDER BY at)"), "50:1 70:2 80:3 90:https://youtu.be/x");
+assert.equal(one(walls, "SELECT COUNT(*) FROM photos"), 3);
+ok("a gallery becomes posts");
+
 // two copies of the site at the same moment
 const both = d1();
 await Promise.all([build(both, steps), build(both, steps), build(both, steps)]);
@@ -73,6 +82,10 @@ for (const q of [
   "SELECT * FROM listings l WHERE l.type = 'hotel' AND l.district = 'dhaka' AND l.status = 'approved' AND l.lat IS NOT NULL",
   "SELECT id, title FROM posts WHERE listing_id = 1 AND at <= 9 ORDER BY at DESC LIMIT 10",
   "SELECT p.id FROM posts p JOIN listings l ON l.id = p.listing_id WHERE l.status = 'approved' AND p.at BETWEEN 1 AND 9 ORDER BY p.at DESC LIMIT 2000",
+  "SELECT photo FROM posts WHERE listing_id = 1 AND photo IS NOT NULL AND at <= 9 ORDER BY at DESC LIMIT 1",
+  "SELECT 1 FROM posts WHERE photo = 1",
+  "DELETE FROM posts WHERE photo = 1 AND title = ''",
+  "SELECT COUNT(CASE WHEN photo IS NOT NULL AND made >= 5 THEN 1 END), COUNT(NULLIF(film, '')) FROM posts WHERE listing_id = 1",
   "SELECT COUNT(*) FROM likes WHERE thing = 'p1'",
   "SELECT thing FROM likes WHERE user_id = 1",
   "UPDATE reviews SET held = 0 WHERE held = 1 AND at < 9",
@@ -144,11 +157,15 @@ let says = [];
 const AI = { run: async (model) => { const s = says.shift(); if (s instanceof Error) throw s; return /gemma/.test(model) ? { choices: [{ message: { content: s } }] } : { answer: s }; } }, env = { DB: town, AI };
 const sees = async (...list) => { says = list; return look(env, "image/png", [1, 2, 3]); };
 assert.deepEqual([await sees("OK"), await sees(" sexual."), await sees("A nice plate", "ok"), await sees(new Error("used up"), "DRUGS"), await sees(new Error("a"), new Error("b")), await look({}, "image/png", [1])], ["", "sexual", "", "drugs", null, null]);
-town.db.exec("INSERT INTO photos (id, listing_id, mime, data, at, post) VALUES (1, 1, 'image/png', x'01', 1, 1); INSERT INTO posts (listing_id, title, text, photo, at, made) VALUES (1, '', '', 1, 1, 1)");
+town.db.exec("INSERT INTO photos (id, listing_id, mime, data, at) VALUES (1, 1, 'image/png', x'01', 1); INSERT INTO posts (listing_id, title, text, photo, at, made) VALUES (1, '', '', 1, 1, 1)");
 says = [new Error("a"), new Error("b")]; await lookAgain(env);
 assert.equal(one(town, "SELECT COUNT(*) FROM photos WHERE checked = 0"), 1, "it waits for the next hour");
 says = ["HATE"]; await lookAgain(env);
 assert.equal(one(town, "SELECT (SELECT COUNT(*) FROM photos) || (SELECT COUNT(*) FROM posts)"), "00", "the photo goes, and the post that was nothing else");
+town.db.exec("INSERT INTO photos (id, listing_id, mime, data, at) VALUES (2, 1, 'image/png', x'01', 1); INSERT INTO posts (listing_id, photo, film, at, made) VALUES (1, 2, 'https://youtu.be/x', 1, 1)");
+says = ["DRUGS"]; await lookAgain(env);
+assert.equal(one(town, "SELECT COUNT(*) || COALESCE(MAX(photo), '-') FROM posts"), "1-", "a post with a video stays without its photo");
+town.db.exec("DELETE FROM warnings WHERE why = 'drugs'");
 await warn(town, 1, "sexual");
 assert.ok(!shut((await warningsOf(town, 1)).length)); assert.match((await warn(town, 1, "drugs"))[1], /3 times/); assert.ok(shut((await warningsOf(town, 1)).length));
 town.db.exec("UPDATE warnings SET at = at - 31 * 86400"); assert.equal((await warningsOf(town, 1)).length, 0, "forgotten after thirty days");

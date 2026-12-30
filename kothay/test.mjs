@@ -22,7 +22,7 @@ function browser() {
     const r = await go(`/api/${path}`, body === undefined ? undefined : new TextEncoder().encode(JSON.stringify(body)), body === undefined ? {} : { "content-type": "application/json" });
     return { status: r.status, ...JSON.parse(r.text) };
   };
-  go.photo = async (bytes, more = "") => { const r = await go(`/api/photo${more}`, bytes); return { status: r.status, ...JSON.parse(r.text) }; };
+  go.photo = async (bytes) => { const r = await go("/api/photo", bytes); return { status: r.status, ...JSON.parse(r.text) }; };
   go.me = async () => (await go.api("me")).me;
   return go;
 }
@@ -135,15 +135,12 @@ assert.equal((await rival(at)).status, 404);
 assert.equal((await guest.api(`place?id=${id}`)).status, 404);
 ok("the location");
 
-// the free page: one photo, one post a day
-assert.equal((await owner.photo(png)).status, 200);
-assert.equal((await owner.photo(png)).status, 409, "one photo without a plan");
-const img = (await owner.me()).gallery[0].photo;
+// the free page: one post a day, with a photo
+const pic = await owner.photo(png), img = `/img/${pic.id}`;
 assert.equal((await owner(img)).type, "image/png");
 assert.equal((await guest(img)).status, 404, "nobody else sees a photo before the place is live");
-assert.equal((await owner.api("film", { href: "https://youtu.be/abc" })).status, 409);
+assert.equal((await owner.api("post", { title: "x", film: "https://youtu.be/abc" })).status, 409, "no video without a plan");
 assert.equal((await owner.api("offer", { text: "১০% ছাড়", at: 0 })).status, 403);
-const pic = await owner.photo(png, "?for=post");
 assert.equal((await rival.api("spot", { ...here, at: [24.849, 89.374] })).status, 200);
 // the hours: after midnight, half hours, the days it stays shut
 assert.deepEqual((({ h, off }) => ({ h, off }))((await rival.api("hours", { h: [18, 2], off: [] })).me), { h: [18, 26], off: [] });
@@ -157,7 +154,7 @@ assert.equal((await owner.api("post", { title: "second" })).status, 409, "one a 
 assert.equal((await rival.api("post/drop", { id: posted.posts[0].id })).me.posts.length, 0);
 assert.equal((await owner.me()).posts.length, 1, "nobody drops the post of another");
 assert.equal((await owner.api("post/drop", { id: posted.posts[0].id })).me.posts.length, 0);
-assert.equal((await owner(`/img/${pic.id}`)).status, 404, "its photo goes with it");
+assert.equal((await owner(img)).status, 404, "its photo goes with it");
 assert.equal((await owner.api("post", { title: "second" })).status, 409, "dropping one does not give another");
 ok("the free page");
 
@@ -173,16 +170,26 @@ assert.match(live, /maps\/dir\/\?api=1&amp;destination=24\.8481,89\.373"/);
 assert.doesNotMatch(live, /noindex|<script>alert/);
 JSON.parse(live.match(/ld\+json">(.*?)<\/script>/s)[1]);
 assert.match(live, /href="tel:\+8801712345678"/, "the call button of the first days");
-assert.equal((await guest(img)).type, "image/png");
-assert.match((await guest(img)).headers.get("cache-control"), /public/);
 assert.match((await guest("/sitemap.xml")).text, new RegExp(slug));
 assert.match((await guest("/sitemap.xml")).text, /hotels\/bogura/);
 let mine = await owner.me();
 assert.ok(Math.abs(mine.start - Date.now() - START.days * 864e5) < 60000, "help for the first days");
-assert.equal((await owner.photo(png)).status, 200, "twelve a week now");
-assert.equal((await owner.api("film", { href: "https://youtu.be/abc" })).me.gallery.length, 3);
-assert.equal((await owner.api("film", { href: "https://youtu.be/abd" })).status, 409);
-for (const href of ["javascript:alert(1)", "https://youtube.com.evil.example/x", "http://youtu.be/abc", "https://evil.example/youtu.be/x", "https://a@youtu.be/x"]) assert.equal((await owner.api("film", { href })).status, 422, href);
+// a photo and a video, each in a post, as often as one likes; the newest photo is the big one of the page
+const post = async (v) => (await owner.api("post", { photo: (await owner.photo(png)).id, ...v }));
+const both = (await post({ title: "Pool", film: "https://youtu.be/abc" })).me.posts[0], shown = `/img/${both.photo}`;
+assert.deepEqual([both.film, both.seen], ["https://youtu.be/abc", 0]);
+assert.equal((await owner.api("post", { film: "https://youtu.be/abd" })).status, 409, "one video in the first days");
+assert.equal((await guest(shown)).type, "image/png");
+assert.match((await guest(shown)).headers.get("cache-control"), /public/);
+const newest = (await post({})).me.posts[0].photo, withPosts = (await guest(at)).text;
+assert.match(withPosts, new RegExp(`class="cover"[^>]*/img/${newest}"|/img/${newest}"[^>]*class="cover"`));
+assert.match(withPosts, /href="https:\/\/youtu\.be\/abc"/);
+for (let i = 2; i < START.week; i++) assert.equal((await post({})).status, 200, `photo ${i + 1} of the week`);
+assert.equal((await owner.photo(png)).status, 409, "twelve a week");
+assert.equal((await owner.api("post", { title: "Words still go" })).status, 200);
+for (const p of (await owner.me()).posts) await owner.api("post/drop", { id: p.id });
+assert.equal((await owner.photo(png)).status, 200, "a post that is taken away gives its place back");
+for (const href of ["javascript:alert(1)", "https://youtube.com.evil.example/x", "http://youtu.be/abc", "https://evil.example/youtu.be/x", "https://a@youtu.be/x"]) assert.equal((await owner.api("post", { film: href })).status, 422, href);
 const rivalId = (await rival.me()).id;
 await admin(`/admin/listing/${rivalId}/approve`, {});
 assert.equal((await rival.me()).start, 0, "the same phone number has had it");
@@ -222,7 +229,7 @@ assert.equal((await fan.api("like", { thing: `n${later[0].id}`, on: true })).sta
 assert.match((await guest("/hotels/bogura")).text, /স্পনসর্ড/);
 assert.match((await admin(`/admin/post/${later[0].id}/drop`, {})).text, /পোস্ট সরানো হয়েছে/);
 // the admin sees every new photo and takes a bad one away, for good and for everybody
-const badPic = (await owner.photo(png)).id;
+const badPic = (await post({})).me.posts[0].photo;
 assert.equal((await guest(`/img/${badPic}`)).status, 200);
 assert.ok((await admin("/admin")).text.includes(`/admin/photo/${badPic}/drop`));
 await owner(`/admin/photo/${badPic}/drop`, {});
@@ -290,9 +297,14 @@ assert.match((await guest(at)).text, /এখনো কেউ রিভিউ দ
 ok("reviews, answers, reports");
 
 // what the owner sees
-const look = (kind, agent) => guest("/api/hit", new TextEncoder().encode(JSON.stringify({ id, kind })), { "content-type": "application/json", "user-agent": agent });
+const look = (kind, agent, who = guest, posts) => who("/api/hit", new TextEncoder().encode(JSON.stringify({ id, kind, posts })), { "content-type": "application/json", "user-agent": agent });
 for (let i = 0; i < 3; i++) await look("view", "one"); await look("view", "two"); await look("call", "one"); await look("constructor", "one");
+// which posts were on the screen: the phone counts once, the owner never, and only posts of this place that are up
+const mineNow = (await owner.me()).posts.filter((p) => p.at <= Date.now()).map((p) => p.id), other = (await guest.api(`place?id=${id === 1 ? 2 : 1}`)).posts.map((p) => p.id);
+await look("posts", "Phone A", guest, [...mineNow, ...other]); await look("posts", "Phone A", guest, mineNow); await look("posts", "Phone B", guest, [mineNow[0], "x", null]); await look("posts", "Phone C", owner, mineNow); await look("posts", "Phone D", guest, { length: 9 });
 const seenBy = await owner.api("numbers");
+assert.ok(mineNow.length > 1);
+assert.deepEqual(mineNow.map((n) => seenBy.posts.find((p) => p.id === n).seen), mineNow.map((_, i) => (i ? 1 : 2)));
 assert.deepEqual([seenBy.taps.viewed.at(-1), seenBy.taps.called.at(-1), seenBy.taps.chatted.at(-1), seenBy.taps.viewed.length], [2, 1, 0, 14], "one phone counts once a day");
 assert.deepEqual(seenBy.rank, [null, 1]);
 assert.ok(seenBy.hour >= 0);

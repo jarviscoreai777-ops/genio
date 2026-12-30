@@ -8,7 +8,7 @@ import {
   newCode, hashCode, OWNER, startSession, endSession, currentUser,
 } from "./lib.js";
 import { look, warn, askWarnings, warningsOf, warningText, shut } from "./look.js";
-import { LIVE, mobile, inCountry, makeSlug, isEmail, noRoom, readImage, recount, liveById } from "./common.js";
+import { LIVE, COVER, mobile, inCountry, makeSlug, isEmail, noRoom, readImage, recount, liveById } from "./common.js";
 
 // The kinds of food and stay on the first page, and their names in the database
 export const TASTES = {
@@ -52,8 +52,8 @@ const areaOf = (l) => [l.area, l.area_en || l.area];
 export async function places(db) {
   const [list, posts] = await db.batch([
     db.prepare(`SELECT l.id, l.slug, l.type, l.name, l.district, l.area, l.area_en, l.lat, l.lng, l.price, l.stars, l.reviews, l.opens, l.closes, l.days_off, l.tags, l.foods, l.plan, l.paid_until, l.start_until, l.offer, l.offer_at, l.demo,
-      (SELECT id FROM photos WHERE listing_id = l.id AND post = 0 ORDER BY id DESC LIMIT 1) AS photo FROM listings l WHERE ${LIVE} ORDER BY ${BEST} LIMIT 3000`),
-    db.prepare(`SELECT p.id, p.listing_id, p.title, p.text, p.photo, p.at, p.likes FROM posts p JOIN listings l ON l.id = p.listing_id WHERE ${LIVE} AND p.at BETWEEN ? AND ? ORDER BY p.at DESC LIMIT 2000`).bind(now() - 30 * 86400, now()),
+      ${COVER} FROM listings l WHERE ${LIVE} ORDER BY ${BEST} LIMIT 3000`),
+    db.prepare(`SELECT p.id, p.listing_id, p.title, p.text, p.photo, p.film, p.at, p.likes FROM posts p JOIN listings l ON l.id = p.listing_id WHERE ${LIVE} AND p.at BETWEEN ? AND ? ORDER BY p.at DESC LIMIT 2000`).bind(now() - 30 * 86400, now()),
   ]);
   const news = new Map();
   for (const p of posts.results) { const l = news.get(p.listing_id) || []; if (l.length < 3) news.set(p.listing_id, [...l, postOf(p)]); }
@@ -64,22 +64,19 @@ export async function places(db) {
     img: l.photo || 0, plan: planNow(l) || undefined, offer: offerNow(l) || undefined, demo: l.demo || undefined, news: news.get(l.id),
   }));
 }
-const postOf = (p) => ({ id: p.id, at: p.at * 1000, title: p.title, text: p.text, photo: p.photo || 0, likes: p.likes });
+const postOf = (p) => ({ id: p.id, at: p.at * 1000, title: p.title, text: p.text, photo: p.photo || 0, film: p.film || undefined, likes: p.likes });
 
 // Everything about one place that the list does not hold
 export async function detailsOf(db, id, who = 0) {
   const l = await db.prepare(`SELECT l.* FROM listings l WHERE l.id = ? AND ${LIVE}`).bind(id).first();
   if (!l) no("জায়গাটা আর নেই।", "This place is not here any more.", "", 404);
-  const room = roomOf(l), most = Math.min(60, room.photos);
-  const [photos, films, posts, said] = await db.batch([
-    db.prepare("SELECT id FROM photos WHERE listing_id = ? AND post = 0 ORDER BY id DESC LIMIT ?").bind(id, most),
-    db.prepare("SELECT href FROM films WHERE listing_id = ? ORDER BY id DESC LIMIT ?").bind(id, Math.min(30, room.videos)),
+  const [posts, said] = await db.batch([
     db.prepare("SELECT * FROM posts WHERE listing_id = ? AND at <= ? ORDER BY at DESC LIMIT 50").bind(id, now()),
     db.prepare("SELECT r.id, r.stars, r.text, r.reply, r.at, u.name, r.user_id = ? AS mine FROM reviews r JOIN users u ON u.id = r.user_id WHERE r.listing_id = ? AND r.hidden = '' AND r.held = 0 ORDER BY r.id DESC LIMIT 50").bind(who, id),
   ]);
   return {
-    rate: rateOf(l), n: l.reviews, photos: photos.results.map((p) => p.id), films: films.results.map((f) => f.href), posts: posts.results.map(postOf),
-    reviews: said.results.map((r) => ({ ...r, at: r.at * 1000 })), ...(room.contact && l.phone && { call: l.phone, chat: l.whatsapp || (mobile(l.phone) ? l.phone : "") }),
+    rate: rateOf(l), n: l.reviews, posts: posts.results.map(postOf),
+    reviews: said.results.map((r) => ({ ...r, at: r.at * 1000 })), ...(roomOf(l).contact && l.phone && { call: l.phone, chat: l.whatsapp || (mobile(l.phone) ? l.phone : "") }),
   };
 }
 
@@ -102,10 +99,8 @@ export async function meOf(db, user) {
   };
   const l = own.results[0];
   if (user.role !== "business" || !l) return me;
-  const [posts, photos, films, paid, { results: had }] = await db.batch([
+  const [posts, paid, { results: had }] = await db.batch([
     db.prepare("SELECT * FROM posts WHERE listing_id = ? ORDER BY at DESC LIMIT 100").bind(l.id),
-    db.prepare("SELECT id, at FROM photos WHERE listing_id = ? AND post = 0 ORDER BY id DESC LIMIT 500").bind(l.id),
-    db.prepare("SELECT id, at, href FROM films WHERE listing_id = ? ORDER BY id DESC LIMIT 100").bind(l.id),
     db.prepare("SELECT created_at, plan, months, amount FROM payments WHERE listing_id = ? AND status = 'approved' ORDER BY id DESC LIMIT 24").bind(l.id),
     askWarnings(db, l.id),
   ]);
@@ -116,8 +111,7 @@ export async function meOf(db, user) {
     spot: l.lat == null ? null : { at: [l.lat, l.lng], acc: l.acc, town: l.district, near: areaOf(l) }, spotAt: l.spot_at * 1000,
     plan: l.paid_until ? l.plan : null, until: l.paid_until * 1000, start: l.start_until * 1000, wants: wants && { plan: wants, months: +months },
     bills: paid.results.map((b) => ({ at: b.created_at * 1000, plan: b.plan, months: b.months, amount: b.amount })),
-    offer: l.offer, offerAt: l.offer_at, posts: posts.results.map(postOf), postedAt: l.posted_at * 1000,
-    gallery: [...photos.results.map((p) => ({ id: p.id, at: p.at * 1000, photo: `/img/${p.id}` })), ...films.results.map((f) => ({ id: f.id, at: f.at * 1000, film: f.href }))],
+    offer: l.offer, offerAt: l.offer_at, posts: posts.results.map((p) => ({ ...postOf(p), made: p.made * 1000, seen: p.seen })), postedAt: l.posted_at * 1000,
   };
 }
 
@@ -251,51 +245,61 @@ async function spot(ctx, l) {
     .bind(lat, lng, Math.max(1, acc), town.slug, area, area_en, now(), makeSlug(l.name, l.type, town.slug), now(), l.id).run();
 }
 
-// A photo for the page, or for a post that is being written
+// What the posts of a business hold already: photos of this week, and videos. A post that is taken away gives its place back
+const heldBy = (db, id) => db.prepare("SELECT COUNT(CASE WHEN photo IS NOT NULL AND made >= ? THEN 1 END) AS pics, COUNT(NULLIF(film, '')) AS films FROM posts WHERE listing_id = ?").bind(weekStart(), id).first();
+const noPhoto = () => no("এই সপ্তাহের ছবি শেষ। শনিবার আবার দিতে পারবেন।", "This week's photos are used. New ones on Saturday.", "photo", 409);
+
+// The photo of a post that is being written
 async function photo(ctx, l) {
-  const { db, user } = ctx, post = ctx.url.searchParams.get("for") === "post", { photos, week } = roomOf(l);
+  const { db, user } = ctx, { week } = roomOf(l);
   if (await tooMany(db, `photo:${user.id}`, 60, 3600)) wait();
   await full(ctx);
   const had = await warningsOf(db, l.id);
   if (shut(had.length)) no(...warningText(had), "shut", 403);
+  if (week && (await heldBy(db, l.id)).pics >= week) noPhoto();
   const { mime, data } = await readImage(ctx.req), saw = await look(ctx.env, mime, data);
   if (saw) no(...await warn(db, l.id, saw), "warned");
-  const [count, most, from] = post ? ["post = 1 AND at >= ?", 60, now() - 86400] : week ? ["post = 0 AND at >= ?", week, weekStart()] : ["post = 0 AND at >= ?", photos, 0];
-  // Counted and saved in one statement, so that several at once cannot pass the limit
-  const row = await db.prepare(`INSERT INTO photos (listing_id, mime, data, at, post, checked) SELECT ?1, ?2, ?3, ?4, ?5, ?8 WHERE (SELECT COUNT(*) FROM photos WHERE listing_id = ?1 AND ${count.replace("?", "?6")}) < ?7 RETURNING id`)
-    .bind(l.id, mime, data, now(), +post, from, most, +(saw === "")).first();
-  if (!row) no("আপনার প্ল্যানে আর ছবি দেওয়া যাবে না।", "Your plan holds no more photos.", "photo", 409);
+  // Counted and saved in one statement, so that several at once cannot pass what one page may send in a day
+  const row = await db.prepare("INSERT INTO photos (listing_id, mime, data, at, checked) SELECT ?1, ?2, ?3, ?4, ?5 WHERE (SELECT COUNT(*) FROM photos WHERE listing_id = ?1 AND at > ?4 - 86400) < 60 RETURNING id")
+    .bind(l.id, mime, data, now(), +(saw === "")).first();
+  if (!row) wait();
   return { id: row.id };
 }
 
 const FILMS = /^(www\.|m\.|web\.)?(youtube\.com|youtu\.be|facebook\.com|fb\.watch)$/;
-async function film(ctx, l) {
-  const { href } = await readJson(ctx.req);
+function readFilm(href) {
+  const t = clean(href, 300);
   let u;
-  try { u = new URL(clean(href, 300)); } catch { /* said below */ }
+  if (!t) return "";
+  try { u = new URL(t); } catch { /* said below */ }
   if (!u || u.protocol !== "https:" || u.username || u.port || !FILMS.test(u.hostname) || u.pathname.length < 2) no("YouTube বা Facebook ভিডিওর লিংক দিন।", "Give the link of a YouTube or Facebook video.", "film");
-  const { videos } = roomOf(l);
-  const { meta } = await ctx.db.prepare("INSERT INTO films (listing_id, href, at) SELECT ?1, ?2, ?3 WHERE (SELECT COUNT(*) FROM films WHERE listing_id = ?1) < ?4").bind(l.id, u.href, now(), Math.min(100, videos)).run();
-  if (!meta.changes) no("আপনার প্ল্যানে আর ভিডিও দেওয়া যাবে না।", "Your plan holds no more videos.", "film", 409);
+  return u.href;
 }
 
-// Without a plan one post a day; the row of the business remembers it, so that taking a post away does not give a second one
+// Without a plan one post a day, but not in the first days; the row of the business remembers it, so that taking a post away does not give a second one
 async function post(ctx, l) {
-  const { db } = ctx, v = await readJson(ctx.req), plan = planOf(l), title = clean(v.title, 80), said = clean(v.text, 500), pic = idOf(v.photo), t = now();
-  if (!title && !pic) no("একটা শিরোনাম লিখুন বা ছবি দিন।", "Write a title or add a photo.", "title");
-  if (pic && !(await db.prepare("SELECT 1 FROM photos WHERE id = ? AND listing_id = ? AND post = 1 AND NOT EXISTS (SELECT 1 FROM posts WHERE photo = photos.id)").bind(pic, l.id).first())) no("ছবিটা আবার দিন।", "Add the photo again.", "title");
+  const { db } = ctx, v = await readJson(ctx.req), plan = planOf(l), title = clean(v.title, 80), said = clean(v.text, 500), pic = idOf(v.photo), film = readFilm(v.film), { week, videos } = roomOf(l), t = now();
+  if (!title && !pic && !film) no("একটা শিরোনাম লিখুন, ছবি বা ভিডিও দিন।", "Write a title, or add a photo or a video.", "title");
+  if (pic && !(await db.prepare("SELECT 1 FROM photos WHERE id = ? AND listing_id = ? AND NOT EXISTS (SELECT 1 FROM posts WHERE photo = photos.id)").bind(pic, l.id).first())) no("ছবিটা আবার দিন।", "Add the photo again.", "title");
   let at = Math.floor(+v.when / 1000) || 0;
   if (at <= t + 60) at = t;
   else if (!plan?.later || at > t + 8 * 86400) no("পরে দেখানোর সময়টা ঠিক নেই।", "This time for later is not possible.", "when");
-  const may = await db.prepare("UPDATE listings SET posted_at = ?1, updated_at = ?1 WHERE id = ?2 AND (?3 OR posted_at < ?4) RETURNING id").bind(t, l.id, +!!plan, dayStart(t)).first();
+  const { pics, films } = await heldBy(db, l.id);
+  if (pic && pics >= week) noPhoto();
+  if (film && films >= videos) no("আপনার প্ল্যানে আর ভিডিও দেওয়া যাবে না।", "Your plan holds no more videos.", "film", 409);
+  const may = await db.prepare("UPDATE listings SET posted_at = ?1, updated_at = ?1 WHERE id = ?2 AND (?3 OR posted_at < ?4) RETURNING id").bind(t, l.id, +!!week, dayStart(t)).first();
   if (!may) no("আজকের ফ্রি পোস্ট হয়ে গেছে। কাল আবার দিন।", "Today's free post is used. Come back tomorrow.", "", 409);
   if (await tooMany(db, `post:${l.id}`, 40, 86400)) wait();
-  await db.prepare("INSERT INTO posts (listing_id, title, text, photo, at, made) VALUES (?, ?, ?, ?, ?, ?)").bind(l.id, title, said, pic || null, at, t).run();
+  // Counted once more while saving, so that several at once cannot pass the limits
+  const { meta } = await db.prepare(`INSERT INTO posts (listing_id, title, text, photo, film, at, made) SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7
+    WHERE (?4 IS NULL OR ?8 = 0 OR (SELECT COUNT(*) FROM posts WHERE listing_id = ?1 AND photo IS NOT NULL AND made >= ?9) < ?8) AND (?5 = '' OR (SELECT COUNT(*) FROM posts WHERE listing_id = ?1 AND film != '') < ?10)`)
+    .bind(l.id, title, said, pic || null, film, at, t, week || 0, weekStart(), Math.min(1e6, videos)).run();
+  if (!meta.changes) wait();
 }
 // A post goes with its photo and its likes
 export const dropPost = (db, id, listing) => db.batch([
   db.prepare("DELETE FROM likes WHERE thing = ?1 AND EXISTS (SELECT 1 FROM posts WHERE id = ?2 AND listing_id = ?3)").bind(`n${id}`, id, listing),
-  db.prepare("DELETE FROM photos WHERE post = 1 AND id = (SELECT photo FROM posts WHERE id = ? AND listing_id = ?)").bind(id, listing),
+  db.prepare("DELETE FROM photos WHERE id = (SELECT photo FROM posts WHERE id = ? AND listing_id = ?)").bind(id, listing),
   db.prepare("DELETE FROM posts WHERE id = ? AND listing_id = ?").bind(id, listing),
 ]);
 
@@ -326,17 +330,19 @@ async function want(ctx, l) {
 // The place depends on the reviews and never on the plan, so money cannot buy a better number here
 async function numbers(ctx, l) {
   const { db } = ctx, hour = Math.floor(now() / 3600), today = Math.floor((hour + 6) / 24), max = planNow(l) === "max", mine = score(l);
-  const [days, hours, said, rank, was] = await db.batch([
+  const [days, hours, said, rank, was, posts] = await db.batch([
     db.prepare("SELECT (hour + 6) / 24 AS day, SUM(viewed) AS viewed, SUM(chatted) AS chatted, SUM(called) AS called FROM visits WHERE listing_id = ? AND hour >= ? GROUP BY day").bind(l.id, (today - 13) * 24 - 6),
     db.prepare("SELECT (hour + 6) % 24 AS h, SUM(viewed) AS n FROM visits WHERE listing_id = ? AND hour >= ? GROUP BY h ORDER BY n DESC LIMIT 1").bind(max ? l.id : 0, hour - 28 * 24),
     db.prepare("SELECT at, stars FROM reviews WHERE listing_id = ? AND hidden = '' AND held = 0 AND at > ? ORDER BY at DESC LIMIT 3000").bind(l.id, now() - 215 * 86400),
     db.prepare(`SELECT COUNT(*) AS n, SUM((l.stars + 40.0) / (l.reviews + 10) > ?) AS better FROM listings l WHERE l.type = ? AND l.district = ? AND ${LIVE}`).bind(mine + 1e-9, l.type, l.district),
     db.prepare("SELECT place FROM ranks WHERE listing_id = ? ORDER BY month DESC LIMIT 1").bind(l.id),
+    db.prepare("SELECT id, seen, likes FROM posts WHERE listing_id = ? ORDER BY at DESC LIMIT 100").bind(l.id),
   ]);
   const at = new Map(days.results.map((d) => [d.day, d])), row = (k) => Array.from({ length: 14 }, (_, i) => at.get(today - 13 + i)?.[k] || 0);
   return json({
     taps: { viewed: row("viewed"), chatted: row("chatted"), called: row("called") }, hour: hours.results[0]?.h ?? null, reviews: said.results.map((r) => [r.at * 1000, r.stars]),
     rank: l.status === "approved" ? [was.results[0]?.place ?? null, (rank.results[0].better || 0) + 1] : null, stars: l.stars, count: l.reviews,
+    posts: posts.results,
   });
 }
 
@@ -394,7 +400,7 @@ export const keepRanks = (db) => db.prepare(
 
 /* ---------- the addresses ---------- */
 
-const MINE = { spot, hours, photo, film, post, offer, plan: want }; // for the owner of a business, whose page is `l`
+const MINE = { spot, hours, photo, post, offer, plan: want }; // for the owner of a business, whose page is `l`
 export async function api(ctx, [what, extra], isPost) {
   const { db, url } = ctx;
   try {
@@ -423,11 +429,7 @@ export async function api(ctx, [what, extra], isPost) {
       const l = ctx.user.role === "business" && Object.hasOwn(MINE, what) && await mineOf(db, ctx.user);
       if (!l) no("পাওয়া যায়নি।", "Not found.", "", 404);
       if (what !== "spot" && l.lat == null) no("আগে ব্যবসার লোকেশন দিন।", "Give the location of the business first.", "", 409);
-      if (extra === "drop") {
-        const id = idOf((await readJson(ctx.req)).id);
-        if (what === "post") await dropPost(db, id, l.id);
-        else if (what === "photo" || what === "film") await db.prepare(`DELETE FROM ${what}s WHERE id = ? AND listing_id = ?${what === "photo" ? " AND post = 0" : ""}`).bind(id, l.id).run();
-      } else more = await MINE[what](ctx, l) || {};
+      if (extra === "drop") { if (what === "post") await dropPost(db, idOf((await readJson(ctx.req)).id), l.id); } else more = await MINE[what](ctx, l) || {};
     }
     // Every change answers with the whole account as it is now, so the page never has to guess
     return json({ ...(more.id && { id: more.id }), me: await meOf(db, await currentUser(ctx.req, db)) });

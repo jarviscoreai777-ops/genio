@@ -371,11 +371,16 @@
   <form data-panel="post">
     <label class="shotpick"><img data-shot alt="" hidden><b><svg aria-hidden="true"><use href="#i-photo"/></svg><span data-shot-word></span></b><span class="load" role="progressbar" aria-valuemin="0" aria-valuemax="100" data-t-label="uploading" aria-label="ছবি আপলোড হচ্ছে" data-shot-load hidden><span data-t="uploading">ছবি আপলোড হচ্ছে</span><em></em><i></i></span><input type="file" accept="image/*" data-shot-file></label>
     <button class="plain" type="button" data-shot-drop data-t="dropFace" hidden>ছবি বাদ দিন</button>
+    <!-- A video is a link to YouTube or Facebook: keeping films ourselves would cost too much -->
+    <button class="btn line" type="button" data-film-open><svg aria-hidden="true"><use href="#i-film"/></svg><span data-t="addFilm">ভিডিও দিন</span></button>
+    <label data-film hidden><span data-t="filmLink">ভিডিওর লিংক</span><input name="film" type="text" inputmode="url" autocomplete="off" maxlength="300" data-t-hint="filmHint" placeholder="YouTube বা Facebook-এর লিংক"></label>
+    <p role="status" data-shot-gate></p>
+    <button class="btn" type="button" data-shot-up hidden></button>
     <p class="need" role="alert" data-shot-say></p>
     <label><span data-t="postTitle">কী নিয়ে পোস্ট?</span><input name="title" type="text" maxlength="60" data-t-hint="postHint" placeholder="যেমন: আজকের কাচ্চি ৳২৫০" required></label>
     <label><span data-t="reviewText">কিছু লিখুন (ইচ্ছা হলে)</span><textarea name="text" rows="4" maxlength="300"></textarea></label>
     <label data-post-when hidden><span data-t="postWhen">কখন উঠবে?</span><select name="when"></select></label>
-    <button class="btn" data-t="postGo">পোস্ট করুন</button>
+    <button class="btn" data-post-go data-t="postGo">পোস্ট করুন</button>
     <p class="demo" data-t="demo">এটা ডেমো। কিছু কোথাও পাঠানো হয় না, শুধু এই ব্রাউজারে থাকে।</p>
   </form>
   <!-- A plan and for how many months: opened from the account of a business only -->
@@ -387,7 +392,6 @@
       <div class="who"><span class="face"><img data-face alt="" width="256" height="256" hidden><svg aria-hidden="true"><use data-who-icon href="#i-me"/></svg></span><p><b data-who></b><a class="onmap" href="https://www.google.com/maps" target="_blank" rel="noopener" data-view-way><svg aria-hidden="true"><use href="#i-pin"/></svg><span data-view-where></span></a></p></div>
       <p class="deal" data-view-offer hidden></p>
       <p class="stands" data-view-hours hidden><svg aria-hidden="true"><use href="#i-clock"/></svg><span></span></p>
-      <ul class="strip" data-view-strip hidden></ul>
       <ul class="posts" data-view-posts></ul>
       <h3 data-t="whereTitle">জায়গাটা কোথায়</h3>
       <div class="standing"><a href="https://www.google.com/maps" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true" data-view-way><svg data-view-map></svg></a></div>
@@ -462,22 +466,12 @@
         <p data-report-say></p>
         <p class="demo" data-t="reportAuto">প্রতি সপ্তাহে নিজে থেকে তৈরি হয়।</p>
       </section>
-      <!-- As many as the plan allows. A video is a link to YouTube or Facebook: keeping films ourselves would cost too much -->
-      <section class="part" aria-labelledby="gallery-title" data-gallery>
-        <h3 id="gallery-title" data-t="gallery">ছবি ও ভিডিও</h3>
-        <p data-gallery-say></p>
-        <ul class="shelf" data-shelf></ul>
-        <div class="adds">
-          <label class="btn line" data-add-shots><svg aria-hidden="true"><use href="#i-photo"/></svg><span data-t="addShots">ছবি দিন</span><input type="file" accept="image/*" multiple data-shots-file></label>
-          <button class="btn line" type="button" aria-expanded="false" aria-controls="film-form" data-film-open><svg aria-hidden="true"><use href="#i-film"/></svg><span data-t="addFilm">ভিডিও দিন</span></button>
-        </div>
-        <span class="load" role="progressbar" aria-valuemin="0" aria-valuemax="100" data-t-label="uploading" aria-label="ছবি আপলোড হচ্ছে" data-shots-load hidden><span data-t="uploading">ছবি আপলোড হচ্ছে</span><em></em><i></i></span>
-        <form id="film-form" data-film hidden>
-          <label><span data-t="filmLink">ভিডিওর লিংক</span><input name="film" type="text" inputmode="url" autocomplete="off" maxlength="300" data-t-hint="filmHint" placeholder="YouTube বা Facebook-এর লিংক"></label>
-          <button class="btn line" data-t="filmGo">ভিডিও যোগ করুন</button>
-        </form>
-        <p role="status" data-gallery-note></p>
-        <button class="btn" type="button" data-gallery-up hidden></button>
+      <!-- Which post did how well: the one that most people saw comes first -->
+      <section class="part" aria-labelledby="fared-title" data-fared>
+        <h3 id="fared-title" data-t="fared">কোন পোস্ট কেমন চলছে</h3>
+        <p data-fared-say></p>
+        <ul class="fared" data-fared-list></ul>
+        <p class="demo" data-t="statsNote">ডেমো: সংখ্যাগুলো বানানো। সাইট চালু হলে আসলগুলো আসবে।</p>
       </section>
     </div>
     <div class="side" data-owner>

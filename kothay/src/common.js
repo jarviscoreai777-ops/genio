@@ -3,7 +3,9 @@ import { randomHex, Stop, readBody } from "./lib.js";
 
 // A business the public can see: approved, and its owner has said where it is. It costs nothing; a plan only adds to it
 export const LIVE = "l.status = 'approved' AND l.lat IS NOT NULL";
-export const COLS = "l.*, (SELECT id FROM photos WHERE listing_id = l.id AND post = 0 ORDER BY id DESC LIMIT 1) AS photo";
+// The photo that stands for a place: the one of its newest post
+export const COVER = "(SELECT photo FROM posts WHERE listing_id = l.id AND photo IS NOT NULL AND at <= unixepoch() ORDER BY at DESC LIMIT 1) AS photo";
+export const COLS = `l.*, ${COVER}`;
 
 export const mobile = (s) => {
   const digits = String(s || "").replace(/[০-৯]/g, (c) => "০১২৩৪৫৬৭৮৯".indexOf(c)).replace(/\D/g, "").replace(/^(00)?88/, "");

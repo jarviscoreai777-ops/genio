@@ -194,39 +194,20 @@ main, .places { position: relative; }
 [data-view-offer] { margin: .75rem 0 .25rem; }
 [data-offer] label { margin: .6rem 0 0; }
 #foods-more { margin-bottom: 1rem; }
-/* Photos and videos: a shelf for the owner, a strip to push sideways for everyone else */
-.shelf, .strip { margin: 0; padding: 0; list-style: none; }
-.shelf { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; margin-top: .8rem; }
-@media (min-width: 1000px) { .shelf { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
-.shelf li:not(.rest) { position: relative; aspect-ratio: 1; }
-.shelf .rest { grid-column: 1 / -1; }
-.shelf img, .shelf .film { width: 100%; height: 100%; object-fit: cover; border-radius: .7rem; }
-.shelf .film span { display: none; }
-.film { display: grid; place-content: center; justify-items: center; gap: .5rem; background: #14391A; color: #FFF4DD; font: 600 1rem/1.4 var(--big); text-align: center; text-decoration: none; }
+/* More photos of a place, in a strip to push sideways */
+.strip { margin: 0; padding: 0; list-style: none; }
+/* A video of a post: a dark tile, over the photo of the post where it has one */
+.film { position: relative; z-index: 0; overflow: hidden; display: grid; place-content: center; justify-items: center; gap: .5rem; background: #14391A; color: #FFF4DD; font: 600 1rem/1.4 var(--big); text-align: center; text-decoration: none; }
 .film svg { width: 2.4rem; height: 2.4rem; }
-.account .shelf .off { position: absolute; top: 0; right: 0; width: auto; min-width: 44px; min-height: 44px; padding: 0 .35rem; border: 0; background: none; color: #FFF4DD; font: 600 1rem/1 var(--big); }
-.shelf .off::before { content: ""; position: absolute; z-index: -1; inset: 6px 5px; border-radius: 99px; background: rgb(13 41 19 / .82); }
-.account .shelf .off { isolation: isolate; }
-.shelf .off svg { width: 1.1rem; height: 1.1rem; margin: auto; }
-.account .shelf .off[data-sure] { padding-inline: .9rem; }
-.off[data-sure]::before { background: var(--red); }
-.adds { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .9rem; }
-.account .adds .btn { position: relative; display: inline-flex; flex: 1 1 8rem; width: auto; margin: 0; padding-inline: .6rem; }
-.account .adds .btn[hidden] { display: none; }
-.account .adds input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; padding: 0; opacity: 0; cursor: pointer; }
-.adds .btn:has(:focus-visible) { outline: 3px solid var(--cream); outline-offset: 3px; }
-.adds .busy { opacity: .5; }
-[data-gallery] .load { margin-top: 1rem; }
-[data-film] label { margin: 1rem 0 0; }
-[data-gallery-note]:empty, [data-offer-say]:empty { display: none; }
-:is([data-gallery-note], [data-offer-say]) { margin-top: .7rem; }
-:is([data-gallery-up], [data-post-up]) { scroll-margin-block: 7rem; } /* brought into view with room around it */
+.film img { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; opacity: .45; object-fit: cover; }
+[data-shot-gate]:empty, [data-offer-say]:empty { display: none; }
+[data-offer-say] { margin-top: .7rem; }
+:is([data-shot-up], [data-post-up]) { scroll-margin-block: 7rem; } /* brought into view with room around it */
 .strip { display: grid; grid-auto-flow: column; grid-auto-columns: min(78%, 22rem); gap: .6rem; margin: 1.25rem calc(-1 * var(--edge)) 0; padding-inline: var(--edge); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--edge); scrollbar-width: none; overscroll-behavior-x: contain; }
 .strip::-webkit-scrollbar { display: none; }
 .strip li { aspect-ratio: 4 / 3; scroll-snap-align: start; }
 .strip:has(> :only-child) { grid-auto-columns: min(100%, 44rem); }
-.strip img, .strip .film { width: 100%; height: 100%; object-fit: cover; border-radius: var(--round); }
-.view .strip { margin: .9rem -1.2rem 0; padding-inline: 1.2rem; scroll-padding-inline: 1.2rem; }
+.strip img { width: 100%; height: 100%; object-fit: cover; border-radius: var(--round); }
 .waiting { opacity: .8; }
 .save { position: absolute; z-index: 1; right: -.6rem; top: .5rem; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 50%; background: none; color: var(--cream); }
 .hollow { fill: var(--full, none); } /* a sign that is empty until it is chosen */
@@ -779,11 +760,15 @@ use.line { fill: none; stroke: rgb(255 255 255 / .55); stroke-width: 1; stroke-d
 .posts li:not(.rest) { margin-top: .9rem; padding-top: .9rem; border-top: 1px solid var(--rule); overflow-wrap: anywhere; line-height: 1.45; }
 .posts b { display: block; font-size: 1.15rem; }
 .posts span { display: block; color: var(--soft); font-size: 1rem; }
-.posts img { width: 100%; max-height: 24rem; margin-bottom: .7rem; border-radius: var(--round); background: var(--rule); }
+.posts li > .film { aspect-ratio: 16 / 9; }
+.posts .film span { color: inherit; }
+.posts li > :is(img, .film) { width: 100%; max-height: 24rem; margin-bottom: .7rem; border-radius: var(--round); }
+.posts li > img { background: var(--rule); }
 /* The owner's own list: small photos, and each post can be taken away */
 [data-posts] li:not(.rest) { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 .8rem; }
 [data-posts] li > * { grid-column: 1; }
-[data-posts] img { grid-area: 1 / 2 / span 3 / 2; width: 4.5rem; height: 4.5rem; margin: 0; }
+[data-posts] li > :is(img, .film) { grid-area: 1 / 2 / span 3 / 2; width: 4.5rem; height: 4.5rem; margin: 0; }
+[data-posts] .film span { display: none; }
 [data-panel=mine] .posts .plain { justify-self: start; width: auto; padding-inline: 0; }
 [data-view-open] { text-decoration: underline; text-underline-offset: .3em; }
 [data-news] { margin-top: 2.25rem; }
@@ -792,8 +777,10 @@ use.line { fill: none; stroke: rgb(255 255 255 / .55); stroke-width: 1; stroke-d
 .news { margin-top: 2.5rem; }
 .feed { display: grid; gap: 1rem; margin: 1rem 0 0; padding: 0; list-style: none; }
 .feed li:not(.rest) { position: relative; display: flex; flex-direction: column; padding: 1.1rem 1.1rem .6rem; border-radius: var(--round); background: var(--box); overflow: hidden; overflow-wrap: anywhere; line-height: 1.45; }
-.feed li > img { width: calc(100% + 2.2rem); max-width: none; margin: -1.1rem -1.1rem .9rem; aspect-ratio: 16 / 10; background: var(--rule); }
-.feed .by + img { margin-top: 0; }
+.feed li > :is(img, .film) { width: calc(100% + 2.2rem); max-width: none; margin: -1.1rem -1.1rem .9rem; aspect-ratio: 16 / 10; }
+.feed li > img { background: var(--rule); }
+.feed .by + :is(img, .film) { margin-top: 0; }
+.feed .film { z-index: 1; } /* over the press area of the card */
 .feed li > b { font-size: 1.25rem; line-height: 1.35; }
 .feed li > p { margin-top: .2rem; }
 /* Wide screens: newest first down each column, so that a post without a photo leaves no hole */
@@ -832,11 +819,29 @@ use.line { fill: none; stroke: rgb(255 255 255 / .55); stroke-width: 1; stroke-d
 .view .part > .btn { width: 100%; text-decoration: none; }
 .view .who { margin: 0; }
 .view .who .face { cursor: default; }
-.view [data-view-posts] img { width: calc(100% + 2.4rem); max-width: none; margin-inline: -1.2rem; border-radius: 0; }
+.view [data-view-posts] li > :is(img, .film) { width: calc(100% + 2.4rem); max-width: none; margin-inline: -1.2rem; border-radius: 0; }
 .done { display: grid; place-items: center; justify-self: center; width: 5rem; height: 5rem; border-radius: 50%; background: var(--leaf); color: var(--pale); animation: land .6s cubic-bezier(.22, 1.2, .36, 1) both; }
 .done svg { width: 100%; height: 100%; }
 .done path { fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; animation: line .32s .34s ease-out backwards; }
 @keyframes land { from { opacity: 0; filter: blur(10px); transform: translateY(1.75rem) rotate(-70deg) scale(.75); } }
+/* How the posts do: the best one first, every bar measured on its own */
+.fared { margin: .4rem 0 0; padding: 0; list-style: none; }
+.fared li:not(.rest) { display: grid; grid-template-columns: 3rem minmax(0, 1fr); align-items: center; gap: .35rem .8rem; padding-block: .85rem; border-top: 1px solid var(--rule); }
+.fared li:first-child { border-top: 0; }
+@media (max-width: 359px) { .fared li:not(.rest) { grid-template-columns: 2.5rem minmax(0, 1fr); column-gap: .6rem; } }
+.fared .mini { display: grid; place-items: center; grid-row: 1 / span 3; align-self: start; width: 100%; aspect-ratio: 1; border-radius: .7rem; background: var(--rule); overflow: hidden; }
+.fared .mini img { width: 100%; height: 100%; object-fit: cover; }
+.fared .mini svg { width: 1.4rem; height: 1.4rem; }
+.fared div { display: flex; align-items: center; justify-content: space-between; gap: .6rem; min-width: 0; }
+.fared b { min-width: 0; overflow: hidden; font-size: 1.1rem; line-height: 1.4; text-overflow: ellipsis; white-space: nowrap; }
+.fared :is(em, .change) { flex: none; }
+.fared em { color: var(--soft); font-size: 1rem; font-style: normal; }
+.fared i { height: .55rem; }
+.fared li > i { border-radius: 99px; background: linear-gradient(var(--leaf) 0 0) 0 / calc(var(--part) * 100%) no-repeat var(--rule); }
+.fared p { display: flex; flex-wrap: wrap; gap: 0 .7rem; color: var(--soft); font-size: 1rem; line-height: 1.4; }
+.fared p > span { display: inline-flex; align-items: center; gap: .3rem; }
+.fared p > span:last-child { margin-left: auto; }
+.fared p svg { width: 1.05rem; height: 1.05rem; }
 /* The photo of a post */
 .account .shotpick { position: relative; display: grid; place-items: center; min-height: 9rem; border: 1.5px dashed var(--line); border-radius: var(--round); background: var(--box); overflow: hidden; cursor: pointer; }
 .shotpick > * { grid-area: 1 / 1; }
@@ -846,6 +851,8 @@ use.line { fill: none; stroke: rgb(255 255 255 / .55); stroke-width: 1; stroke-d
 .account .shotpick:has(img:not([hidden])) { border-style: solid; border-color: transparent; }
 .account .shotpick input { position: absolute; inset: 0; height: 100%; padding: 0; opacity: 0; cursor: pointer; }
 .account .shotpick:has(:focus-visible) { outline: 3px solid var(--cream); outline-offset: 3px; }
+[data-film-open], [data-shot-up] { margin-bottom: 1.25rem; }
+[data-shot-gate] { margin: -.4rem 0 .8rem; }
 [data-shot-drop] { margin: -.75rem 0 .5rem; padding-inline: 0; }
 [data-shot-say]:not(:empty) { margin-bottom: 1rem; }
 /* A field that is not right */

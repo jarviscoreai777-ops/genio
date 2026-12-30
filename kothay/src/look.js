@@ -62,7 +62,7 @@ export async function warn(db, id, why) {
 // A photo that is already there goes, with the warning; a post that was nothing but this photo goes too
 export const takeAway = (db, photo, why) => db.batch([
   db.prepare("INSERT INTO warnings (listing_id, why, at) SELECT listing_id, ?2, ?3 FROM photos WHERE id = ?1").bind(photo, why, now()),
-  db.prepare("DELETE FROM posts WHERE photo = ? AND title = '' AND text = ''").bind(photo),
+  db.prepare("DELETE FROM posts WHERE photo = ? AND title = '' AND text = '' AND film = ''").bind(photo),
   db.prepare("DELETE FROM photos WHERE id = ?").bind(photo),
 ]);
 

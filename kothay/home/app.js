@@ -110,7 +110,7 @@ const WAYS = {
 // Bangla for the fixed parts is in index.html; here is their English, by data-t name
 const EN = {
   firstGo: "Add my business", haveOne: "I have an account", email: "Email", password: "Password", passwordHint: "At least 8 characters", forgot: "Forgotten your password?", login: "Sign in", phone: "Mobile number", phoneHint: "For example: 01712345678", goodFor: "What fits?", priceIs: "Price from (Tk)", opens: "Opens", closes: "Closes", alwaysOpen: "Open 24 hours", offDays: "Which days are you closed?", offShown: "People will see", hoursKeep: "Save the hours", agree: "I agree to the rules and privacy", rules: "Read them", codeWhy: "With this code you can set a new password if you forget yours. Write it down; it is not shown again.", copy: "Copy the code", security: "Email and password", answer: "Reviews and answers", tell: "Tell us what is wrong here", fillIn: "Edit",
-  skip: "Go to the list of places", menu: "Menu", explore: "Explore", food: "Food", saved: "Saved", offer: "Offer", offerWhat: "Everyone sees it beside the name", offerHint: "Such as: 10% off at lunch", offerKeep: "Save the offer", offerWhen: "When does it show?", postWhen: "When does it go up?", report: "This week's report", reportAuto: "Made by itself every week.", gallery: "Photos and videos", addShots: "Add photos", addPost: "Add a post", addFilm: "Add a video", filmLink: "Link of the video", filmHint: "YouTube or Facebook", filmGo: "Add the video",
+  skip: "Go to the list of places", menu: "Menu", explore: "Explore", food: "Food", saved: "Saved", offer: "Offer", offerWhat: "Everyone sees it beside the name", offerHint: "Such as: 10% off at lunch", offerKeep: "Save the offer", offerWhen: "When does it show?", postWhen: "When does it go up?", report: "This week's report", reportAuto: "Made by itself every week.", addPost: "Add a post", addFilm: "Add a video", filmLink: "Link of the video", filmHint: "YouTube or Facebook", fared: "How your posts are doing",
   pick: "What are you looking for", restaurant: "Restaurants", hotel: "Hotels", both: "Restaurants and hotels", what: "What are you looking for?", district: "District", area: "Upazila or area", areaHint: "Dhanmondi", search: "Search", near: "Search near me", scanNote: "Distances are rough, by area.", quick: "Quick search",
   shopFoods: "Which foods do you serve?", shopFoodsHint: "For example: kacchi, tehari, borhani", shopFoodsMore: "People find you by these names.",
   filters: "Filters", all: "All", restaurants: "Restaurants", hotels: "Hotels", openNow: "Open now", low: "Low price", showAll: "Show all places", more: "Show more", account: "Account", close: "Close", asCustomer: "To find places", asCustomerText: "I will look for restaurants and hotels and save the ones I like. Free.", asBusiness: "To show my business", asBusinessText: "I will add my restaurant or hotel. Opening is free, and so is one post a day.", later: "A customer account can be turned into a business account later.", yourName: "Your name", shopName: "Business name", shopKind: "What kind of business?", reviews: "Reviews", writeReview: "Your review", starsLabel: "How many stars?", reviewText: "Write something (if you like)", send: "Add review", whereTitle: "Where it is", openMap: "Show the way", howFar: "How far from me?", giveSpot: "Share my location", spotOpen: "Everyone sees this location on the map, so do not give it from home.", spotCheck: "Compare on Google Maps", spotMust: "The location is required. Without it your business is not shown on the site.", spotNone: "No location yet", doProfile: "Profile", doPost: "Post", doPlan: "Plan", doSpot: "Location", viewOpen: "What people see", onlyLook: "This is what people see. They can look and like; they cannot change anything.", uploading: "Uploading the photo", mySpot: "My location", nowSpot: "Look from where I am now", keepSpot: "Save your location", news: "New posts", samplePlace: "Demo: the place and its rating are not real; the map shows only the area.", back: "Go back", demo: "This is a demo. Nothing is sent anywhere; it stays in this browser.", upgrade: "Make it a business account", leave: "Log out",
@@ -129,9 +129,9 @@ const SAY = {
     title: `${BRAND.bn}: বাংলাদেশের রেস্টুরেন্ট ও হোটেল খুঁজুন`, any: "সব জেলা", sponsored: "স্পনসর্ড", open: "এখন খোলা", shut: "এখন বন্ধ", person: "জনপ্রতি", night: "প্রতি রাত", rating: "রেটিং",
     save: (n) => `${n} সেভ করুন`, unsave: (n) => `${n} সেভ থেকে সরান`, count: (n) => `${n}টি জায়গা`, savedTitle: "সেভ করা জায়গা", inPlace: (d) => `${d}: জায়গাগুলো`, seeHotels: "হোটেল দেখুন", haveStay: (n) => `${n}টি হোটেল আছে`, ofFive: (n) => `৫-এর মধ্যে ${n} তারা`, priceWord: "দাম", hours: "সময়", always: "সারাদিন খোলা", goodFor: "সুবিধা", foods: "খাবার", saveWord: "সেভ করুন", savedWord: "সেভ করা আছে", you: "আপনি", oneReview: "১টি রিভিউ", noReview: "এখনো কোনো রিভিউ নেই। প্রথম রিভিউটা আপনি দিন।", dropReview: "রিভিউ মুছুন", needStars: "আগে তারা বাছুন।",
     monthly: (n) => `মাসে ৳${n}`, date: (d) => bnDay.format(d), taka: (n) => `৳${num(n)}`, daysLeft: (n) => `আর ${num(n)} দিন বাকি`, ends: "শেষ হবে", ranTo: "শেষ হয়েছে", planEnds: (n, t) => `${n} শেষ হবে ${t}`, planEnded: (n, t) => `${n} শেষ হয়েছে ${t}`, planOver: "মেয়াদ শেষ। পেজটা এখন ফ্রি নিয়মে চলছে।", planMine: "এখন চালু", planBest: "রিকমেন্ডেড",
-    gallery: "ছবি ও ভিডিও", galleryWeek: (n, max) => `এই সপ্তাহের ছবি: ${n}/${max}। শনিবার আবার ${max}টি।`, galleryOf: (p, max) => `ছবি: ${p}/${max}।`, filmsOf: (v, max) => (max ? `ভিডিও: ${v}/${max}।` : "ভিডিও যত খুশি।"), galleryOver: "প্ল্যানের চেয়ে বেশি আছে, তাই মানুষ শুধু নতুনগুলো দেখছে।",
-    photoGate: (n, plan, week) => (week ? `এই সপ্তাহের ${n}টি ছবি শেষ, শনিবার আবার ${n}টি। এখনই দিতে আপগ্রেড করুন।` : `${plan ? `${plan} প্ল্যানে` : "ফ্রিতে"} ${n}টি ছবি দেওয়া যায়। আরও দিতে আপগ্রেড করুন।`), filmGate: (n, plan) => `${plan} প্ল্যানে ${n}টি ভিডিও দেওয়া যায়। আরও দিতে আপগ্রেড করুন।`, weekFull: "এই সপ্তাহের ছবি শেষ। শনিবার আবার দিতে পারবেন।", notKept: "এই ব্রাউজার ছবিটা রাখতে পারল না। পেজ বন্ধ করলে চলে যাবে।", badFilm: "YouTube বা Facebook-এর ভিডিওর লিংক দিন।", watch: (x) => `${x}-এ ভিডিও দেখুন`, shotName: (n) => `ছবি ${n}`, filmName: (x) => `${x} ভিডিও`, takeOff: "বাদ দিন", sureOff: "বাদ দেব?",
-    weekBest: (d, peak) => `সবচেয়ে বেশি মানুষ দেখেছে ${d}${peak ? `, ${peak}` : ""}। ওই দিন সকালে একটা পোস্ট দিয়ে দেখুন।`, allDay: "সারাদিন", between: (a, b) => `${a} থেকে ${b}`, atTime: (t) => `${t}য়`, offerNow: "এখন দেখাচ্ছে।", offerLater: (t) => `${t} নিজে থেকে দেখাবে।`, rightNow: "এখনই", dayWords: ["আজ", "কাল"], rises: (t) => `নিজে থেকে উঠবে: ${t}`, postLater: (t) => `সেভ হয়েছে। পোস্টটা ${t} নিজে থেকে উঠবে।`, offerSaved: "সেভ হয়েছে। এখন নামের পাশে দেখাবে।", offerGone: "অফার সরানো হয়েছে।", offerWord: "অফার", billNow: "এখন", planMore: "মেয়াদ বাড়ান", termOf: (n) => (n === 12 ? "১ বছর" : `${num(n)} মাস`), termBill: (t, c) => `${t}ের ${c}`, planAgain: "আবার চালু করুন", payFor: (n) => `${n} প্ল্যান`, checkout: "পেমেন্ট", perMonth: "/মাস", takePlan: (n) => `${n} নিন`, payNow: (c) => `${c} পরিশোধ করুন`, ways: { bkash: "bKash", nagad: "Nagad", card: "কার্ড" }, paid: "পেমেন্ট হয়েছে", badges: { silver: "সিলভার ব্যাজ", gold: "গোল্ড ব্যাজ", diamond: "ডায়মন্ড ব্যাজ" }, badgeWord: "ব্যাজ", badgeSays: (p) => `${{ silver: "সিলভার", gold: "গোল্ড", diamond: "ডায়মন্ড" }[p.badge]} (${p.name} প্ল্যান চলছে)`, paidSay: (p, d) => `নামের পাশে ${say().badges[p.badge]} বসেছে। ${p.name} প্ল্যান চলবে ${d} পর্যন্ত।`, more: "আরও দেখুন",  planPick: "প্ল্যান বাছুন", login: "লগইন", askKind: "কেন অ্যাকাউন্ট খুলছেন?", newCustomer: "কাস্টমার অ্যাকাউন্ট", newBusiness: "ব্যবসা অ্যাকাউন্ট", toBusiness: "ব্যবসা অ্যাকাউন্ট বানান", make: "অ্যাকাউন্ট খুলুন", makeBusiness: "ব্যবসা অ্যাকাউন্ট করুন", ownerOf: (t, n) => `${t === "hotel" ? "হোটেল" : "রেস্টুরেন্ট"}, মালিক ${n}`, justCustomer: "কাস্টমার অ্যাকাউন্ট", accountTitle: "অ্যাকাউন্ট", newPost: "নতুন পোস্ট", editTitle: "প্রোফাইল বদলান", keepEdit: "সেভ করুন", rated: "রিভিউ", rose: (n) => `${n}% বেড়েছে`, fell: (n) => `${n}% কমেছে`, wasMonth: (n, now) => (now ? `আগের মাসে এই সময়ে ${n}` : `আগের মাসে ${n}`), wasWeek: (n) => `আগের ৭ দিনে ${n}`, inWeek: (w) => `${w}, গত ৭ দিন`, moreBy: (n) => `${n} বেশি`, lessBy: (n) => `${n} কম`, addFace: "ছবি দিন", newFace: "ছবি বদলান", badFace: "ছবিটা খোলা গেল না। ছবিটার একটা স্ক্রিনশট নিয়ে সেটা দিন।", noRead: "ফোন ছবিটা দিতে পারল না। ছবিটা আগে ফোনে সেভ করুন, তারপর আবার বাছুন।", details: "বিস্তারিত", ratedIn: (m) => `${m}-এর রিভিউ`, average: "গড় রেটিং", rankIn: (d) => `র‍্যাংক, ${d}`, rank: (n) => `${n} নম্বর`, written: "পোস্ট", total: "মোট", drop: "মুছুন", viewed: "ভিউ", chatted: "WhatsApp", called: "কল", backFrom: "প্রথম পাতার পেছনের ছবি: food-1, stay-1, hero-2, hero-1, thala, stay-3, food-3 থেকে কাটা ও গাঢ় করা", like: "লাইক", likedBy: (n) => `${n}টি লাইক`, myWhy: "একবার সেভ করলে প্রতিবার লোকেশন দিতে হবে না। শুধু আপনি দেখবেন।", myWhyOwner: "আপনার নিজের জায়গা, ব্যবসার লোকেশন থেকে আলাদা। শুধু আপনি দেখবেন।", myKeep: "লোকেশন সেভ করুন", myMove: "নতুন লোকেশন সেভ করুন", fromKept: "আপনার সেভ করা লোকেশন থেকে।", keptIs: "সেভ করা লোকেশন", nowFrom: "এখনকার লোকেশন থেকে মাপুন", howFar: "আমার থেকে কত দূরে?", plusOpen: "যা যা করতে পারেন", plusShut: "বন্ধ করুন", posted: "পোস্ট হয়েছে", viewTitle: "মানুষ যা দেখে", noPosts: "এখনো কোনো পোস্ট নেই।", addShot: "ছবি দিন", newShot: "অন্য ছবি দিন", sureDrop: "সত্যি মুছবেন?", badName: "একটা নাম লিখুন।", nameTaken: "এই নামটা আরেকজন নিয়েছেন। অন্য একটা দিন।", shopTaken: (n) => `এই নামে আরেকটা ব্যবসা আছে। নামের সাথে এলাকা লিখুন, যেমন: ${n} গুলশান।`, freePosts: (left) => (left ? "প্রতিদিন ১টা পোস্ট ফ্রি।" : "আজকের ফ্রি পোস্ট দেওয়া হয়েছে, কাল আবার দিতে পারবেন।"), postGate: "দিনে ১টা পোস্ট ফ্রি, আজকেরটা দেওয়া হয়েছে। আজই আরও দিতে আপগ্রেড করুন।", anyPosts: "প্ল্যান চালু আছে, যত খুশি পোস্ট দিন।", isCustomer: (n) => `সেভ করা জায়গা: ${n}টি। আপনার রেস্টুরেন্ট বা হোটেল থাকলে এটাকেই ব্যবসা অ্যাকাউন্ট বানাতে পারবেন, সেভ করা জায়গা থেকে যাবে।`, seek: (t) => (t ? `${t === "hotel" ? "হোটেল" : "রেস্টুরেন্ট"} খুঁজুন` : "খুঁজুন"), around: (t) => (!t ? "আপনার আশেপাশে" : t === "hotel" ? "আশেপাশের হোটেল" : "আশেপাশের রেস্টুরেন্ট"), looking: "আপনি কোথায় আছেন দেখছি। ফোন জিজ্ঞেস করলে অনুমতি দিন। লোকেশন কোথাও পাঠানো হয় না।", allow: "ফোন লোকেশনের অনুমতি চাইছে। সেখানে অনুমতি দিন।", noPlace: "ফোনের লোকেশন পাওয়া যায়নি। ফোনে লোকেশন (GPS) চালু করে আবার চাপুন।", denied: "লোকেশন বন্ধ আছে। উপরে ওয়েবসাইটের ঠিকানার পাশের চিহ্নে চাপ দিয়ে লোকেশন চালু করুন, তারপর আবার চাপুন।", pretend: "ডেমো: Claude-এর ভেতরে লোকেশন চলে না, তাই ধরে নেওয়া হলো আপনি সাভারে।", outside: "মনে হচ্ছে আপনি এখন বাংলাদেশের বাইরে। দূরত্ব শুধু বাংলাদেশের ভেতরে দেখানো যায়।", inReach: (n, t, from, r) => `${from ? `${from} থেকে` : "আপনার কাছ থেকে"} ${num(r)} কিমির ভেতরে ${n}টি ${!t ? "জায়গা" : t === "hotel" ? "হোটেল" : "রেস্টুরেন্ট"}।`, noneNear: (t, from, nor) => `${from ? `${from} থেকে` : "আপনার কাছ থেকে"} ২০ কিমির ভেতরে কোনো ${!t ? "জায়গা" : t === "hotel" ? "হোটেল" : "রেস্টুরেন্ট"} নেই${nor ? `, ${nor} জেলাতেও নেই` : ""}।`, reach: (r) => `${num(r)} কিমি`, wider: (r) => `${num(r)} কিমি পর্যন্ত খুঁজুন`, inDistrict: (d) => `${d} জেলায় খুঁজুন`, roughSpot: (r) => `ফোনের লোকেশন এখন মোটামুটি, ${num(r)} কিমি পর্যন্ত এদিক-ওদিক হতে পারে।`,
+    pictures: "ছবি", aPhoto: "ছবি", weekPhotos: (n, max) => `এই সপ্তাহের ছবি: ${n}/${max}।`, filmsOf: (v, max) => (max ? `ভিডিও: ${v}/${max}।` : "ভিডিও যত খুশি।"), usualPost: (n) => `গড়ে একটা পোস্টে ${n} ভিউ।`, seenBy: (n) => `${n} ভিউ`, overUsual: (n) => `গড়ের চেয়ে ${n}% বেশি`, underUsual: (n) => `গড়ের চেয়ে ${n}% কম`, faredNone: "পোস্ট দিলে এখানে দেখবেন কোনটা কেমন চলছে।",
+    photoGate: (n) => `এই সপ্তাহের ${n}টি ছবি শেষ, শনিবার আবার ${n}টি। এখনই দিতে আপগ্রেড করুন।`, filmGate: (n, plan) => (n ? `${plan ? `${plan} প্ল্যানে` : "এখন"} ${num(n)}টি ভিডিও দেওয়া যায়। আরও দিতে আপগ্রেড করুন।` : "ভিডিও দিতে Pro বা Max লাগে।"), weekFull: "এই সপ্তাহের ছবি শেষ। শনিবার আবার দিতে পারবেন।", badFilm: "YouTube বা Facebook-এর ভিডিওর লিংক দিন।", watch: (x) => `${x}-এ ভিডিও দেখুন`, shotName: (n) => `ছবি ${n}`, filmName: (x) => `${x} ভিডিও`,
+    weekBest: (d, peak) => `সবচেয়ে বেশি মানুষ দেখেছে ${d}${peak ? `, ${peak}` : ""}। ওই দিন সকালে একটা পোস্ট দিয়ে দেখুন।`, allDay: "সারাদিন", between: (a, b) => `${a} থেকে ${b}`, atTime: (t) => `${t}য়`, offerNow: "এখন দেখাচ্ছে।", offerLater: (t) => `${t} নিজে থেকে দেখাবে।`, rightNow: "এখনই", dayWords: ["আজ", "কাল"], rises: (t) => `নিজে থেকে উঠবে: ${t}`, postLater: (t) => `সেভ হয়েছে। পোস্টটা ${t} নিজে থেকে উঠবে।`, offerSaved: "সেভ হয়েছে। এখন নামের পাশে দেখাবে।", offerGone: "অফার সরানো হয়েছে।", offerWord: "অফার", billNow: "এখন", planMore: "মেয়াদ বাড়ান", termOf: (n) => (n === 12 ? "১ বছর" : `${num(n)} মাস`), termBill: (t, c) => `${t}ের ${c}`, planAgain: "আবার চালু করুন", payFor: (n) => `${n} প্ল্যান`, checkout: "পেমেন্ট", perMonth: "/মাস", takePlan: (n) => `${n} নিন`, payNow: (c) => `${c} পরিশোধ করুন`, ways: { bkash: "bKash", nagad: "Nagad", card: "কার্ড" }, paid: "পেমেন্ট হয়েছে", badges: { silver: "সিলভার ব্যাজ", gold: "গোল্ড ব্যাজ", diamond: "ডায়মন্ড ব্যাজ" }, badgeWord: "ব্যাজ", badgeSays: (p) => `${{ silver: "সিলভার", gold: "গোল্ড", diamond: "ডায়মন্ড" }[p.badge]} (${p.name} প্ল্যান চলছে)`, paidSay: (p, d) => `নামের পাশে ${say().badges[p.badge]} বসেছে। ${p.name} প্ল্যান চলবে ${d} পর্যন্ত।`, more: "আরও দেখুন",  planPick: "প্ল্যান বাছুন", login: "লগইন", askKind: "কেন অ্যাকাউন্ট খুলছেন?", newCustomer: "কাস্টমার অ্যাকাউন্ট", newBusiness: "ব্যবসা অ্যাকাউন্ট", toBusiness: "ব্যবসা অ্যাকাউন্ট বানান", make: "অ্যাকাউন্ট খুলুন", makeBusiness: "ব্যবসা অ্যাকাউন্ট করুন", ownerOf: (t, n) => `${t === "hotel" ? "হোটেল" : "রেস্টুরেন্ট"}, মালিক ${n}`, justCustomer: "কাস্টমার অ্যাকাউন্ট", accountTitle: "অ্যাকাউন্ট", newPost: "নতুন পোস্ট", editTitle: "প্রোফাইল বদলান", keepEdit: "সেভ করুন", rated: "রিভিউ", rose: (n) => `${n}% বেড়েছে`, fell: (n) => `${n}% কমেছে`, wasMonth: (n, now) => (now ? `আগের মাসে এই সময়ে ${n}` : `আগের মাসে ${n}`), wasWeek: (n) => `আগের ৭ দিনে ${n}`, inWeek: (w) => `${w}, গত ৭ দিন`, moreBy: (n) => `${n} বেশি`, lessBy: (n) => `${n} কম`, addFace: "ছবি দিন", newFace: "ছবি বদলান", badFace: "ছবিটা খোলা গেল না। ছবিটার একটা স্ক্রিনশট নিয়ে সেটা দিন।", noRead: "ফোন ছবিটা দিতে পারল না। ছবিটা আগে ফোনে সেভ করুন, তারপর আবার বাছুন।", details: "বিস্তারিত", ratedIn: (m) => `${m}-এর রিভিউ`, average: "গড় রেটিং", rankIn: (d) => `র‍্যাংক, ${d}`, rank: (n) => `${n} নম্বর`, written: "পোস্ট", total: "মোট", drop: "মুছুন", viewed: "ভিউ", chatted: "WhatsApp", called: "কল", backFrom: "প্রথম পাতার পেছনের ছবি: food-1, stay-1, hero-2, hero-1, thala, stay-3, food-3 থেকে কাটা ও গাঢ় করা", like: "লাইক", likedBy: (n) => `${n}টি লাইক`, myWhy: "একবার সেভ করলে প্রতিবার লোকেশন দিতে হবে না। শুধু আপনি দেখবেন।", myWhyOwner: "আপনার নিজের জায়গা, ব্যবসার লোকেশন থেকে আলাদা। শুধু আপনি দেখবেন।", myKeep: "লোকেশন সেভ করুন", myMove: "নতুন লোকেশন সেভ করুন", fromKept: "আপনার সেভ করা লোকেশন থেকে।", keptIs: "সেভ করা লোকেশন", nowFrom: "এখনকার লোকেশন থেকে মাপুন", howFar: "আমার থেকে কত দূরে?", plusOpen: "যা যা করতে পারেন", plusShut: "বন্ধ করুন", posted: "পোস্ট হয়েছে", viewTitle: "মানুষ যা দেখে", noPosts: "এখনো কোনো পোস্ট নেই।", addShot: "ছবি দিন", newShot: "অন্য ছবি দিন", sureDrop: "সত্যি মুছবেন?", badName: "একটা নাম লিখুন।", nameTaken: "এই নামটা আরেকজন নিয়েছেন। অন্য একটা দিন।", shopTaken: (n) => `এই নামে আরেকটা ব্যবসা আছে। নামের সাথে এলাকা লিখুন, যেমন: ${n} গুলশান।`, freePosts: (left) => (left ? "প্রতিদিন ১টা পোস্ট ফ্রি।" : "আজকের ফ্রি পোস্ট দেওয়া হয়েছে, কাল আবার দিতে পারবেন।"), postGate: "দিনে ১টা পোস্ট ফ্রি, আজকেরটা দেওয়া হয়েছে। আজই আরও দিতে আপগ্রেড করুন।", anyPosts: "যত খুশি পোস্ট দিন।", isCustomer: (n) => `সেভ করা জায়গা: ${n}টি। আপনার রেস্টুরেন্ট বা হোটেল থাকলে এটাকেই ব্যবসা অ্যাকাউন্ট বানাতে পারবেন, সেভ করা জায়গা থেকে যাবে।`, seek: (t) => (t ? `${t === "hotel" ? "হোটেল" : "রেস্টুরেন্ট"} খুঁজুন` : "খুঁজুন"), around: (t) => (!t ? "আপনার আশেপাশে" : t === "hotel" ? "আশেপাশের হোটেল" : "আশেপাশের রেস্টুরেন্ট"), looking: "আপনি কোথায় আছেন দেখছি। ফোন জিজ্ঞেস করলে অনুমতি দিন। লোকেশন কোথাও পাঠানো হয় না।", allow: "ফোন লোকেশনের অনুমতি চাইছে। সেখানে অনুমতি দিন।", noPlace: "ফোনের লোকেশন পাওয়া যায়নি। ফোনে লোকেশন (GPS) চালু করে আবার চাপুন।", denied: "লোকেশন বন্ধ আছে। উপরে ওয়েবসাইটের ঠিকানার পাশের চিহ্নে চাপ দিয়ে লোকেশন চালু করুন, তারপর আবার চাপুন।", pretend: "ডেমো: Claude-এর ভেতরে লোকেশন চলে না, তাই ধরে নেওয়া হলো আপনি সাভারে।", outside: "মনে হচ্ছে আপনি এখন বাংলাদেশের বাইরে। দূরত্ব শুধু বাংলাদেশের ভেতরে দেখানো যায়।", inReach: (n, t, from, r) => `${from ? `${from} থেকে` : "আপনার কাছ থেকে"} ${num(r)} কিমির ভেতরে ${n}টি ${!t ? "জায়গা" : t === "hotel" ? "হোটেল" : "রেস্টুরেন্ট"}।`, noneNear: (t, from, nor) => `${from ? `${from} থেকে` : "আপনার কাছ থেকে"} ২০ কিমির ভেতরে কোনো ${!t ? "জায়গা" : t === "hotel" ? "হোটেল" : "রেস্টুরেন্ট"} নেই${nor ? `, ${nor} জেলাতেও নেই` : ""}।`, reach: (r) => `${num(r)} কিমি`, wider: (r) => `${num(r)} কিমি পর্যন্ত খুঁজুন`, inDistrict: (d) => `${d} জেলায় খুঁজুন`, roughSpot: (r) => `ফোনের লোকেশন এখন মোটামুটি, ${num(r)} কিমি পর্যন্ত এদিক-ওদিক হতে পারে।`,
     spotTitle: "ব্যবসার লোকেশন", spotGo: (t) => `আপনার ${t === "hotel" ? "হোটেলের" : "রেস্টুরেন্টের"} পাশে দাঁড়ান`, spotHere: (t) => `আমি এখন ${t === "hotel" ? "হোটেলের" : "রেস্টুরেন্টের"} পাশে আছি`, spotLocked: (t) => `৩০ দিন পরে আবার বদলাতে পারবেন: ${t} থেকে।`, spotMove: "লোকেশন বদলান", spotFirst: (t) => `আগে এখানে টিক দিন। ${t === "hotel" ? "হোটেলের" : "রেস্টুরেন্টের"} কাছে না থাকলে গিয়ে তারপর দিন।`,
     spotOut: "মনে হচ্ছে আপনি বাংলাদেশের বাইরে। এখানে শুধু দেশের ভেতরের জায়গা যোগ করা যায়।", spotTake: "এখানকার লোকেশন নিন", spotAgain: "আবার নিন", spotYes: (t) => `হ্যাঁ, এটাই আমার ${t === "hotel" ? "হোটেল" : "রেস্টুরেন্ট"}`, spotSeek: "লোকেশন নিচ্ছি। ফোন জিজ্ঞেস করলে অনুমতি দিন।", spotFiner: (n) => `আরও ঠিক জায়গাটা খুঁজছি। এখন ${n} মিটার এদিক-ওদিক।`, spotAcc: (n) => `${n} মিটারের মধ্যে ঠিক`,
     spotRough: (n) => `ঠিক জায়গাটা পাওয়া যায়নি, ${n} এদিক-ওদিক হতে পারে। দরজার বাইরে বা খোলা জায়গায় গিয়ে আবার নিন।`, meters: (n) => (n < 1000 ? `${num(Math.round(n))} মিটার` : `${num(Math.round(n / 1000))} কিমি`),
@@ -145,9 +145,9 @@ const SAY = {
     title: `${BRAND.en}: find restaurants and hotels in Bangladesh`, any: "All districts", sponsored: "Sponsored", open: "Open now", shut: "Closed now", person: "per person", night: "per night", rating: "Rating",
     save: (n) => `Save ${n}`, unsave: (n) => `Remove ${n} from saved`, count: (n) => `${n} ${n === "1" ? "place" : "places"}`, savedTitle: "Saved places", inPlace: (d) => `Places in ${d}`, seeHotels: "See hotels", haveStay: (n) => `${n} ${n === "1" ? "hotel" : "hotels"}`, ofFive: (n) => `${n} out of 5 stars`, priceWord: "Price", hours: "Hours", always: "Open all day", goodFor: "Good for", foods: "Food", saveWord: "Save", savedWord: "Saved", you: "You", oneReview: "1 review", noReview: "No reviews yet. Write the first one.", dropReview: "Delete review", needStars: "Choose the stars first.",
     monthly: (n) => `Tk ${n} a month`, date: (d) => enDay.format(d), taka: (n) => `Tk\u00a0${num(n)}`, daysLeft: (n) => `${num(n)} ${n === 1 ? "day" : "days"} left`, ends: "Ends", planOver: "The plan has ended. Your page goes on as a free one.", ranTo: "Ended", planEnds: (n, t) => `${n} ends ${t}`, planEnded: (n, t) => `${n} ended ${t}`, planMine: "running now", planBest: "Recommended",
-    gallery: "Photos and videos", galleryWeek: (n, max) => `Photos this week: ${n}/${max}. ${max} new ones on Saturday.`, galleryOf: (p, max) => `Photos: ${p}/${max}.`, filmsOf: (v, max) => (max ? `Videos: ${v}/${max}.` : "Any number of videos."), galleryOver: "There are more than the plan holds, so people see only the newest.",
-    photoGate: (n, plan, week) => (week ? `This week's ${n} photos are used; ${n} new ones on Saturday. Upgrade to add more now.` : `${plan ? `${plan} holds` : "Free holds"} ${n} ${n === "1" ? "photo" : "photos"}. Upgrade to add more.`), filmGate: (n, plan) => `${plan} holds ${n} videos. Upgrade to add more.`, weekFull: "That was the last photo of this week. New ones on Saturday.", notKept: "This browser could not keep the photo. It goes when the page is closed.", badFilm: "Give the link of a YouTube or Facebook video.", watch: (x) => `Watch the video on ${x}`, shotName: (n) => `Photo ${n}`, filmName: (x) => `${x} video`, takeOff: "Remove", sureOff: "Remove?",
-    weekBest: (d, peak) => `Most people looked on ${d}${peak ? `, ${peak}` : ""}. Try a post on the morning of that day.`, allDay: "All day", between: (a, b) => `${a} to ${b}`, atTime: (t) => (/^\d/.test(t) ? `at ${t}` : t[0].toLowerCase() === "t" ? t[0].toLowerCase() + t.slice(1) : `on ${t}`), offerNow: "Shown now.", offerLater: (t) => `It shows by itself ${t}.`, rightNow: "Now", dayWords: ["Today", "Tomorrow"], rises: (t) => `Goes up by itself: ${t}`, postLater: (t) => `Saved. The post goes up by itself ${t}.`, offerSaved: "Saved. It now stands beside the name.", offerGone: "The offer is gone.", offerWord: "Offer", billNow: "Now", planMore: "Add more time", termOf: (n) => (n === 12 ? "1 year" : `${n} ${n === 1 ? "month" : "months"}`), termBill: (t, c) => `${c} for ${t}`, planAgain: "Start again", payFor: (n) => `${n} plan`, checkout: "Payment", perMonth: "/month", takePlan: (n) => `Get ${n}`, payNow: (c) => `Pay ${c}`, ways: { bkash: "bKash", nagad: "Nagad", card: "Card" }, paid: "Payment done", badges: { silver: "Silver badge", gold: "Gold badge", diamond: "Diamond badge" }, badgeWord: "Badge", badgeSays: (p) => `${{ silver: "Silver", gold: "Gold", diamond: "Diamond" }[p.badge]} (on the ${p.name} plan)`, paidSay: (p, d) => `A ${say().badges[p.badge].toLowerCase()} now stands beside your name. The ${p.name} plan runs until ${d}.`, more: "Show more",  planPick: "Choose a plan", login: "Login", askKind: "Why are you opening an account?", newCustomer: "Customer account", newBusiness: "Business account", toBusiness: "Make it a business account", make: "Open account", makeBusiness: "Change to business", ownerOf: (t, n) => `${t === "hotel" ? "Hotel" : "Restaurant"}, owner ${n}`, justCustomer: "Customer account", accountTitle: "Account", newPost: "New post", total: "Total", editTitle: "Edit profile", keepEdit: "Save", rated: "Reviews", rose: (n) => `up ${n}%`, fell: (n) => `down ${n}%`, wasMonth: (n, now) => (now ? `${n} by this day last month` : `${n} the month before`), wasWeek: (n) => `${n} in the 7 days before`, inWeek: (w) => `${w}, last 7 days`, moreBy: (n) => `${n} more`, lessBy: (n) => `${n} less`, addFace: "Add a photo", newFace: "Change photo", badFace: "This photo could not be opened. Take a screenshot of it and add that instead.", noRead: "The phone did not hand over this photo. Save it on the phone first, then choose it again.", details: "Details", ratedIn: (m) => `Reviews, ${m}`, average: "Average rating", rankIn: (d) => `Rank in ${d}`, rank: (n) => `No. ${n}`, written: "Posts", drop: "Remove", viewed: "Views", chatted: "WhatsApp", called: "Calls", backFrom: "Behind the first screen: food-1, stay-1, hero-2, hero-1, thala, stay-3 and food-3, cut and darkened", like: "Like", likedBy: (n) => `${n} ${n === "1" ? "like" : "likes"}`, myWhy: "Save it once and you need not share your location every time. Only you see it.", myWhyOwner: "Your own place, apart from the location of the business. Only you see it.", myKeep: "Save where I am now", myMove: "Save a new location", fromKept: "From your saved location.", keptIs: "Saved location", nowFrom: "Measure from where I am now", howFar: "How far from me?", plusOpen: "What you can do", plusShut: "Close", posted: "Posted", viewTitle: "What people see", noPosts: "No posts yet.", addShot: "Add a photo", newShot: "Another photo", sureDrop: "Really remove?", badName: "Write a name.", nameTaken: "Someone already has this name. Choose another one.", shopTaken: (n) => `Another business has this name. Add the area, for example: ${n} Gulshan.`, freePosts: (left) => (left ? "One post a day is free." : "Today's free post is used; the next one comes tomorrow."), postGate: "One post a day is free, and today's is used. Upgrade to write more today.", anyPosts: "Your plan is running: post as often as you like.", isCustomer: (n) => `Saved places: ${n}. If you have a restaurant or hotel, you can make this a business account and keep your saved places.`, seek: (t) => (t ? `Search ${t === "hotel" ? "hotels" : "restaurants"}` : "Search"), around: (t) => (!t ? "Around you" : t === "hotel" ? "Hotels around you" : "Restaurants around you"), looking: "Finding where you are. Allow it if your phone asks. Your location is not sent anywhere.", allow: "Your phone is asking about your location. Allow it there.", noPlace: "Your location could not be found. Turn on location (GPS) on your phone and press again.", denied: "Location is off. Press the sign beside the address of the website at the top, allow location, then press again.", pretend: "Demo: location does not work inside Claude, so it is taken that you are in Savar.", outside: "You seem to be outside Bangladesh. Distances work only inside the country.", inReach: (n, t, from, r) => `${n} ${!t ? (n === "1" ? "place" : "places") : t === "hotel" ? (n === "1" ? "hotel" : "hotels") : n === "1" ? "restaurant" : "restaurants"} within ${num(r)} km of ${from || "you"}.`, noneNear: (t, from, nor) => `No ${!t ? "restaurants or hotels" : t === "hotel" ? "hotels" : "restaurants"} within 20 km of ${from || "you"}${nor ? `, nor in ${nor} district` : ""}.`, reach: (r) => `${num(r)} km`, wider: (r) => `Search up to ${num(r)} km`, inDistrict: (d) => `Search ${d} district`, roughSpot: (r) => `Your phone only knows roughly where you are; it can be up to ${num(r)} km off.`,
+    pictures: "Photos", aPhoto: "Photo", weekPhotos: (n, max) => `Photos this week: ${n}/${max}.`, filmsOf: (v, max) => (max ? `Videos: ${v}/${max}.` : "Any number of videos."), usualPost: (n) => `An average post has ${n} views.`, seenBy: (n) => `${n} ${n === "1" ? "view" : "views"}`, overUsual: (n) => `${n}% above your average`, underUsual: (n) => `${n}% below your average`, faredNone: "Write a post and see here how it does.",
+    photoGate: (n) => `This week's ${n} photos are used; ${n} new ones on Saturday. Upgrade to add more now.`, filmGate: (n, plan) => (n ? `${plan || "Your page"} holds ${n} ${n === 1 ? "video" : "videos"}. Upgrade to add more.` : "Videos need Pro or Max."), weekFull: "That was the last photo of this week. New ones on Saturday.", badFilm: "Give the link of a YouTube or Facebook video.", watch: (x) => `Watch the video on ${x}`, shotName: (n) => `Photo ${n}`, filmName: (x) => `${x} video`,
+    weekBest: (d, peak) => `Most people looked on ${d}${peak ? `, ${peak}` : ""}. Try a post on the morning of that day.`, allDay: "All day", between: (a, b) => `${a} to ${b}`, atTime: (t) => (/^\d/.test(t) ? `at ${t}` : t[0].toLowerCase() === "t" ? t[0].toLowerCase() + t.slice(1) : `on ${t}`), offerNow: "Shown now.", offerLater: (t) => `It shows by itself ${t}.`, rightNow: "Now", dayWords: ["Today", "Tomorrow"], rises: (t) => `Goes up by itself: ${t}`, postLater: (t) => `Saved. The post goes up by itself ${t}.`, offerSaved: "Saved. It now stands beside the name.", offerGone: "The offer is gone.", offerWord: "Offer", billNow: "Now", planMore: "Add more time", termOf: (n) => (n === 12 ? "1 year" : `${n} ${n === 1 ? "month" : "months"}`), termBill: (t, c) => `${c} for ${t}`, planAgain: "Start again", payFor: (n) => `${n} plan`, checkout: "Payment", perMonth: "/month", takePlan: (n) => `Get ${n}`, payNow: (c) => `Pay ${c}`, ways: { bkash: "bKash", nagad: "Nagad", card: "Card" }, paid: "Payment done", badges: { silver: "Silver badge", gold: "Gold badge", diamond: "Diamond badge" }, badgeWord: "Badge", badgeSays: (p) => `${{ silver: "Silver", gold: "Gold", diamond: "Diamond" }[p.badge]} (on the ${p.name} plan)`, paidSay: (p, d) => `A ${say().badges[p.badge].toLowerCase()} now stands beside your name. The ${p.name} plan runs until ${d}.`, more: "Show more",  planPick: "Choose a plan", login: "Login", askKind: "Why are you opening an account?", newCustomer: "Customer account", newBusiness: "Business account", toBusiness: "Make it a business account", make: "Open account", makeBusiness: "Change to business", ownerOf: (t, n) => `${t === "hotel" ? "Hotel" : "Restaurant"}, owner ${n}`, justCustomer: "Customer account", accountTitle: "Account", newPost: "New post", total: "Total", editTitle: "Edit profile", keepEdit: "Save", rated: "Reviews", rose: (n) => `up ${n}%`, fell: (n) => `down ${n}%`, wasMonth: (n, now) => (now ? `${n} by this day last month` : `${n} the month before`), wasWeek: (n) => `${n} in the 7 days before`, inWeek: (w) => `${w}, last 7 days`, moreBy: (n) => `${n} more`, lessBy: (n) => `${n} less`, addFace: "Add a photo", newFace: "Change photo", badFace: "This photo could not be opened. Take a screenshot of it and add that instead.", noRead: "The phone did not hand over this photo. Save it on the phone first, then choose it again.", details: "Details", ratedIn: (m) => `Reviews, ${m}`, average: "Average rating", rankIn: (d) => `Rank in ${d}`, rank: (n) => `No. ${n}`, written: "Posts", drop: "Remove", viewed: "Views", chatted: "WhatsApp", called: "Calls", backFrom: "Behind the first screen: food-1, stay-1, hero-2, hero-1, thala, stay-3 and food-3, cut and darkened", like: "Like", likedBy: (n) => `${n} ${n === "1" ? "like" : "likes"}`, myWhy: "Save it once and you need not share your location every time. Only you see it.", myWhyOwner: "Your own place, apart from the location of the business. Only you see it.", myKeep: "Save where I am now", myMove: "Save a new location", fromKept: "From your saved location.", keptIs: "Saved location", nowFrom: "Measure from where I am now", howFar: "How far from me?", plusOpen: "What you can do", plusShut: "Close", posted: "Posted", viewTitle: "What people see", noPosts: "No posts yet.", addShot: "Add a photo", newShot: "Another photo", sureDrop: "Really remove?", badName: "Write a name.", nameTaken: "Someone already has this name. Choose another one.", shopTaken: (n) => `Another business has this name. Add the area, for example: ${n} Gulshan.`, freePosts: (left) => (left ? "One post a day is free." : "Today's free post is used; the next one comes tomorrow."), postGate: "One post a day is free, and today's is used. Upgrade to write more today.", anyPosts: "Post as often as you like.", isCustomer: (n) => `Saved places: ${n}. If you have a restaurant or hotel, you can make this a business account and keep your saved places.`, seek: (t) => (t ? `Search ${t === "hotel" ? "hotels" : "restaurants"}` : "Search"), around: (t) => (!t ? "Around you" : t === "hotel" ? "Hotels around you" : "Restaurants around you"), looking: "Finding where you are. Allow it if your phone asks. Your location is not sent anywhere.", allow: "Your phone is asking about your location. Allow it there.", noPlace: "Your location could not be found. Turn on location (GPS) on your phone and press again.", denied: "Location is off. Press the sign beside the address of the website at the top, allow location, then press again.", pretend: "Demo: location does not work inside Claude, so it is taken that you are in Savar.", outside: "You seem to be outside Bangladesh. Distances work only inside the country.", inReach: (n, t, from, r) => `${n} ${!t ? (n === "1" ? "place" : "places") : t === "hotel" ? (n === "1" ? "hotel" : "hotels") : n === "1" ? "restaurant" : "restaurants"} within ${num(r)} km of ${from || "you"}.`, noneNear: (t, from, nor) => `No ${!t ? "restaurants or hotels" : t === "hotel" ? "hotels" : "restaurants"} within 20 km of ${from || "you"}${nor ? `, nor in ${nor} district` : ""}.`, reach: (r) => `${num(r)} km`, wider: (r) => `Search up to ${num(r)} km`, inDistrict: (d) => `Search ${d} district`, roughSpot: (r) => `Your phone only knows roughly where you are; it can be up to ${num(r)} km off.`,
     spotTitle: "Location of the business", spotGo: (t) => `Stand beside your ${t === "hotel" ? "hotel" : "restaurant"}`, spotHere: (t) => `I am beside my ${t === "hotel" ? "hotel" : "restaurant"} now`, spotLocked: (t) => `You can change it again after 30 days: from ${t}.`, spotMove: "Change the location", spotFirst: (t) => `Tick this first. If you are not near the ${t === "hotel" ? "hotel" : "restaurant"}, go there and do it then.`,
     spotOut: "You seem to be outside Bangladesh. Only places inside the country can be added.", spotTake: "Use the location here", spotAgain: "Take it again", spotYes: (t) => `Yes, this is my ${t === "hotel" ? "hotel" : "restaurant"}`, spotSeek: "Finding your location. Allow it if your phone asks.", spotFiner: (n) => `Finding the exact spot. Now within ${n} metres.`, spotAcc: (n) => `Right to within ${n} metres`,
     spotRough: (n) => `The exact spot was not found; it can be ${n} off. Go outside the door or into the open and take it again.`, meters: (n) => (n < 1000 ? `${num(Math.round(n))} metres` : `${num(Math.round(n / 1000))} km`),
@@ -1028,11 +1028,11 @@ $("[data-districts]").addEventListener("change", (e) => drawAreas(e.target.value
 
 // Pro has everything that matters; Max has more of it, and one thing of its own: the top of the search.
 // Prices as in ../src/config.js. Opening an account costs nothing and one post a day is free; a plan has no limit on posts
-// photos, videos: how many people see; week: how many new photos a week, counted anew every Saturday. Without a plan it is one photo
+// week: how many posts may bring a photo in one week, counted anew every Saturday; videos: how many posts may hold one
 const PLANS = [
-  { id: "normal", name: "Normal", badge: "silver", price: 150, photos: Infinity, week: 15, videos: 0, bn: ["সিলভার ব্যাজ", "যত খুশি পোস্ট", "সপ্তাহে ১৫টি ছবি", "কল ও WhatsApp বোতাম"], en: ["Silver badge", "As many posts as you like", "15 photos a week", "Call and WhatsApp buttons"] },
-  { id: "pro", name: "Pro", badge: "gold", price: 350, photos: Infinity, week: 30, videos: 3, bn: ["গোল্ড ব্যাজ", "Normal-এর সবকিছু", "সপ্তাহে ৩০টি ছবি, ৩টি ভিডিও", "নামের পাশে নিজের অফার", "অফার ও পোস্ট নিজে থেকে চালু", "ভালো রিভিউ হলে প্রথম পেজে", "সমান রিভিউতে আগে দেখাবে", "সাপ্তাহিক রিপোর্ট"], en: ["Gold badge", "Everything in Normal", "30 photos a week, 3 videos", "Your own offer beside the name", "Offers and posts that start by themselves", "On the front page with good reviews", "Ahead when reviews are equal", "Weekly report"] },
-  { id: "max", name: "Max", badge: "diamond", price: 550, photos: Infinity, week: 50, videos: Infinity, bn: ["ডায়মন্ড ব্যাজ", "Pro-এর সবকিছু", "সপ্তাহে ৫০টি ছবি, যত খুশি ভিডিও", "প্রথম পেজে দ্বিগুণ সময়", "কোন সময়ে বেশি মানুষ দেখে", "সার্চে সবার উপরে"], en: ["Diamond badge", "Everything in Pro", "50 photos a week, unlimited videos", "Twice the time on the front page", "The hours when most people look", "At the top of search"] },
+  { id: "normal", name: "Normal", badge: "silver", price: 150, week: 15, videos: 0, bn: ["সিলভার ব্যাজ", "যত খুশি পোস্ট", "সপ্তাহে ১৫টি ছবি", "কল ও WhatsApp বোতাম"], en: ["Silver badge", "As many posts as you like", "15 photos a week", "Call and WhatsApp buttons"] },
+  { id: "pro", name: "Pro", badge: "gold", price: 350, week: 30, videos: 3, bn: ["গোল্ড ব্যাজ", "Normal-এর সবকিছু", "সপ্তাহে ৩০টি ছবি, ৩টি ভিডিও", "নামের পাশে নিজের অফার", "অফার ও পোস্ট নিজে থেকে চালু", "ভালো রিভিউ হলে প্রথম পেজে", "সমান রিভিউতে আগে দেখাবে", "সাপ্তাহিক রিপোর্ট"], en: ["Gold badge", "Everything in Normal", "30 photos a week, 3 videos", "Your own offer beside the name", "Offers and posts that start by themselves", "On the front page with good reviews", "Ahead when reviews are equal", "Weekly report"] },
+  { id: "max", name: "Max", badge: "diamond", price: 550, week: 50, videos: Infinity, bn: ["ডায়মন্ড ব্যাজ", "Pro-এর সবকিছু", "সপ্তাহে ৫০টি ছবি, যত খুশি ভিডিও", "প্রথম পেজে দ্বিগুণ সময়", "কোন সময়ে বেশি মানুষ দেখে", "সার্চে সবার উপরে"], en: ["Diamond badge", "Everything in Pro", "50 photos a week, unlimited videos", "Twice the time on the front page", "The hours when most people look", "At the top of search"] },
 ];
 const BEST = "pro"; // the plan we recommend: it is marked, and chosen for whoever has none yet
 const PAY_WAYS = ["bkash", "nagad", "card"];
@@ -1042,7 +1042,7 @@ const [bnDay, enDay] = ["bn-BD", "en-GB"].map((l) => new Intl.DateTimeFormat(l, 
 // A plan is bought for 1 to 12 months of 30 days; twelve are a whole year. Days left on another plan count for what was paid for them
 const DAY = 864e5, daysOf = (months) => (months === 12 ? 365 : months * 30), planOf = (id) => PLANS.find((p) => p.id === id);
 const afterPaying = (plan, months, t = Date.now()) => t + daysOf(months) * DAY + (Math.max(0, (me.until || 0) - t) * (planOf(me.plan)?.price ?? 0)) / plan.price;
-const running = () => me?.until > Date.now(), postedToday = () => [me.postedAt, ...me.posts.map((p) => p.at)].some((t) => t && isoDay(t) === isoDay(Date.now())), mayPost = () => running() || !postedToday();
+const running = () => me?.until > Date.now(), postedToday = () => [me.postedAt, ...me.posts.map((p) => p.at)].some((t) => t && isoDay(t) === isoDay(Date.now())), mayPost = () => !!roomOf().week || !postedToday();
 
 /* What the owner sees about the business: the rating, the rank, the reviews by month and the taps of a week. The numbers of the demo are made
    up and say so on the screen; the server has to count them. Only the posts are the real ones. Money comes later: commit 825cbec still has
@@ -1074,6 +1074,14 @@ const change = (n, text = `${num(Math.abs(n))}%`, title = changeText(n)) => (n ?
 const box = $("[data-account]"), form = $("form", box), fan = $("[data-fan]"), plus = $("[data-plus]"), veil = $("[data-veil]");
 let spread = false, flowing = 0;
 let me = LIVE ? LIVE.me : recall("me", null), kind = "customer", panel = "", wanted = BEST, term = 1, payWay = "bkash", stat = "rated", column = -1, monthOn = 0; // wanted: the marked plan; term: how many months
+const FILMS = { "youtube.com": "YouTube", "youtu.be": "YouTube", "facebook.com": "Facebook", "fb.watch": "Facebook" };
+function filmOf(text = "") {
+  try {
+    const u = new URL(/^https?:/i.test(text) ? text : `https://${text}`), site = FILMS[u.hostname.replace(/^(www|m|web)\./, "")];
+    u.protocol = "https:";
+    return site && u.pathname.length > 1 ? { site, href: u.href } : null;
+  } catch { return null; }
+}
 if (LIVE) { if (me) { me.posts ??= []; me.bills ??= []; } } else mendDemo();
 function isShot(t) { return /^data:image\/jpeg;base64,[\w+/=]+$/.test(t || ""); }
 function mendDemo() {
@@ -1084,7 +1092,7 @@ if (me && !(DISTRICT[me.spot?.town] && me.spot.at?.length === 2 && me.spot.at.ev
 if (me && !(Array.isArray(me.h) && me.h.length === 2 && me.h.every(Number.isFinite))) delete me.h;
 if (me && !Array.isArray(me.off)) delete me.off;
 if (me && !Array.isArray(me.posts)) me.posts = [];
-for (const p of me?.posts ?? []) if (!isShot(p.photo)) delete p.photo;
+for (const p of me?.posts ?? []) { if (!isShot(p.photo)) delete p.photo; if (!filmOf(p.film)) delete p.film; }
 }
 
 /* One name, one account. Capitals, spaces and signs make no difference and ২ is the same as 2. The demo knows the places of this site and the
@@ -1269,9 +1277,9 @@ function drawMonth() {
 }
 
 // A post as everyone sees it
-const shown = (n) => ({ at: n.at, title: n.title, text: n.text, photo: n.photo && photo(n.photo) });
+const shown = (n) => ({ at: n.at, title: n.title, text: n.text, film: n.film, photo: n.photo && photo(n.photo) });
 const newsOf = (p) => LIVE ? (p.more?.posts || p.news || []).map((n) => [shown(n), `n${n.id}`]) : (NEWS[p.id] || []).map((n, i) => [{ at: Date.now() - n.days * DAY, title: n[lang][0], text: n[lang][1], photo: n.img && `photos/${n.img}-s.webp` }, `n${p.id}-${i}`]);
-const postCard = (p, like) => make("li", {}, ...(p.photo ? [make("img", { src: p.photo, alt: "", loading: "lazy", decoding: "async" })] : []), ...(p.title ? [make("b", { textContent: p.title })] : []), ...(p.text ? [make("p", { textContent: p.text })] : []), make("div", { className: "when" }, make("span", { textContent: say().date(p.at) }), ...(like ? [likeButton(like)] : [])));
+const postCard = (p, like) => make("li", {}, ...(filmOf(p.film) ? [filmCard(p.film, p.photo)] : p.photo ? [make("img", { src: p.photo, alt: "", loading: "lazy", decoding: "async" })] : []), ...(p.title ? [make("b", { textContent: p.title })] : []), ...(p.text ? [make("p", { textContent: p.text })] : []), make("div", { className: "when" }, make("span", { textContent: say().date(p.at) }), ...(like ? [likeButton(like)] : [])));
 let fresh = false; // a post was sent a moment ago
 const isMe = (was) => (LIVE ? !!me : me === was); // nobody has signed out meanwhile
 function drawView() {
@@ -1284,7 +1292,6 @@ function drawView() {
   $("[data-view-offer]").textContent = me.offer || "";
   $("[data-view-hours]").hidden = !me.h;
   if (me.h) $("[data-view-hours] span").replaceChildren(...hoursLine(me));
-  drawStrip($("[data-view-strip]"), seenOf(gallery));
   const up = me.posts.filter((p) => p.at <= Date.now()).sort((a, b) => b.at - a.at);
   tens($("[data-view-posts]"), up.length ? up.map((p) => (LIVE ? postCard(shown(p), `n${p.id}`) : postCard(p, `m${p.at}`))) : [make("li", {}, make("p", { textContent: s.noPosts }))]);
 }
@@ -1350,129 +1357,60 @@ offerForm.addEventListener("submit", async (e) => {
   keep("me", me);
   $("[data-offer-say]").textContent = !text ? say().offerGone : inHours() ? say().offerSaved : say().offerLater(say().atTime(clockTime(hoursOf()[0])));
 });
-/* The photos and videos of the business. They lie in a store of the browser that holds far more than the few megabytes of the rest */
-const store = (() => {
-  let base = null;
-  const open = () => (base ??= new Promise((ok, no) => { const r = indexedDB.open("kothay", 1); r.onupgradeneeded = () => r.result.createObjectStore("gallery", { keyPath: "at" }); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }));
-  const run = (mode, act) => open().then((d) => new Promise((ok, no) => { const t = d.transaction("gallery", mode), r = act(t.objectStore("gallery")); t.oncomplete = () => ok(r.result); t.onerror = t.onabort = () => no(t.error); }));
-  return { all: () => run("readonly", (s) => s.getAll()), put: (x) => run("readwrite", (s) => s.put(x)), drop: (at) => run("readwrite", (s) => s.delete(at)), empty: () => run("readwrite", (s) => s.clear()) };
-})();
-const FILMS = { "youtube.com": "YouTube", "youtu.be": "YouTube", "facebook.com": "Facebook", "fb.watch": "Facebook" };
-function filmOf(text = "") {
-  try {
-    const u = new URL(/^https?:/i.test(text) ? text : `https://${text}`), site = FILMS[u.hostname.replace(/^(www|m|web)\./, "")];
-    u.protocol = "https:";
-    return site && u.pathname.length > 1 ? { site, href: u.href } : null;
-  } catch { return null; }
-}
-let gallery = (LIVE && me?.gallery) || [];
-if (!LIVE && me?.role === "business") store.all().then((l) => { gallery = l.filter((x) => isShot(x.photo) || filmOf(x.film)); if (box.open) drawAccount(); }, () => {});
-// What people see: the newest ones, as many as the plan holds
-const roomOf = () => (running() && planOf(me.plan)) || (me?.start > Date.now() ? { photos: Infinity, week: 12, videos: 1 } : { photos: 1, videos: 0 }), // the first days of a business: START in ../src/config.js
-  countOf = (kind) => gallery.filter((x) => x[kind]).length;
-// The week turns where the front page turns: Saturday 00:00 in Bangladesh. A photo that is taken away gives its place back
-const photosLeft = () => { const { photos, week } = roomOf(); return week ? week - gallery.filter((x) => x.photo && weekOf(x.at) === weekOf()).length : photos - countOf("photo"); };
-function seenOf(list) { let { photos, videos } = roomOf(); return [...list].sort((a, b) => b.at - a.at).filter((x) => (x.photo ? photos-- > 0 : videos-- > 0)); }
-const filmCard = (link) => { const f = filmOf(link); return make("a", { className: "film", href: f.href, target: "_blank", rel: "noopener nofollow", title: say().watch(f.site) }, icon("film"), make("span", { textContent: say().watch(f.site) })); };
+if (!LIVE) try { indexedDB.deleteDatabase("kothay"); } catch { /* nothing was kept there */ } // the gallery of an older demo
+/* What the plan of the business allows in its posts */
+const roomOf = () => (running() && planOf(me.plan)) || (me?.start > Date.now() ? { week: 12, videos: 1 } : { videos: 0 }), // the first days of a business: START in ../src/config.js
+  filmsNow = () => me.posts.filter((p) => p.film).length;
+// The week turns where the front page turns: Saturday 00:00 in Bangladesh. A post that is taken away gives its place back
+const photosLeft = () => { const { week } = roomOf(); return week ? week - me.posts.filter((p) => p.photo && weekOf(p.made || p.at) === weekOf()).length : Infinity; };
+const filmCard = (link, cover) => { const f = filmOf(link); return make("a", { className: "film", href: f.href, target: "_blank", rel: "noopener nofollow", title: say().watch(f.site) }, ...(cover ? [make("img", { src: cover, alt: "", loading: "lazy", decoding: "async" })] : []), icon("film"), make("span", { textContent: say().watch(f.site) })); };
 function drawStrip(ul, list) {
   ul.hidden = !list.length;
   ul.tabIndex = 0; // the arrow keys push it
-  ul.setAttribute("aria-label", say().gallery);
-  ul.replaceChildren(...list.map((x, i) => make("li", {}, x.photo ? make("img", { src: x.photo, alt: say().shotName(num(i + 1)), loading: "lazy", decoding: "async" }) : filmCard(x.film))));
+  ul.setAttribute("aria-label", say().pictures);
+  ul.replaceChildren(...list.map((src, i) => make("li", {}, make("img", { src, alt: say().shotName(num(i + 1)), loading: "lazy", decoding: "async" }))));
 }
-// What is said under the buttons. A plan is offered only to somebody who wants more than theirs holds, and at that moment
-let galleryNote = null, hurried = false;
+// How each post does: the one that most people saw comes first, and its bar is the full one. The numbers of the demo are made up, as those above are
+const lookedAt = (p) => { if (LIVE) return [p.seen || 0, p.likes]; const n = Math.floor(p.at / 977) % 997; return [48 + ((n * 31) % 260), 2 + ((n * 7) % 19) + likes.has(`m${p.at}`)]; };
+function drawFared() {
+  const s = say(), up = me.posts.filter((p) => p.at <= Date.now()).map((p) => [p, ...lookedAt(p)]).sort((a, b) => b[1] - a[1] || b[2] - a[2] || b[0].at - a[0].at);
+  // Measured on the owner's own average, and only after three days: a post of this morning has not had its chance yet
+  const isNew = (p) => LIVE && Date.now() - p.at < 3 * DAY, ripe = up.filter(([p]) => !isNew(p)), usual = ripe.length > 1 ? total(ripe.map((x) => x[1])) / ripe.length : 0;
+  $("[data-fared-say]").textContent = !up.length ? s.faredNone : usual >= 1 ? s.usualPost(num(Math.round(usual))) : "";
+  tens($("[data-fared-list]"), up.map(([p, seen, liked]) => {
+    const { film, photo: src } = LIVE ? shown(p) : p, site = film && filmOf(film)?.site, n = isNew(p) || usual < 1 ? 0 : changeOf(seen, usual), bar = make("i"), heart = make("span", {}, icon("heart"), num(liked));
+    const [mark] = isNew(p) ? [make("em", { textContent: s.brandNew })] : change(n, undefined, n && s[n > 0 ? "overUsual" : "underUsual"](num(Math.abs(n))));
+    bar.style.setProperty("--part", seen / (up[0][1] || 1));
+    if (n) { mark.setAttribute("role", "img"); mark.setAttribute("aria-label", mark.title); }
+    heart.setAttribute("role", "img");
+    heart.setAttribute("aria-label", s.likedBy(num(liked)));
+    return make("li", {}, make("span", { className: "mini" }, src ? make("img", { src, alt: "", loading: "lazy", decoding: "async" }) : icon(site ? "film" : "pen")),
+      make("div", {}, make("b", { textContent: p.title || p.text || (site ? s.filmName(site) : s.aPhoto) }), ...(mark ? [mark] : [])), bar,
+      make("p", {}, make("span", { textContent: s.seenBy(num(seen)) }), heart, make("span", { textContent: dayText(p.at, { day: "numeric", month: "short" }) })));
+  }), 5);
+}
+// What is said above the posts, and in the form of a post. A plan is offered only to somebody who wants more than theirs holds, and at that moment
+let gated = "", hurried = false; // gated: what was wanted, "post", "photo" or "film"
 const drawNote = () => {
-  const next = galleryNote?.gate && betterPlan(), atPosts = galleryNote?.gate === "post";
-  $("[data-gallery-note]").textContent = (!atPosts && galleryNote?.say()) || "";
-  if (me?.role === "business") $("[data-posts-say]").textContent = atPosts ? galleryNote.say() : running() ? say().anyPosts : say().freePosts(mayPost());
-  for (const [up, here] of [[$("[data-gallery-up]"), !atPosts], [$("[data-post-up]"), atPosts]]) {
+  if (me?.role !== "business") return;
+  const s = say(), next = gated && betterPlan(), inForm = gated && gated !== "post", { week, videos } = roomOf(), plan = running() ? planOf(me.plan).name : "";
+  $("[data-posts-say]").textContent = gated === "post" ? s.postGate : !week ? s.freePosts(mayPost()) : [s.anyPosts, s.weekPhotos(num(week - photosLeft()), num(week)), videos && s.filmsOf(num(filmsNow()), videos < Infinity && num(videos))].filter(Boolean).join(" ");
+  $("[data-shot-gate]").textContent = !inForm ? "" : gated === "film" ? s.filmGate(videos, plan) : next ? s.photoGate(num(week)) : s.weekFull;
+  for (const [up, here] of [[$("[data-post-up]"), !inForm], [$("[data-shot-up]"), inForm]]) {
     up.hidden = !next || !here;
-    if (next) up.textContent = say().takePlan(next.name);
+    if (next) up.textContent = s.takePlan(next.name);
   }
-  fan.classList.toggle("quiet", !!next || hurried || $("[data-prize]").matches(".calls:not([hidden])")); // one main button at a time
+  $("[data-post-go]").classList.toggle("line", !!next && inForm); // one main button at a time
+  fan.classList.toggle("quiet", !!next || hurried || $("[data-prize]").matches(".calls:not([hidden])"));
 };
-const noteOf = (key) => { galleryNote = key ? { say: () => say()[key] } : null; drawNote(); };
 function gate(kind, el) {
-  const { photos, videos, week } = roomOf(), plan = running() ? planOf(me.plan).name : "", says = { photo: () => say().photoGate(num(week || photos), plan, !!week), film: () => say().filmGate(num(videos), plan), post: () => say().postGate };
-  if (kind === "photo" && week && !betterPlan()) noteOf("weekFull");
-  else { galleryNote = { gate: kind, say: says[kind] }; drawNote(); }
-  shake(el);
-  $(kind === "post" ? "[data-post-up]" : galleryNote.gate ? "[data-gallery-up]" : "[data-gallery-note]").scrollIntoView({ block: "nearest", behavior: motion() === "none" ? "auto" : "smooth" });
-}
-const wideRoom = matchMedia("(min-width: 1000px)"); // asking the window for its width would lay out the page
-function drawGallery() {
-  const s = say(), room = roomOf(), p = countOf("photo"), v = countOf("film");
-  $("[data-gallery-say]").textContent = [room.week ? s.galleryWeek(num(room.week - photosLeft()), num(room.week)) : s.galleryOf(num(Math.min(p, room.photos)), num(room.photos)), room.videos && s.filmsOf(num(Math.min(v, room.videos)), room.videos < Infinity && num(room.videos)), (p > room.photos || v > room.videos) && s.galleryOver].filter(Boolean).join(" ");
-  $("[data-film-open]").hidden = !room.videos;
-  if (!room.videos) $("[data-film]").hidden = true;
-  $("[data-film-open]").setAttribute("aria-expanded", !$("[data-film]").hidden);
+  gated = kind;
   drawNote();
-  $("[data-shelf]").hidden = !gallery.length;
-  let n = 0;
-  tens($("[data-shelf]"), [...gallery].sort((a, b) => b.at - a.at).map((x) => {
-    const name = x.photo ? s.shotName(num(++n)) : s.filmName(filmOf(x.film).site), off = make("button", { type: "button", className: "off" }, icon("shut"));
-    off.setAttribute("aria-label", `${s.takeOff}: ${name}`);
-    off.addEventListener("click", () => {
-      if (!off.dataset.sure) { off.dataset.sure = 1; off.textContent = s.sureOff; return off.setAttribute("aria-label", `${s.sureOff} ${name}`); }
-      gallery = gallery.filter((y) => y !== x);
-      if (LIVE) send(x.photo ? "photo/drop" : "film/drop", { id: x.id }).catch(() => {}); else store.drop(x.at).catch(() => {});
-      noteOf();
-      drawGallery();
-      $("[data-shots-file]").focus({ preventScroll: true });
-    });
-    off.addEventListener("blur", () => { delete off.dataset.sure; off.replaceChildren(icon("shut")); off.setAttribute("aria-label", `${s.takeOff}: ${name}`); });
-    return make("li", {}, x.photo ? make("img", { src: x.photo, alt: name, loading: "lazy", decoding: "async" }) : filmCard(x.film), off);
-  }), wideRoom.matches ? 10 : 9);
+  shake(el);
+  const up = $(kind === "post" ? "[data-post-up]" : "[data-shot-up]");
+  (up.hidden ? $("[data-shot-gate]") : up).scrollIntoView({ block: "nearest", behavior: motion() === "none" ? "auto" : "smooth" });
 }
-async function shelve(x) {
-  if (LIVE) return void (await (x.photo ? send("photo", asFile(x.photo)) : send("film", { href: x.film })));
-  while (gallery.some((y) => y.at === x.at)) x.at++; // several in one moment
-  gallery.push(x);
-  try { await store.put(x); } catch { noteOf("notKept"); }
-}
-const shots = $("[data-shots-file]");
-shots.addEventListener("click", (e) => { if (photosLeft() <= 0) { e.preventDefault(); gate("photo", shots.parentNode); } }); // no choosing of photos in vain
-shots.addEventListener("change", async () => {
-  const mine = me, bar = $("[data-shots-load]"), files = [...shots.files], room = Math.max(0, photosLeft());
-  if (!files.length) return;
-  noteOf();
-  const more = files.length > room;
-  files.length = Math.min(files.length, room);
-  if (!files.length) { shots.value = ""; return gate("photo", shots.parentNode); }
-  shots.disabled = true;
-  shots.parentNode.classList.add("busy");
-  bar.hidden = false;
-  for (const [i, file] of files.entries()) {
-    const step = (n) => { const all = Math.round((i * 100 + n) / files.length); bar.setAttribute("aria-valuenow", all); $("em", bar).textContent = `${num(all)}%`; bar.style.setProperty("--done", all / 100); return pause(files.length > 3 ? 30 : 160); };
-    try { const photo = await redraw(file, 900, false, step); if (!isMe(mine)) break; await shelve({ at: Date.now(), photo }); drawGallery(); } catch (e) { if (e.said) { galleryNote = { say: () => e.said[lang] }; drawNote(); if (e.field === "warned") continue; break; } galleryNote = { say: () => photoWrong(e) }; drawNote(); }
-  }
-  bar.hidden = true;
-  shots.value = "";
-  shots.disabled = false;
-  shots.parentNode.classList.remove("busy");
-  if (more && isMe(mine)) gate("photo", shots.parentNode);
-});
-const filmForm = $("[data-film]"), filmField = filmForm.elements.film;
-$("[data-film-open]").addEventListener("click", (e) => {
-  if (filmForm.hidden && countOf("film") >= roomOf().videos) return gate("film", e.currentTarget);
-  noteOf();
-  filmForm.hidden = !filmForm.hidden;
-  e.currentTarget.setAttribute("aria-expanded", !filmForm.hidden);
-  if (!filmForm.hidden) filmField.focus({ preventScroll: true });
-});
-filmForm.addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const film = filmOf(filmField.value.trim());
-  if (!film) { noteOf("badFilm"); shake(filmField); return filmField.focus(); }
-  noteOf();
-  filmForm.reset();
-  filmForm.hidden = true;
-  try { await shelve({ at: Date.now(), film: film.href }); } catch (e) { galleryNote = { say: () => e.said[lang] }; }
-  drawGallery();
-  $("[data-film-open]").focus({ preventScroll: true });
-});
-$$("[data-gallery-up], [data-post-up]").forEach((b) => b.addEventListener("click", () => $("[data-prize]").click()));
+$$("[data-shot-up], [data-post-up]").forEach((b) => b.addEventListener("click", () => $("[data-prize]").click()));
 // The week in words, made from the numbers. PEAK: the hour of the day in which most people look
 let PEAK = null;
 function drawReport() {
@@ -1496,12 +1434,12 @@ function drawSlots() {
 }
 function drawOwner(plan) {
   drawReport();
-  drawGallery();
+  drawFared();
   waitForPost();
   const s = say(), days = plan ? Math.max(0, Math.ceil((me.until - Date.now()) / DAY)) : 0, last = plan ? me.bills[0]?.months || 1 : 1, hurry = !!plan && days <= 15;
   drawStats();
   tens($("[data-posts]"), [...me.posts].sort((a, b) => b.at - a.at).map((p) => {
-    const many = LIVE ? p.likes : +likes.has(`m${p.at}`), loved = make("small", { className: "loved" }, icon("heart"), num(many)), li = postCard(LIVE ? shown(p) : p), drop = make("button", { type: "button", className: "plain", textContent: s.drop });
+    const [, many] = lookedAt(p), loved = make("small", { className: "loved" }, icon("heart"), num(many)), li = postCard(LIVE ? shown(p) : p), drop = make("button", { type: "button", className: "plain", textContent: s.drop });
     if (p.at > Date.now()) { $("span", li).textContent = s.rises(slotName(p.at)); li.classList.add("waiting"); }
     drop.setAttribute("aria-label", `${s.drop}: ${p.title || s.date(p.at)}`);
     drop.addEventListener("click", () => {
@@ -1644,6 +1582,7 @@ function drawAccount() {
   if (owner && me.spot && panel === "view") drawView();
   if (owner && me.spot) $("[data-spot-now] span").textContent = spotName(me.spot);
   if (owner && me.spot && panel === "mine") drawOwner(plan);
+  if (owner && panel === "post") drawShot();
   if (owner && panel === "month") drawMonth();
 }
 const enter = (el, x, y) => still.matches || el.animate([{ opacity: 0, transform: `translate(${x}px, ${y}px)` }, { opacity: 1, transform: "none" }], { duration: 260, easing: "ease-out" });
@@ -1657,7 +1596,7 @@ function showStep(to, back) {
   stopSeek();
   spreadFan(false);
   if (to === "spot" && panel !== "spot") found = null;
-  if (to !== panel || first) galleryNote = null;
+  if (to !== panel || first) gated = "";
   panel = to;
   if (first) { $$("[data-panel]", box).forEach((p) => (p.hidden = true)); comeOver(box); } // it opens empty: what was in it before need not be laid out
   drawAccount();
@@ -1798,8 +1737,19 @@ function drawShot() {
   img.hidden = $("[data-shot-drop]").hidden = !snap;
   if (snap) img.src = snap; else img.removeAttribute("src");
   $("[data-shot-word]").textContent = say()[snap ? "newShot" : "addShot"];
-  post.elements.title.required = !snap; // a photo says enough by itself
+  post.elements.title.required = !snap && !filmField.value.trim(); // a photo or a video says enough by itself
+  drawNote();
 }
+const filmField = post.elements.film, filmOpen = $("[data-film-open]"), filmPart = $("[data-film]");
+const showFilm = (on) => { filmPart.hidden = !on; filmOpen.hidden = on; };
+filmOpen.addEventListener("click", () => {
+  if (filmsNow() >= roomOf().videos) return gate("film", filmOpen);
+  showFilm(true);
+  filmField.focus();
+});
+filmField.addEventListener("input", drawShot);
+function clearPost() { post.reset(); snap = ""; showFilm(false); }
+shotFile.addEventListener("click", (e) => { if (photosLeft() <= 0) { e.preventDefault(); gate("photo", shotFile.parentNode); } }); // no choosing of a photo in vain
 shotFile.addEventListener("change", async () => {
   const [file] = shotFile.files;
   if (!file) return;
@@ -1819,34 +1769,35 @@ shotFile.addEventListener("change", async () => {
 });
 $("[data-shot-drop]").addEventListener("click", () => { snap = ""; drawShot(); shotFile.focus({ preventScroll: true }); });
 $$("[data-post-new]").forEach((b) => b.addEventListener("click", () => {
-  if (mayPost()) { drawShot(); drawSlots(); return openAccount("post"); }
+  if (mayPost()) { drawSlots(); return openAccount("post"); }
   if (spread) stepBack(); // the plus closes, and the page says why and what to do
   gate("post", $("[data-posts-say]"));
 }));
 post.addEventListener("submit", async (e) => {
   e.preventDefault();
-  const title = post.elements.title.value.trim(), text = post.elements.text.value.trim();
-  if (!title && !snap) { shake(post.elements.title); return post.elements.title.focus(); }
+  const title = post.elements.title.value.trim(), text = post.elements.text.value.trim(), link = filmPart.hidden ? "" : filmField.value.trim(), film = (link && filmOf(link)?.href) || "";
+  shotSay.textContent = "";
+  if (link && !film) { shotSay.textContent = say().badFilm; shake(filmField); return filmField.focus(); }
+  if (!title && !snap && !film) { shake(post.elements.title); return post.elements.title.focus(); }
   if (!mayPost()) return landOn("mine", 1); // written in another tab meanwhile
   if (LIVE) {
     const go = $(".btn", post), when = (proOn() && +post.elements.when.value) || 0;
     if (go.disabled) return;
     go.disabled = true;
-    try { await send("post", { title, text, when, photo: snap ? (await send("photo?for=post", asFile(snap))).id : 0 }); } catch (x) { shotSay.textContent = x.said[lang]; return shotSay.scrollIntoView({ block: "center" }); } finally { go.disabled = false; }
+    try { await send("post", { title, text, film, when, photo: snap ? (await send("photo", asFile(snap))).id : 0 }); } catch (x) { if (x.field === "warned") { snap = ""; drawShot(); } shotSay.textContent = x.said[lang]; return shotSay.scrollIntoView({ block: "center" }); } finally { go.disabled = false; }
     return sent(when);
   }
   me.postedAt = Date.now();
   let at = (proOn() && +post.elements.when.value) || me.postedAt;
   const planned = at > Date.now() + 6e4;
   while (me.posts.some((p) => p.at === at)) at++; // two for the same hour
-  me.posts.unshift({ at, title, text, ...(snap && { photo: snap }) });
+  me.posts.unshift({ at, made: me.postedAt, title, text, ...(film && { film }), ...(snap && { photo: snap }) });
   for (const p of me.posts.slice(10)) delete p.photo; // a browser keeps only a few megabytes
   keep("me", me);
   sent(planned && at);
 });
 function sent(at) {
-  post.reset();
-  snap = "";
+  clearPost();
   fresh = !at;
   if (!at) return landOn("view", 2);
   landOn("mine", 1);
@@ -1872,8 +1823,8 @@ box.addEventListener("cancel", (e) => { if (e.target === box && steps > 1) { e.p
 $("[data-shut]").addEventListener("click", () => box.close());
 box.addEventListener("click", (e) => { if (e.target === box) box.close(); }); // a press beside the box
 $("[data-leave]").addEventListener("click", () => {
-  if (LIVE) return void send("leave", {}).then(() => { dropSpot(); post.reset(); snap = ""; box.close(); }, () => {});
-  keep("names", [...usedNames]); me = null; keep("me", null); dropSpot(); post.reset(); snap = ""; gallery = []; store.empty().catch(() => {}); noteOf(); box.close(); drawAccount(); faceSay.textContent = ""; });
+  if (LIVE) return void send("leave", {}).then(() => { dropSpot(); clearPost(); box.close(); }, () => {});
+  keep("names", [...usedNames]); me = null; keep("me", null); dropSpot(); clearPost(); gated = ""; box.close(); drawAccount(); faceSay.textContent = ""; });
 /* What is wrong is said under its field, and the field shakes its head */
 const shake = (el) => still.matches || el.animate([0, -7, 6, -4, 3, 0].map((x) => ({ transform: `translateX(${x}px)` })), { duration: 420, easing: "ease-in-out" });
 function clearWrong(field) {
@@ -2074,10 +2025,12 @@ function drawPlace(early) {
     ...(p.plan ? [[s.badgeWord, [s.badgeSays(planOf(p.plan))]]] : []),
   ].filter(([, v]) => v.some((x) => x !== ""));
   $("[data-place-facts]").replaceChildren(...rows.flatMap(([k, v]) => [make("dt", { textContent: k }), make("dd", {}, ...v)]));
-  drawStrip($("[data-place-strip]"), LIVE ? [...(p.more?.photos || []).slice(1).map((id) => ({ photo: photo(id) })), ...(p.more?.films || []).filter(filmOf).map((film) => ({ film }))] : (p.shots || []).map((x) => ({ photo: `photos/${x}-s.webp` })));
+  drawStrip($("[data-place-strip]"), (p.shots || []).map((x) => `photos/${x}-s.webp`));
   const news = newsOf(p);
   $("[data-news]").hidden = !news.length;
-  tens($("[data-news-list]"), news.map((n) => postCard(...n)));
+  const said = news.map((n) => postCard(...n));
+  if (LIVE) said.forEach((li, i) => { li.dataset.post = news[i][1].slice(1); meets.observe(li); });
+  tens($("[data-news-list]"), said);
   drawTrail();
   // A real business gives its exact spot; a sample has only its area
   $$("[data-spot-link], [data-spot-way]").forEach((x) => (x.href = wayTo(LIVE ? p.at : p.spot?.at, `${p.area[1]}, ${DISTRICT[p.d].en}, Bangladesh`)));
@@ -2095,6 +2048,7 @@ function drawPlace(early) {
   rating.hidden = !!mine;
 }
 function showPlace(id) {
+  tellMet();
   shownPlace = PLACES.find((p) => p.id === id);
   if (!shownPlace) return;
   rating.reset();
@@ -3157,7 +3111,6 @@ const fill = (set, list) => { set.clear(); for (const x of list || []) set.add(x
 function setMe(to) {
   me = to;
   if (me) { me.posts ??= []; me.bills ??= []; } else SAID = null;
-  gallery = me?.gallery || [];
   reviews = me?.reviews ?? {};
   fill(likes, me?.likes);
   fill(saved, (me ? me.saved : recall("saved", [])).filter((id) => PLACES.some((p) => p.id === id)));
@@ -3263,14 +3216,20 @@ async function getNumbers() {
   TAPS = n.taps;
   PEAK = n.hour;
   RANK = n.rank ? [n.rank[0] ?? n.rank[1], n.rank[1]] : [null, null];
+  for (const x of n.posts) Object.assign(me.posts.find((p) => p.id === x.id) || {}, x);
   SAID = { key, stars: n.stars, count: n.count, list: n.reviews.map(([at, stars]) => ({ at, stars })) };
   drawStats();
+  drawFared();
   drawReport();
   runStats();
 }
 
 /* One place: what the list does not hold */
-const count = (kind, id = shownPlace.id) => { fetch("/api/hit", { method: "POST", keepalive: true, headers: { "content-type": "application/json" }, body: JSON.stringify({ id, kind }) }).catch(() => {}); };
+const count = (kind, more) => { fetch("/api/hit", { method: "POST", keepalive: true, headers: { "content-type": "application/json" }, body: JSON.stringify({ id: shownPlace.id, kind, ...more }) }).catch(() => {}); };
+// Which posts of the place were on the screen: told once, when it is left
+const met = new Set(), meets = new IntersectionObserver((all) => { for (const e of all) if (e.isIntersecting) { met.add(+e.target.dataset.post); meets.unobserve(e.target); } }, { threshold: 0.5 });
+function tellMet() { if (met.size) count("posts", { posts: [...met] }); met.clear(); }
+if (LIVE) { sheet.addEventListener("close", tellMet); addEventListener("pagehide", tellMet); document.addEventListener("visibilitychange", () => { if (document.hidden) tellMet(); }); }
 async function getMore(p) {
   const got = await send(`place?id=${p.id}`).catch(() => null);
   if (!got) return;

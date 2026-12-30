@@ -6,7 +6,7 @@ import * as view from "./views.js";
 import { BEST, arrange, planNow } from "./order.js";
 import { build } from "./tables.js";
 import { LIVE, COLS, isEmail, recount, liveById } from "./common.js";
-import { api, meOf, places, roomOf, writeReview, dropReview, dropPost, freeReviews, keepRanks } from "./api.js";
+import { api, meOf, places, writeReview, dropReview, dropPost, freeReviews, keepRanks } from "./api.js";
 import front from "../home/index.html";
 import step1 from "../sql/001.sql";
 import step2 from "../sql/002.sql";
@@ -14,12 +14,13 @@ import step3 from "../sql/003.sql";
 import step4 from "../sql/004.sql";
 import step5 from "../sql/005.sql";
 import step6 from "../sql/006.sql";
+import step7 from "../sql/007.sql";
 import {
   now, randomHex, hashPassword, checkPassword, badPassword, sameText, sha256, bnNum, tooMany, network, cleanUp, esc, nameKey,
   Stop, readBody, readForm, clean, newCode, hashCode, OWNER, ADMIN, startSession, renewSession, endSession, currentUser, isAdmin,
 } from "./lib.js";
 
-const STEPS = [step1, step2, step3, step4, step5, step6];
+const STEPS = [step1, step2, step3, step4, step5, step6, step7];
 
 const HEADERS = {
   "content-type": "text/html; charset=utf-8",
@@ -95,16 +96,14 @@ const mayPreview = async (ctx, ownerId) => {
 };
 
 async function placePage(ctx, slug, note, status = 200) {
-  const { db } = ctx, l = await db.prepare("SELECT * FROM listings WHERE slug = ?").bind(slug).first(), live = l?.status === "approved" && l.lat != null;
+  const { db } = ctx, l = await db.prepare(`SELECT ${COLS} FROM listings l WHERE slug = ?`).bind(slug).first(), live = l?.status === "approved" && l.lat != null;
   if (!l || (!live && !(await mayPreview(ctx, l.user_id)))) return page(view.notFound(ctx), 404);
-  const room = roomOf(l), [photos, posts, films, reviews, own] = await db.batch([
-    db.prepare("SELECT id FROM photos WHERE listing_id = ? AND post = 0 ORDER BY id DESC LIMIT ?").bind(l.id, Math.min(24, room.photos)),
-    db.prepare("SELECT title, text, photo, at FROM posts WHERE listing_id = ? AND at <= ? ORDER BY at DESC LIMIT 10").bind(l.id, now()),
-    db.prepare("SELECT href FROM films WHERE listing_id = ? ORDER BY id DESC LIMIT ?").bind(l.id, Math.min(30, room.videos)),
+  const [posts, reviews, own] = await db.batch([
+    db.prepare("SELECT id, title, text, photo, film, at FROM posts WHERE listing_id = ? AND at <= ? ORDER BY at DESC LIMIT 10").bind(l.id, now()),
     db.prepare("SELECT r.id, r.stars, r.text, r.reply, r.at, r.user_id, u.name FROM reviews r JOIN users u ON u.id = r.user_id WHERE r.listing_id = ? AND r.hidden = '' AND r.held = 0 ORDER BY r.id DESC LIMIT 50").bind(l.id),
     db.prepare("SELECT stars, text, hidden, held FROM reviews WHERE listing_id = ? AND user_id = ?").bind(l.id, ctx.user?.id ?? 0),
   ]);
-  return page(view.place(ctx, l, { photos: photos.results, posts: posts.results, films: films.results, reviews: reviews.results, own: own.results[0], preview: !live, note }), status);
+  return page(view.place(ctx, l, { posts: posts.results, reviews: reviews.results, own: own.results[0], preview: !live, note }), status);
 }
 
 async function image(ctx, id) {
@@ -144,20 +143,23 @@ async function sitemap(ctx) {
 }
 
 async function hit(ctx) {
-  let id, kind;
-  try { ({ id, kind } = JSON.parse(new TextDecoder().decode(await readBody(ctx.req, 500)))); } catch { /* counted as nothing */ }
+  let id, kind, posts;
+  try { ({ id, kind, posts } = JSON.parse(new TextDecoder().decode(await readBody(ctx.req, 1000)))); } catch { /* counted as nothing */ }
   const col = Object.hasOwn(HITS, kind) && HITS[kind];
   if (col && Number.isInteger(id)) {
     // The same phone, place and day count once. Many phones share one address with their mobile company, so the kind of phone
     // is part of it; and one address can add only so many a day
     const who = `hit:${ctx.ip}|${id}|${kind}`;
     if (!(await tooMany(ctx.db, `${who}|${ctx.req.headers.get("user-agent")}`, 1, 86400)) && !(await tooMany(ctx.db, who, 60, 86400))) {
-      await ctx.db.prepare(`INSERT INTO visits (listing_id, hour, ${col}) SELECT l.id, unixepoch() / 3600, 1 FROM listings l WHERE l.id = ? AND l.user_id IS NOT ? AND ${LIVE} ON CONFLICT (listing_id, hour) DO UPDATE SET ${col} = ${col} + 1`).bind(id, ctx.user?.id ?? 0).run();
+      // posts: the ones that were on the screen, sent together when the page of the place is left
+      if (col === "seen") await ctx.db.prepare(`UPDATE posts SET seen = seen + 1 WHERE id IN (SELECT value FROM json_each(?1)) AND listing_id = (SELECT l.id FROM listings l WHERE l.id = ?2 AND l.user_id IS NOT ?3 AND ${LIVE}) AND at <= ?4`)
+        .bind(JSON.stringify(Array.isArray(posts) ? posts.filter(Number.isInteger).slice(0, 50) : []), id, ctx.user?.id ?? 0, now()).run();
+      else await ctx.db.prepare(`INSERT INTO visits (listing_id, hour, ${col}) SELECT l.id, unixepoch() / 3600, 1 FROM listings l WHERE l.id = ? AND l.user_id IS NOT ? AND ${LIVE} ON CONFLICT (listing_id, hour) DO UPDATE SET ${col} = ${col} + 1`).bind(id, ctx.user?.id ?? 0).run();
     }
   }
   return new Response(null, { status: 204 });
 }
-const HITS = { view: "viewed", chat: "chatted", call: "called" };
+const HITS = { view: "viewed", chat: "chatted", call: "called", posts: "seen" };
 
 /* ---------- email, password and the code ---------- */
 
@@ -375,7 +377,7 @@ async function adminArea(ctx, parts, post) {
     db.prepare("SELECT * FROM listings WHERE wants != '' AND status = 'approved' LIMIT 50"),
     db.prepare("SELECT r.id, r.stars, r.text, u.name AS who, l.name, l.slug FROM reviews r JOIN listings l ON l.id = r.listing_id JOIN users u ON u.id = r.user_id WHERE r.held = 1 AND r.hidden = '' ORDER BY r.at LIMIT 50"),
     db.prepare("SELECT p.*, l.name, l.slug, r.text, r.stars FROM reports p JOIN listings l ON l.id = p.listing_id LEFT JOIN reviews r ON r.id = p.review_id ORDER BY p.id LIMIT 50"),
-    db.prepare("SELECT p.id, p.title, p.at, l.name, l.slug FROM posts p JOIN listings l ON l.id = p.listing_id ORDER BY p.id DESC LIMIT 20"),
+    db.prepare("SELECT p.id, p.title, p.photo, p.film, p.at, l.name, l.slug FROM posts p JOIN listings l ON l.id = p.listing_id ORDER BY p.id DESC LIMIT 20"),
     db.prepare("SELECT p.id, l.name, l.slug, p.id IN (SELECT id FROM photos WHERE checked = 0) AS blind FROM photos p JOIN listings l ON l.id = p.listing_id WHERE l.status != 'rejected' ORDER BY p.id DESC LIMIT 30"),
     db.prepare("SELECT l.*, COUNT(*) AS n, GROUP_CONCAT(w.why) AS whys, MAX(w.at) AS last FROM warnings w JOIN listings l ON l.id = w.listing_id WHERE w.at > ? AND l.status != 'rejected' GROUP BY l.id ORDER BY n DESC, last DESC LIMIT 50").bind(now() - WATCH.days * 86400),
     db.prepare("SELECT COUNT(*) AS n FROM photos WHERE checked = 0"),
