@@ -71,7 +71,8 @@ main > * + h2, .place > * + h2, .place > * + #reviews { margin-top: 2.5rem; }
 .facts dt { color: var(--soft); }
 .feed { display: grid; gap: 1rem; }
 .feed li { padding: 1rem; border-radius: var(--r); background: var(--box); }
-.feed img { width: 100%; margin-bottom: .75rem; border-radius: var(--r); }
+.feed :is(img, video) { width: 100%; margin-bottom: .75rem; border-radius: var(--r); }
+.feed video { display: block; max-height: 70vh; aspect-ratio: 4 / 3; background: #14391A; }
 .feed small { display: block; }
 @media (min-width: 720px) { .feed { grid-template-columns: 1fr 1fr; align-items: start; } }
 .stars { background: linear-gradient(90deg, var(--orange) calc(var(--n) * 20%), var(--rule) 0); -webkit-background-clip: text; background-clip: text; color: transparent; letter-spacing: .05em; }

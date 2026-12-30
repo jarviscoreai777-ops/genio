@@ -4,10 +4,10 @@ import { DatabaseSync } from "node:sqlite";
 import { readFileSync } from "node:fs";
 import { build } from "./src/tables.js";
 import { score, BEST, mayLead, arrange } from "./src/order.js";
-import { freeReviews, keepRanks } from "./src/api.js";
-import { look, lookAgain, warn, warningsOf, shut } from "./src/look.js";
+import { dropPost, freeReviews, keepRanks } from "./src/api.js";
+import { emptyBin, look, lookAgain, warn, warningsOf, shut } from "./src/look.js";
 import { badPassword, nameKey, network, tooMany, cleanUp, weekStart, dayStart, now } from "./src/lib.js";
-const steps = ["001", "002", "003", "004", "005", "006", "007"].map((n) => readFileSync(new URL(`./sql/${n}.sql`, import.meta.url), "utf8"));
+const steps = ["001", "002", "003", "004", "005", "006", "007", "008"].map((n) => readFileSync(new URL(`./sql/${n}.sql`, import.meta.url), "utf8"));
 const ok = (name) => console.log("ok  " + name);
 
 // The few calls of Cloudflare D1 that the site uses, over SQLite; a batch is one transaction, as it is there
@@ -61,7 +61,7 @@ assert.equal(one(both, "SELECT COUNT(*) FROM steps"), steps.length);
 ok("two starts at once");
 
 // a step with a mistake in its last line changes nothing, and the repaired step then works
-await assert.rejects(build(old, [...steps, "ALTER TABLE users ADD COLUMN extra TEXT; INSERT INTO nowhere VALUES (1);"]));
+await assert.rejects(build(old, [...steps, "ALTER TABLE users ADD COLUMN extra TEXT;\nINSERT INTO nowhere VALUES (1);"]));
 assert.equal(one(old, "SELECT COUNT(*) FROM steps"), steps.length);
 assert.throws(() => old.db.prepare("SELECT extra FROM users"));
 await build(old, [...steps, "ALTER TABLE users ADD COLUMN extra TEXT;"]);
@@ -84,6 +84,8 @@ for (const q of [
   "SELECT p.id FROM posts p JOIN listings l ON l.id = p.listing_id WHERE l.status = 'approved' AND p.at BETWEEN 1 AND 9 ORDER BY p.at DESC LIMIT 2000",
   "SELECT photo FROM posts WHERE listing_id = 1 AND photo IS NOT NULL AND at <= 9 ORDER BY at DESC LIMIT 1",
   "SELECT 1 FROM posts WHERE photo = 1",
+  "SELECT 1 FROM posts WHERE clip = 1",
+  "SELECT 1 FROM clips WHERE listing_id = 1",
   "DELETE FROM posts WHERE photo = 1 AND title = ''",
   "SELECT COUNT(CASE WHEN photo IS NOT NULL AND made >= 5 THEN 1 END), COUNT(NULLIF(film, '')) FROM posts WHERE listing_id = 1",
   "SELECT COUNT(*) FROM likes WHERE thing = 'p1'",
@@ -166,7 +168,24 @@ town.db.exec("INSERT INTO photos (id, listing_id, mime, data, at) VALUES (2, 1, 
 says = ["DRUGS"]; await lookAgain(env);
 assert.equal(one(town, "SELECT COUNT(*) || COALESCE(MAX(photo), '-') FROM posts"), "1-", "a post with a video stays without its photo");
 town.db.exec("DELETE FROM warnings WHERE why = 'drugs'");
+// a video goes with its post and with its business, whichever way that happens, and the hourly job takes the files away
+const film = (id) => town.db.exec(`INSERT INTO photos (id, listing_id, mime, data, at) VALUES (${id}, 1, 'image/png', x'01', 1); INSERT INTO clips (id, listing_id, sheet, size, at) VALUES (${id}, 1, x'01', 9, 1); INSERT INTO posts (listing_id, title, photo, clip, at, made) VALUES (1, 'words', ${id}, ${id}, 1, 1)`);
+const left = () => one(town, "SELECT (SELECT COUNT(*) FROM photos) || (SELECT COUNT(*) FROM clips) || (SELECT COUNT(*) FROM posts WHERE clip IS NOT NULL) || '/' || (SELECT GROUP_CONCAT(id) FROM gone)");
+film(10); film(11); film(12);
+town.db.exec("UPDATE clips SET checked = id != 10; UPDATE photos SET checked = 1"); says = ["SEXUAL"]; await lookAgain(env);
+assert.equal(left(), "222/10", "a bad video takes its post and picture with it");
+await dropPost(town, one(town, "SELECT id FROM posts WHERE clip = 11"), 1);
+assert.equal(left(), "111/10,11");
+town.db.exec("INSERT INTO clips (id, listing_id, sheet, at) VALUES (13, 1, x'01', 1)"); await cleanUp(town);
+assert.equal(left(), "111/10,11,13", "one that no post holds goes after a day");
+const files = new Set(["10", "11", "12", "13"]), FILMS = { delete: async (k) => files.delete(k) };
+await emptyBin({ DB: town, FILMS });
+assert.deepEqual([[...files], one(town, "SELECT COUNT(*) FROM gone")], [["12"], 0]);
+town.db.exec("DELETE FROM warnings; DELETE FROM listings WHERE id = 1"); await emptyBin({ DB: town, FILMS });
+assert.equal(files.size, 0, "a business that goes takes its videos");
+town.db.exec("INSERT INTO listings (id, type, slug, name, district, area, address, phone, about, created_at, updated_at) VALUES (1, 'hotel', 'h1', 'x', 'dhaka', 'x', 'x', '1', 'x', 1, 1)");
 await warn(town, 1, "sexual");
+await warn(town, 1, "hate");
 assert.ok(!shut((await warningsOf(town, 1)).length)); assert.match((await warn(town, 1, "drugs"))[1], /3 times/); assert.ok(shut((await warningsOf(town, 1)).length));
 town.db.exec("UPDATE warnings SET at = at - 31 * 86400"); assert.equal((await warningsOf(town, 1)).length, 0, "forgotten after thirty days");
 console.error = quiet;

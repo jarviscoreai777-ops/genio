@@ -1,6 +1,6 @@
 // What the page at / asks for and sends (home/app.js): accounts, the page of a business, posts, photos, likes and reviews.
 // Everything comes and goes as JSON, photos as they are. Every rule that costs somebody something is decided here, never in the browser
-import { PLANS, TYPES, NOTHING, START, SPOT, HOLD, OFFER_HOURS } from "./config.js";
+import { PLANS, TYPES, NOTHING, START, SPOT, HOLD, CLIP, OFFER_HOURS } from "./config.js";
 import { BY_SLUG, km } from "./districts.js";
 import { BEST, planNow, score } from "./order.js";
 import {
@@ -53,7 +53,7 @@ export async function places(db) {
   const [list, posts] = await db.batch([
     db.prepare(`SELECT l.id, l.slug, l.type, l.name, l.district, l.area, l.area_en, l.lat, l.lng, l.price, l.stars, l.reviews, l.opens, l.closes, l.days_off, l.tags, l.foods, l.plan, l.paid_until, l.start_until, l.offer, l.offer_at, l.demo,
       ${COVER} FROM listings l WHERE ${LIVE} ORDER BY ${BEST} LIMIT 3000`),
-    db.prepare(`SELECT p.id, p.listing_id, p.title, p.text, p.photo, p.film, p.at, p.likes FROM posts p JOIN listings l ON l.id = p.listing_id WHERE ${LIVE} AND p.at BETWEEN ? AND ? ORDER BY p.at DESC LIMIT 2000`).bind(now() - 30 * 86400, now()),
+    db.prepare(`SELECT p.id, p.listing_id, p.title, p.text, p.photo, p.film, p.clip, p.at, p.likes FROM posts p JOIN listings l ON l.id = p.listing_id WHERE ${LIVE} AND p.at BETWEEN ? AND ? ORDER BY p.at DESC LIMIT 2000`).bind(now() - 30 * 86400, now()),
   ]);
   const news = new Map();
   for (const p of posts.results) { const l = news.get(p.listing_id) || []; if (l.length < 3) news.set(p.listing_id, [...l, postOf(p)]); }
@@ -64,7 +64,7 @@ export async function places(db) {
     img: l.photo || 0, plan: planNow(l) || undefined, offer: offerNow(l) || undefined, demo: l.demo || undefined, news: news.get(l.id),
   }));
 }
-const postOf = (p) => ({ id: p.id, at: p.at * 1000, title: p.title, text: p.text, photo: p.photo || 0, film: p.film || undefined, likes: p.likes });
+const postOf = (p) => ({ id: p.id, at: p.at * 1000, title: p.title, text: p.text, photo: p.photo || 0, film: p.film || undefined, clip: p.clip || undefined, likes: p.likes });
 
 // Everything about one place that the list does not hold
 export async function detailsOf(db, id, who = 0) {
@@ -245,18 +245,20 @@ async function spot(ctx, l) {
     .bind(lat, lng, Math.max(1, acc), town.slug, area, area_en, now(), makeSlug(l.name, l.type, town.slug), now(), l.id).run();
 }
 
+const FILM = "(film != '' OR clip IS NOT NULL)", PIC = `(photo IS NOT NULL AND NOT ${FILM})`;
 // What the posts of a business hold already: photos of this week, and videos. A post that is taken away gives its place back
-const heldBy = (db, id) => db.prepare("SELECT COUNT(CASE WHEN photo IS NOT NULL AND made >= ? THEN 1 END) AS pics, COUNT(NULLIF(film, '')) AS films FROM posts WHERE listing_id = ?").bind(weekStart(), id).first();
+const heldBy = (db, id) => db.prepare(`SELECT COUNT(CASE WHEN ${PIC} AND made >= ? THEN 1 END) AS pics, COUNT(CASE WHEN ${FILM} THEN 1 END) AS films FROM posts WHERE listing_id = ?`).bind(weekStart(), id).first();
 const noPhoto = () => no("এই সপ্তাহের ছবি শেষ। শনিবার আবার দিতে পারবেন।", "This week's photos are used. New ones on Saturday.", "photo", 409);
+const noFilm = () => no("আপনার প্ল্যানে আর ভিডিও দেওয়া যাবে না।", "Your plan holds no more videos.", "film", 409);
 
-// The photo of a post that is being written
+// The photo of a post that is being written. ?film: it stands before a video, so it takes no place of the week
 async function photo(ctx, l) {
   const { db, user } = ctx, { week } = roomOf(l);
   if (await tooMany(db, `photo:${user.id}`, 60, 3600)) wait();
   await full(ctx);
   const had = await warningsOf(db, l.id);
   if (shut(had.length)) no(...warningText(had), "shut", 403);
-  if (week && (await heldBy(db, l.id)).pics >= week) noPhoto();
+  if (week && !ctx.url.searchParams.has("film") && (await heldBy(db, l.id)).pics >= week) noPhoto();
   const { mime, data } = await readImage(ctx.req), saw = await look(ctx.env, mime, data);
   if (saw) no(...await warn(db, l.id, saw), "warned");
   // Counted and saved in one statement, so that several at once cannot pass what one page may send in a day
@@ -264,6 +266,32 @@ async function photo(ctx, l) {
     .bind(l.id, mime, data, now(), +(saw === "")).first();
   if (!row) wait();
   return { id: row.id };
+}
+
+// A video from the phone comes in two parts: six moments of it in one picture, which a program looks at, and with the number that
+// it got then the file. Nobody but its owner sees it before a post holds it
+const isFilm = (b) => String.fromCharCode(...b.slice(4, 8)) === "ftyp" ? "video/mp4" : b[0] === 0x1a && b[1] === 0x45 && b[2] === 0xdf && b[3] === 0xa3 ? "video/webm" : null;
+async function clip(ctx, l) {
+  const { db, user, env, req } = ctx, part = ctx.url.searchParams.get("part"), id = idOf(Number(part));
+  if (part) {
+    if (!(await db.prepare("SELECT 1 FROM clips WHERE id = ? AND listing_id = ? AND size = 0").bind(id, l.id).first())) no("ভিডিওটা আবার দিন।", "Add the video again.", "clip", 409);
+    const data = await readBody(req, CLIP.mb * 1e6, "ভিডিওটা বেশি বড়।"), mime = data.byteLength > 1000 && isFilm(new Uint8Array(data, 0, 12));
+    if (!mime) no("এটা ভিডিও নয়।", "This is not a video.", "clip", 415);
+    await env.FILMS.put(`${id}`, data);
+    await db.prepare("UPDATE clips SET mime = ?, size = ? WHERE id = ?").bind(mime, data.byteLength, id).run();
+    return { id };
+  }
+  if (await tooMany(db, `clip:${user.id}`, 15, 3600)) wait();
+  await full(ctx);
+  const { sum, own } = await db.prepare("SELECT TOTAL(size) AS sum, TOTAL(CASE WHEN listing_id = ? THEN size END) AS own FROM clips").bind(l.id).first();
+  if (own > CLIP.each * 1e6) no("আপনার ভিডিওর জায়গা ভরে গেছে। পুরোনো একটা মুছুন, বা YouTube বা Facebook-এর লিংক দিন।", "Your room for videos is full. Drop an old one, or give a link of YouTube or Facebook.", "clip", 409);
+  if (sum > (+env.MAX_FILM_MB || CLIP.room) * 1e6) no("এখন নতুন ভিডিও নেওয়া যাচ্ছে না। YouTube বা Facebook-এর লিংক দিন।", "No new videos can be taken just now. Give a link of YouTube or Facebook.", "clip", 507);
+  const had = await warningsOf(db, l.id);
+  if (shut(had.length)) no(...warningText(had), "shut", 403);
+  if ((await heldBy(db, l.id)).films >= roomOf(l).videos) noFilm();
+  const { mime, data } = await readImage(req), saw = await look(env, mime, data);
+  if (saw) no(...await warn(db, l.id, saw), "warned");
+  return db.prepare("INSERT INTO clips (listing_id, sheet, at, checked) VALUES (?, ?, ?, ?) RETURNING id").bind(l.id, data, now(), +(saw === "")).first();
 }
 
 const FILMS = /^(www\.|m\.|web\.)?(youtube\.com|youtu\.be|facebook\.com|fb\.watch)$/;
@@ -278,22 +306,23 @@ function readFilm(href) {
 
 // Without a plan one post a day, but not in the first days; the row of the business remembers it, so that taking a post away does not give a second one
 async function post(ctx, l) {
-  const { db } = ctx, v = await readJson(ctx.req), plan = planOf(l), title = clean(v.title, 80), said = clean(v.text, 500), pic = idOf(v.photo), film = readFilm(v.film), { week, videos } = roomOf(l), t = now();
-  if (!title && !pic && !film) no("একটা শিরোনাম লিখুন, ছবি বা ভিডিও দিন।", "Write a title, or add a photo or a video.", "title");
+  const { db } = ctx, v = await readJson(ctx.req), plan = planOf(l), title = clean(v.title, 80), said = clean(v.text, 500), pic = idOf(v.photo), reel = idOf(v.clip), film = reel ? "" : readFilm(v.film), { week, videos } = roomOf(l), t = now();
+  if (!title && !pic && !film && !reel) no("একটা শিরোনাম লিখুন, ছবি বা ভিডিও দিন।", "Write a title, or add a photo or a video.", "title");
   if (pic && !(await db.prepare("SELECT 1 FROM photos WHERE id = ? AND listing_id = ? AND NOT EXISTS (SELECT 1 FROM posts WHERE photo = photos.id)").bind(pic, l.id).first())) no("ছবিটা আবার দিন।", "Add the photo again.", "title");
+  if (reel && !(await db.prepare("SELECT 1 FROM clips WHERE id = ? AND listing_id = ? AND size > 0 AND NOT EXISTS (SELECT 1 FROM posts WHERE clip = clips.id)").bind(reel, l.id).first())) no("ভিডিওটা আবার দিন।", "Add the video again.", "clip");
   let at = Math.floor(+v.when / 1000) || 0;
   if (at <= t + 60) at = t;
   else if (!plan?.later || at > t + 8 * 86400) no("পরে দেখানোর সময়টা ঠিক নেই।", "This time for later is not possible.", "when");
   const { pics, films } = await heldBy(db, l.id);
-  if (pic && pics >= week) noPhoto();
-  if (film && films >= videos) no("আপনার প্ল্যানে আর ভিডিও দেওয়া যাবে না।", "Your plan holds no more videos.", "film", 409);
+  const moves = !!(film || reel);
+  if (moves) { if (films >= videos) noFilm(); } else if (pic && pics >= week) noPhoto();
   const may = await db.prepare("UPDATE listings SET posted_at = ?1, updated_at = ?1 WHERE id = ?2 AND (?3 OR posted_at < ?4) RETURNING id").bind(t, l.id, +!!week, dayStart(t)).first();
   if (!may) no("আজকের ফ্রি পোস্ট হয়ে গেছে। কাল আবার দিন।", "Today's free post is used. Come back tomorrow.", "", 409);
   if (await tooMany(db, `post:${l.id}`, 40, 86400)) wait();
   // Counted once more while saving, so that several at once cannot pass the limits
-  const { meta } = await db.prepare(`INSERT INTO posts (listing_id, title, text, photo, film, at, made) SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7
-    WHERE (?4 IS NULL OR ?8 = 0 OR (SELECT COUNT(*) FROM posts WHERE listing_id = ?1 AND photo IS NOT NULL AND made >= ?9) < ?8) AND (?5 = '' OR (SELECT COUNT(*) FROM posts WHERE listing_id = ?1 AND film != '') < ?10)`)
-    .bind(l.id, title, said, pic || null, film, at, t, week || 0, weekStart(), Math.min(1e6, videos)).run();
+  const { meta } = await db.prepare(`INSERT INTO posts (listing_id, title, text, photo, film, clip, at, made) SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8
+    WHERE (SELECT COUNT(*) FROM posts WHERE listing_id = ?1 AND ${moves ? FILM : `${PIC} AND made >= ?9`}) < ?10`)
+    .bind(l.id, title, said, pic || null, film, reel || null, at, t, moves ? 0 : weekStart(), moves ? Math.min(1e6, videos) : (pic && week) || 1e6).run();
   if (!meta.changes) wait();
 }
 // A post goes with its photo and its likes
@@ -400,7 +429,7 @@ export const keepRanks = (db) => db.prepare(
 
 /* ---------- the addresses ---------- */
 
-const MINE = { spot, hours, photo, post, offer, plan: want }; // for the owner of a business, whose page is `l`
+const MINE = { spot, hours, photo, clip, post, offer, plan: want }; // for the owner of a business, whose page is `l`
 export async function api(ctx, [what, extra], isPost) {
   const { db, url } = ctx;
   try {

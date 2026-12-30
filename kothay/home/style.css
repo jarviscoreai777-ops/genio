@@ -200,6 +200,11 @@ main, .places { position: relative; }
 .film { position: relative; z-index: 0; overflow: hidden; display: grid; place-content: center; justify-items: center; gap: .5rem; background: #14391A; color: #FFF4DD; font: 600 1rem/1.4 var(--big); text-align: center; text-decoration: none; }
 .film svg { width: 2.4rem; height: 2.4rem; }
 .film img { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; opacity: .45; object-fit: cover; }
+/* One that lies with us: its own first picture, and a sign to play it */
+.film.own { width: 100%; border: 0; padding: 0; cursor: pointer; }
+.film.own img { opacity: 1; }
+.film.own svg { width: 3.5rem; height: 3.5rem; padding: 1rem; border-radius: 50%; background: rgb(13 41 19 / .78); }
+video.film.own { display: block; height: auto; max-height: 70vh; cursor: auto; }
 [data-shot-gate]:empty, [data-offer-say]:empty { display: none; }
 [data-offer-say] { margin-top: .7rem; }
 :is([data-shot-up], [data-post-up]) { scroll-margin-block: 7rem; } /* brought into view with room around it */
@@ -769,6 +774,8 @@ use.line { fill: none; stroke: rgb(255 255 255 / .55); stroke-width: 1; stroke-d
 [data-posts] li > * { grid-column: 1; }
 [data-posts] li > :is(img, .film) { grid-area: 1 / 2 / span 3 / 2; width: 4.5rem; height: 4.5rem; margin: 0; }
 [data-posts] .film span { display: none; }
+[data-posts] .film.own svg { width: 2rem; height: 2rem; padding: .55rem; }
+[data-posts] li > video.film.own { grid-area: auto / 1 / auto / -1; width: 100%; height: auto; margin: 0 0 .7rem; }
 [data-panel=mine] .posts .plain { justify-self: start; width: auto; padding-inline: 0; }
 [data-view-open] { text-decoration: underline; text-underline-offset: .3em; }
 [data-news] { margin-top: 2.25rem; }
@@ -842,19 +849,29 @@ use.line { fill: none; stroke: rgb(255 255 255 / .55); stroke-width: 1; stroke-d
 .fared p > span { display: inline-flex; align-items: center; gap: .3rem; }
 .fared p > span:last-child { margin-left: auto; }
 .fared p svg { width: 1.05rem; height: 1.05rem; }
-/* The photo of a post */
+/* The photo and the video of a post: one box for both, then what is chosen beside a box for the other */
+.media { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; margin-bottom: 1rem; }
+.media .shotpick { margin: 0; }
+.media:has(.shot:not([hidden])) .shotpick { min-height: 0; }
+.media:not(:has(.shot:not([hidden]))) > .shotpick { grid-column: 1 / -1; }
+.shot { position: relative; aspect-ratio: 1; border-radius: var(--round); overflow: hidden; }
+.shot :is(img, video) { width: 100%; height: 100%; object-fit: cover; }
+.shot [data-clip-play], .shot .film { display: grid; height: 100%; }
+.shot video.film.own { height: 100%; object-fit: contain; }
+.account .shot .off { position: absolute; z-index: 2; top: 0; right: 0; display: grid; place-items: center; width: 44px; height: 44px; min-height: 0; padding: 0; border: 0; background: none; color: #FFF4DD; }
+.shot .off::before { content: ""; position: absolute; z-index: -1; inset: 6px; border-radius: 50%; background: rgb(13 41 19 / .78); }
+.shot .off svg { width: 1.1rem; height: 1.1rem; }
 .account .shotpick { position: relative; display: grid; place-items: center; min-height: 9rem; border: 1.5px dashed var(--line); border-radius: var(--round); background: var(--box); overflow: hidden; cursor: pointer; }
 .shotpick > * { grid-area: 1 / 1; }
-.shotpick img { width: 100%; max-height: 18rem; }
 .shotpick b { display: inline-flex; align-items: center; gap: .5rem; }
-.shotpick img:not([hidden]) + b { align-self: end; justify-self: start; margin: .6rem; padding: .35rem .8rem; border-radius: 99px; background: var(--box); }
-.account .shotpick:has(img:not([hidden])) { border-style: solid; border-color: transparent; }
 .account .shotpick input { position: absolute; inset: 0; height: 100%; padding: 0; opacity: 0; cursor: pointer; }
 .account .shotpick:has(:focus-visible) { outline: 3px solid var(--cream); outline-offset: 3px; }
-[data-film-open], [data-shot-up] { margin-bottom: 1.25rem; }
-[data-shot-gate] { margin: -.4rem 0 .8rem; }
-[data-shot-drop] { margin: -.75rem 0 .5rem; padding-inline: 0; }
+[data-film-open] { margin-block: -.5rem .6rem; padding-inline: 0; }
+[data-shot-up] { margin-bottom: 1.25rem; }
+[data-send-load]:not([hidden]) { margin-block: 1rem; }
+[data-shot-gate] { margin: 0 0 .8rem; }
 [data-shot-say]:not(:empty) { margin-bottom: 1rem; }
+[data-shot-say].calm { color: inherit; }
 /* A field that is not right */
 .account [aria-invalid=true]:not([type=checkbox]) { border-color: var(--bad); box-shadow: 0 0 0 1px var(--bad); }
 .wrong { display: flex; flex-wrap: wrap; gap: .5rem; }

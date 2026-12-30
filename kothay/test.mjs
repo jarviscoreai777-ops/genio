@@ -3,7 +3,7 @@
 // .dev.vars must hold ADMIN_PASSWORD="local-admin-password"
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { PLANS, START } from "./src/config.js";
+import { PLANS, START, CLIP } from "./src/config.js";
 const BASE = process.env.BASE || "http://localhost:8787";
 assert.match(BASE, /localhost|127\.0\.0\.1/, "only for a local site");
 const uid = Date.now().toString(36);
@@ -23,6 +23,7 @@ function browser() {
     return { status: r.status, ...JSON.parse(r.text) };
   };
   go.photo = async (bytes) => { const r = await go("/api/photo", bytes); return { status: r.status, ...JSON.parse(r.text) }; };
+  go.clip = async (sheet, film) => { const first = await go("/api/clip", sheet), { id } = JSON.parse(first.text); if (!id || !film) return { status: first.status, id }; const r = await go(`/api/clip?part=${id}`, film); return { ...JSON.parse(r.text), status: r.status, id }; };
   go.me = async () => (await go.api("me")).me;
   return go;
 }
@@ -64,6 +65,7 @@ for (const [id, p] of Object.entries(PLANS)) {
   assert.equal(+/\bprice: (\d+)/.exec(row)[1], p.price, id);
   for (const k of ["photos", "week", "videos"]) assert.equal(new RegExp(`\\b${k}: (\\w+)`).exec(row)?.[1] ?? "none", String(p[k] ?? "none"), `${id} ${k}`);
 }
+assert.match(words, new RegExp(`CLIP = \\{ seconds: ${CLIP.seconds}, mb: ${CLIP.mb} \\}`));
 ok("one set of plans");
 
 // opening an account
@@ -184,9 +186,42 @@ assert.match((await guest(shown)).headers.get("cache-control"), /public/);
 const newest = (await post({})).me.posts[0].photo, withPosts = (await guest(at)).text;
 assert.match(withPosts, new RegExp(`class="cover"[^>]*/img/${newest}"|/img/${newest}"[^>]*class="cover"`));
 assert.match(withPosts, /href="https:\/\/youtu\.be\/abc"/);
-for (let i = 2; i < START.week; i++) assert.equal((await post({})).status, 200, `photo ${i + 1} of the week`);
+for (let i = 1; i < START.week; i++) assert.equal((await post({})).status, 200, `photo ${i + 1} of the week`);
 assert.equal((await owner.photo(png)).status, 409, "twelve a week");
 assert.equal((await owner.api("post", { title: "Words still go" })).status, 200);
+for (const p of (await owner.me()).posts) await owner.api("post/drop", { id: p.id });
+// a video from the phone: six moments of it, then the file; it takes the place of a video and not that of a photo
+const film = new Uint8Array(5000).map((_, i) => i % 251); film.set([0, 0, 0, 32, 102, 116, 121, 112]);
+assert.equal((await owner.clip(film)).status, 415, "the first part is a picture");
+assert.equal((await owner.clip(png, png)).status, 415, "the second is a video");
+assert.equal((await owner.clip(png, new Uint8Array(CLIP.mb * 1e6 + 1).fill(1))).status, 413);
+const empty = (await owner.clip(png)).id, reel = await owner.clip(png, film);
+assert.equal(reel.status, 200);
+assert.equal((await owner(`/api/clip?part=${reel.id}`, film)).status, 409, "a file comes once");
+assert.equal((await rival(`/api/clip?part=${empty}`, film)).status, 409, "nobody fills the place of another");
+assert.equal((await rival.api("post", { clip: reel.id })).status, 422);
+assert.equal((await owner.api("post", { clip: empty })).status, 422, "without its file it is nothing");
+const still = await owner("/api/photo?film", png), moving = (await owner.api("post", { clip: reel.id, photo: JSON.parse(still.text).id })).me.posts[0], tape = `/film/${reel.id}`;
+assert.equal(moving.clip, reel.id);
+assert.equal((await owner.api("post", { clip: reel.id })).status, 422, "one video, one post");
+assert.equal((await owner.api("post", { film: "https://youtu.be/abd" })).status, 409, "it is the one video of the first days");
+assert.equal((await owner.clip(png)).status, 409);
+const part = async (range) => { const r = await fetch(BASE + tape, { headers: range ? { range } : {} }); return [r.status, r.headers.get("content-range"), (await r.arrayBuffer()).byteLength, r.headers.get("content-type")]; };
+assert.deepEqual(await part(), [200, null, 5000, "video/mp4"]);
+assert.deepEqual(await part("bytes=0-1"), [206, "bytes 0-1/5000", 2, "video/mp4"]);
+assert.deepEqual(await part("bytes=0-"), [206, "bytes 0-4999/5000", 5000, "video/mp4"]);
+assert.deepEqual(await part("bytes=-100"), [206, "bytes 4900-4999/5000", 100, "video/mp4"]);
+assert.equal((await part("bytes=9000-"))[0], 416);
+assert.match((await guest(at)).text, new RegExp(`<video[^>]*src="${tape}"[^>]*poster="/img/${moving.photo}"`));
+assert.match((await admin("/admin")).text, new RegExp(`/admin/sheet/${reel.id}`));
+assert.equal((await admin(`/admin/sheet/${reel.id}`)).status, 200);
+assert.notEqual((await owner(`/admin/sheet/${reel.id}`)).status, 200, "the sheets are for the admin alone");
+for (let i = 0; i < START.week; i++) assert.equal((await post({})).status, 200, `the video took no place of photo ${i + 1}`);
+await admin(`/admin/clip/${reel.id}/drop`, {});
+assert.equal((await guest(tape)).status, 404);
+assert.equal((await owner.me()).posts.some((p) => p.clip), false, "its post went too");
+assert.match((await owner.me()).warned[1], /photo or video/);
+await admin(`/admin/listing/${id}/forgive`, {});
 for (const p of (await owner.me()).posts) await owner.api("post/drop", { id: p.id });
 assert.equal((await owner.photo(png)).status, 200, "a post that is taken away gives its place back");
 for (const href of ["javascript:alert(1)", "https://youtube.com.evil.example/x", "http://youtu.be/abc", "https://evil.example/youtu.be/x", "https://a@youtu.be/x"]) assert.equal((await owner.api("post", { film: href })).status, 422, href);

@@ -2,7 +2,8 @@
 // Once the site is live a step is never edited: a change to the tables is a new file at the end.
 import { now } from "./lib.js";
 
-const statements = (file) => file.replace(/--.*$/gm, "").split(";").map((s) => s.trim()).filter(Boolean);
+// A statement ends with a line; the ; inside a trigger stands in the middle of one
+const statements = (file) => file.replace(/--.*$/gm, "").split(/;\s*$/m).map((s) => s.trim()).filter(Boolean);
 const last = async (db) => (await db.prepare("SELECT COALESCE(MAX(n), 0) AS n FROM steps").first()).n;
 
 export async function build(db, steps) {

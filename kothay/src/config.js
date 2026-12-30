@@ -11,7 +11,7 @@ export const REMIND_DAYS = 15;
 
 // A page without a plan is free for good: one post a day with a photo in it, nobody pays for being found.
 // week: how many of its posts may bring a photo in one week, counted anew every Saturday; videos: how many of its posts may
-// hold one, a link to YouTube or Facebook. Where a week is given, one may post as often as one likes
+// hold one, from the phone or as a link to YouTube or Facebook. A post with a video counts as a video, not as a photo. Where a week is given, one may post as often as one likes
 export const NOTHING = { videos: 0 };
 // Every new business has this for its first days, once, beside the free page: about four tenths of Pro. Only its owner is told, with the last day
 export const START = { days: 90, week: 12, videos: 1, contact: true };
@@ -23,6 +23,12 @@ export const WATCH = { most: 3, days: 30, seconds: 8, hourly: 10 };
 // A review of an account younger than `young` days is seen by everyone after `hours`
 export const HOLD = { young: 7, hours: 24 };
 export const OFFER_HOURS = [[0, 24], [8, 12], [12, 16], [16, 19], [19, 24]];
+
+// A video from the phone: the browser makes it smaller and keeps its first seconds (home/video/). mb: the largest file that is taken;
+// each: how many MB one business may fill, about
+// 25 of them; links have no end. room: the same for all of them together, a little less than what Workers KV gives for free. MAX_FILM_MB in
+// the settings changes it
+export const CLIP = { seconds: 30, mb: 15, each: 150, room: 900 };
 
 // The order of a list (src/order.js). The first `sponsored` places belong to Max and are marked; when more have paid they
 // take turns, a new turn every `minutes`. A place with at least `enough` reviews and less than `lowest` stars does not get one.

@@ -187,4 +187,5 @@ export const cleanUp = (db) => db.batch([
   db.prepare("DELETE FROM visits WHERE hour < ?").bind(Math.floor(now() / 3600) - 24 * 60),
   // A photo that was sent for a post which was never written
   db.prepare("DELETE FROM photos WHERE at < ? AND id NOT IN (SELECT photo FROM posts WHERE photo IS NOT NULL)").bind(now() - 86400),
+  db.prepare("DELETE FROM clips WHERE at < ? AND id NOT IN (SELECT clip FROM posts WHERE clip IS NOT NULL)").bind(now() - 86400),
 ]);
