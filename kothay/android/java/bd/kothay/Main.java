@@ -16,6 +16,7 @@ import android.view.WindowManager;
 import android.webkit.CookieManager;
 import android.webkit.GeolocationPermissions;
 import android.webkit.ValueCallback;
+import android.webkit.WebBackForwardList;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
@@ -113,8 +114,13 @@ public class Main extends Activity {
     /** Back closes the video, then the page on top, then goes one page back, then leaves the app. */
     void back() {
         if (film != null) phone.onHideCustomView();
-        else if (top != null && top.canGoBack()) top.goBack();
-        else if (top != null) closeTop();
+        else if (top != null) {
+            // The empty page that a new window starts with is no page to go back to
+            WebBackForwardList was = top.copyBackForwardList();
+            int at = was.getCurrentIndex();
+            if (at > 0 && !"about:blank".equals(was.getItemAtIndex(at - 1).getUrl())) top.goBack();
+            else closeTop();
+        }
         else if (web.canGoBack()) web.goBack();
         else moveTaskToBack(true);
     }

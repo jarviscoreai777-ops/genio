@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Since Android 12 the phone itself shows the icon while the app starts, on the colour that stands here -->
+<resources>
+  <style name="App" parent="@android:style/Theme.Material.Light.NoActionBar">
+    <item name="android:windowLightStatusBar">false</item>
+    <item name="android:windowBackground">@color/green</item>
+    <item name="android:statusBarColor">@color/green</item>
+    <item name="android:navigationBarColor">@color/green</item>
+    <item name="android:colorAccent">#BA5026</item>
+  </style>
+</resources>
