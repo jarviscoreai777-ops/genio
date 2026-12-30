@@ -1,7 +1,7 @@
 // The pages that stand beside the first page (home/): one for each place, district and food, made here so that search engines and slow
 // phones get everything at once; and the pages for the password and for the admin
 import { shut, whyOf } from "./look.js";
-import { SITE, PLANS, REMIND_DAYS, WATCH, TYPES, FOODS, ORDER, HOLD, SPOT } from "./config.js";
+import { SITE, PLANS, REMIND_DAYS, WATCH, TYPES, FOODS, ORDER, HOLD, SPOT, enough } from "./config.js";
 import { DISTRICTS, BY_SLUG } from "./districts.js";
 import { html, raw, jsonLd, bnNum, taka, bnDate, bnTime, now } from "./lib.js";
 import { planNow } from "./order.js";
@@ -29,10 +29,12 @@ ${index ? html`<link rel="canonical" href="${url}">` : html`<meta name="robots" 
 <meta property="og:title" content="${title}">
 <meta property="og:description" content="${desc}">
 <meta property="og:url" content="${url}">
-<meta property="og:image" content="${ctx.origin}${image || "/og.png"}">
+<meta property="og:image" content="${ctx.origin}${image || "/og.jpg"}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#1A4720">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/noto-bn.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/pages.css">
 <script src="/pages.js" defer></script>
@@ -74,7 +76,7 @@ export function list(ctx, { type, district, food, places }) {
   const c = crumbs(ctx, [["হোম", "/"], [t.bn, `/${t.path}`], ...(food ? [[food.name, here]] : district ? [[district.bn, here]] : [])]);
   return page(ctx, {
     title: heading, desc: `${heading}: ছবি, দাম, রিভিউ আর রাস্তা দেখে বাছুন। ${places.length ? `${bnNum(places.length)}টি জায়গা।` : ""}`, path: here,
-    index: places.some((l) => !l.demo) || (!district && !food), // an empty page is nothing to find
+    index: enough(places.filter((l) => !l.demo).length, district || food),
     ld: [c.ld, ...(places.length ? [{ "@context": "https://schema.org", "@type": "ItemList", itemListElement: places.filter((l) => !l.demo).slice(0, 30).map((l, i) => ({ "@type": "ListItem", position: i + 1, url: `${ctx.origin}/place/${l.slug}`, name: l.name })) }] : [])],
     body: html`${c.view}<h1>${heading}</h1>${food ? html`<p class="lead">${food.line}</p>` : ""}
 <p><a class="btn" href="/#${food ? `see-${food.taste}` : t.path}">ছবি আর ম্যাপে খুঁজুন</a></p>
@@ -141,12 +143,15 @@ export const privacy = (ctx) => page(ctx, {
   body: html`<h1>গোপনীয়তা ও নিয়ম</h1>
 <h2>যারা খোঁজেন</h2><p>খুঁজতে অ্যাকাউন্ট লাগে না। অ্যাকাউন্ট খুললে আপনার নাম, ইমেইল, ছবি (দিলে), সেভ করা জায়গা, লাইক ও রিভিউ রাখা হয়। রিভিউয়ের সাথে আপনার নাম সবাই দেখে, বাকিগুলো শুধু আপনি। আপনি কোথায় আছেন সেটা আমাদের কাছে আসে না: দূরত্ব ও কাছের জায়গার হিসাব আপনার ফোনেই হয়।</p>
 <h2>যারা ব্যবসা যোগ করেন</h2><p>নাম, ইমেইল, মোবাইল নম্বর, আর দরজায় দাঁড়িয়ে নেওয়া ব্যবসার লোকেশন রাখা হয়। ব্যবসার নাম, জায়গা, ছবি, পোস্ট, দাম ও খোলার সময় সবাই দেখে। প্ল্যানে কল ও WhatsApp বোতাম থাকলে মোবাইল নম্বরও দেখে। ইমেইল কাউকে দেখানো হয় না।</p>
+<h2>বয়স</h2><p>অ্যাকাউন্ট খুলতে বয়স ১৮ বা বেশি হতে হবে।</p>
 <h2>অনুমোদন</h2><p>নতুন ব্যবসা আমরা দেখে চালু করি। চালু হওয়ার পর নাম, নম্বর বা দূরের নতুন লোকেশন দিলে সেটাও আগে দেখি। লোকেশন ${bnNum(SPOT.days)} দিনে একবার বদলানো যায়। ভুয়া তথ্য, অন্যের ছবি বা অন্যের ব্যবসা দিলে সরিয়ে দিই।</p>
 <h2>ছবি ও ভিডিও</h2><p>ব্যবসার প্রতিটা ছবি, আর প্রতিটা ভিডিওর ৬টা মুহূর্ত, রাখার আগে Cloudflare-এর একটা প্রোগ্রাম দেখে। অশালীন কিছু, রক্ত বা মারামারি, গালি আর মাদক রাখা হয় না, আর মালিককে সতর্ক করা হয়। প্রোগ্রাম ভুল করতে পারে, তাই আমরাও দেখি।</p>
 <h2>রিভিউ</h2><p>এক জায়গায় একজনের একটাই রিভিউ, আর ব্যবসার অ্যাকাউন্ট থেকে দেওয়া যায় না। নতুন অ্যাকাউন্টের রিভিউ ${bnNum(HOLD.hours)} ঘণ্টা পর সবাই দেখে। মালিক উত্তর দিতে পারেন, মুছতে পারেন না। গালি, মিথ্যা বা কারও ব্যক্তিগত তথ্য থাকলে আমরা সরাই। কেউ সেখানে সত্যিই গেছেন কি না আমরা যাচাই করতে পারি না।</p>
 <h2>কে আগে দেখায়</h2><p>যারা Max প্ল্যান নেন তাদের থেকে সর্বোচ্চ ${bnNum(ORDER.sponsored)}টি জায়গা পালা করে তালিকার উপরে থাকে, সেখানে “স্পনসর্ড” লেখা থাকে। বাকি সব রিভিউ দিয়ে সাজানো; রিভিউ সমান হলে বড় প্ল্যান আগে। নামের পাশের ব্যাজ বলে কে কোন প্ল্যান নিয়েছেন, কে ভালো সেটা নয়।</p>
 <h2>গোনা ও নিরাপত্তা</h2><p>কোন পেজ আর পোস্ট কত বার দেখা হলো আর কল বোতাম কত বার চাপা হলো, সেটা গোনা হয়, কে করলেন তা নয়। বারবার ভুল পাসওয়ার্ড ঠেকাতে ইন্টারনেট ঠিকানার একটা সংকেত এক দিন পর্যন্ত থাকে। পাসওয়ার্ড ও রিকভারি কোড এমন রূপে রাখি যা থেকে আসলটা পড়া যায় না। লগইন মনে রাখতে একটা কুকি লাগে; বিজ্ঞাপনের কুকি নেই। তথ্য থাকে Cloudflare-এর সার্ভারে, দেশের বাইরে।</p>
 <h2>অ্যাকাউন্ট মুছে ফেলা</h2><p>অ্যাকাউন্টের “ইমেইল ও পাসওয়ার্ড” পেজ থেকে নিজেই মুছতে পারেন। প্রোফাইল, ব্যবসা, ছবি, ভিডিও, পোস্ট, রিভিউ, লাইক সব সাথে সাথে মুছে যায়; ছবি আর ভিডিও পুরোপুরি যেতে এক দিন লাগতে পারে। শুধু পেমেন্টের হিসাব থাকে, নাম ছাড়া। একই নম্বরে শুরুর সুবিধা যেন দুইবার না নেওয়া হয়, সেজন্য ব্যবসার নাম ও নম্বরও থাকে।</p>
+<h2>আপনার তথ্য, আপনার অধিকার</h2><p>নিজের তথ্য অ্যাকাউন্টে দেখতে, বদলাতে ও মুছতে পারেন। আপনার তথ্য আমরা কাউকে বিক্রি করি না।</p>
+<h2>আপনার ছবি কেউ দিয়ে থাকলে</h2><p>আপনার তোলা ছবি বা ভিডিও, বা আপনার ছবি অনুমতি ছাড়া এখানে থাকলে লিখে জানান, সাথে সেই পেজের লিংক দিন।${ctx.env.CONTACT_EMAIL ? html` ঠিকানা: <a href="mailto:${ctx.env.CONTACT_EMAIL}">${ctx.env.CONTACT_EMAIL}</a>।` : ""} আমরা দেখে দ্রুত সরাব আর আপনাকে লিখে উত্তর দেব।</p>
 <h2>ভুল তথ্য জানান</h2><p>লগইন করে যেকোনো জায়গার পেজের নিচ থেকে জানাতে পারেন।${ctx.env.CONTACT_EMAIL ? html` অন্য কথা থাকলে <a href="mailto:${ctx.env.CONTACT_EMAIL}">${ctx.env.CONTACT_EMAIL}</a>।` : ""}</p>`,
 });
 
@@ -206,6 +211,7 @@ const ASKS = { shop: "নাম", phone: "নম্বর", spot: "লোকে�
 
 export const admin = (ctx, { pending, asking, wanting, held, reports, posts, photos, clips, warned, blind, ending, recent, q, log, size, counts }, note) => priv(ctx, "অ্যাডমিন", html`<div class="bar"><h1>অ্যাডমিন</h1>${act("logout", "লগআউট")}</div>${message(note, "ok")}
 <p>চালু ব্যবসা ${bnNum(counts.live)}টি। গত ৩০ দিনে টাকা ${taka(counts.money)}। সাধারণ অ্যাকাউন্ট ${bnNum(counts.customers)}টি, ব্যবসার অ্যাকাউন্ট ${bnNum(counts.businesses)}টি।</p>
+${ctx.env.CONTACT_EMAIL ? "" : message("যোগাযোগের ইমেইল দেওয়া নেই। সবার জন্য খোলার আগে Cloudflare-এ CONTACT_EMAIL বসান।")}
 ${size > FULL * 0.7e6 ? message(`ডেটাবেসে ${bnNum(Math.round(size / 1e6))} MB জমেছে। ফ্রি প্ল্যানে ${bnNum(FULL)} MB পর্যন্ত রাখা যায়। ছবি R2-তে সরানোর সময় হয়েছে।`) : ""}
 <h2>নতুন ব্যবসা (${bnNum(pending.length)})</h2>${pending.map((l) => html`<section class="mine">${head(l)}<p>${at(l)}, ${bnNum(l.acc)} মিটার এদিক-ওদিক</p>${l.had ? message(`এই নম্বরে আগেও শুরুর সুবিধা নেওয়া হয়েছে: ${l.had}। এবার পাবে না।`, "info") : ""}<div class="acts">${act(`listing/${l.id}/approve`, "অনুমোদন দিন", false)}${why(`listing/${l.id}/reject`, "ফেরত দিন", "কারণ")}</div></section>`)}
 <h2>তথ্য বদলাতে চান (${bnNum(asking.length)})</h2>${asking.map((l) => { const a = JSON.parse(l.asks); return html`<section class="mine">${head(l)}<p>${Object.keys(a).map((k) => html`নতুন ${ASKS[k]}: ${k === "spot" ? html`${a.spot[4]}, ${BY_SLUG[a.spot[3]].bn}, ${at(l, a.spot[0], a.spot[1])}` : html`<b>${k === "phone" ? "+" : ""}${a[k]}</b>`}<br>`)}</p><div class="acts">${act(`listing/${l.id}/change`, "মেনে নিন", false)}${act(`listing/${l.id}/keep`, "আগেরটা রাখুন")}</div></section>`; })}

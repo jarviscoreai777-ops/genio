@@ -1,0 +1,38 @@
+# Builds the Android app of kothay/android and tries it on a real Android (an emulator with version 16), whenever it changes
+name: kothay app
+on:
+  workflow_dispatch:
+  push:
+    paths: ["kothay/android/**", ".github/workflows/kothay-app.yml"]
+permissions:
+  contents: read
+jobs:
+  try:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - name: Build
+        working-directory: kothay/android
+        run: |
+          bash build.sh
+          keytool -genkeypair -keystore /tmp/try.jks -storepass only-for-tests -keyalg RSA -validity 10000 -alias app -dname CN=Test
+          KEY=/tmp/try.jks KEY_PASS=only-for-tests OUT=kothay.apk bash build.sh https://nothing-here.invalid 1
+      - name: Start Android
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          bin=$(ls -d $ANDROID_HOME/cmdline-tools/*/bin | tail -1)
+          image="system-images;android-36;google_apis;x86_64"
+          (yes || true) | $bin/sdkmanager --install emulator platform-tools "$image" > /dev/null
+          echo no | $bin/avdmanager create avd -n phone -k "$image" -d pixel_7
+          echo "$ANDROID_HOME/platform-tools" >> $GITHUB_PATH
+          nohup $ANDROID_HOME/emulator/emulator -avd phone -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -memory 4096 > /tmp/emulator.log 2>&1 &
+          $ANDROID_HOME/platform-tools/adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 1; done'
+      - name: Try the app
+        working-directory: kothay/android
+        run: node test.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: app, path: "kothay/android/*.apk\nkothay/android/shots" }

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What stands on the screen until the first page is there -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+  <item android:drawable="@color/green" />
+  <item><bitmap android:src="@mipmap/icon_front" android:gravity="center" /></item>
+</layer-list>

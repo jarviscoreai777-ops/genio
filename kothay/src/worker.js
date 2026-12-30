@@ -1,6 +1,6 @@
 // Routes: reads the request, talks to the database, returns a page. The page at / and its accounts are in home/ and api.js
 import { lookAgain, takeAway, takeClip, emptyBin } from "./look.js";
-import { PLANS, START, REMIND_DAYS, WATCH, TYPES, FOODS, daysOf, typeOfPath } from "./config.js";
+import { PLANS, START, REMIND_DAYS, WATCH, TYPES, FOODS, daysOf, typeOfPath, enough } from "./config.js";
 import { BY_SLUG } from "./districts.js";
 import * as view from "./views.js";
 import { BEST, arrange, planNow } from "./order.js";
@@ -69,7 +69,7 @@ async function home(ctx) {
   const live = { me: await meOf(ctx.db, ctx.user), contact: ctx.env.CONTACT_EMAIL || "" };
   return page(front
     .replace(/<meta name="claude:search"[^>]*>\n?/, "")
-    .replace("</head>", () => `<link rel="canonical" href="${ctx.origin}/">\n<meta property="og:title" content="কোথায়: বাংলাদেশের রেস্টুরেন্ট ও হোটেল খুঁজুন">\n<meta property="og:image" content="${ctx.origin}/og.png">\n<meta property="og:url" content="${ctx.origin}/">\n<script type="application/ld+json">${inScript(about)}</script>\n${DATA}${inScript(live)}</script>\n</head>`)
+    .replace("</head>", () => `<link rel="canonical" href="${ctx.origin}/">\n<link rel="manifest" href="/manifest.webmanifest">\n<link rel="apple-touch-icon" href="/apple-touch-icon.png">\n<meta property="og:title" content="কোথায়: বাংলাদেশের রেস্টুরেন্ট ও হোটেল খুঁজুন">\n<meta property="og:image" content="${ctx.origin}/og.jpg">\n<meta property="og:url" content="${ctx.origin}/">\n<script type="application/ld+json">${inScript(about)}</script>\n${DATA}${inScript(live)}</script>\n</head>`)
     .replace('<script src="app.js" defer>', '<script src="/places.js" defer></script>\n<script src="app.js" defer>')
     .replace('data-cards></div>', () => `data-cards>${first}</div>`));
 }
@@ -149,14 +149,16 @@ async function profilePicture(ctx, id) {
 
 async function sitemap(ctx) {
   const { results } = await ctx.db.prepare(`SELECT l.slug, l.type, l.tags, l.district, l.updated_at FROM listings l WHERE ${LIVE} AND l.demo = 0 LIMIT 40000`).all();
-  const urls = new Map([["/", 0], ["/restaurants", 0], ["/hotels", 0]]), later = (path, t) => urls.set(path, Math.max(urls.get(path) || 0, t));
+  const urls = new Map([["/", { t: 0, n: 1 }]]);
+  const add = (path, t, narrow) => { const u = urls.get(path) || { t: 0, n: 0, narrow }; urls.set(path, { ...u, t: Math.max(u.t, t), n: u.n + 1 }); };
   for (const l of results) {
-    later(`/${TYPES[l.type].path}/${l.district}`, l.updated_at);
-    later(`/place/${l.slug}`, l.updated_at);
-    for (const f of FOODS) if (l.type === "restaurant" && l.tags.split("|").includes(f.tag)) later(`/food/${f.slug}`, l.updated_at);
+    add(`/${TYPES[l.type].path}`, l.updated_at);
+    add(`/${TYPES[l.type].path}/${l.district}`, l.updated_at, true);
+    add(`/place/${l.slug}`, l.updated_at);
+    for (const f of FOODS) if (l.type === "restaurant" && l.tags.split("|").includes(f.tag)) add(`/food/${f.slug}`, l.updated_at, true);
   }
   return text(
-    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[...urls].map(([p, t]) =>
+    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[...urls].filter(([, u]) => enough(u.n, u.narrow)).map(([p, { t }]) =>
       `<url><loc>${ctx.origin}${p}</loc>${t ? `<lastmod>${new Date(t * 1000).toISOString().slice(0, 10)}</lastmod>` : ""}</url>`).join("\n")}\n</urlset>\n`,
     200, "application/xml");
 }

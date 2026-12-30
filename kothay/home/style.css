@@ -337,6 +337,8 @@ use.line { fill: none; stroke: rgb(255 255 255 / .55); stroke-width: 1; stroke-d
 .foot .wrap { display: grid; gap: 2rem; }
 .foot h2 { font: 600 1.1rem/1.4 var(--big); margin-bottom: .35rem; }
 .foot .logo + p { margin-top: .25rem; max-width: 22em; color: var(--soft); }
+.foot [data-install] { margin-top: 1rem; }
+.foot [data-install-say]:not(:empty) { margin-top: .6rem; color: var(--soft); }
 .credits { margin-top: 1.5rem; font-size: 1rem; }
 .credits summary { min-height: 44px; padding-top: .6rem; color: var(--soft); cursor: pointer; }
 .credits ul { padding-left: 1.1rem; }

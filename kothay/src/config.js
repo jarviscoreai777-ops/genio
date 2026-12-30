@@ -68,4 +68,6 @@ export const FOODS = [
   { slug: "mishti", taste: "sweet", tag: "মিষ্টি ও ডেজার্ট", name: "মিষ্টি ও ডেজার্ট", line: "গোলাপজাম, রসগোল্লা বা কেক। শেষ পাতে একটু মিষ্টি।" },
 ];
 
+// A list with fewer places than this is not shown to search engines: they take thin pages for a sign of a poor site
+export const enough = (places, narrow) => places >= (narrow ? 3 : 1);
 export const typeOfPath = (path) => Object.keys(TYPES).find((t) => TYPES[t].path === path);

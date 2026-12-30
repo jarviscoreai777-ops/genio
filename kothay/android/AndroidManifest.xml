@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- build.sh fills in the package, the name and the numbers. The exact location is for owners, who stand at their door when they add their place; for everybody else a rough one is enough -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="bd.kothay">
+  <uses-permission android:name="android.permission.INTERNET" />
+  <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+  <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+  <uses-feature android:name="android.hardware.location" android:required="false" />
+  <uses-feature android:name="android.hardware.location.gps" android:required="false" />
+  <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+  <application
+      android:label="@string/name"
+      android:icon="@mipmap/icon"
+      android:theme="@style/App"
+      android:allowBackup="false"
+      android:usesCleartextTraffic="false"
+      android:supportsRtl="false">
+    <meta-data android:name="android.webkit.WebView.MetricsOptOut" android:value="true" />
+    <activity
+        android:name="bd.kothay.Main"
+        android:exported="true"
+        android:launchMode="singleTask"
+        android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|fontScale|locale|layoutDirection"
+        android:windowSoftInputMode="adjustResize">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity>
+  </application>
+</manifest>

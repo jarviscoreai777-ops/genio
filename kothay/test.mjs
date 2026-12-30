@@ -40,6 +40,11 @@ assert.match((await guest("/food/biryani")).text, /demo-r1/);
 assert.doesNotMatch((await guest("/food/seafood")).text, /demo-r1/);
 assert.match((await guest("/restaurants")).text, /class="tag">স্পনসর্ড/, "a Max place that leads says so");
 assert.doesNotMatch((await guest("/sitemap.xml")).text, /demo/);
+for (const [path, type] of [["/manifest.webmanifest", "manifest"], ["/sw.js", "javascript"], ["/offline", "html"], ["/og.jpg", "jpeg"], ["/icon-192.png", "png"], ["/icon-512.png", "png"], ["/icon-full.png", "png"], ["/apple-touch-icon.png", "png"]]) {
+  const r = await fetch(BASE + path, { redirect: "manual" });
+  assert.equal(r.status, 200, path);
+  assert.match(r.headers.get("content-type"), new RegExp(type), path);
+}
 assert.match((await guest("/robots.txt")).text, /Sitemap: http/);
 for (const p of ["/hotels/atlantis", "/hotels/constructor", "/food/nothing", "/place/nothing", "/pricing", "/business/x"]) assert.equal((await guest(p)).status, 404, p);
 assert.equal((await guest("/hotels/")).status, 301);
@@ -173,7 +178,10 @@ assert.doesNotMatch(live, /noindex|<script>alert/);
 JSON.parse(live.match(/ld\+json">(.*?)<\/script>/s)[1]);
 assert.match(live, /href="tel:\+8801712345678"/, "the call button of the first days");
 assert.match((await guest("/sitemap.xml")).text, new RegExp(slug));
-assert.match((await guest("/sitemap.xml")).text, /hotels\/bogura/);
+const map = (await guest("/sitemap.xml")).text;
+assert.match(map, /\/hotels</, "the list of all hotels has a place");
+assert.doesNotMatch(map, /hotels\/bogura/, "a list with one place is too thin for Google");
+assert.match((await guest("/hotels/bogura")).text, /noindex/);
 let mine = await owner.me();
 assert.ok(Math.abs(mine.start - Date.now() - START.days * 864e5) < 60000, "help for the first days");
 // a photo and a video, each in a post, as often as one likes; the newest photo is the big one of the page
