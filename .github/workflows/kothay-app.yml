@@ -17,8 +17,12 @@ jobs:
         with: { persist-credentials: false }
       - name: Build
         working-directory: kothay/android
+        # The test copy is made with Ubuntu's own tools, the other one with the Android SDK: so both ways of build.sh are tried
         run: |
-          bash build.sh
+          sudo apt-get update -qq && sudo apt-get install -y -qq aapt apksigner zipalign dalvik-exchange libandroid-23-java > /dev/null
+          curl -sSf -o /tmp/android-16.jar https://repo1.maven.org/maven2/org/robolectric/android-all/16-robolectric-13921718-2/android-all-16-robolectric-13921718-2.jar
+          echo "ead18e465e8a4c2b93a59d7d7a68c1830f3cd8f1b6bcdfd96f45d658ba979ce3  /tmp/android-16.jar" | sha256sum -c
+          PATH=$JAVA_HOME_21_X64/bin:/usr/bin:$PATH JAVA_HOME=$JAVA_HOME_21_X64 ANDROID_HOME= ANDROID_JAR=/tmp/android-16.jar bash build.sh
           keytool -genkeypair -keystore /tmp/try.jks -storepass only-for-tests -keyalg RSA -validity 10000 -alias app -dname CN=Test
           KEY=/tmp/try.jks KEY_PASS=only-for-tests OUT=kothay.apk bash build.sh https://nothing-here.invalid 1
       - name: Start Android
