@@ -13,5 +13,6 @@
   //   ADMIN_PASSWORD  secret, at least 12 characters. The admin page stays closed without it
   //   BKASH_NUMBER, NAGAD_NUMBER  the numbers owners send money to. The payment form stays closed without one
   //   SITE_URL  full address of the live site once it has its own domain, e.g. "https://kothaybd.com"
+  //   MAX_DB_MB  photos are refused when the database is larger than this: 400 without it, 8000 fits the paid plan
   "keep_vars": true
 }

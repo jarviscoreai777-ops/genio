@@ -119,6 +119,11 @@ const imageType = (b) =>
     : b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47 ? "image/png"
       : String.fromCharCode(...b.slice(0, 4)) === "RIFF" && String.fromCharCode(...b.slice(8, 12)) === "WEBP" ? "image/webp" : null;
 
+// A full database stops every write, logins too. So photos stop first, with room left for the rest
+const FULL = "এখন নতুন ছবি নেওয়া যাচ্ছে না। পরে আবার চেষ্টা করুন।";
+const PHOTO_ROOM = 400; // MB of the 500 on the free plan; MAX_DB_MB in the settings changes it, for a paid plan 8000
+const noRoom = async ({ db, env }) => ((await db.prepare("SELECT 1").run()).meta?.size_after || 0) > (+env.MAX_DB_MB || PHOTO_ROOM) * 1e6;
+
 async function readImage(req) {
   const data = await readBody(req, 700000, "ছবিটি বেশি বড়।");
   const mime = data.byteLength > 12 && imageType(new Uint8Array(data, 0, 12));
@@ -183,7 +188,7 @@ async function foodPage(ctx, food) {
       ORDER BY (l.lat - ?) * (l.lat - ?) + (l.lng - ?) * (l.lng - ?) LIMIT 60`).bind(food.tag, from.lat, from.lat, from.lng, from.lng).all();
     return show(arrange(results.map((l) => ({ ...l, km: km(from.lat, from.lng, l.lat, l.lng) }))));
   }
-  const { list, more } = await best(ctx.db, `l.type = 'restaurant' AND ${HAS}`, [food.tag], 100);
+  const { list, more } = await memo(`food|${food.tag}`, 300, () => best(ctx.db, `l.type = 'restaurant' AND ${HAS}`, [food.tag], 100));
   return show(arrange(list, { more }));
 }
 
@@ -230,8 +235,9 @@ async function placePage(ctx, slug, note, status = 200) {
 }
 
 async function image(ctx, id) {
-  const cache = caches.default;
-  const hit = await cache.match(ctx.req);
+  // One copy per photo: words added to the address must not make the database read the photo again
+  const cache = caches.default, one = new Request(`${ctx.url.origin}/img/${id}`);
+  const hit = await cache.match(one);
   if (hit) return hit;
   const row = await ctx.db.prepare(`SELECT p.mime, p.data, l.user_id, ${LIVE} AS live FROM photos p JOIN listings l ON l.id = p.listing_id WHERE p.id = ?`).bind(id).first();
   if (!row || (!row.live && !(await mayPreview(ctx, row.user_id)))) return text("Not found", 404);
@@ -239,7 +245,7 @@ async function image(ctx, id) {
     // A phone keeps a photo for a week; the shared cache only for an hour, so that a closed place soon loses its photos too
     headers: { "content-type": row.mime, "cache-control": row.live ? "public, max-age=604800, s-maxage=3600" : "private, no-store", "x-content-type-options": "nosniff" },
   });
-  if (row.live) ctx.wait(cache.put(ctx.req, res.clone()));
+  if (row.live) ctx.wait(cache.put(one, res.clone()));
   return res;
 }
 
@@ -397,6 +403,7 @@ async function account(ctx, [action, kind, extra], post) {
       return go("/account/edit");
     }
     if (await tooMany(db, `pic:${user.id}`, 30, 3600)) return text("অনেকবার ছবি বদলেছেন। এক ঘণ্টা পর আবার করুন।", 429);
+    if (await noRoom(ctx)) return text(FULL, 507);
     const { mime, data } = await readImage(req);
     // REPLACE gives the new picture a new number, so no browser keeps showing the old one
     const row = await db.prepare("INSERT OR REPLACE INTO pictures (user_id, kind, mime, data) VALUES (?, ?, ?, ?) RETURNING id").bind(user.id, kind, mime, data).first();
@@ -600,6 +607,7 @@ async function owner(ctx, parts, post) {
     }
     if (post) {
       if (await tooMany(db, `photo:${user.id}`, 60, 3600)) return text("অনেক ছবি দিয়েছেন। এক ঘণ্টা পর আবার করুন।", 429);
+      if (await noRoom(ctx)) return text(FULL, 507);
       const { mime, data } = await readImage(req);
       // Count and insert in one statement, so parallel uploads cannot pass the limit
       const res = await db.prepare("INSERT INTO photos (listing_id, mime, data) SELECT ?, ?, ? WHERE (SELECT COUNT(*) FROM photos WHERE listing_id = ?) < ?")
