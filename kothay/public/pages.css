@@ -1,0 +1,96 @@
+/* The pages beside the first page: same colours, letters and buttons as home/style.css, without its movement */
+@font-face { font-family: "Noto Bangla"; src: url(/fonts/noto-bn.woff2) format("woff2"); font-weight: 400 700; font-display: swap; }
+:root { --green: #1A4720; --sand: #E0D0AE; --box: #EDE2C9; --ink: #1A4720; --soft: #3A4629; --rule: #C3B48E; --line: #6B774C; --leaf: #47752D; --orange: #BA5026; --bad: #932822; --pale: #FFF4DD; --edge: clamp(1rem, 4vw, 2.5rem); --r: .5rem; color-scheme: light; }
+*, ::before, ::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+body { margin: 0; background: var(--sand); color: var(--ink); font: 400 1.0625rem/1.6 "Noto Bangla", sans-serif; overflow-wrap: anywhere; }
+h1, h2, h3, p, ul, ol, dl, dd, blockquote { margin: 0; padding: 0; }
+h1, h2, h3 { font-weight: 700; line-height: 1.25; text-wrap: balance; }
+h1 { font-size: clamp(2rem, 1.6rem + 2vw, 3rem); }
+h2 { font-size: 1.6rem; }
+h3 { font-size: 1.2rem; }
+ul, ol { list-style: none; }
+img { display: block; max-width: 100%; height: auto; object-fit: cover; background: var(--rule); }
+a { color: inherit; text-underline-offset: .25em; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.skip { position: absolute; left: -999px; top: 0; z-index: 9; padding: .8rem 1rem; background: var(--box); }
+.skip:focus { left: 0; }
+.wrap { width: min(1100px, 100% - 2 * var(--edge)); margin-inline: auto; }
+.narrow { width: min(680px, 100% - 2 * var(--edge)); }
+main { padding: 2rem 0 4rem; }
+main > * + *, .place > * + *, #reviews > * + * { margin-top: 1rem; }
+main > * + h2, .place > * + h2, .place > * + #reviews { margin-top: 2.5rem; }
+
+.top { background: var(--green); color: var(--pale); }
+.top .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 1rem; min-height: 4rem; }
+.top svg { display: block; height: 2rem; width: auto; }
+.top nav { display: flex; }
+.top nav a { display: flex; align-items: center; min-height: 44px; padding: 0 .6rem; font-weight: 600; text-decoration: none; }
+.top nav a:last-child { margin-right: -.6rem; }
+.top :focus-visible, .foot :focus-visible { outline-color: var(--pale); }
+.foot { padding: 2.5rem 0; background: var(--green); color: var(--pale); }
+.foot svg { display: block; height: 2rem; width: auto; margin-bottom: .5rem; }
+.foot p a { display: inline-flex; align-items: center; min-height: 44px; }
+
+.lead { color: var(--soft); font-size: 1.15rem; }
+.fine, small { color: var(--soft); font-size: .95rem; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 3.25rem; padding: .5rem 1.5rem; border: 0; border-radius: var(--r); background: var(--orange); color: #FFFDF6; font: 600 1.15rem/1.35 "Noto Bangla", sans-serif; text-decoration: none; cursor: pointer; }
+.btn.line { background: none; box-shadow: inset 0 0 0 1.5px var(--line); color: var(--ink); }
+.btn.danger { background: var(--bad); }
+.btn:active { transform: scale(.98); }
+@media (hover: hover) { .btn:not(.line, .danger):hover { background: #A04219; } .btn.line:hover { background: rgb(26 71 32 / .08); } }
+.acts { display: flex; flex-wrap: wrap; gap: .6rem; }
+.msg { padding: .8rem 1rem; border-radius: var(--r); background: var(--box); font-weight: 600; }
+.msg.bad { background: var(--bad); color: #FFF4DD; }
+.crumbs ol { display: flex; flex-wrap: wrap; align-items: center; font-size: .95rem; }
+.crumbs li + li::before { content: "/"; margin: 0 .5rem; color: var(--line); }
+.crumbs a { display: inline-block; padding: .5rem 0; }
+
+.cards { display: grid; gap: 1.25rem; }
+.card a { display: grid; grid-template-columns: 7.5rem 1fr; gap: 1rem; align-items: center; text-decoration: none; }
+.pic { aspect-ratio: 4 / 3; border-radius: var(--r); overflow: hidden; background: var(--green); }
+.pic.hotel { background: var(--leaf); }
+.pic img { width: 100%; height: 100%; }
+.card p { color: var(--soft); }
+.card p b { color: var(--ink); }
+.card .tag { font-size: .9rem; }
+.card p .rate { margin-right: .5rem; padding: .1rem .45rem; border-radius: .3rem; background: var(--leaf); color: #FFFDF6; }
+@media (min-width: 720px) { .cards { grid-template-columns: repeat(3, 1fr); gap: 2rem 1.5rem; } .card a { grid-template-columns: 1fr; gap: .75rem; } }
+.chips { display: flex; flex-wrap: wrap; gap: .5rem; }
+.chips a { display: flex; align-items: center; min-height: 44px; padding: 0 .9rem; border-radius: var(--r); box-shadow: inset 0 0 0 1.5px var(--line); text-decoration: none; }
+.badge { display: inline-block; padding: 0 .5rem; border-radius: 99px; background: #5D6B77; color: #fff; font: 600 .85rem/1.6 "Noto Bangla", sans-serif; vertical-align: middle; }
+.badge.pro { background: #8F5C00; }
+.badge.max { background: #0069AD; }
+
+.shots { display: grid; grid-auto-flow: column; grid-auto-columns: min(88%, 34rem); gap: .6rem; overflow-x: auto; scroll-snap-type: x mandatory; }
+.shots img { width: 100%; aspect-ratio: 4 / 3; border-radius: var(--r); scroll-snap-align: start; }
+.facts { display: grid; grid-template-columns: auto 1fr; gap: .5rem 1.25rem; padding: 1rem 0; border-block: 1px solid var(--rule); }
+.facts dt { color: var(--soft); }
+.feed { display: grid; gap: 1rem; }
+.feed li { padding: 1rem; border-radius: var(--r); background: var(--box); }
+.feed img { width: 100%; margin-bottom: .75rem; border-radius: var(--r); }
+.feed small { display: block; }
+@media (min-width: 720px) { .feed { grid-template-columns: 1fr 1fr; align-items: start; } }
+.stars { background: linear-gradient(90deg, var(--orange) calc(var(--n) * 20%), var(--rule) 0); -webkit-background-clip: text; background-clip: text; color: transparent; letter-spacing: .05em; }
+.big { font-size: 1.2rem; }
+.said { padding: 1rem 0; border-bottom: 1px solid var(--rule); }
+.said blockquote { margin-top: .75rem; padding: .75rem 1rem; border-radius: var(--r); background: var(--box); }
+.about { white-space: pre-line; }
+summary { min-height: 44px; padding: .6rem 0; cursor: pointer; }
+
+form { display: grid; gap: 1rem; justify-items: start; }
+.f { display: grid; gap: .35rem; width: 100%; font-weight: 600; }
+.f small { font-weight: 400; }
+input:not([type=radio]), select, textarea { min-height: 3.25rem; width: 100%; padding: .5rem .9rem; border: 1.5px solid var(--line); border-radius: var(--r); background: #FFF9EA; color: var(--ink); font: inherit; font-weight: 400; }
+.pick { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin: 0; padding: 0; border: 0; }
+.pick legend { font-weight: 600; }
+.pick label { display: flex; align-items: center; gap: .5rem; min-height: 44px; }
+.pick input { width: 1.3rem; height: 1.3rem; accent-color: var(--orange); }
+.code { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; padding: 1.25rem; border-radius: var(--r); background: var(--box); }
+.code b { font-size: 1.6rem; letter-spacing: .06em; }
+.bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
+.mine { padding: 1.25rem; border-radius: var(--r); background: var(--box); }
+.mine > * + * { margin-top: .6rem; }
+.inline { display: flex; flex-wrap: wrap; gap: .5rem; }
+.inline input, .inline select { width: auto; flex: 1 1 9rem; }
+main > ul:not([class]) li { padding: .5rem 0; }

@@ -2,16 +2,17 @@
   "name": "kothay",
   "main": "src/worker.js",
   "compatibility_date": "2026-12-22",
-  "assets": { "directory": "./public" },
+  "build": { "command": "node build.mjs", "watch_dir": ["home", "public"] },
+  "assets": { "directory": "./dist" },
   // No database_id: the first deploy makes the database, the first visit makes its tables
   "d1_databases": [{ "binding": "DB", "database_name": "kothay" }],
-  // Every night at 02:17 in Dhaka: old sessions, counts and log lines are cleared
-  "triggers": { "crons": ["17 20 * * *"] },
+  // Every hour: reviews of new accounts that have waited long enough, the ranks of the month, and old sessions, counts and log lines go
+  "triggers": { "crons": ["17 * * * *"] },
   // Errors are kept so that a problem number leads to its cause. Addresses of visits are not: they can hold somebody's location
   "observability": { "enabled": true, "logs": { "invocation_logs": false } },
   // Set in the Cloudflare dashboard (Settings, Variables and Secrets), so that a new deploy keeps them:
   //   ADMIN_PASSWORD  secret, at least 12 characters. The admin page stays closed without it
-  //   BKASH_NUMBER, NAGAD_NUMBER  the numbers owners send money to. The payment form stays closed without one
+  //   CONTACT_EMAIL  shown at the foot of the pages and in the rules
   //   SITE_URL  full address of the live site once it has its own domain, e.g. "https://kothaybd.com"
   //   MAX_DB_MB  photos are refused when the database is larger than this: 400 without it, 8000 fits the paid plan
   "keep_vars": true

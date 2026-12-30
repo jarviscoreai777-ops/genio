@@ -89,6 +89,13 @@ export function sameText(a, b) {
 export const checkPassword = async (password, stored) =>
   sameText(await hashPassword(password, stored.split(":")[0]), stored);
 
+// The same name whatever its capitals, spaces and signs; ২ is the same as 2. Also in home/app.js
+export const nameKey = (t) => String(t ?? "").normalize("NFC").toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, "").replace(/[০-৯]/g, (d) => "০১২৩৪৫৬৭৮৯".indexOf(d)).slice(0, 80);
+
+// Bangladesh is 6 hours ahead, all year. The week turns on Saturday
+export const dayStart = (t = now()) => Math.floor((t + 21600) / 86400) * 86400 - 21600;
+export const weekStart = (t = now()) => { const day = Math.floor((t + 21600) / 86400); return (day - ((day + 5) % 7)) * 86400 - 21600; };
+
 // Two cookies, so that the admin can also be signed in as an owner
 export const OWNER = "k_owner";
 export const ADMIN = "k_admin";
@@ -171,9 +178,12 @@ export async function tooMany(db, key, max, seconds) {
   return n > max;
 }
 
-// Runs every night, so that no visitor has to wait for it
+// Runs every hour, so that no visitor has to wait for it
 export const cleanUp = (db) => db.batch([
   db.prepare("DELETE FROM sessions WHERE expires < ?").bind(now()),
   db.prepare("DELETE FROM tries WHERE until < ?").bind(now()),
   db.prepare("DELETE FROM log WHERE at < ?").bind(now() - 365 * 86400),
+  db.prepare("DELETE FROM visits WHERE hour < ?").bind(Math.floor(now() / 3600) - 24 * 60),
+  // A photo that was sent for a post which was never written
+  db.prepare("DELETE FROM photos WHERE post = 1 AND at < ? AND id NOT IN (SELECT photo FROM posts WHERE photo IS NOT NULL)").bind(now() - 86400),
 ]);

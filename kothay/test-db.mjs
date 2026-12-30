@@ -4,8 +4,9 @@ import { DatabaseSync } from "node:sqlite";
 import { readFileSync } from "node:fs";
 import { build } from "./src/tables.js";
 import { score, BEST, mayLead, arrange } from "./src/order.js";
-import { badPassword, network, tooMany, cleanUp, now } from "./src/lib.js";
-const steps = ["001", "002", "003"].map((n) => readFileSync(new URL(`./sql/${n}.sql`, import.meta.url), "utf8"));
+import { freeReviews, keepRanks } from "./src/api.js";
+import { badPassword, nameKey, network, tooMany, cleanUp, weekStart, dayStart, now } from "./src/lib.js";
+const steps = ["001", "002", "003", "004"].map((n) => readFileSync(new URL(`./sql/${n}.sql`, import.meta.url), "utf8"));
 const ok = (name) => console.log("ok  " + name);
 
 // The few calls of Cloudflare D1 that the site uses, over SQLite; a batch is one transaction, as it is there
@@ -68,8 +69,16 @@ for (const q of [
   "SELECT * FROM listings WHERE status = 'pending' ORDER BY id LIMIT 50",
   "SELECT * FROM reviews WHERE listing_id = 1 AND hidden = '' ORDER BY id DESC",
   "SELECT listing_id FROM reviews WHERE user_id = 1",
-  "SELECT p.*, l.name FROM payments p LEFT JOIN listings l ON l.id = p.listing_id WHERE p.user_id = 1 ORDER BY p.created_at DESC, p.id DESC LIMIT 60",
-  "SELECT l.id, EXISTS (SELECT 1 FROM payments p WHERE p.listing_id = l.id AND p.status = 'pending') AS waiting, (SELECT p.months FROM payments p WHERE p.listing_id = l.id AND p.status = 'approved' ORDER BY p.id DESC LIMIT 1) AS months FROM listings l WHERE l.user_id = 1 ORDER BY l.paid_until, l.id",
+  "SELECT * FROM listings l WHERE l.type = 'hotel' AND l.district = 'dhaka' AND l.status = 'approved' AND l.lat IS NOT NULL",
+  "SELECT id, title FROM posts WHERE listing_id = 1 AND at <= 9 ORDER BY at DESC LIMIT 10",
+  "SELECT p.id FROM posts p JOIN listings l ON l.id = p.listing_id WHERE l.status = 'approved' AND p.at BETWEEN 1 AND 9 ORDER BY p.at DESC LIMIT 2000",
+  "SELECT COUNT(*) FROM likes WHERE thing = 'p1'",
+  "SELECT thing FROM likes WHERE user_id = 1",
+  "UPDATE reviews SET held = 0 WHERE held = 1 AND at < 9",
+  "SELECT SUM(viewed) FROM visits WHERE listing_id = 1 AND hour >= 5",
+  "SELECT user_id FROM names WHERE key = 'x'",
+  "DELETE FROM names WHERE user_id = 1 AND kind = 'name'",
+  "SELECT place FROM ranks WHERE listing_id = 1 ORDER BY month DESC LIMIT 1",
   "UPDATE tries SET n = 1 WHERE key = 'x'",
 ]) {
   const plan = fresh.db.prepare("EXPLAIN QUERY PLAN " + q).all().map((r) => r.detail).join("; ");
@@ -79,7 +88,7 @@ assert.match(fresh.db.prepare("EXPLAIN QUERY PLAN SELECT * FROM listings l WHERE
 ok("no slow questions");
 
 // who comes first in a list
-const spotOf = (id, plan, stars, reviews, km) => ({ id, plan, stars, reviews, ...(km != null && { km }) });
+const spotOf = (id, plan, stars, reviews, km) => ({ id, plan, paid_until: now() + 9e6, stars, reviews, ...(km != null && { km }) });
 const ids = (list) => list.map((l) => l.id).join(), ads = (list) => list.filter((l) => l.ad).map((l) => l.id).join();
 assert.ok(score(spotOf(1, "normal", 188, 40)) > score(spotOf(2, "normal", 5, 1)), "4.7 from forty people beats one 5");
 assert.ok(score(spotOf(1, "normal", 5, 1)) > score(spotOf(2, "normal", 0, 0)) && score(spotOf(2, "normal", 0, 0)) > score(spotOf(3, "normal", 10, 5)), "a new place starts in the middle");
@@ -94,6 +103,7 @@ for (const n of [1, 2, 3, 5, 8]) {
 }
 assert.equal(ads(arrange([spotOf(1, "normal", 0, 0)], { more: [spotOf(9, "max", 0, 0)] })), "9", "a sponsored place that the list was too short for");
 assert.equal(ids(arrange([spotOf(1, "normal", 188, 40, 9), spotOf(2, "normal", 0, 0, 1), spotOf(3, "max", 0, 0, 25), spotOf(4, "max", 0, 0, 8)])), "4,2,1,3", "near: distance and reviews together, a far Max does not lead");
+assert.equal(ids(arrange([spotOf(1, "normal", 0, 0), { ...spotOf(2, "max", 0, 0), paid_until: now() - 1 }])), "1,2", "a plan that has ended counts for nothing");
 const many = Array.from({ length: 300 }, (_, i) => { const n = (i * 7) % 23; return [["normal", "pro", "max"][i % 3], Math.round(n * (2.5 + ((i * 13) % 26) / 10)), n]; });
 const other = d1(); await build(other, steps);
 for (const [i, [plan, stars, n]] of many.entries()) other.db.prepare("INSERT INTO listings (type, slug, name, district, area, address, phone, about, status, plan, paid_until, stars, reviews, created_at, updated_at) VALUES ('hotel', ?, 'x', 'dhaka', 'x', 'x', '', '', 'approved', ?, 9e9, ?, ?, 1, 1)").run(`s${i}`, plan, stars, n);
@@ -112,6 +122,25 @@ fresh.db.exec(`INSERT INTO sessions VALUES ('gone', NULL, 1), ('here', NULL, ${n
 await cleanUp(fresh);
 assert.equal(one(fresh, "SELECT (SELECT COUNT(*) FROM sessions) || (SELECT COUNT(*) FROM tries) || (SELECT COUNT(*) FROM log)"), "111");
 ok("counting tries, nightly cleaning");
+
+// the hourly job: a review of a new account is counted after a day, the ranks are written down once a month
+const town = d1(); await build(town, steps);
+for (const [i, stars] of [[1, 0], [2, 50], [3, 20]]) town.db.exec(`INSERT INTO listings (type, slug, name, district, area, address, phone, about, status, lat, lng, stars, reviews, created_at, updated_at) VALUES ('hotel', 'h${i}', 'x', 'dhaka', 'x', 'x', '1', 'x', 'approved', 23, 90, ${stars}, ${stars ? 10 : 0}, 1, 1)`);
+town.db.exec(`INSERT INTO users (email, name, pass, created_at) VALUES ('a@example.com', 'A', 'x', 1), ('b@example.com', 'B', 'x', 1);
+  INSERT INTO reviews (listing_id, user_id, stars, text, at, held) VALUES (1, 1, 5, '', ${now() - 90000}, 1), (1, 2, 1, '', ${now() - 60}, 1)`);
+await freeReviews(town);
+assert.equal(one(town, "SELECT reviews || '/' || stars FROM listings WHERE id = 1"), "1/5", "the old one counts, the one of a minute ago waits");
+await keepRanks(town); town.db.exec("UPDATE listings SET stars = 0 WHERE id = 2"); await keepRanks(town);
+assert.equal(one(town, "SELECT GROUP_CONCAT(listing_id || ':' || place) FROM (SELECT * FROM ranks ORDER BY listing_id)"), "1:2,2:1,3:3");
+ok("the hourly job");
+
+const at = (s) => Date.parse(s) / 1000;
+assert.equal(weekStart(at("2026-12-30T12:00:00+06:00")), at("2026-12-26T00:00:00+06:00"), "a week begins on Saturday in Dhaka");
+assert.equal(weekStart(at("2026-12-26T00:30:00+06:00")), at("2026-12-26T00:00:00+06:00"));
+assert.equal(dayStart(at("2026-12-30T01:00:00+06:00")), at("2026-12-30T00:00:00+06:00"));
+assert.equal(nameKey(" Hotel  SEA-View! "), nameKey("hotel sea view"));
+assert.notEqual(nameKey("হোটেল নদী"), nameKey("হোটেল নদ"));
+ok("days, weeks, names");
 
 // one line, one visitor
 assert.equal(network("103.1.2.3"), "103.1.2.3");

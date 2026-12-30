@@ -5,17 +5,20 @@ export const SITE = {
   tagline: "কাছের রেস্টুরেন্ট ও হোটেল খুঁজুন",
 };
 
-// For how long a plan can be bought at once. pay: how many months' money it costs, so 10 for a year would give two months off
-export const TERMS = {
-  1: { name: "১ মাস", days: 30, pay: 1 },
-  12: { name: "১ বছর", days: 365, pay: 12 },
-};
-export const costOf = (plan, months) => PLANS[plan].price * TERMS[months].pay;
-
-// A new business gets this plan free, once, from the day its page goes live. The owner is told before it ends;
-// the admin may add one more stretch for a page that few people have seen
-export const FREE = { plan: "normal", days: 90, text: "৩ মাস", moreDays: 30 };
+// For how long a plan can be bought at once: 1 to 12 months of 30 days; twelve are a whole year
+export const daysOf = (months) => (months === 12 ? 365 : months * 30);
 export const REMIND_DAYS = 15;
+
+// A page without a plan is free for good: one photo, one post a day, nobody pays for being found.
+// photos: how many people see; week: how many new ones a week, counted anew every Saturday; videos: links to YouTube or Facebook
+export const NOTHING = { photos: 1, videos: 0 };
+// Every new business has this for its first days, once, beside the free page: about four tenths of Pro. Only its owner is told, with the last day
+export const START = { days: 90, photos: Infinity, week: 8, videos: 1, contact: true };
+// A location comes from the phone of the owner at the door: not further off than this, and it stays for some days
+export const SPOT = { rough: 50, days: 30, kmAsks: 1 }; // moved further than kmAsks: the admin has a look first
+// A review of an account younger than `young` days is seen by everyone after `hours`
+export const HOLD = { young: 7, hours: 24 };
+export const OFFER_HOURS = [[0, 24], [8, 12], [12, 16], [16, 19], [19, 24]];
 
 // The order of a list (src/order.js). The first `sponsored` places belong to Max and are marked; when more have paid they
 // take turns, a new turn every `minutes`. A place with at least `enough` reviews and less than `lowest` stars does not get one.
@@ -23,20 +26,11 @@ export const REMIND_DAYS = 15;
 // For a visitor who gave a location: Max leads only within `near` km, and `kmPerStar` km weigh as much as one star
 export const ORDER = { sponsored: 2, minutes: 10, enough: 5, lowest: 3.5, middle: 4, weight: 10, near: 10, kmPerStar: 10 };
 
-// rank: between places with equal reviews the higher one is first
+// rank: between places with equal reviews the higher one is first. The same plans, with their words, are in home/app.js; test.mjs compares them
 export const PLANS = {
-  normal: {
-    name: "Normal", price: 150, photos: 3, rank: 1,
-    points: ["সার্চে ও জেলার পেজে দেখাবে", "৩টি ছবি", "কল, WhatsApp ও ম্যাপ বাটন", "কতজন দেখল, কতজন যোগাযোগ করল"],
-  },
-  pro: {
-    name: "Pro", price: 350, photos: 8, rank: 2,
-    points: ["Normal-এর সবকিছু", "৮টি ছবি", "রিভিউ সমান হলে Normal-এর আগে"],
-  },
-  max: {
-    name: "Max", price: 550, photos: 15, rank: 3,
-    points: ["Pro-এর সবকিছু", "১৫টি ছবি", "সার্চে সবার উপরে", "হোম পেজে দেখানোর সুযোগ"],
-  },
+  normal: { name: "Normal", price: 150, photos: 3, videos: 0, rank: 1, contact: true },
+  pro: { name: "Pro", price: 350, photos: Infinity, week: 20, videos: 3, rank: 2, contact: true, offer: true, later: true },
+  max: { name: "Max", price: 550, photos: Infinity, week: 50, videos: Infinity, rank: 3, contact: true, offer: true, later: true },
 };
 
 export const TYPES = {
@@ -52,28 +46,16 @@ export const TYPES = {
   },
 };
 
-// The round table on the restaurants page: one plate for each kind of food. tag is one of the restaurant tags above.
-// Pictures are in public/dishes; the photo of each plate is by someone else, under CC BY 2.0 (credit: title, author, page).
+// The kinds of food that have a page of their own. tag is one of the restaurant tags above, taste the name of the same kind in home/app.js
 export const FOODS = [
-  { slug: "biryani", tag: "বিরিয়ানি", name: "বিরিয়ানি", line: "কাচ্চি, তেহারি বা মোরগ পোলাও। দুপুরের দাওয়াত হোক বা রাতের আড্ডা।",
-    credit: ["Kyrgyzstan 9/2007", "Thomas Depenbusch", "https://www.flickr.com/photos/depenbusch/2462342855"] },
-  { slug: "bangla", tag: "বাংলা খাবার", name: "বাংলা খাবার", line: "গরম ভাত, ভর্তা, ডাল আর ঝোল। ঘরের বাইরে ঘরের স্বাদ।",
-    credit: ["Panang curry soup with rice", "Vee Satayamas", "https://www.flickr.com/photos/vscript/19357668058"] },
-  { slug: "kabab", tag: "কাবাব", name: "কাবাব", line: "কয়লার আগুনে শিক, বটি আর তন্দুরি, সাথে গরম নান।",
-    credit: ["Cravings Chicken Tandoori", "Yvette  Tan", "https://www.flickr.com/photos/glossmania/8527994760"] },
-  { slug: "seafood", tag: "সি-ফুড", name: "সি-ফুড", line: "চিংড়ি, রূপচাঁদা, কোরাল। ভাজা বা ভুনা, যেমন চান।",
-    credit: ["Udang", "Irwandy Mazwir", "https://www.flickr.com/photos/irwandy/2251454463"] },
-  { slug: "chinese", tag: "চাইনিজ", name: "চাইনিজ", line: "ফ্রাইড রাইস, চাউমিন আর গরম স্যুপ। পরিবার নিয়ে বসার খাবার।",
-    credit: ["onion oil la mian", "Yosomono", "https://www.flickr.com/photos/preetamrai/3685231"] },
-  { slug: "fast-food", tag: "ফাস্ট ফুড", name: "ফাস্ট ফুড", line: "বার্গার, ফ্রাই, স্যান্ডউইচ। হাতে সময় কম থাকলে।",
-    credit: ["Thanksgiving lunch", "Hanna Iris Tolonen", "https://www.flickr.com/photos/hitolonen/3062809675"] },
-  { slug: "cafe", tag: "ক্যাফে", name: "কফি ও ক্যাফে", line: "এক কাপ কফি, নিরিবিলি টেবিল আর লম্বা আড্ডা।",
-    credit: ["Cappuccino! #lunch", "Walter Lim", "https://www.flickr.com/photos/coolinsights/15256923880"] },
-  { slug: "mishti", tag: "মিষ্টি ও ডেজার্ট", name: "মিষ্টি ও ডেজার্ট", line: "গোলাপজাম, রসগোল্লা বা কেক। শেষ পাতে একটু মিষ্টি।",
-    credit: ["•Gulab Jamun•  Indian dessert made of milk-based balls soaked in sweet syrup", "Debbie Tingzon", "https://www.flickr.com/photos/ilove9and23/16314771038"] },
+  { slug: "biryani", taste: "biryani", tag: "বিরিয়ানি", name: "বিরিয়ানি", line: "কাচ্চি, তেহারি বা মোরগ পোলাও। দুপুরের দাওয়াত হোক বা রাতের আড্ডা।" },
+  { slug: "bangla", taste: "bangla", tag: "বাংলা খাবার", name: "বাংলা খাবার", line: "গরম ভাত, ভর্তা, ডাল আর ঝোল। ঘরের বাইরে ঘরের স্বাদ।" },
+  { slug: "kabab", taste: "kabab", tag: "কাবাব", name: "কাবাব", line: "কয়লার আগুনে শিক, বটি আর তন্দুরি, সাথে গরম নান।" },
+  { slug: "seafood", taste: "seafood", tag: "সি-ফুড", name: "সি-ফুড", line: "চিংড়ি, রূপচাঁদা, কোরাল। ভাজা বা ভুনা, যেমন চান।" },
+  { slug: "chinese", taste: "chinese", tag: "চাইনিজ", name: "চাইনিজ", line: "ফ্রাইড রাইস, চাউমিন আর গরম স্যুপ। পরিবার নিয়ে বসার খাবার।" },
+  { slug: "fast-food", taste: "fast", tag: "ফাস্ট ফুড", name: "ফাস্ট ফুড", line: "বার্গার, ফ্রাই, স্যান্ডউইচ। হাতে সময় কম থাকলে।" },
+  { slug: "cafe", taste: "cafe", tag: "ক্যাফে", name: "কফি ও ক্যাফে", line: "এক কাপ কফি, নিরিবিলি টেবিল আর লম্বা আড্ডা।" },
+  { slug: "mishti", taste: "sweet", tag: "মিষ্টি ও ডেজার্ট", name: "মিষ্টি ও ডেজার্ট", line: "গোলাপজাম, রসগোল্লা বা কেক। শেষ পাতে একটু মিষ্টি।" },
 ];
-
-// Profile colours; the values are the .tone-… lines in style.css
-export const COLORS = { olive: "জলপাই", forest: "বন", jade: "পান্না", clay: "মাটি", sun: "রোদ", wine: "ডালিম" };
 
 export const typeOfPath = (path) => Object.keys(TYPES).find((t) => TYPES[t].path === path);

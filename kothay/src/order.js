@@ -9,13 +9,16 @@ const { sponsored, minutes, enough, lowest, middle, weight, near, kmPerStar } = 
 export const score = (l) => (l.stars + middle * weight) / (l.reviews + weight);
 
 // The same for the database. Between equals the bigger plan is first, then the newer place
-const RANK = `CASE l.plan ${Object.entries(PLANS).map(([k, p]) => `WHEN '${k}' THEN ${p.rank}`).join(" ")} ELSE 0 END`;
+const RANK = `CASE WHEN l.paid_until <= unixepoch() THEN 0 ${Object.entries(PLANS).map(([k, p]) => `WHEN l.plan = '${k}' THEN ${p.rank}`).join(" ")} ELSE 0 END`;
 export const BEST = `(l.stars + ${(middle * weight).toFixed(1)}) / (l.reviews + ${weight}) DESC, ${RANK} DESC, l.id DESC`;
 
-// Money does not lift a place that people have found bad
-export const mayLead = (l) => l.plan === "max" && !(l.reviews >= enough && l.stars / l.reviews < lowest);
+// The plan that is paid for now, or ""
+export const planNow = (l) => (l.plan && l.paid_until > Date.now() / 1000 ? l.plan : "");
 
-const rank = (l) => PLANS[l.plan]?.rank ?? 0;
+// Money does not lift a place that people have found bad
+export const mayLead = (l) => planNow(l) === "max" && !(l.reviews >= enough && l.stars / l.reviews < lowest);
+
+const rank = (l) => PLANS[planNow(l)]?.rank ?? 0;
 
 // more: sponsored places that the list itself was too short for.
 // Places with km (from the visitor) are sorted by reviews and distance together, and only the really near ones may lead.
