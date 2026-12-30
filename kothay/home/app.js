@@ -406,7 +406,7 @@ chooseMotion();
 // Where the visitor is: { at: [lat, lng], acc: metres } from the phone. It never leaves this page
 let visitor = null;
 // The page inside Claude may not ask for the location: there the demo takes a point in Savar and says so. On a site of its own the phone answers
-const PRETEND = self !== top || /(^|\.)claude\w*\.(ai|com)$/.test(location.hostname) || document.featurePolicy?.allowsFeature("geolocation") === false;
+const PRETEND = !LIVE && (self !== top || /(^|\.)claude\w*\.(ai|com)$/.test(location.hostname) || document.featurePolicy?.allowsFeature("geolocation") === false);
 const savar = { coords: { latitude: 23.9, longitude: 90.32, accuracy: 20 } };
 const geo = PRETEND ? { getCurrentPosition: (ok) => setTimeout(ok, 600, savar), watchPosition: (ok) => setTimeout(ok, 300, savar), clearWatch: clearTimeout.bind(self) } : navigator.geolocation;
 const stands = () => (visitor && !PRETEND ? visitor.at : null); // for the lists: a made-up place must not change them
