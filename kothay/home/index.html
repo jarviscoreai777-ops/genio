@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>কোথায়: বাংলাদেশের রেস্টুরেন্ট ও হোটেল খুঁজুন</title>
-<meta name="claude:search" content="Home page of a restaurant and hotel finder for Bangladesh, in Bangla and English. A person chooses restaurants or hotels, searches by the name of a food in any spelling, by district, by the name of a place, by pressing a district on an animated map that zooms in to its upazilas and village names, or with the place mark in the search box: a radar that finds places within 20 km of the phone's location or in its district (inside Claude it assumes Savar and says so), turns a round food table for restaurants, slides large hotel photos over each other for hotels, both naming a well-reviewed Pro or Max place that changes every week, likes and saves places, and opens one to see its details, where it is on the map, and add a star review. Everyone can save their own location in the browser, and distances and the radar then work from it. Everyone can add a photo to the account, and a name can belong to one account only. A plus button splits into everything an owner can do. A business account first has to give its location with the phone, standing at the place; then it draws sales by month and a week of views, WhatsApp and call taps as a line, green when up and red when down, in made-up demo numbers, with an arrow that travels along the line and numbers that roll into place, and has one free post a day, with a photo, which visitors can look at and like, and three plans, Pro marked as recommended, for one to twelve months, each with the day and time it ends, and a demo checkout that takes no money. A photo band with seven changing photos and one search box over its edge, a deep green part with the national flag as a district map beside a list of districts, lists and pages on sand with large food and room photos, and flat burnt orange for the main button. A travel and food directory; the places in this demo are made up.">
+<meta name="claude:search" content="Home page of a restaurant and hotel finder for Bangladesh, in Bangla and English. A person chooses restaurants or hotels, searches by the name of a food in any spelling, by district, by the name of a place, by pressing a district on an animated map that zooms in to its upazilas and village names, or with the place mark in the search box: a radar that finds places within 20 km of the phone's location or in its district (inside Claude it assumes Savar and says so), turns a round food table for restaurants, slides large hotel photos over each other for hotels, both naming a well-reviewed Pro or Max place that changes every week, likes and saves places, and opens one to see its details, where it is on the map, and add a star review. Everyone can save their own location in the browser, and distances and the radar then work from it. Everyone can add a photo to the account, and a name can belong to one account only. A plus button splits into everything an owner can do. A business account first has to give its location with the phone, standing at the place; then it draws sales by month and a week of views, WhatsApp and call taps as a line, green when up and red when down, in made-up demo numbers, with an arrow that travels along the line and numbers that roll into place, and has one free post a day, with a photo, which visitors can look at and like, and three plans, Pro marked as recommended, for one to twelve months, each with the day and time it ends, and a demo checkout that takes no money. A photo band with seven changing photos and one search box over its edge, a deep green part with the national flag as a district map to press, lists and pages on sand with large food and room photos, and flat burnt orange for the main button. A travel and food directory; the places in this demo are made up.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="বাংলাদেশের ৬৪ জেলার রেস্টুরেন্ট ও হোটেল খুঁজুন: এলাকা, দাম, আর এখন খোলা কি না দেখে।">
 <meta name="theme-color" content="#1A4720">
@@ -91,7 +91,7 @@
   </div>
 </section>
 
-<!-- 2b. Only before a choice: the country by districts, as a map to press and as a list of those with the most places -->
+<!-- 2b. Only before a choice: the country by districts, as a map to press -->
 <section class="country wait" data-country aria-labelledby="country-name">
   <div class="wrap">
     <h2 id="country-name" data-t="byDistrict">জেলা ধরে খুঁজুন</h2>
@@ -111,7 +111,6 @@
         <g class="pin"><g class="drop"><path d="M0 0C-5-9-15-17-15-28a15 15 0 0 1 30 0C15-17 5-9 0 0Z"/><circle cy="-28" r="5.5"/></g></g>
       </svg>
     </div>
-    <div class="cities" data-cities></div>
   </div>
 </section>
 
@@ -254,14 +253,14 @@
   <div class="about">
    <div class="visit">
     <h2 id="place-name" tabindex="-1" data-place-name></h2>
-    <p data-place-where></p>
+    <a class="onmap" href="https://www.google.com/maps" target="_blank" rel="noopener" data-spot-way><svg aria-hidden="true"><use href="#i-pin"/></svg><span data-place-where></span></a>
     <div class="acts"><span data-place-like></span><button class="btn line" type="button" data-place-save><svg aria-hidden="true"><use href="#i-keep"/></svg><span></span></button></div>
     <dl data-place-facts></dl>
     <ul class="strip" data-place-strip hidden></ul>
     <section data-news hidden><h3 data-t="news">নতুন পোস্ট</h3><ul class="posts" data-news-list></ul></section>
     <h3 data-t="whereTitle">জায়গাটা কোথায়</h3>
     <div class="trail" data-trail>
-      <svg aria-hidden="true" data-trail-map><g class="land" data-trail-ground><use href="#outline"/></g><g data-trail-towns></g><circle class="ring" data-trail-ring/><text class="ringname" data-trail-ringname></text><circle class="blur" data-trail-blur/><line data-trail-line/><g class="me" data-trail-me><circle class="wave" r="9"/><circle r="8"/><text y="-15" data-trail-you></text></g><g class="pin" data-spot><path d="M0 0C-5-9-15-17-15-28a15 15 0 0 1 30 0C15-17 5-9 0 0Z"/><circle cy="-28" r="5.5"/></g></svg>
+      <a href="https://www.google.com/maps" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true" data-spot-way><svg aria-hidden="true" data-trail-map><g class="land" data-trail-ground><use href="#outline"/></g><g data-trail-towns></g><circle class="ring" data-trail-ring/><text class="ringname" data-trail-ringname></text><circle class="blur" data-trail-blur/><line data-trail-line/><g class="me" data-trail-me><circle class="wave" r="9"/><circle r="8"/><text y="-15" data-trail-you></text></g><g class="pin" data-spot><path d="M0 0C-5-9-15-17-15-28a15 15 0 0 1 30 0C15-17 5-9 0 0Z"/><circle cy="-28" r="5.5"/></g></svg></a>
       <div>
         <p class="km" data-trail-km hidden></p>
         <p role="status" data-trail-say></p>
@@ -308,10 +307,18 @@
     <button class="plain" type="button" data-face-drop data-t="dropFace" hidden>ছবি বাদ দিন</button>
     <p class="demo" data-t="demo">এটা ডেমো। কিছু কোথাও পাঠানো হয় না, শুধু এই ব্রাউজারে থাকে।</p>
   </form>
-  <!-- Where the business stands: taken by the phone of the owner on the spot, never typed. Without it the business is not on the site -->
+  <!-- Where the business stands: taken by the phone of the owner on the spot, never typed, and changed at most once in 30 days. Without it the business is not on the site -->
   <form data-panel="spot" novalidate>
     <div data-spot-ask>
-      <p data-spot-go></p>
+      <!-- The shop or the hotel with its owner at the door: where to stand -->
+      <svg class="door" data-door viewBox="0 0 320 132" aria-hidden="true">
+        <path class="street" d="M24 121h272"/>
+        <g class="eat"><path class="wall" d="M82 58h112v63H82z"/><path class="cloth" d="M76 34h124v18a10.330 10.330 0 0 1-20.670 0 10.330 10.330 0 0 1-20.670 0 10.330 10.330 0 0 1-20.660 0 10.330 10.330 0 0 1-20.670 0 10.330 10.330 0 0 1-20.660 0 10.330 10.330 0 0 1-20.670 0z"/><path class="glass" d="M94 76h46v26H94z"/><path class="open" d="M154 74h28v47h-28z"/></g>
+        <g class="bed"><path class="wall" d="M94 14h100v107H94z"/><path class="glass" d="M106 27h16v15h-16zM136 27h16v15h-16zM166 27h16v15h-16zM106 55h16v15h-16zM136 55h16v15h-16zM166 55h16v15h-16zM106 84h16v15h-16z"/><path class="cloth" d="M130 78h56v8h-56z"/><path class="open" d="M144 86h28v35h-28z"/></g>
+        <g class="me"><ellipse class="ring" cx="224" cy="121" rx="20" ry="5"/><circle cx="224" cy="75" r="8"/><path d="M210 121v-20a14 14 0 0 1 28 0v20z"/><path class="phone" d="M219.500 96h9v14h-9z"/></g>
+      </svg>
+      <h3 data-spot-go></h3>
+      <p data-t="spotWhy">দরজার সামনে বা খুব কাছে থেকে লোকেশন সেভ করুন, যাতে ক্রেতা ঠিক জায়গায় পৌঁছান।</p>
       <div class="tick" data-spot-tick>
         <label><span class="tickbox"><input name="here" type="checkbox" required aria-describedby="here-more here-error"><span aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 8.5 6.750 11.250 12 5" pathLength="1"/></svg></span></span>
           <span><b data-spot-here></b><small id="here-more" data-t="spotOpen">এই লোকেশন সবাই ম্যাপে দেখবে, তাই বাসা থেকে দেবেন না।</small></span></label>
@@ -323,6 +330,7 @@
       <figcaption><b data-spot-name></b><span data-spot-acc></span><a class="plain" target="_blank" rel="noopener" href="https://www.google.com/maps" data-spot-check data-t="spotCheck">Google Maps-এ মিলিয়ে দেখুন</a></figcaption>
     </figure>
     <p role="status" data-spot-say></p>
+    <p data-spot-once data-t="spotOnce">একবার সেভ করলে ৩০ দিন পরে আবার বদলাতে পারবেন।</p>
     <button class="btn" type="button" data-spot-yes hidden></button>
     <button class="btn" data-spot-take></button>
     <p class="demo" data-spot-must data-t="spotMust">লোকেশন দেওয়া বাধ্যতামূলক। এটা ছাড়া আপনার ব্যবসা সাইটে দেখাবে না।</p>
@@ -344,10 +352,13 @@
     <span class="done" aria-hidden="true" data-done><svg viewBox="0 0 48 48"><path pathLength="1" d="m14 25 7 7 14-15"/></svg></span>
     <p data-t="onlyLook">মানুষ এভাবে দেখবে। তারা দেখতে আর লাইক দিতে পারবে, কিছু বদলাতে পারবে না।</p>
     <article class="part">
-      <div class="who"><span class="face"><img data-face alt="" width="256" height="256" hidden><svg aria-hidden="true"><use data-who-icon href="#i-me"/></svg></span><p><b data-who></b><span data-view-where></span></p></div>
+      <div class="who"><span class="face"><img data-face alt="" width="256" height="256" hidden><svg aria-hidden="true"><use data-who-icon href="#i-me"/></svg></span><p><b data-who></b><a class="onmap" href="https://www.google.com/maps" target="_blank" rel="noopener" data-view-way><svg aria-hidden="true"><use href="#i-pin"/></svg><span data-view-where></span></a></p></div>
       <p class="deal" data-view-offer hidden></p>
       <ul class="strip" data-view-strip hidden></ul>
       <ul class="posts" data-view-posts></ul>
+      <h3 data-t="whereTitle">জায়গাটা কোথায়</h3>
+      <div class="standing"><a href="https://www.google.com/maps" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true" data-view-way><svg data-view-map></svg></a></div>
+      <a class="btn line" href="https://www.google.com/maps" target="_blank" rel="noopener" data-view-way><svg aria-hidden="true"><use href="#i-pin"/></svg><span data-t="openMap">রাস্তা দেখুন</span></a>
     </article>
     <button class="btn" type="button" data-view-ok data-t="ok">ঠিক আছে</button>
   </div>
@@ -395,7 +406,7 @@
       <p class="demo" role="status" data-face-say></p>
     </div>
     <p data-mine></p>
-    <p class="stands" data-spot-now><svg aria-hidden="true"><use href="#i-pin"/></svg><span></span></p>
+    <p class="stands" data-spot-now><svg aria-hidden="true"><use href="#i-pin"/></svg><span></span><button class="plain" type="button" data-spot-open data-t="edit">বদলান</button></p>
     <section class="part" data-spot-need><h3 data-t="spotNone">লোকেশন এখনো দেননি</h3><p data-t="spotMust">লোকেশন দেওয়া বাধ্যতামূলক। এটা ছাড়া আপনার ব্যবসা সাইটে দেখাবে না।</p><button class="btn" type="button" data-spot-open><svg aria-hidden="true"><use href="#i-pin"/></svg><span data-t="giveSpot">লোকেশন দিন</span></button></section>
     <div class="dash" data-owner>
       <div class="tiles" role="radiogroup" data-t-label="stats" aria-label="হিসাব" data-stats></div>

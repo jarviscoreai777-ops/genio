@@ -30,11 +30,11 @@ export const PLANS = {
     points: ["সার্চে ও জেলার পেজে দেখাবে", "৩টি ছবি", "কল, WhatsApp ও ম্যাপ বাটন", "কতজন দেখল, কতজন যোগাযোগ করল"],
   },
   pro: {
-    name: "Pro", price: 450, photos: 8, rank: 2,
+    name: "Pro", price: 350, photos: 8, rank: 2,
     points: ["Normal-এর সবকিছু", "৮টি ছবি", "রিভিউ সমান হলে Normal-এর আগে"],
   },
   max: {
-    name: "Max", price: 750, photos: 15, rank: 3,
+    name: "Max", price: 550, photos: 15, rank: 3,
     points: ["Pro-এর সবকিছু", "১৫টি ছবি", "সার্চে সবার উপরে", "হোম পেজে দেখানোর সুযোগ"],
   },
 };

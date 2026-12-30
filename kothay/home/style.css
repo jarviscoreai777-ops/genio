@@ -263,14 +263,9 @@ main, .places { position: relative; }
 .hits button:hover, .hits button:focus-visible { background: #F3E8CC; }
 .hits button:focus-visible { outline-offset: -4px; outline-color: var(--cream); }
 
-/* 2b. The country by districts: the map with the flag to press, and those with the most places as a list. A field of deep green on the sand */
+/* 2b. The country by districts: the map with the flag to press. A field of deep green on the sand */
 .country { padding-block: 2.25rem 2.5rem; background: var(--green); color: #F3EAD2; overflow: clip; }
 .map { width: min(100%, 24rem); margin: 1.25rem auto 0; aspect-ratio: 462 / 628; }
-.cities { display: grid; margin-top: 1.5rem; }
-.cities button { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 52px; padding: .3rem 0; border: 0; border-top: 1px solid var(--rule); background: none; text-align: left; line-height: 1.3; }
-.cities b { font-size: 1.15rem; font-weight: 600; }
-.cities small { color: var(--soft); font-size: 1rem; }
-@media (hover: hover) { .cities button:hover b { text-decoration: underline; text-underline-offset: .25em; } }
 .map svg { display: block; width: 100%; height: 100%; overflow: visible; cursor: pointer; }
 /* The national flag in its own colours, inside the outline of the country */
 .flag-green { fill: #006A4E; animation: show .9s both; }
@@ -505,8 +500,12 @@ use.line { fill: none; stroke: rgb(255 255 255 / .55); stroke-width: 1; stroke-d
 .about dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .5rem 1.25rem; margin: 1.25rem 0 1.5rem; }
 .about dt { color: var(--soft); }
 .about dd { margin: 0; font-weight: 500; }
+/* A place that opens in Google Maps when pressed */
+.onmap { display: inline-flex; align-items: center; gap: .4rem; min-height: 2.75rem; color: inherit; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: .3em; }
+.onmap svg { flex: none; width: 1.15rem; height: 1.15rem; }
 .trail { margin-top: .75rem; border-radius: var(--round); background: var(--box); overflow: hidden; }
-.trail > svg { display: block; width: 100%; height: auto; background: var(--green); }
+.trail > a, .standing > a { display: block; }
+.trail svg[data-trail-map] { display: block; width: 100%; height: auto; background: var(--green); }
 
 .trail > div { padding: 1.1rem; }
 .trail .land { fill: var(--box); stroke: var(--cream); }
@@ -625,7 +624,7 @@ use.line { fill: none; stroke: rgb(255 255 255 / .55); stroke-width: 1; stroke-d
 /* A box to tick, as a card: the whole row can be pressed, the box fills and its tick draws itself */
 .tick label { display: flex; gap: .75rem; margin: 1rem 0 0; padding: .9rem 1rem; border-radius: var(--round); background: var(--box); box-shadow: inset 0 0 0 1.5px var(--rule); cursor: pointer; transition: box-shadow .2s; }
 .tick label > span:last-child { display: grid; gap: .15rem; font-weight: 400; }
-.tick b { font-size: 1.1rem; line-height: 1.35; }
+.tick b { font-size: 1.1rem; line-height: 1.35; text-wrap: balance; }
 .tick small { font-size: 1rem; line-height: 1.45; color: var(--soft); }
 .account .tick .tickbox { position: relative; display: block; flex: none; width: 1.5rem; height: 1.5rem; }
 .account .tick input { position: absolute; inset: -.6rem; width: 2.7rem; height: 2.7rem; min-height: 0; margin: 0; padding: 0; opacity: 0; cursor: inherit; }
@@ -645,16 +644,29 @@ use.line { fill: none; stroke: rgb(255 255 255 / .55); stroke-width: 1; stroke-d
 @keyframes said { from { opacity: 0; transform: translateY(-3px); } }
 /* Where the business stands */
 .standing { margin: 0 0 1rem; border-radius: var(--round); background: var(--box); overflow: hidden; }
-[data-spot-ask]:not([hidden]) + .standing { margin-top: 1rem; }
-.standing > svg { display: block; width: 100%; height: auto; min-height: 190px; background: var(--rule); }
+.standing svg { display: block; width: 100%; height: auto; min-height: 190px; background: var(--rule); }
 .standing .land { fill: var(--box); stroke: var(--line); stroke-opacity: .55; }
 .standing .land .is { fill: var(--green); }
 .standing text { fill: var(--soft); font: 400 11.5px var(--font); text-anchor: middle; paint-order: stroke; stroke: var(--box); stroke-width: 3px; stroke-linejoin: round; }
 .standing figcaption { display: grid; justify-items: start; padding: .9rem 1rem .4rem; line-height: 1.4; }
 .standing b { font-size: 1.35rem; }
 .standing .plain { display: inline-flex; align-items: center; padding-inline: 0; color: inherit; text-decoration: underline; text-underline-offset: .3em; }
-[data-spot-say]:not(:empty) { margin-top: 1rem; }
+[data-spot-say]:not(:empty), [data-spot-once] { margin-top: 1rem; }
+[data-spot-once] { color: var(--soft); }
 [data-panel=spot] .btn { margin-top: 1rem; }
+[data-spot-ask] h3 { font-size: 1.35rem; }
+[data-spot-ask] h3 + p { margin-top: .25rem; color: var(--soft); }
+.door { display: block; width: 100%; height: auto; max-height: 11rem; margin-bottom: 1rem; border-radius: var(--round); background: var(--box); }
+@media (max-height: 680px) { .door { max-height: 5.5rem; } }
+.door .street { fill: none; stroke: var(--line); stroke-width: 2; stroke-linecap: round; }
+.door .wall { fill: var(--green); stroke: var(--cream); stroke-width: 2; stroke-linejoin: round; }
+.door :is(.cloth, .open) { fill: var(--cream); }
+.door .glass { fill: var(--box); stroke: var(--cream); stroke-width: 2; stroke-linejoin: round; }
+.door .me { fill: var(--mint); }
+.door .phone { fill: var(--cream); stroke: var(--box); stroke-width: 1.5; }
+.door .ring { fill: none; stroke: var(--mint); stroke-width: 2; transform-origin: 224px 121px; animation: stand 1.6s .5s 3 both; }
+.door[data-door=hotel] .eat, .door:not([data-door=hotel]) .bed { display: none; }
+@keyframes stand { from { opacity: 1; transform: scale(.5); } to { opacity: 0; transform: scale(1.7); } }
 .seeking [data-spot-take] { opacity: .6; pointer-events: none; }
 [data-spot-need] h3 { margin-bottom: .35rem; }
 [data-spot-need] .btn { margin-top: 1rem; }
@@ -783,6 +795,9 @@ use.line { fill: none; stroke: rgb(255 255 255 / .55); stroke-width: 1; stroke-d
 /* What people see, and the tick after a post: a blurred drop turns into place, then the tick is drawn */
 .view { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
 .view .part { margin: 0; }
+.view .part > h3 { margin-top: 1.25rem; }
+.view .standing { margin: .75rem 0 1rem; background: none; }
+.view .part > .btn { width: 100%; text-decoration: none; }
 .view .who { margin: 0; }
 .view .who .face { cursor: default; }
 .view [data-view-posts] img { width: calc(100% + 2.4rem); max-width: none; margin-inline: -1.2rem; border-radius: 0; }
@@ -918,7 +933,6 @@ use.line { fill: none; stroke: rgb(255 255 255 / .55); stroke-width: 1; stroke-d
   .panel { grid-template-columns: minmax(0, 1fr) 11rem; padding: 0 1.25rem 1.25rem; }
   .pick { grid-column: 1 / -1; grid-template-columns: auto auto 1fr; margin-inline: -1.25rem; }
   .pick button { padding-inline: 1.75rem; }
-  .cities { grid-template-columns: 1fr 1fr; gap: 0 1.5rem; }
   .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1.5rem; }
   .card.first { grid-column: 1 / -1; margin: 0; padding-inline: 0; }
   .card.first .pic { aspect-ratio: 16 / 9; margin: 0; border-radius: var(--round); }
@@ -983,12 +997,9 @@ use.line { fill: none; stroke: rgb(255 255 255 / .55); stroke-width: 1; stroke-d
   .box input, .box button, .panel .seek { min-height: 3.5rem; }
   .box input { font-size: 1.15rem; }
   .country { padding-block: 4rem; }
-  .country .wrap { display: grid; grid-template: "name map" auto "list map" 1fr / minmax(0, 1fr) minmax(0, 28rem); gap: 0 6rem; align-items: start; }
-  .country h2 { grid-area: name; margin-top: 2.5rem; }
-  .map { grid-area: map; width: 100%; margin: 0; }
-  .cities { grid-area: list; grid-template-columns: 1fr; max-width: 31rem; margin-top: 1.75rem; }
-  .cities button { min-height: 4rem; }
-  .cities b { font-size: 1.3rem; }
+  .country .wrap { display: grid; grid-template-columns: auto minmax(0, 28rem); justify-content: center; gap: 8rem; align-items: center; }
+  .country h2 { font-size: 3rem; }
+  .map { width: 100%; margin: 0; }
   .places { padding-inline: max(var(--edge), 50% - 620px); padding-top: 3.5rem; }
   /* One large place, then four beside it, then rows of four. The first one is whatever fits the visitor best */
   .cards { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2.5rem 1.5rem; align-items: start; }
