@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "demo:local": "wrangler d1 execute kothay --local --file=demo.sql",
-    "dev": "wrangler dev",
+    "dev": "wrangler dev --local",
     "test": "node test-db.mjs && node test.mjs",
     "deploy": "wrangler deploy"
   },

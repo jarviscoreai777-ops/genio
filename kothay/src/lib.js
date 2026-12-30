@@ -183,6 +183,7 @@ export const cleanUp = (db) => db.batch([
   db.prepare("DELETE FROM sessions WHERE expires < ?").bind(now()),
   db.prepare("DELETE FROM tries WHERE until < ?").bind(now()),
   db.prepare("DELETE FROM log WHERE at < ?").bind(now() - 365 * 86400),
+  db.prepare("DELETE FROM warnings WHERE at < ?").bind(now() - 365 * 86400),
   db.prepare("DELETE FROM visits WHERE hour < ?").bind(Math.floor(now() / 3600) - 24 * 60),
   // A photo that was sent for a post which was never written
   db.prepare("DELETE FROM photos WHERE post = 1 AND at < ? AND id NOT IN (SELECT photo FROM posts WHERE photo IS NOT NULL)").bind(now() - 86400),

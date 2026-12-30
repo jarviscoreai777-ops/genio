@@ -16,6 +16,9 @@ export const NOTHING = { photos: 1, videos: 0 };
 export const START = { days: 90, photos: Infinity, week: 12, videos: 1, contact: true };
 // A location comes from the phone of the owner at the door: not further off than this, and it stays for some days
 export const SPOT = { rough: 50, days: 30, kmAsks: 1 }; // moved further than kmAsks: the admin has a look first
+// A program looks at every photo (src/look.js). After `most` warnings in `days` days no new photo is taken until the admin has looked.
+// seconds: how long one model may think; hourly: how many photos the hourly job looks at when that did not work at first
+export const WATCH = { most: 3, days: 30, seconds: 8, hourly: 10 };
 // A review of an account younger than `young` days is seen by everyone after `hours`
 export const HOLD = { young: 7, hours: 24 };
 export const OFFER_HOURS = [[0, 24], [8, 12], [12, 16], [16, 19], [19, 24]];

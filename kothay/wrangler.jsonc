@@ -6,7 +6,9 @@
   "assets": { "directory": "./dist" },
   // No database_id: the first deploy makes the database, the first visit makes its tables
   "d1_databases": [{ "binding": "DB", "database_name": "kothay" }],
-  // Every hour: reviews of new accounts that have waited long enough, the ranks of the month, and old sessions, counts and log lines go
+  // Looks at the photos of the owners (src/look.js). It exists on Cloudflare only: `npm run dev` runs without it
+  "ai": { "binding": "AI" },
+  // Every hour: photos that nobody could look at yet, reviews of new accounts that have waited long enough, the ranks of the month, and old sessions, counts and log lines go
   "triggers": { "crons": ["17 * * * *"] },
   // Errors are kept so that a problem number leads to its cause. Addresses of visits are not: they can hold somebody's location
   "observability": { "enabled": true, "logs": { "invocation_logs": false } },

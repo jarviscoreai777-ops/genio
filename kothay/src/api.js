@@ -7,6 +7,7 @@ import {
   now, hashPassword, checkPassword, badPassword, tooMany, Stop, readBody, clean, nameKey, dayStart, weekStart,
   newCode, hashCode, OWNER, startSession, endSession, currentUser,
 } from "./lib.js";
+import { look, warn, askWarnings, warningsOf, warningText, shut } from "./look.js";
 import { LIVE, mobile, inCountry, makeSlug, isEmail, noRoom, readImage, recount, liveById } from "./common.js";
 
 // The kinds of food and stay on the first page, and their names in the database
@@ -101,16 +102,17 @@ export async function meOf(db, user) {
   };
   const l = own.results[0];
   if (user.role !== "business" || !l) return me;
-  const [posts, photos, films, paid] = await db.batch([
+  const [posts, photos, films, paid, { results: had }] = await db.batch([
     db.prepare("SELECT * FROM posts WHERE listing_id = ? ORDER BY at DESC LIMIT 100").bind(l.id),
     db.prepare("SELECT id, at FROM photos WHERE listing_id = ? AND post = 0 ORDER BY id DESC LIMIT 500").bind(l.id),
     db.prepare("SELECT id, at, href FROM films WHERE listing_id = ? ORDER BY id DESC LIMIT 100").bind(l.id),
     db.prepare("SELECT created_at, plan, months, amount FROM payments WHERE listing_id = ? AND status = 'approved' ORDER BY id DESC LIMIT 24").bind(l.id),
+    askWarnings(db, l.id),
   ]);
   const asks = l.asks ? JSON.parse(l.asks) : null, [wants, months] = l.wants.split(" ");
   return {
     ...me, id: l.id, slug: l.slug, shop: l.name, kind: l.type, foods: l.foods ? l.foods.split("|") : [], tastes: tastesOf(l), phone: l.phone.replace(/^88/, ""), price: l.price || "",
-    h: l.opens == null ? null : [l.opens, l.closes], off: offOf(l) || [], status: l.status, note: l.note, asks: asks && Object.keys(asks),
+    h: l.opens == null ? null : [l.opens, l.closes], off: offOf(l) || [], status: l.status, note: l.note, warned: had.length && (shut(had.length) || had[0].at > now() - 7 * 86400) ? warningText(had) : null, asks: asks && Object.keys(asks),
     spot: l.lat == null ? null : { at: [l.lat, l.lng], acc: l.acc, town: l.district, near: areaOf(l) }, spotAt: l.spot_at * 1000,
     plan: l.paid_until ? l.plan : null, until: l.paid_until * 1000, start: l.start_until * 1000, wants: wants && { plan: wants, months: +months },
     bills: paid.results.map((b) => ({ at: b.created_at * 1000, plan: b.plan, months: b.months, amount: b.amount })),
@@ -254,11 +256,14 @@ async function photo(ctx, l) {
   const { db, user } = ctx, post = ctx.url.searchParams.get("for") === "post", { photos, week } = roomOf(l);
   if (await tooMany(db, `photo:${user.id}`, 60, 3600)) wait();
   await full(ctx);
-  const { mime, data } = await readImage(ctx.req);
+  const had = await warningsOf(db, l.id);
+  if (shut(had.length)) no(...warningText(had), "shut", 403);
+  const { mime, data } = await readImage(ctx.req), saw = await look(ctx.env, mime, data);
+  if (saw) no(...await warn(db, l.id, saw), "warned");
   const [count, most, from] = post ? ["post = 1 AND at >= ?", 60, now() - 86400] : week ? ["post = 0 AND at >= ?", week, weekStart()] : ["post = 0 AND at >= ?", photos, 0];
   // Counted and saved in one statement, so that several at once cannot pass the limit
-  const row = await db.prepare(`INSERT INTO photos (listing_id, mime, data, at, post) SELECT ?1, ?2, ?3, ?4, ?5 WHERE (SELECT COUNT(*) FROM photos WHERE listing_id = ?1 AND ${count.replace("?", "?6")}) < ?7 RETURNING id`)
-    .bind(l.id, mime, data, now(), +post, from, most).first();
+  const row = await db.prepare(`INSERT INTO photos (listing_id, mime, data, at, post, checked) SELECT ?1, ?2, ?3, ?4, ?5, ?8 WHERE (SELECT COUNT(*) FROM photos WHERE listing_id = ?1 AND ${count.replace("?", "?6")}) < ?7 RETURNING id`)
+    .bind(l.id, mime, data, now(), +post, from, most, +(saw === "")).first();
   if (!row) no("আপনার প্ল্যানে আর ছবি দেওয়া যাবে না।", "Your plan holds no more photos.", "photo", 409);
   return { id: row.id };
 }

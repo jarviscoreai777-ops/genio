@@ -5,8 +5,9 @@ import { readFileSync } from "node:fs";
 import { build } from "./src/tables.js";
 import { score, BEST, mayLead, arrange } from "./src/order.js";
 import { freeReviews, keepRanks } from "./src/api.js";
+import { look, lookAgain, warn, warningsOf, shut } from "./src/look.js";
 import { badPassword, nameKey, network, tooMany, cleanUp, weekStart, dayStart, now } from "./src/lib.js";
-const steps = ["001", "002", "003", "004", "005"].map((n) => readFileSync(new URL(`./sql/${n}.sql`, import.meta.url), "utf8"));
+const steps = ["001", "002", "003", "004", "005", "006"].map((n) => readFileSync(new URL(`./sql/${n}.sql`, import.meta.url), "utf8"));
 const ok = (name) => console.log("ok  " + name);
 
 // The few calls of Cloudflare D1 that the site uses, over SQLite; a batch is one transaction, as it is there
@@ -80,11 +81,13 @@ for (const q of [
   "DELETE FROM names WHERE user_id = 1 AND kind = 'name'",
   "SELECT place FROM ranks WHERE listing_id = 1 ORDER BY month DESC LIMIT 1",
   "UPDATE tries SET n = 1 WHERE key = 'x'",
+  "SELECT why, at FROM warnings WHERE listing_id = 1 AND at > 5 ORDER BY id DESC LIMIT 20",
 ]) {
   const plan = fresh.db.prepare("EXPLAIN QUERY PLAN " + q).all().map((r) => r.detail).join("; ");
   assert.doesNotMatch(plan, /SCAN/, `${q}\n${plan}`);
 }
 assert.match(fresh.db.prepare("EXPLAIN QUERY PLAN SELECT * FROM listings l WHERE l.type = 'hotel' AND l.status = 'approved' AND l.paid_until > 1 AND l.lat BETWEEN 23 AND 24").all()[0].detail, /listings_near/);
+assert.match(fresh.db.prepare("EXPLAIN QUERY PLAN SELECT COUNT(*) FROM photos WHERE checked = 0").all()[0].detail, /COVERING INDEX photos_unchecked/, "only the photos that wait");
 ok("no slow questions");
 
 // who comes first in a list
@@ -133,6 +136,24 @@ assert.equal(one(town, "SELECT reviews || '/' || stars FROM listings WHERE id = 
 await keepRanks(town); town.db.exec("UPDATE listings SET stars = 0 WHERE id = 2"); await keepRanks(town);
 assert.equal(one(town, "SELECT GROUP_CONCAT(listing_id || ':' || place) FROM (SELECT * FROM ranks ORDER BY listing_id)"), "1:2,2:1,3:3");
 ok("the hourly job");
+
+// the program that looks at photos, with a stand-in for Cloudflare Workers AI
+Uint8Array.prototype.toBase64 ??= function () { return Buffer.from(this).toString("base64"); };
+const quiet = console.error; console.error = () => {};
+let says = [];
+const AI = { run: async (model) => { const s = says.shift(); if (s instanceof Error) throw s; return /gemma/.test(model) ? { choices: [{ message: { content: s } }] } : { answer: s }; } }, env = { DB: town, AI };
+const sees = async (...list) => { says = list; return look(env, "image/png", [1, 2, 3]); };
+assert.deepEqual([await sees("OK"), await sees(" sexual."), await sees("A nice plate", "ok"), await sees(new Error("used up"), "DRUGS"), await sees(new Error("a"), new Error("b")), await look({}, "image/png", [1])], ["", "sexual", "", "drugs", null, null]);
+town.db.exec("INSERT INTO photos (id, listing_id, mime, data, at, post) VALUES (1, 1, 'image/png', x'01', 1, 1); INSERT INTO posts (listing_id, title, text, photo, at, made) VALUES (1, '', '', 1, 1, 1)");
+says = [new Error("a"), new Error("b")]; await lookAgain(env);
+assert.equal(one(town, "SELECT COUNT(*) FROM photos WHERE checked = 0"), 1, "it waits for the next hour");
+says = ["HATE"]; await lookAgain(env);
+assert.equal(one(town, "SELECT (SELECT COUNT(*) FROM photos) || (SELECT COUNT(*) FROM posts)"), "00", "the photo goes, and the post that was nothing else");
+await warn(town, 1, "sexual");
+assert.ok(!shut((await warningsOf(town, 1)).length)); assert.match((await warn(town, 1, "drugs"))[1], /3 times/); assert.ok(shut((await warningsOf(town, 1)).length));
+town.db.exec("UPDATE warnings SET at = at - 31 * 86400"); assert.equal((await warningsOf(town, 1)).length, 0, "forgotten after thirty days");
+console.error = quiet;
+ok("bad photos and warnings");
 
 const at = (s) => Date.parse(s) / 1000;
 assert.equal(weekStart(at("2026-12-30T12:00:00+06:00")), at("2026-12-26T00:00:00+06:00"), "a week begins on Saturday in Dhaka");
