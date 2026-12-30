@@ -9,7 +9,7 @@ import step2 from "../sql/002.sql";
 import step3 from "../sql/003.sql";
 import {
   now, randomHex, hashPassword, checkPassword, badPassword, sameText, sha256, bnNum, tooMany, network, cleanUp,
-  Stop, readBody, readForm, clean, PERSON, newCode, hashCode, OWNER, ADMIN, startSession, endSession, currentUser, isAdmin,
+  Stop, readBody, readForm, clean, PERSON, newCode, hashCode, OWNER, ADMIN, startSession, renewSession, endSession, currentUser, isAdmin,
 } from "./lib.js";
 
 const STEPS = [step1, step2, step3];
@@ -737,7 +737,7 @@ async function adminArea(ctx, parts, post) {
 
 /* ---------- entry ---------- */
 
-async function handle(req, env, exec) {
+async function handle(req, env, exec, seen) {
   const url = new URL(req.url), db = env.DB;
   const ctx = {
     req, env, db, url, user: null,
@@ -761,7 +761,7 @@ async function handle(req, env, exec) {
   // One address per page: no trailing slash
   if (!post && url.pathname.length > 1 && url.pathname.endsWith("/")) return Response.redirect(`${url.origin}/${parts.join("/")}${url.search}`, 301);
 
-  ctx.user = await currentUser(req, db);
+  ctx.user = seen.user = await currentUser(req, db);
   if (a === "admin") return adminArea(ctx, parts.slice(1), post);
   if (a === "dashboard") return owner(ctx, parts.slice(1), post);
 
@@ -827,7 +827,13 @@ export default {
   async fetch(req, env, exec) {
     try {
       await ready(env.DB);
-      return await handle(req, env, exec);
+      const seen = {}, res = await handle(req, env, exec, seen);
+      // A page that signs somebody in or out has its own cookie
+      const again = !res.headers.has("set-cookie") && await renewSession(req, env.DB, seen.user);
+      if (!again) return res;
+      const fresh = new Response(res.body, res);
+      fresh.headers.append("set-cookie", again);
+      return fresh;
     } catch (e) {
       return e instanceof Stop ? text(e.words, e.status) : broken(req, e);
     }

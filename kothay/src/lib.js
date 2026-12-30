@@ -92,7 +92,8 @@ export const checkPassword = async (password, stored) =>
 // Two cookies, so that the admin can also be signed in as an owner
 export const OWNER = "k_owner";
 export const ADMIN = "k_admin";
-const DAYS = { [OWNER]: 30, [ADMIN]: 1 };
+// People stay signed in on their own phone: a year, counted again from their visits. The admin signs in every day
+const DAYS = { [OWNER]: 365, [ADMIN]: 1 };
 
 // On https the __Host- name makes the browser refuse this cookie from any other address, a subdomain included
 const secure = (req) => new URL(req.url).protocol === "https:";
@@ -110,6 +111,14 @@ export async function startSession(req, db, name, userId) {
   const age = DAYS[name] * 86400;
   await db.prepare("INSERT INTO sessions (token, user_id, expires) VALUES (?, ?, ?)").bind(await sha256(token), userId, now() + age).run();
   return cookie(req, name, token, age);
+}
+
+// Once a month the year of a visitor who is still coming starts again. Gives the new cookie, or nothing
+export async function renewSession(req, db, user) {
+  const token = readCookie(req, OWNER), age = DAYS[OWNER] * 86400;
+  if (!token || !user || user.session_ends > now() + age - 30 * 86400) return;
+  const { meta } = await db.prepare("UPDATE sessions SET expires = ? WHERE token = ? AND expires > ?").bind(now() + age, await sha256(token), now()).run();
+  if (meta.changes) return cookie(req, OWNER, token, age);
 }
 
 export async function endSession(req, db, name) {
@@ -131,7 +140,7 @@ export async function currentUser(req, db) {
   const token = readCookie(req, OWNER);
   if (!token) return null;
   return db.prepare(
-    `SELECT ${PERSON} FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token = ? AND s.expires > ?`,
+    `SELECT ${PERSON}, s.expires AS session_ends FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token = ? AND s.expires > ?`,
   ).bind(await sha256(token), now()).first();
 }
 
