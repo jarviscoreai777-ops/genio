@@ -645,7 +645,7 @@ use.line { fill: none; stroke: rgb(255 255 255 / .55); stroke-width: 1; stroke-d
 [data-spot-say]:not(:empty), [data-spot-once] { margin-top: 1rem; }
 [data-spot-once] { color: var(--soft); }
 [data-panel=spot] .btn { margin-top: 1rem; }
-[data-panel=confirm] .to { display: block; font-weight: 600; overflow-wrap: anywhere; }
+:is([data-panel=confirm], [data-panel=code]) .to { display: block; font-weight: 600; overflow-wrap: anywhere; }
 [data-panel=confirm] :is(label, .line) { margin-top: .75rem; }
 [data-spot-ask] h3 { font-size: 1.35rem; }
 [data-spot-ask] h3 + p { margin-top: .25rem; color: var(--soft); }

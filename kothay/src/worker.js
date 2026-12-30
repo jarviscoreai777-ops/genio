@@ -1,13 +1,13 @@
 // Routes: reads the request, talks to the database, returns a page. The page at / and its accounts are in home/ and api.js
 import { lookAgain, takeAway, takeClip, emptyBin } from "./look.js";
-import { PLANS, START, REMIND_DAYS, WATCH, TYPES, FOODS, daysOf, typeOfPath, enough } from "./config.js";
+import { PLANS, START, REMIND_DAYS, WATCH, TYPES, FOODS, CONFIRM, daysOf, typeOfPath, enough } from "./config.js";
 import { BY_SLUG } from "./districts.js";
 import * as view from "./views.js";
 import { BEST, arrange, planNow } from "./order.js";
 import { build } from "./tables.js";
 import { LIVE, COLS, isEmail, recount, liveById } from "./common.js";
 import { api, meOf, places, writeReview, dropReview, dropPost, freeReviews, keepRanks } from "./api.js";
-import { ROBOT, isPerson, weakPassword, siteKey, adminReady, mailReady, maySend, sendCode, sixDigits, waiting, watchSignups } from "./guard.js";
+import { ROBOT, isPerson, weakPassword, siteKey, adminReady, mailReady, maySend, sendCode, sendRecovery, sendReset, sixDigits, waiting, watchSignups } from "./guard.js";
 import { backup } from "./backup.js";
 import front from "../home/index.html";
 import step1 from "../sql/001.sql";
@@ -193,21 +193,36 @@ const HITS = { view: "viewed", chat: "chatted", call: "called", posts: "seen" };
 const words = (f, k, max = 80) => clean(f.get(k), max);
 const ACCOUNT = "/?account"; // opens the account on the first page
 
-async function forgot(ctx) {
+// A new recovery code goes to the mailbox too, once that is confirmed. Says whether it does
+async function mailed({ env, db, wait }, email, confirm, code) {
+  if (!mailReady(env) || confirm || !(await maySend(db, email))) return false;
+  wait(sendRecovery(env, email, code));
+  return true;
+}
+async function forgot(ctx, ask) {
   const f = await readForm(ctx.req);
   const v = { email: words(f, "email", 120).toLowerCase(), code: words(f, "code", 30) }, password = String(f.get("password") || "");
-  const bad = (e, status = 422) => page(view.forgot(ctx, v, e), status);
-  if (await tooMany(ctx.db, `forgot:${ctx.ip}`, 10, 900)) return bad("অনেকবার চেষ্টা হয়েছে। ১৫ মিনিট পর আবার করুন।", 429);
+  const bad = (e, status = 422) => page(view.forgot(ctx, { ...v, ask }, e), status);
+  if (await tooMany(ctx.db, `forgot:${ctx.ip}`, 30, 900)) return bad("অনেকবার চেষ্টা হয়েছে। ১৫ মিনিট পর আবার করুন।", 429);
+  if (ask) { // a new code for the mailbox of the account. The answer is the same whether there is such an account or not
+    if (!isEmail(v.email)) return bad("ইমেইল ঠিক নেই।");
+    if (!(await isPerson(ctx, f.get("cf-turnstile-response"), "forgot"))) return bad(ROBOT[0], 403);
+    if (!(await maySend(ctx.db, v.email))) return bad("আজ এই ইমেইলে অনেকবার কোড পাঠানো হয়েছে। কাল আবার চেষ্টা করুন।", 429);
+    const code = newCode(), u = await ctx.db.prepare("UPDATE users SET reset = ? WHERE email = ? RETURNING id").bind(`${now() + CONFIRM.minutes * 60}|${await hashCode(code)}`, v.email).first();
+    if (u) ctx.wait(sendReset(ctx.env, v.email, code));
+    return page(view.forgot(ctx, v, "", "এই ইমেইলে অ্যাকাউন্ট থাকলে একটা কোড যাচ্ছে। স্প্যাম ফোল্ডারও দেখুন।"));
+  }
   const weak = await weakPassword(password, v.email);
   if (weak) return bad(weak[0]);
   if (!(await isPerson(ctx, f.get("cf-turnstile-response"), "forgot"))) return bad(ROBOT[0], 403);
+  // The recovery code, or the one that was just sent by mail; who has that one has confirmed the address as well
   const code = newCode();
-  const u = await ctx.db.prepare("UPDATE users SET pass = ?, recovery = ? WHERE email = ? AND recovery = ? RETURNING id, role")
-    .bind(await hashPassword(password), await hashCode(code), v.email, await hashCode(v.code)).first();
-  if (!u) return bad("ইমেইল বা রিকভারি কোড মেলেনি।", 401);
+  const u = await ctx.db.prepare("UPDATE users SET pass = ?1, recovery = ?2, reset = '', confirm = CASE WHEN recovery = ?4 THEN confirm ELSE '' END WHERE email = ?3 AND (recovery = ?4 OR (CAST(reset AS INTEGER) > ?5 AND substr(reset, 12) = ?4)) RETURNING id, role, confirm")
+    .bind(await hashPassword(password), await hashCode(code), v.email, await hashCode(v.code), now()).first();
+  if (!u) return bad("ইমেইল বা কোড মেলেনি, বা কোডের সময় শেষ।", 401);
   await ctx.db.prepare("DELETE FROM sessions WHERE user_id = ?").bind(u.id).run();
   ctx.user = { role: u.role };
-  return page(view.codePage(ctx, code, ACCOUNT, "পাসওয়ার্ড বদলানো হয়েছে"), 200, await startSession(ctx.req, ctx.db, OWNER, u.id));
+  return page(view.codePage(ctx, code, ACCOUNT, "পাসওয়ার্ড বদলানো হয়েছে", await mailed(ctx, v.email, u.confirm, code)), 200, await startSession(ctx.req, ctx.db, OWNER, u.id));
 }
 
 
@@ -235,16 +250,16 @@ async function security(ctx, action, post) {
     if (action === "recovery") {
       const code = newCode();
       await db.prepare("UPDATE users SET recovery = ? WHERE id = ?").bind(await hashCode(code), user.id).run();
-      return page(view.codePage(ctx, code, "/account/security", "আপনার নতুন কোড"));
+      return page(view.codePage(ctx, code, "/account/security", "আপনার নতুন কোড", await mailed(ctx, user.email, user.confirm, code)));
     }
     if (action === "email") {
       // A new address is confirmed like the first one. An account that never was goes on being a new one
       const code = sixDigits(), confirm = !mailReady(ctx.env) ? "" : email === user.email ? user.confirm : await waiting(user.confirm.startsWith("new") ? "new" : "old", code);
-      const done = await db.prepare("UPDATE OR IGNORE users SET email = ?, confirm = ? WHERE id = ? RETURNING id").bind(email, confirm, user.id).first();
+      const done = await db.prepare("UPDATE OR IGNORE users SET email = ?, confirm = ?, reset = '' WHERE id = ? RETURNING id").bind(email, confirm, user.id).first();
       if (!done) return bad("এই ইমেইলে আরেকটা অ্যাকাউন্ট আছে।");
       if (confirm && email !== user.email && await maySend(db, email)) ctx.wait(sendCode(ctx.env, email, code));
       ctx.user = { ...user, email, confirm };
-    } else await db.prepare("UPDATE users SET pass = ? WHERE id = ?").bind(await hashPassword(fresh), user.id).run();
+    } else await db.prepare("UPDATE users SET pass = ?, reset = '' WHERE id = ?").bind(await hashPassword(fresh), user.id).run();
     // Every other phone and computer has to sign in again
     await db.prepare("DELETE FROM sessions WHERE user_id = ?").bind(user.id).run();
     return page(view.security(ctx, action === "email" ? `ইমেইল বদলানো হয়েছে। এখন থেকে নতুন ইমেইল দিয়ে লগইন করবেন।${ctx.user.confirm ? " সেখানে একটা কোড গেছে, অ্যাকাউন্টে গিয়ে সেটা দিন।" : ""}` : "পাসওয়ার্ড বদলানো হয়েছে।"), 200, await startSession(req, db, OWNER, user.id));
@@ -477,7 +492,8 @@ async function handle(req, env, exec, seen) {
     if (a === "reply") return reply(ctx, +b);
     if (a === "report") return report(ctx, +b);
   }
-  if (a === "forgot" && parts.length === 1) return post ? forgot(ctx) : page(view.forgot(ctx));
+  if (a === "forgot" && parts.length === 1) return post ? forgot(ctx) : page(view.forgot(ctx, { ask: mailReady(env) && !url.searchParams.has("code") }));
+  if (a === "forgot" && b === "send" && mailReady(env)) return post ? forgot(ctx, true) : go("/forgot");
   if (post) return page(view.notFound(ctx), 404);
   if (!a) return home(ctx);
   if (a === "privacy" && parts.length === 1) return page(view.privacy(ctx));

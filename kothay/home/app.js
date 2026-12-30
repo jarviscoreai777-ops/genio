@@ -109,7 +109,7 @@ const WAYS = {
 
 // Bangla for the fixed parts is in index.html; here is their English, by data-t name
 const EN = {
-  firstGo: "Add my business", haveOne: "I have an account", email: "Email", password: "Password", passwordHint: "15 characters, such as 4 words", confirmSent: "We have sent a code of 6 digits to:", confirmCode: "Code", confirmGo: "Confirm", confirmAgain: "Send it again", confirmOther: "Wrong email? Change it", forgot: "Forgotten your password?", login: "Sign in", phone: "Mobile number", phoneHint: "For example: 01712345678", goodFor: "What fits?", priceIs: "Price from (Tk)", opens: "Opens", closes: "Closes", alwaysOpen: "Open 24 hours", offDays: "Which days are you closed?", offShown: "People will see", hoursKeep: "Save the hours", agree: "I am 18 or older and agree to the rules and privacy", install: "Get the app", rules: "Read them", codeWhy: "With this code you can set a new password if you forget yours. Write it down; it is not shown again.", copy: "Copy the code", security: "Email and password", answer: "Reviews and answers", tell: "Tell us what is wrong here", fillIn: "Edit",
+  firstGo: "Add my business", haveOne: "I have an account", email: "Email", password: "Password", passwordHint: "15 characters, such as 4 words", confirmSent: "We have sent a code of 6 digits to:", confirmCode: "Code", confirmGo: "Confirm", confirmAgain: "Send it again", confirmOther: "Wrong email? Change it", forgot: "Forgotten your password?", login: "Sign in", phone: "Mobile number", phoneHint: "For example: 01712345678", goodFor: "What fits?", priceIs: "Price from (Tk)", opens: "Opens", closes: "Closes", alwaysOpen: "Open 24 hours", offDays: "Which days are you closed?", offShown: "People will see", hoursKeep: "Save the hours", agree: "I am 18 or older and agree to the rules and privacy", install: "Get the app", rules: "Read them", codeWhy: "With this code you can set a new password if you forget yours. Write it down; it is not shown again.", codeMailed: "We are sending it to your email too:", copy: "Copy the code", security: "Email and password", answer: "Reviews and answers", tell: "Tell us what is wrong here", fillIn: "Edit",
   skip: "Go to the list of places", menu: "Menu", explore: "Explore", food: "Food", saved: "Saved", offer: "Offer", offerWhat: "Everyone sees it beside the name", offerHint: "Such as: 10% off at lunch", offerKeep: "Save the offer", offerWhen: "When does it show?", postWhen: "When does it go up?", report: "This week's report", reportAuto: "Made by itself every week.", addPost: "Add a post", addFilm: "Add a link of a longer video", dropClip: "Remove the video", filmGoes: "Sending the video", filmLink: "Link of the video", filmHint: "YouTube or Facebook", fared: "How your posts are doing",
   pick: "What are you looking for", restaurant: "Restaurants", hotel: "Hotels", both: "Restaurants and hotels", what: "What are you looking for?", district: "District", area: "Upazila or area", areaHint: "Dhanmondi", search: "Search", near: "Search near me", scanNote: "Distances are rough, by area.", quick: "Quick search",
   shopFoods: "Which foods do you serve?", shopFoodsHint: "For example: kacchi, tehari, borhani", shopFoodsMore: "People find you by these names.",
@@ -1526,7 +1526,7 @@ function drawPay(next) {
   $("[data-pay-go]").textContent = s.payNow(cost);
 }
 // Where the way back at the top leads from every step; "" closes the account
-let payFrom = "plan", codeNow = ""; // codeNow: the recovery code of a new account, until its owner has seen it
+let payFrom = "plan", codeMailed = false, codeNow = ""; // codeNow: the recovery code of a new account, until its owner has seen it
 /* Every step of the account is a step in the history of the browser, on the same address: the arrow at the top, the Back button of a
    phone and a swipe all go one step back, and from the first step to the page that was open before. steps: how many steps are open */
 let steps = 0, landing = null;
@@ -3263,7 +3263,8 @@ function drawLive(owner, editing) {
   f.kind.disabled = known && me.status === "approved";
   $("[data-tastes]").replaceChildren(...TASTES.filter((t) => t.type === type).map((t) => { const i = make("input", { type: "checkbox", checked: ticked.has(t.id) }); i.addEventListener("change", () => ticked[i.checked ? "add" : "delete"](t.id)); return make("label", {}, i, make("span", { textContent: t[lang] })); }));
   $("[data-code]").textContent = codeNow;
-  $("[data-confirm-to]").textContent = me?.email ?? "";
+  $("[data-code-mail]").hidden = !codeMailed;
+  for (const e of $$("[data-confirm-to], [data-code-to]")) e.textContent = me?.email ?? "";
   if (!me && (panel === "login" || panel === "form")) askProof(panel === "form" ? "join" : "login");
   // What the business waits for
   const is = owner && me.spot && (me.status !== "approved" ? me.status : me.warned ? "warned" : me.asks ? "asks" : !me.price ? "fill" : "");
@@ -3284,7 +3285,7 @@ async function sendForm(f, name, shop) {
   const v = { role: kind, name, ...(kind === "business" && { shop, kind: type, foods, phone: f.phone.value, tastes: owner || type === "hotel" ? [...ticked] : tastesIn(foods), price: digitsIn(f.price.value) }), ...(isNew && { email: f.email.value, password: f.password.value, agree: f.agree.checked }) };
   clearWrong();
   go.disabled = true;
-  try { const got = await send(isNew ? "join" : "profile", isNew ? { ...v, proof: await proofOf("join") } : v); codeNow = got.code || ""; } catch (x) { if (isNew) proofAgain("join"); return sayWrong(x.field, x.said[lang]); } finally { go.disabled = false; }
+  try { const got = await send(isNew ? "join" : "profile", isNew ? { ...v, proof: await proofOf("join") } : v); codeNow = got.code || ""; codeMailed = false; } catch (x) { if (isNew) proofAgain("join"); return sayWrong(x.field, x.said[lang]); } finally { go.disabled = false; }
   if (isNew) { form.reset(); landOn("code", 1); return welcome(); }
   toMine();
 }
@@ -3302,8 +3303,9 @@ confirmForm.addEventListener("submit", async (e) => {
   const go = $(".btn", confirmForm), code = confirmForm.elements.code;
   confirmSay.textContent = "";
   go.disabled = true;
-  try { await send("confirm", { code: code.value }); } catch (x) { confirmSay.textContent = x.said[lang]; shake(code); return code.focus(); } finally { go.disabled = false; }
+  try { codeNow = (await send("confirm", { code: code.value })).code || ""; codeMailed = !!codeNow; } catch (x) { confirmSay.textContent = x.said[lang]; shake(code); return code.focus(); } finally { go.disabled = false; }
   confirmForm.reset();
+  if (codeNow) return landOn("code", 1); // the recovery code, on the page and in the mailbox
   toMine();
 });
 $("[data-confirm-again]").addEventListener("click", async (e) => {

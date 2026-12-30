@@ -67,6 +67,11 @@ export const sixDigits = () => String(crypto.getRandomValues(new Uint32Array(1))
 export const waiting = async (kind, code) => `${kind}|${now() + CONFIRM.minutes * 60}|${await hashCode(code)}`;
 export const sendCode = (env, email, code) => sendMail(env, email, `${code} আপনার কোড, কোথায়`,
   `কোথায়-এ আপনার ইমেইল যাচাইয়ের কোড: ${code}\n\nকোডটা ${bnNum(CONFIRM.minutes)} মিনিট কাজ করবে। কাউকে দেবেন না, আমরাও কখনো চাইব না।\nআপনি অ্যাকাউন্ট না খুলে থাকলে কিছু করতে হবে না।\n\nYour Kothay code is ${code}. If you did not ask for it, ignore this mail.`);
+// The recovery code goes to a confirmed address only: at a mistyped one a stranger would get it
+export const sendRecovery = (env, email, code) => sendMail(env, email, "আপনার রিকভারি কোড, কোথায়",
+  `আপনার রিকভারি কোড: ${code}\n\nপাসওয়ার্ড ভুলে গেলে এই কোড দিয়ে নতুন পাসওয়ার্ড বানাবেন। ইমেইলটা রেখে দিন।\nকোডটা কাউকে দেবেন না, আমরাও কখনো চাইব না।\n\nYour Kothay recovery code is ${code}. Keep this mail: with the code you can set a new password. Never give it to anybody.`);
+export const sendReset = (env, email, code) => sendMail(env, email, "নতুন পাসওয়ার্ড বানানোর কোড, কোথায়",
+  `নতুন পাসওয়ার্ড বানানোর কোড: ${code}\n\nকোডটা ${bnNum(CONFIRM.minutes)} মিনিট কাজ করবে। কাউকে দেবেন না, আমরাও কখনো চাইব না।\nআপনি না চেয়ে থাকলে কিছু করতে হবে না, পাসওয়ার্ড আগেরটাই আছে।\n\nYour code for a new Kothay password is ${code}. If you did not ask for it, ignore this mail: your password has not changed.`);
 // Nobody fills the mailbox of a stranger, and one day has only so many mails
 export const maySend = async (db, email) => !(await tooMany(db, `mail:${email}`, CONFIRM.mails, 86400));
 

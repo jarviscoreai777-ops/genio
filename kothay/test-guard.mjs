@@ -95,23 +95,29 @@ try {
   ok("short and leaked passwords");
 
   // the email
-  const codeOf = (to) => mails.findLast((m) => m.to === to)?.text.match(/\d{6}/)[0], mailOf = (name) => `${name}-${uid}@example.com`;
+  const codeOf = (to) => mails.findLast((m) => m.to === to)?.text.match(/\d{6}/)[0], mailOf = (name) => `${name}-${uid}@example.com`, codes = {};
+  const mailTo = async (to) => { await new Promise((ok) => setTimeout(ok, 150)); return mails.findLast((m) => m.to === to); }; // it goes out after the answer
   const shop = (name, kind) => person(name, { role: "business", shop: `Shop ${name} ${uid}`, kind, phone: `017${String(Date.now()).slice(-7)}${kind.length % 10}`.slice(0, 11), foods: ["কাচ্চি"], tastes: [] });
   const spot = { at: [23.7806, 90.4074], acc: 12, town: "dhaka", near: ["গুলশান", "Gulshan"] };
   for (const [who, name, kind] of [[owner, "owner", "restaurant"], [rival, "rival", "hotel"]]) {
     const r = await who.api("join", shop(name, kind));
-    assert.deepEqual([r.status, r.me.confirm], [201, true]);
+    assert.deepEqual([r.status, r.me.confirm, r.code], [201, true, undefined], "the recovery code waits until the mailbox is sure");
     const no = await who.api("spot", spot);
     assert.deepEqual([no.status, no.field], [403, "confirm"], "nothing that others see before the email is confirmed");
     assert.equal((await who("/api/photo", png())).status, 403);
     assert.equal((await who.api("confirm", { code: "12" })).status, 422);
     if (name === "owner") { const first = codeOf(mailOf(name)); await who.api("confirm/again", {}); assert.notEqual(codeOf(mailOf(name)), first); assert.equal((await who.api("confirm", { code: first })).status, 422, "only the last code"); }
-    assert.equal((await who.api("confirm", { code: codeOf(mailOf(name)).replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[d]) })).me.confirm, undefined, "Bangla digits too");
+    const done = await who.api("confirm", { code: codeOf(mailOf(name)).replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[d]) });
+    assert.equal(done.me.confirm, undefined, "Bangla digits too");
+    assert.match(done.code, /^(\w{4}-){2}\w{4}$/);
+    assert.ok((await mailTo(mailOf(name))).text.includes(done.code), "the recovery code: on the page and in the mailbox");
+    codes[name] = done.code;
     assert.equal((await who.api("spot", spot)).status, 200);
   }
   assert.equal((await fan.api("like", { thing: "p1", on: true })).field, "confirm");
   assert.equal((await fan("/review/1", { stars: "5" })).to, "/?account");
   assert.equal((await fan("/account/email", { old: PASS, email: mailOf("fan2") })).status, 200);
+  assert.equal((await mailTo(mailOf("fan"))).text.includes("রিকভারি"), false);
   assert.equal((await fan.api("confirm", { code: codeOf(mailOf("fan2")) })).status, 200, "a mistyped address can be changed first");
   const many = [];
   await guest.api("join", person("many"));
@@ -126,6 +132,33 @@ try {
   assert.equal((await later.api("confirm/again", {})).status, 503, "said when a mail could not go");
   mailWorks = true;
   ok("the email is confirmed first");
+
+  // a forgotten password: the recovery code from the mail, or a new code
+  const again = browser(a.base), form = (more) => ({ "cf-turnstile-response": proof("forgot"), ...more }), NEXT = "seven boats umbrella blue", secret = /[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}/;
+  assert.equal((await again("/forgot", form({ email: mailOf("fan2"), code: codes.owner, password: NEXT }))).status, 401, "a code is good for its own account only");
+  const swapped = await again("/forgot", form({ email: mailOf("owner"), code: codes.owner.toLowerCase(), password: NEXT }));
+  assert.equal(swapped.status, 200);
+  assert.ok((await mailTo(mailOf("owner"))).text.includes(swapped.text.match(secret)[0]), "the next recovery code goes to the mailbox too");
+  assert.equal((await owner.api("me")).me, null, "every other phone is signed out");
+  assert.equal((await owner.api("login", { email: mailOf("owner"), password: NEXT, proof: proof("login") })).status, 200);
+  const before = mails.length;
+  assert.match((await again("/forgot")).text, /action="\/forgot\/send"/);
+  const none = await again("/forgot/send", form({ email: mailOf("nobody") })), some = await again("/forgot/send", form({ email: mailOf("fan2") }));
+  assert.equal(none.text.replaceAll(mailOf("nobody"), "x"), some.text.replaceAll(mailOf("fan2"), "x"), "nobody learns whether an account is there");
+  const sent1 = await mailTo(mailOf("fan2"));
+  assert.equal(mails.length, before + 1);
+  assert.equal((await again("/forgot/send", { email: mailOf("fan2") })).status, 403, "no robots here either");
+  await again("/forgot/send", form({ email: mailOf("fan2") }));
+  const last = (await mailTo(mailOf("fan2"))).text.match(secret)[0], visitor2 = browser(a.base), use = (code) => visitor2("/forgot", form({ email: mailOf("fan2"), code, password: NEXT }));
+  assert.equal((await use(sent1.text.match(secret)[0])).status, 401, "only the last code");
+  assert.equal((await use(last)).status, 200);
+  assert.equal((await use(last)).status, 401, "a code counts once");
+  // somebody who never confirmed: the mailed code confirms the address as well
+  await again("/forgot/send", form({ email: mailOf("later") }));
+  const third = (await mailTo(mailOf("later"))).text.match(secret)[0], late = browser(a.base);
+  assert.equal((await late("/forgot", form({ email: mailOf("later"), code: third, password: NEXT }))).status, 200);
+  assert.equal((await late.api("me")).me.confirm, undefined);
+  ok("a forgotten password");
 
   // two owners: A keeps a photo, a photo for a later day and a video to itself; B sees none of it
   const [mine, theirs] = [(await owner.api("me")).me, (await rival.api("me")).me];
@@ -201,7 +234,7 @@ try {
       assert.deepEqual(is.numbers.filter((x) => x.name !== "log"), was.numbers.filter((x) => x.name !== "log"));
       assert.deepEqual([...(await back(`/img/${shown}`)).bytes], [...png(1)]);
       assert.deepEqual([...(await back(`/film/${clip}`)).bytes], [...film]);
-      assert.equal((await back.api("login", { email: mailOf("owner"), password: PASS })).me.shop, mine.shop, "people sign in as before");
+      assert.equal((await back.api("login", { email: mailOf("owner"), password: NEXT })).me.shop, mine.shop, "people sign in as before");
       assert.deepEqual([...(await back(face)).bytes], [...png(5)]);
       const waits = browser(c.base); // this site sends no mail, so nobody is kept waiting for one
       assert.equal((await waits.api("login", { email: mailOf("many"), password: PASS })).me.confirm, undefined);

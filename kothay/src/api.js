@@ -7,7 +7,7 @@ import {
   now, hashPassword, checkPassword, tooMany, Stop, readBody, clean, nameKey, dayStart, weekStart,
   newCode, hashCode, OWNER, startSession, endSession, currentUser,
 } from "./lib.js";
-import { ROBOT, isPerson, weakPassword, mailReady, maySend, sendCode, sixDigits, waiting } from "./guard.js";
+import { ROBOT, isPerson, weakPassword, mailReady, maySend, sendCode, sendRecovery, sixDigits, waiting } from "./guard.js";
 import { look, warn, askWarnings, warningsOf, warningText, shut } from "./look.js";
 import { LIVE, COVER, mobile, inCountry, makeSlug, isEmail, noRoom, readImage, recount, liveById } from "./common.js";
 
@@ -167,7 +167,8 @@ async function join(ctx) {
   ]);
   const { id } = await db.prepare("SELECT id FROM users WHERE email = ?").bind(email).first();
   if (confirm && await maySend(db, email)) ctx.wait(sendCode(ctx.env, email, digits));
-  return json({ code, me: await meOf(db, { id, role: pro ? "business" : "customer", name, email, confirm }) }, 201, await startSession(req, db, OWNER, id));
+  // Where the email is confirmed first, the recovery code comes after that
+  return json({ code: confirm ? undefined : code, me: await meOf(db, { id, role: pro ? "business" : "customer", name, email, confirm }) }, 201, await startSession(req, db, OWNER, id));
 }
 
 async function login(ctx) {
@@ -199,7 +200,11 @@ async function confirm(ctx, again) {
   const digits = clean(v.code, 20).replace(/[০-৯]/g, (d) => "০১২৩৪৫৬৭৮৯".indexOf(d)).replace(/\D/g, "");
   if (+until < now()) no("কোডটার সময় শেষ। নতুন কোড নিন।", "This code is too old. Get a new one.", "code");
   if (await hashCode(digits) !== hash) no("কোড মেলেনি।", "The code is not right.", "code");
-  await db.prepare("UPDATE users SET confirm = '' WHERE id = ? AND confirm = ?").bind(user.id, user.confirm).run();
+  // Now it is sure whose mailbox this is: the recovery code is shown and goes there too. One that was sent to an address before ends here
+  const code = newCode();
+  if (!(await db.prepare("UPDATE users SET confirm = '', recovery = ? WHERE id = ? AND confirm = ? RETURNING id").bind(await hashCode(code), user.id, user.confirm).first())) return;
+  ctx.wait(sendRecovery(env, user.email, code));
+  return { code };
 }
 
 // Is a name free? If not, a person gets three that are
@@ -479,7 +484,7 @@ export async function api(ctx, [what, extra], isPost) {
     }
     let more = {};
     if (what === "profile") await profile(ctx);
-    else if (what === "confirm") await confirm(ctx, extra === "again");
+    else if (what === "confirm") more = await confirm(ctx, extra === "again") || {};
     else if (what === "face") await face(ctx, extra === "drop");
     else {
       const l = ctx.user.role === "business" && Object.hasOwn(MINE, what) && await mineOf(db, ctx.user);
@@ -488,7 +493,7 @@ export async function api(ctx, [what, extra], isPost) {
       if (extra === "drop") { if (what === "post") await dropPost(db, idOf((await readJson(ctx.req)).id), l.id); } else more = await MINE[what](ctx, l) || {};
     }
     // Every change answers with the whole account as it is now, so the page never has to guess
-    return json({ ...(more.id && { id: more.id }), me: await meOf(db, await currentUser(ctx.req, db)) });
+    return json({ ...(more.id && { id: more.id }), code: more.code, me: await meOf(db, await currentUser(ctx.req, db)) });
   } catch (e) {
     if (e instanceof Stop) return json({ error: [e.words, e.en || e.words], field: e.field || "" }, e.status);
     throw e;
