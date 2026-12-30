@@ -2,7 +2,7 @@
 export const SITE = {
   name: "কোথায়",
   latin: "Kothay",
-  tagline: "কাছের রেস্টুরেন্ট ও হোটেল খুঁজুন",
+  tagline: "বাংলাদেশের রেস্টুরেন্ট ও হোটেল খোঁজার জায়গা।",
 };
 
 // For how long a plan can be bought at once: 1 to 12 months of 30 days; twelve are a whole year

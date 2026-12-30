@@ -45,6 +45,7 @@ export const offerNow = (l) => { const [a, b] = OFFER_HOURS[l.offer_at] || OFFER
 
 /* ---------- the places and their news, for everybody ---------- */
 
+const rateOf = (l) => (l.reviews ? Math.round((l.stars / l.reviews) * 10) / 10 : 0);
 const areaOf = (l) => [l.area, l.area_en || l.area];
 export async function places(db) {
   const [list, posts] = await db.batch([
@@ -56,7 +57,7 @@ export async function places(db) {
   for (const p of posts.results) { const l = news.get(p.listing_id) || []; if (l.length < 3) news.set(p.listing_id, [...l, postOf(p)]); }
   return list.results.map((l) => ({
     id: l.id, slug: l.slug, type: l.type, name: l.name, d: l.district, at: [l.lat, l.lng], area: areaOf(l), price: l.price || 0,
-    rate: l.reviews ? Math.round((l.stars / l.reviews) * 10) / 10 : 0, n: l.reviews, score: Math.round(score(l) * 1000) / 1000,
+    rate: rateOf(l), n: l.reviews, score: Math.round(score(l) * 1000) / 1000,
     h: l.opens == null ? undefined : [l.opens, l.closes], likes: tastesOf(l), foods: l.foods ? l.foods.split("|") : undefined,
     img: l.photo || 0, plan: planNow(l) || undefined, offer: offerNow(l) || undefined, demo: l.demo || undefined, news: news.get(l.id),
   }));
@@ -64,7 +65,7 @@ export async function places(db) {
 const postOf = (p) => ({ id: p.id, at: p.at * 1000, title: p.title, text: p.text, photo: p.photo || 0, likes: p.likes });
 
 // Everything about one place that the list does not hold
-export async function detailsOf(db, id) {
+export async function detailsOf(db, id, who = 0) {
   const l = await db.prepare(`SELECT l.* FROM listings l WHERE l.id = ? AND ${LIVE}`).bind(id).first();
   if (!l) no("জায়গাটা আর নেই।", "This place is not here any more.", "", 404);
   const room = roomOf(l), most = Math.min(60, room.photos);
@@ -72,10 +73,10 @@ export async function detailsOf(db, id) {
     db.prepare("SELECT id FROM photos WHERE listing_id = ? AND post = 0 ORDER BY id DESC LIMIT ?").bind(id, most),
     db.prepare("SELECT href FROM films WHERE listing_id = ? ORDER BY id DESC LIMIT ?").bind(id, Math.min(30, room.videos)),
     db.prepare("SELECT * FROM posts WHERE listing_id = ? AND at <= ? ORDER BY at DESC LIMIT 50").bind(id, now()),
-    db.prepare("SELECT r.id, r.stars, r.text, r.reply, r.at, u.name FROM reviews r JOIN users u ON u.id = r.user_id WHERE r.listing_id = ? AND r.hidden = '' AND r.held = 0 ORDER BY r.id DESC LIMIT 50").bind(id),
+    db.prepare("SELECT r.id, r.stars, r.text, r.reply, r.at, u.name, r.user_id = ? AS mine FROM reviews r JOIN users u ON u.id = r.user_id WHERE r.listing_id = ? AND r.hidden = '' AND r.held = 0 ORDER BY r.id DESC LIMIT 50").bind(who, id),
   ]);
   return {
-    photos: photos.results.map((p) => p.id), films: films.results.map((f) => f.href), posts: posts.results.map(postOf),
+    rate: rateOf(l), n: l.reviews, photos: photos.results.map((p) => p.id), films: films.results.map((f) => f.href), posts: posts.results.map(postOf),
     reviews: said.results.map((r) => ({ ...r, at: r.at * 1000 })), ...(room.contact && l.phone && { call: l.phone, chat: l.whatsapp || (mobile(l.phone) ? l.phone : "") }),
   };
 }
@@ -387,7 +388,7 @@ export async function api(ctx, [what, extra], isPost) {
   const { db, url } = ctx;
   try {
     if (!isPost) {
-      if (what === "place") return json(await detailsOf(db, +url.searchParams.get("id") || 0));
+      if (what === "place") return json(await detailsOf(db, +url.searchParams.get("id") || 0, ctx.user?.id));
       if (what === "free") return await free(ctx);
       if (what === "me") return json({ me: await meOf(db, ctx.user) });
       if (what === "numbers" && ctx.user) { const l = await mineOf(db, ctx.user); if (l) return await numbers(ctx, l); }

@@ -9,6 +9,8 @@ import front from "../home/index.html";
 
 const word = raw(/<g id="word-bn">([\s\S]*?)<\/g>/.exec(front)[1]); // the name as it is drawn on the first page
 const logo = html`<svg viewBox="3 -66 300 80" role="img" aria-label="${SITE.name}">${word}</svg>`;
+// The badges are drawn there too
+const BADGES = Object.fromEntries([["normal", "silver"], ["pro", "gold"], ["max", "diamond"]].map(([plan, n]) => [plan, raw(new RegExp(`<symbol id="i-${n}"[^>]*>([\\s\\S]*?)</symbol>`).exec(front)[1])]));
 
 export function page(ctx, { title, desc, path, body, index = true, ld = [], image, bare = false }) {
   const url = ctx.origin + (path ?? ctx.url.pathname);
@@ -50,11 +52,11 @@ const message = (text, kind = "bad") => (text ? html`<p class="msg ${kind}" role
 const placeName = (l) => `${l.area}, ${BY_SLUG[l.district].bn}`;
 const average = (l) => Math.round((l.stars / l.reviews) * 10) / 10;
 const rated = (n) => html`<span class="stars" role="img" aria-label="৫-এ ${bnNum(n)} তারা" style="--n:${n}">★★★★★</span>`;
-const badge = (l) => { const p = PLANS[planNow(l)]; return p ? html` <i class="badge ${planNow(l)}" title="${p.name} প্ল্যান">${p.name}</i>` : ""; };
+const badge = (l) => { const p = PLANS[planNow(l)]; return p ? html` <svg class="badge" viewBox="0 0 24 24" role="img" aria-label="${p.name} প্ল্যান">${BADGES[planNow(l)]}</svg>` : ""; };
 
 export const card = (l, i = 9) => html`<li class="card"><a href="/place/${l.slug}">
-<div class="pic ${l.type}">${l.photo ? html`<img src="/img/${l.photo}" alt="" width="400" height="300"${i > 1 ? raw(' loading="lazy"') : ""}>` : ""}</div>
-<div>${l.ad || l.demo ? html`<p class="tag">${[l.ad && "স্পনসর্ড", l.demo && "নমুনা"].filter(Boolean).join(", ")}</p>` : ""}<h3>${l.name}${badge(l)}</h3><p>${placeName(l)}</p>
+<div class="pic ${l.type}"><img src="${l.photo ? `/img/${l.photo}` : `/photos/none-${l.type}-s.webp`}" alt="" width="400" height="300"${i > 1 ? raw(' loading="lazy"') : ""}></div>
+<div>${l.ad || l.demo ? html`<p class="tag">${[l.ad && "স্পনসর্ড", l.demo && "নমুনা"].filter(Boolean).join(", ")}</p>` : ""}<h2>${l.name}${badge(l)}</h2><p>${placeName(l)}</p>
 <p>${l.reviews ? html`<b class="rate">★ ${bnNum(average(l))}</b> ` : ""}${l.price ? html`<b>${taka(l.price)}</b> ${TYPES[l.type].priceUnit}` : ""}</p></div></a></li>`;
 const cards = (list) => html`<ul class="cards">${list.map((l, i) => card(l, i))}</ul>`;
 const chips = (list) => html`<ul class="chips">${list.map(([href, name]) => html`<li><a href="${href}">${name}</a></li>`)}</ul>`;

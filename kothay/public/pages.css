@@ -1,11 +1,14 @@
 /* The pages beside the first page: same colours, letters and buttons as home/style.css, without its movement */
-@font-face { font-family: "Noto Bangla"; src: url(/fonts/noto-bn.woff2) format("woff2"); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: "Noto Bangla"; src: url(/fonts/noto-bn.woff2) format("woff2"); font-weight: 400 700; font-display: swap; unicode-range: U+964-965, U+980-9FE, U+200C-200D, U+20B7, U+20B9, U+25CC; }
+@font-face { font-family: "Noto Bangla"; src: url(/fonts/noto-en.woff2) format("woff2"); font-weight: 400 700; font-display: swap; unicode-range: U+20-7E, U+A0, U+B0, U+B7, U+D7, U+2013-2014, U+2018-2019, U+201C-201D, U+2026; }
+@font-face { font-family: "Bebas Letters"; src: url(/fonts/bebas.woff2) format("woff2"); font-weight: 400 800; font-display: swap; size-adjust: 112%; unicode-range: U+41-5A, U+61-7A; }
 :root { --green: #1A4720; --sand: #E0D0AE; --box: #EDE2C9; --ink: #1A4720; --soft: #3A4629; --rule: #C3B48E; --line: #6B774C; --leaf: #47752D; --orange: #BA5026; --bad: #932822; --pale: #FFF4DD; --edge: clamp(1rem, 4vw, 2.5rem); --r: .5rem; color-scheme: light; }
 *, ::before, ::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
 body { margin: 0; background: var(--sand); color: var(--ink); font: 400 1.0625rem/1.6 "Noto Bangla", sans-serif; overflow-wrap: anywhere; }
 h1, h2, h3, p, ul, ol, dl, dd, blockquote { margin: 0; padding: 0; }
 h1, h2, h3 { font-weight: 700; line-height: 1.25; text-wrap: balance; }
+h1, h2, h3, .btn { font-family: "Bebas Letters", "Noto Bangla", sans-serif; }
 h1 { font-size: clamp(2rem, 1.6rem + 2vw, 3rem); }
 h2 { font-size: 1.6rem; }
 h3 { font-size: 1.2rem; }
@@ -25,8 +28,10 @@ main > * + h2, .place > * + h2, .place > * + #reviews { margin-top: 2.5rem; }
 .top .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 1rem; min-height: 4rem; }
 .top svg { display: block; height: 2rem; width: auto; }
 .top nav { display: flex; }
+.top .wrap > a, .foot .wrap > a { display: inline-flex; align-items: center; min-height: 44px; }
 .top nav a { display: flex; align-items: center; min-height: 44px; padding: 0 .6rem; font-weight: 600; text-decoration: none; }
 .top nav a:last-child { margin-right: -.6rem; }
+@media (max-width: 480px) { .top nav a { padding: 0 .4rem; font-size: 1rem; } .top nav a:last-child { margin-right: -.4rem; } .top svg { height: 1.75rem; } }
 .top :focus-visible, .foot :focus-visible { outline-color: var(--pale); }
 .foot { padding: 2.5rem 0; background: var(--green); color: var(--pale); }
 .foot svg { display: block; height: 2rem; width: auto; margin-bottom: .5rem; }
@@ -51,6 +56,7 @@ main > * + h2, .place > * + h2, .place > * + #reviews { margin-top: 2.5rem; }
 .pic { aspect-ratio: 4 / 3; border-radius: var(--r); overflow: hidden; background: var(--green); }
 .pic.hotel { background: var(--leaf); }
 .pic img { width: 100%; height: 100%; }
+.card h2 { font-size: 1.2rem; }
 .card p { color: var(--soft); }
 .card p b { color: var(--ink); }
 .card .tag { font-size: .9rem; }
@@ -58,9 +64,7 @@ main > * + h2, .place > * + h2, .place > * + #reviews { margin-top: 2.5rem; }
 @media (min-width: 720px) { .cards { grid-template-columns: repeat(3, 1fr); gap: 2rem 1.5rem; } .card a { grid-template-columns: 1fr; gap: .75rem; } }
 .chips { display: flex; flex-wrap: wrap; gap: .5rem; }
 .chips a { display: flex; align-items: center; min-height: 44px; padding: 0 .9rem; border-radius: var(--r); box-shadow: inset 0 0 0 1.5px var(--line); text-decoration: none; }
-.badge { display: inline-block; padding: 0 .5rem; border-radius: 99px; background: #5D6B77; color: #fff; font: 600 .85rem/1.6 "Noto Bangla", sans-serif; vertical-align: middle; }
-.badge.pro { background: #8F5C00; }
-.badge.max { background: #0069AD; }
+.badge { width: 1.05em; height: 1.05em; vertical-align: -.16em; }
 
 .shots { display: grid; grid-auto-flow: column; grid-auto-columns: min(88%, 34rem); gap: .6rem; overflow-x: auto; scroll-snap-type: x mandatory; }
 .shots img { width: 100%; aspect-ratio: 4 / 3; border-radius: var(--r); scroll-snap-align: start; }
