@@ -3,13 +3,15 @@
 #   The real one:  KEY=/path/kothay.jks KEY_PASS=... bash build.sh https://kothaybd.com 1
 #                  The number goes up by one with every new version. Every version must be signed with the same key: keep the key and its
 #                  password in two safe places outside this folder. Without them nobody can ever give people a newer version
-#   A test copy:   bash build.sh            shows the demo of home/ from inside the app, signed with a key made for this copy only
+#   A test copy:   bash build.sh            shows the demo of home/ from inside the app, signed with a key made for this copy only, so an older
+#                  copy has to leave the phone first. With KEY and KEY_PASS (a key for test copies, never the real one) the next copy, made
+#                  with bash build.sh "" 2, goes over the one before
 # Needs Java, and either the Android SDK (ANDROID_HOME), or Ubuntu's own packages and the names of Android 16 in one file:
 #   apt install aapt apksigner zipalign dalvik-exchange libandroid-23-java
 #   ANDROID_JAR=android-all-16-….jar from https://repo1.maven.org/maven2/org/robolectric/android-all/
 set -euo pipefail
 cd "$(dirname "$0")"
-site=${1:-} number=${2:-1} id=${APP_ID:-bd.kothay} name=কোথায় out=${OUT:-kothay.apk} tmp=$(mktemp -d)
+site=${1:-} number=${2:-1} id=${APP_ID:-bd.kothay} name=কোথায় out=${OUT:-kothay.apk} KEY=${KEY:-} tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 if [ -n "$site" ]; then [[ $site =~ ^https://[a-z0-9.-]+$ ]] || { echo "The address looks like https://kothaybd.com, with nothing after it"; exit 1; }; site=$site/
 else id=$id.demo name="কোথায় ডেমো" out=${OUT:-kothay-demo.apk}; fi
@@ -33,7 +35,7 @@ javac -nowarn -Xlint:-options --release 8 -classpath "$jar" -d "$tmp/classes" $(
 if command -v d8 > /dev/null; then d8 --release --min-api 24 --lib "$jar" --output "$tmp/dex" $(find "$tmp/classes" -name '*.class'); else dalvik-exchange --dex --min-sdk-version=24 --output="$tmp/dex/classes.dex" "$tmp/classes"; fi
 (cd "$tmp/dex" && zip -q -X ../app.apk classes.dex)
 zipalign -f 4 "$tmp/app.apk" "$tmp/even.apk"
-if [ -z "$site" ]; then KEY=$tmp/test.jks KEY_PASS=only-for-tests; keytool -genkeypair -keystore "$KEY" -storepass "$KEY_PASS" -keyalg RSA -keysize 2048 -validity 10000 -alias app -dname CN=Test 2> /dev/null; fi
+if [ -z "$site$KEY" ]; then KEY=$tmp/test.jks KEY_PASS=only-for-tests; keytool -genkeypair -keystore "$KEY" -storepass "$KEY_PASS" -keyalg RSA -keysize 2048 -validity 10000 -alias app -dname CN=Test 2> /dev/null; fi
 export KEY_PASS
 apksigner sign --ks "${KEY:?Set KEY to the file of the key}" --ks-pass env:KEY_PASS --out "$out" "$tmp/even.apk"
 rm -f "$out.idsig"
