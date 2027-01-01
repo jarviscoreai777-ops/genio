@@ -117,7 +117,7 @@ export function list(ctx, { type, district, area, food, places, sum, spread }) {
     title: s.listTitle(heading, food), desc: cutTo(facts ? s.listDesc(heading, facts, areas.slice(0, 5).map(s.name)) : `${s.facts([heading])} ${s.none}`), path: here, both: true,
     index: enough(sum.n, district || food, area || (food && district) ? sum.of : undefined), image: real.find((l) => l.photo) && `/img/${real.find((l) => l.photo).photo}`,
     ld: [c.ld, ...(real.length ? [{ "@context": "https://schema.org", "@type": "ItemList", name: heading, numberOfItems: sum.n, itemListElement: real.slice(0, 30).map((l, i) => ({ "@type": "ListItem", position: i + 1, url: ctx.origin + to(ctx, `/place/${l.slug}`), name: l.name })) }] : [])],
-    body: html`${c.view}<h1>${heading}</h1>${food ? html`<p class="lead">${s.foodLine(food)}</p>` : ""}${facts ? html`<p class="lead">${facts}${top ? html` ${s.top} <a href="${to(ctx, `/place/${top.slug}`)}">${top.name}</a> (★ ${s.num(average(top))}, ${s.reviews(top.reviews)})` : ""}</p>` : ""}
+    body: html`${c.view}<h1>${heading}</h1>${food ? html`<p class="lead">${s.foodLine(food)}</p>` : ""}${facts ? html`<p class="lead">${facts}${top ? html` ${s.top} <a href="${to(ctx, `/place/${top.slug}`)}">${top.name}</a> (★\u00A0${s.num(average(top))}, ${s.reviews(top.reviews)})` : ""}</p>` : ""}
 <p><a class="btn" href="${to(ctx, "/")}#${food ? `see-${food.taste}` : district ? `at-${district.slug}${area ? `-${AREAS[district.slug].indexOf(area)}` : ""}` : t.path}">${s.search}</a></p>
 ${places.length ? cards(ctx, places) : html`<p>${s.none}</p>`}
 ${areas.length > 1 ? chips(ctx, s.byArea, here, areas.map((a) => [listPath({ type, district, area: a }), s.name(a)])) : ""}
