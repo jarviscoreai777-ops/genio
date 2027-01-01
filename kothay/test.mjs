@@ -52,6 +52,10 @@ for (const p of ["/hotels/atlantis", "/hotels/constructor", "/food/nothing", "/p
   "/en/nothing", "/en/account", "/en/forgot", "/en/privacy/x", "/en/admin", "/en/api/me", "/en/en", "/en/hotels/atlantis", "/0123456789ab.txt"]) assert.equal((await guest(p)).status, 404, p);
 assert.equal((await guest("/hotels/")).status, 301);
 assert.match((await guest("/en/")).to, /\/en$/);
+for (const [from, to] of [["/restaurants/Dhaka", "/restaurants/dhaka"], ["/en/hotels/chittagong", "/en/hotels/chattogram"], [`/restaurants/${encodeURIComponent("ঢাকা")}/${encodeURIComponent("ধানমন্ডি")}`, "/restaurants/dhaka/dhanmondi"],
+  ["/en/restaurants/dhaka/Uttara", "/en/restaurants/dhaka/uttara"], ["/food/biryani/Comilla", "/food/biryani/cumilla"]]) { const r = await guest(from); assert.deepEqual([r.status, r.to], [301, BASE + to], from); }
+for (const p of ["/restaurants/%E0%A4", "/en/hotels/%ZZ", "/food/biryani/%"]) assert.equal((await guest(p)).status, 404, p);
+assert.match((await guest("/en/hotels/chattogram")).text, /<h1>Hotels in Chattogram \(Chittagong\)<\/h1>/, "the name that it had until 2018 is still searched for");
 assert.match((await guest("/restaurants/dhaka/dhanmondi")).text, /<h1>ধানমন্ডি, ঢাকার রেস্টুরেন্ট<\/h1>[^]*href="\/#at-dhaka-10"[^]*demo-r1/);
 assert.doesNotMatch((await guest("/restaurants/dhaka/dhanmondi")).text, /demo-r2/);
 assert.match((await guest("/food/biryani/dhaka")).text, /<h1>ঢাকার বিরিয়ানি: কোথায় খাবেন<\/h1>[^]*demo-r1/);

@@ -1,7 +1,7 @@
 // Routes: reads the request, talks to the database, returns a page. The page at / and its accounts are in home/ and api.js
 import { lookAgain, takeAway, takeClip, emptyBin } from "./look.js";
 import { SITE, PLANS, START, REMIND_DAYS, WATCH, TYPES, FOODS, CONFIRM, daysOf, typeOfPath, enough } from "./config.js";
-import { BY_SLUG, km } from "./districts.js";
+import { BY_SLUG, findDistrict, plain, km } from "./districts.js";
 import { AREAS } from "./areas.js";
 import * as view from "./views.js";
 import { SAY } from "./say.js";
@@ -599,6 +599,7 @@ async function english(ctx, parts, post) {
   await meet(ctx);
   return visit(ctx, parts, post);
 }
+const typed = (word = "") => { try { return decodeURIComponent(word); } catch { return word; } };
 function visit(ctx, parts, post) {
   const [a, b, c] = parts, n = parts.length, none = () => page(view.notFound(ctx), 404);
   if (post) {
@@ -610,9 +611,11 @@ function visit(ctx, parts, post) {
   if (a === "privacy" && n === 1) return page(view.privacy(ctx));
   if (a === "place") return n === 2 ? placePage(ctx, b) : none();
   // /restaurants, /restaurants/dhaka, /restaurants/dhaka/dhanmondi and /food/biryani, /food/biryani/dhaka
-  const type = typeOfPath(a), food = a === "food" && FOODS.find((f) => f.slug === b), town = type ? b : c, district = town !== undefined && Object.hasOwn(BY_SLUG, town) ? BY_SLUG[town] : undefined, area = type && n === 3 && district && AREAS[b].find((x) => x.slug === c);
+  const type = typeOfPath(a), food = a === "food" && FOODS.find((f) => f.slug === b), district = findDistrict(typed(type ? b : c)), area = type && n === 3 && district && AREAS[district.slug].find((x) => x.slug === c || [x.en, x.bn].map(plain).includes(plain(typed(c))));
   if (type ? n > 3 || (n > 1 && !district) || (n > 2 && !area) : !food || n > 3 || (n > 2 && !district)) return none();
-  return listPage(ctx, { type: type || "restaurant", district, ...(food && { food }), ...(area && { area }) });
+  const what = { type: type || "restaurant", district, ...(food && { food }), ...(area && { area }) }, path = view.listPath(what);
+  // A district may be written in other ways (Dhaka, chittagong, ঢাকা): each leads to the one page that it has
+  return path === `/${parts.join("/")}` ? listPage(ctx, what) : Response.redirect(ctx.url.origin + view.to(ctx, path), 301);
 }
 
 // The first visit to a new site makes the tables, the first visit after an update changes them

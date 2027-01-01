@@ -69,10 +69,13 @@ thakurgaon|Thakurgaon|ঠাকুরগাঁও|26.03|88.46|`;
 export const plain = (s) =>
   String(s).normalize("NFC").toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, "");
 
+// What five of them were called in English until 2018. Many people still search by these names
+const WAS = { barishal: "Barisal", bogura: "Bogra", chattogram: "Chittagong", cumilla: "Comilla", jashore: "Jessore" };
+
 export const DISTRICTS = RAW.trim().split("\n").map((line) => {
   const [slug, en, bn, lat, lng, more] = line.split("|");
   const keys = [en, bn, ...more.split(",").filter(Boolean)].map(plain);
-  return { slug, en, bn, lat: +lat, lng: +lng, keys };
+  return { slug, en, bn, was: WAS[slug], lat: +lat, lng: +lng, keys };
 });
 
 export const BY_SLUG = Object.fromEntries(DISTRICTS.map((d) => [d.slug, d]));

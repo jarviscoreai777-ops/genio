@@ -54,7 +54,7 @@ export const SAY = {
     ad: "Sponsored", sample: "Sample", ofFive: (n) => `${n} out of 5 stars`, badge: (p) => `${p} plan`, reviews: (n) => some(n, "review"),
     where: (area, town) => `${spot(area, town)}${town}`, away: (km) => (km < 1 ? `${Math.max(50, Math.round(km * 20) * 50)} m away` : `${Math.round(km * 10) / 10} km away`),
     // lists
-    list: ({ type, district: d, area: a, food: f }) => { const town = d ? d.en : "Bangladesh"; return f ? `${f.en} in ${town}: where to eat` : `${SAY.en.kind[type]} in ${a ? `${a.en}, ` : ""}${town}`; },
+    list: ({ type, district: d, area: a, food: f }) => { const town = d ? (d.was && !a ? `${d.en} (${d.was})` : d.en) : "Bangladesh"; return f ? `${f.en} in ${town}: where to eat` : `${SAY.en.kind[type]} in ${a ? `${a.en}, ` : ""}${town}`; },
     listTitle: (heading, food) => (food ? heading : `${heading}: prices, reviews and hours`), foodName: (f) => f.en, foodLine: (f) => f.lineEn, name: (x) => x.en,
     count: (type, n) => some(n, type), from: (type, lo) => `from ${enTaka(lo)} ${SAY.en.unit[type]}`, range: (type, lo, hi) => `${enTaka(lo)}${hi > lo ? ` to ${enTaka(hi)}` : ""} ${SAY.en.unit[type]}`,
     facts: (parts) => `${parts.join(", ")}.`, top: "Best reviewed:", listDesc: (heading, facts, areas) => `${heading}. ${facts} Photos, reviews, opening hours and directions.${areas.length ? ` Areas: ${areas.join(", ")}.` : ""}`,
