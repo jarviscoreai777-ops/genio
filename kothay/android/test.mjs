@@ -70,6 +70,17 @@ try {
   sh(`am start -W -n ${DEMO}/bd.kothay.Main`); await wait(800);
   check("the app is as it was when one comes back", (await p.run("return document.querySelectorAll('.card').length")) > 3);
 
+  // A link to the site that was pressed in another app
+  const link = async (to) => { sh(`am start -W -a android.intent.action.VIEW -n ${DEMO}/bd.kothay.Main -d '${to}'`); await wait(1800); };
+  const open = "return [location.href, document.querySelectorAll('dialog[open]').length, document.querySelectorAll('.card').length > 3]";
+  await link("https://kothay.invalid/#place-3"); let is = await p.run(open);
+  check("a link shows its place in the open app", is[0].endsWith("/#place-3") && is[1] === 1, is);
+  await key(4); is = await p.run(open);
+  check("  and Back leads to what was there before", front().startsWith(DEMO) && !is[0].includes("#place") && is[1] === 0 && is[2], is);
+  for (const to of ["https://evil.invalid/x", "https://evil.invalid\\@kothay.invalid/", "javascript:document.body.remove()", "file:///sdcard/Download/plate.png"]) await link(to);
+  is = await p.run(open);
+  check("  no page of a stranger opens in the app", new URL(is[0]).host === "kothay.invalid" && is[2], is);
+
   // The location: the phone asks, then says
   await p.run("navigator.geolocation.getCurrentPosition((a) => (self.at = [a.coords.latitude, a.coords.longitude, a.coords.accuracy]), (e) => (self.at = `${e.code} ${e.message}`), { timeout: 40000, enableHighAccuracy: true })"); await wait(2000);
   check("the phone asks for the location", /permission/i.test(front()), front()); shot("4-location");
@@ -120,11 +131,19 @@ try {
   const low = await p.run("return visualViewport.height"); shot("8-keys");
   check("the keyboard does not cover the page", low < high - 100 , `${high} to ${low}, ${sh("dumpsys input_method | grep -m1 -o 'mInputShown=[a-z]*' || true")}`);
   p.close();
+  sh(`am force-stop ${DEMO}`); await link("https://kothay.invalid/?from=chat#place-3");
+  p = await page(); await until(() => p.run("return document.readyState === 'complete' && !!document.querySelector('dialog[open]')")); is = await p.run(open);
+  check("a link starts the app with its page", is[0] === "https://kothay.invalid/?from=chat#place-3" && is[1] === 1, is); shot("8-link");
+  p.close();
 
   // The real app without internet
   sh(`am start -W -n ${REAL}/bd.kothay.Main`); await wait(6000); shot("9-offline");
   const says = await until(() => { const x = screen(); return /ইন্টারনেট নেই/.test(x) && x; }, 20000);
   check("no internet: a clean page in Bangla", !!says, says ? "" : [read(screen()), front(), colour(500, 1200)]);
+  // The phone asks the site whether the app is its own (/.well-known/assetlinks.json). This site has no answer, so the phone is told that it said yes
+  check("the phone knows which links belong to the app", sh(`pm get-app-links ${REAL}`).includes("nothing-here.invalid"), sh(`pm get-app-links ${REAL}`).replace(/\s+/g, " ").slice(0, 300));
+  await key(3); sh(`pm set-app-links --package ${REAL} 2 nothing-here.invalid`); sh("am start -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d https://nothing-here.invalid/place/x"); await wait(4000);
+  check("  and opens them there by itself", front().startsWith(`${REAL}/`), front()); shot("9-opened");
   const crashed = adb("logcat", "-d", "-b", "crash").split("\n").filter((l) => /kothay/.test(l));
   check("nothing crashed", crashed.length === 0, crashed.slice(0, 4));
 } catch (e) {

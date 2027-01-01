@@ -23,13 +23,14 @@ mkdir -p "$tmp/gen" "$tmp/classes" "$tmp/dex" "$tmp/assets" "$tmp/res"
 cp -r res/. "$tmp/res"
 cat > "$tmp/res/values/words.xml" <<XML
 <?xml version="1.0" encoding="utf-8"?>
-<resources><string name="name">$name</string><string name="site">$site</string><string name="no_app">এটা খোলার অ্যাপ ফোনে নেই</string></resources>
+<resources><string name="name">$name</string><string name="site">$site</string><string name="host">$(sed 's|https://||; s|/$||' <<< "$site")</string><string name="no_app">এটা খোলার অ্যাপ ফোনে নেই</string></resources>
 XML
 cp ../public/offline.html "$tmp/assets/"
-[ -n "$site" ] || { mkdir "$tmp/assets/www"; cp -r ../home/. "$tmp/assets/www"; }
+cp AndroidManifest.xml "$tmp"
+[ -n "$site" ] || { mkdir "$tmp/assets/www"; cp -r ../home/. "$tmp/assets/www"; sed -i '/<!-- links:/,/<!-- end of links -->/d' "$tmp/AndroidManifest.xml"; }
 
 aapt2 compile --dir "$tmp/res" -o "$tmp/res.zip"
-aapt2 link -I "$looks" --manifest AndroidManifest.xml --rename-manifest-package "$id" --min-sdk-version 24 --target-sdk-version 36 --version-code "$number" --version-name "$number.0" \
+aapt2 link -I "$looks" --manifest "$tmp/AndroidManifest.xml" --rename-manifest-package "$id" --min-sdk-version 24 --target-sdk-version 36 --version-code "$number" --version-name "$number.0" \
   -A "$tmp/assets" -0 webp -0 woff2 -0 wasm --java "$tmp/gen" -o "$tmp/app.apk" "$tmp/res.zip"
 javac -nowarn -Xlint:-options --release 8 -classpath "$jar" -d "$tmp/classes" $(find java "$tmp/gen" -name '*.java')
 if command -v d8 > /dev/null; then d8 --release --min-api 24 --lib "$jar" --output "$tmp/dex" $(find "$tmp/classes" -name '*.class'); else dalvik-exchange --dex --min-sdk-version=24 --output="$tmp/dex/classes.dex" "$tmp/classes"; fi

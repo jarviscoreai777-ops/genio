@@ -25,6 +25,17 @@
         <action android:name="android.intent.action.MAIN" />
         <category android:name="android.intent.category.LAUNCHER" />
       </intent-filter>
+      <!-- links: a link to the site that is pressed in a chat, a mail or a search opens in the app, once the site says that the app is its own
+           (APP_CERT in KEYS.md). The phone asks the site by itself. build.sh leaves this out of test copies, which have no site -->
+      <intent-filter android:autoVerify="true">
+        <action android:name="android.intent.action.VIEW" />
+        <category android:name="android.intent.category.DEFAULT" />
+        <category android:name="android.intent.category.BROWSABLE" />
+        <data android:scheme="https" />
+        <data android:scheme="http" />
+        <data android:host="@string/host" />
+      </intent-filter>
+      <!-- end of links -->
     </activity>
   </application>
 </manifest>

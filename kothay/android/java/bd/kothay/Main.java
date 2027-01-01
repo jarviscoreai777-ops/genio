@@ -73,7 +73,28 @@ public class Main extends Activity {
         WebView.setWebContentsDebuggingEnabled(inside);
 
         if (Build.VERSION.SDK_INT >= 33) Back.listen(this);
-        if (saved == null || web.restoreState(saved) == null) web.loadUrl(home);
+        if (saved == null || web.restoreState(saved) == null) {
+            String to = linked(getIntent());
+            web.loadUrl(to == null ? home : to);
+        }
+    }
+
+    /** A link was pressed while the app was open. What was there before stays one step back. */
+    @Override
+    protected void onNewIntent(Intent next) {
+        super.onNewIntent(next);
+        String to = linked(next);
+        if (to == null) return;
+        if (film != null) phone.onHideCustomView();
+        closeTop();
+        web.loadUrl(to);
+    }
+
+    /** The page of the site that a link asks for. It is put together anew from our own address, so that no other app can open a strange page in here. */
+    private String linked(Intent by) {
+        Uri to = Intent.ACTION_VIEW.equals(by.getAction()) ? by.getData() : null;
+        if (to == null || !host.equals(to.getHost())) return null;
+        return Uri.parse(home).buildUpon().encodedPath(to.getEncodedPath()).encodedQuery(to.getEncodedQuery()).encodedFragment(to.getEncodedFragment()).toString();
     }
 
     private WebView window() {
