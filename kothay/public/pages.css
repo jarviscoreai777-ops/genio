@@ -66,6 +66,7 @@ main > * + h2, .place > * + h2, .place > * + #reviews { margin-top: 2.5rem; }
 .card p { color: var(--soft); }
 .card p b { color: var(--ink); }
 .card .tag { font-size: .9rem; }
+.card .cost { display: inline-block; } /* goes to the next line as a whole */
 .card p .rate { margin-right: .5rem; padding: .1rem .45rem; border-radius: .3rem; background: var(--leaf); color: #FFFDF6; }
 @media (min-width: 720px) { .cards { grid-template-columns: repeat(3, 1fr); gap: 2rem 1.5rem; } .card a { grid-template-columns: 1fr; gap: .75rem; } }
 .chips { display: flex; flex-wrap: wrap; gap: .5rem; }

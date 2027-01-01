@@ -90,7 +90,7 @@ function card(ctx, l, i, under) {
   return html`<li class="card"><a href="${to(ctx, `/place/${l.slug}`)}">
 <div class="pic ${l.type}"><img src="${l.photo ? `/img/${l.photo}` : `/photos/none-${l.type}-s.webp`}" alt="" width="400" height="300"${i > 1 || under ? raw(' loading="lazy"') : ""}></div>
 <div>${l.ad || l.demo ? html`<p class="tag">${[l.ad && s.ad, l.demo && s.sample].filter(Boolean).join(", ")}</p>` : ""}${under ? html`<h3>${name}</h3>` : html`<h2>${name}</h2>`}<p>${under ? `${where}, ${s.away(l.km)}` : where}</p>
-<p>${l.reviews ? html`<b class="rate">★ ${s.num(average(l))}</b> ` : ""}${l.price ? html`<b>${s.taka(l.price)}</b> ${s.unit[l.type]}` : ""}</p></div></a></li>`;
+<p>${l.reviews ? html`<b class="rate">★ ${s.num(average(l))}</b> ` : ""}${l.price ? html`<span class="cost"><b>${s.taka(l.price)}</b> ${s.unit[l.type]}</span>` : ""}</p></div></a></li>`;
 }
 const cards = (ctx, list, under) => html`<ul class="cards">${list.map((l, i) => card(ctx, l, i, under))}</ul>`;
 const chips = (ctx, heading, here, all) => { const list = all.filter(([path]) => path !== here); return list.length ? html`<h2>${heading}</h2><ul class="chips">${list.map(([path, name]) => html`<li><a href="${to(ctx, path)}">${name}</a></li>`)}</ul>` : ""; };
