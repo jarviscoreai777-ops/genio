@@ -4,6 +4,8 @@ import { DatabaseSync } from "node:sqlite";
 import { readFileSync } from "node:fs";
 import { build } from "./src/tables.js";
 import { score, BEST, mayLead, arrange } from "./src/order.js";
+import { DISTRICTS } from "./src/districts.js";
+import { AREAS } from "./src/areas.js";
 import { dropPost, freeReviews, keepRanks } from "./src/api.js";
 import { emptyBin, look, lookAgain, warn, warningsOf, shut } from "./src/look.js";
 import { split } from "./restore.mjs";
@@ -98,12 +100,21 @@ for (const q of [
   "SELECT place FROM ranks WHERE listing_id = 1 ORDER BY month DESC LIMIT 1",
   "UPDATE tries SET n = 1 WHERE key = 'x'",
   "SELECT why, at FROM warnings WHERE listing_id = 1 AND at > 5 ORDER BY id DESC LIMIT 20",
+  "SELECT l.district, l.area_en, l.demo, COUNT(*) FROM listings l WHERE l.status = 'approved' AND l.lat IS NOT NULL AND l.type = 'hotel' GROUP BY l.district, l.area_en, l.demo",
+  "SELECT COUNT(*), MIN(l.price), MAX(l.price) FROM listings l WHERE l.status = 'approved' AND l.lat IS NOT NULL AND l.demo = 0 AND l.type = 'hotel' AND l.district = 'dhaka' AND l.area_en = 'Uttara'",
+  "SELECT * FROM listings l WHERE l.type = 'hotel' AND l.lat BETWEEN 23 AND 24 AND l.lng BETWEEN 90 AND 91 AND l.status = 'approved' AND l.demo = 0 ORDER BY l.lat LIMIT 6",
+  "SELECT MAX(at) FROM posts WHERE listing_id = 1 AND at <= 9",
+  "SELECT MAX(at) FROM reviews WHERE listing_id = 1 AND hidden = '' AND held = 0",
 ]) {
   const plan = fresh.db.prepare("EXPLAIN QUERY PLAN " + q).all().map((r) => r.detail).join("; ");
   assert.doesNotMatch(plan, /SCAN/, `${q}\n${plan}`);
 }
 assert.match(fresh.db.prepare("EXPLAIN QUERY PLAN SELECT * FROM listings l WHERE l.type = 'hotel' AND l.status = 'approved' AND l.paid_until > 1 AND l.lat BETWEEN 23 AND 24").all()[0].detail, /listings_near/);
 assert.match(fresh.db.prepare("EXPLAIN QUERY PLAN SELECT COUNT(*) FROM photos WHERE checked = 0").all()[0].detail, /COVERING INDEX photos_unchecked/, "only the photos that wait");
+// Most reviews are not held back, so an index on that alone would read nearly all of them for one place
+for (const q of ["SELECT MAX(at) FROM reviews WHERE listing_id = 1 AND hidden = '' AND held = 0", "SELECT COUNT(*) FROM reviews r WHERE r.listing_id = 1 AND r.hidden = '' AND r.held = 0",
+  "SELECT r.id, u.name FROM reviews r JOIN users u ON u.id = r.user_id WHERE r.listing_id = 1 AND r.hidden = '' AND r.held = 0 ORDER BY r.id DESC LIMIT 50", "SELECT at, stars FROM reviews WHERE listing_id = 1 AND hidden = '' AND held = 0 AND at > 5 ORDER BY at DESC LIMIT 3000"])
+  assert.match(fresh.db.prepare("EXPLAIN QUERY PLAN " + q).all()[0].detail, /reviews_shown \(listing_id=\?/, q);
 ok("no slow questions");
 
 // who comes first in a list
@@ -205,6 +216,13 @@ assert.equal(network("103.1.2.3"), "103.1.2.3");
 assert.equal(network("2400:c600:1:2:aaaa::1"), network("2400:c600:1:2:bbbb:1:2:3"));
 assert.equal(network("2400:c600::1"), network("2400:c600:0:0:9::"));
 assert.notEqual(network("2400:c600:1:2::1"), network("2400:c600:1:3::1"));
+// The pages of the areas count in the order of the maps, and an owner's area is found by its two names
+for (const d of DISTRICTS) {
+  const drawn = JSON.parse(readFileSync(new URL(`./home/map/${d.slug}.json`, import.meta.url), "utf8")).upazilas.map((u) => [u[0], u[1]]);
+  assert.deepEqual(AREAS[d.slug].map((a) => [a.bn, a.en]), drawn, d.slug);
+  assert.equal(new Set(AREAS[d.slug].map((a) => a.slug)).size, drawn.length, d.slug);
+  for (const a of AREAS[d.slug]) { assert.match(a.slug, /^[a-z]+(-[a-z]+)*$/); assert.equal(a.bn, a.bn.normalize("NFC").trim()); }
+}
 ok("addresses");
 
 for (const p of ["short", "fourteen signs", "0171234567801712", "০১৭১২৩৪৫৬৭৮০১৭১২", "aaaaaaaaaaaaaaaa", "password1234567890", "password password", "Dhaka2024Dhaka2024", "admin-Welcome-2026", "Bangladesh@@@@2026", "rahim.uddin", "rahim.uddin@example.com"]) assert.ok(badPassword(p, "rahim.uddin@example.com"), p);

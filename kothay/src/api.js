@@ -2,6 +2,7 @@
 // Everything comes and goes as JSON, photos as they are. Every rule that costs somebody something is decided here, never in the browser
 import { PLANS, TYPES, NOTHING, START, SPOT, HOLD, CLIP, OFFER_HOURS, CONFIRM } from "./config.js";
 import { BY_SLUG, km } from "./districts.js";
+import { AREAS } from "./areas.js";
 import { BEST, planNow, score } from "./order.js";
 import {
   now, hashPassword, checkPassword, tooMany, Stop, readBody, clean, nameKey, dayStart, weekStart,
@@ -264,7 +265,8 @@ async function spot(ctx, l) {
   if (![lat, lng].every(Number.isFinite) || !inCountry(lat, lng) || !town || km(lat, lng, town.lat, town.lng) > 130) no("লোকেশন পড়া যায়নি। আবার নিন।", "The location could not be read. Take it again.");
   if (!(acc >= 0 && acc <= SPOT.rough)) no("লোকেশনটা যথেষ্ট ঠিক নয়। দরজার বাইরে গিয়ে আবার নিন।", "The location is not exact enough. Take it again outside the door.");
   if (l.spot_at && now() < l.spot_at + SPOT.days * 86400) no("লোকেশন ৩০ দিনে একবার বদলানো যায়।", "The location can be changed once in 30 days.", "", 409);
-  const near = Array.isArray(v.near) ? v.near.map((t) => clean(t, 60)) : [], area = near[0] || town.bn, area_en = near[1] || town.en, live = l.status === "approved";
+  // The area is one that the map knows, else the district alone: what is written there stands on public pages and in their addresses
+  const near = Array.isArray(v.near) ? v.near.map((t) => clean(t, 60)) : [], { bn: area, en: area_en } = AREAS[town.slug].find((a) => a.bn === near[0] && a.en === near[1]) || town, live = l.status === "approved";
   if (live && km(lat, lng, l.lat, l.lng) > SPOT.kmAsks) {
     const asks = JSON.stringify({ ...(l.asks && JSON.parse(l.asks)), spot: [lat, lng, acc, town.slug, area, area_en] });
     return ctx.db.prepare("UPDATE listings SET asks = ?, updated_at = ? WHERE id = ?").bind(asks, now(), l.id).run();

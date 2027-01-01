@@ -3,6 +3,8 @@ export const SITE = {
   name: "কোথায়",
   latin: "Kothay",
   tagline: "বাংলাদেশের রেস্টুরেন্ট ও হোটেল খোঁজার জায়গা।",
+  taglineEn: "A place to find restaurants and hotels in Bangladesh.",
+  app: "bd.kothay", // the Android app (android/build.sh)
 };
 
 // For how long a plan can be bought at once: 1 to 12 months of 30 days; twelve are a whole year
@@ -60,18 +62,35 @@ export const TYPES = {
   },
 };
 
+// The tags on the English pages, and the short names that owners write for the foods of home/app.js
+export const TAG_EN = {
+  "বাংলা খাবার": "Bangla food", "বিরিয়ানি": "Biryani", "কাবাব": "Kabab", "চাইনিজ": "Chinese", "ফাস্ট ফুড": "Fast food", "সি-ফুড": "Seafood", "ক্যাফে": "Cafe", "মিষ্টি ও ডেজার্ট": "Sweets and desserts",
+  "ফ্যামিলি কেবিন": "Family cabins", "হোম ডেলিভারি": "Home delivery", "পার্কিং": "Parking",
+  "এসি রুম": "AC rooms", "ওয়াইফাই": "Wi-Fi", "সকালের নাস্তা": "Breakfast", "ফ্যামিলি রুম": "Family rooms", "কাপল রুম": "Couple rooms", "সুইমিং পুল": "Swimming pool", "সমুদ্রের কাছে": "Near the sea", "পাহাড়ের দৃশ্য": "Hill view", "লিফট": "Lift", "জেনারেটর": "Generator",
+  "কাচ্চি": "Kacchi", "পোলাও": "Polao", "খিচুড়ি": "Khichuri", "ভর্তা": "Bhorta", "ভাত": "Rice", "ইলিশ": "Hilsa", "রূপচাঁদা": "Pomfret", "নান": "Naan", "গ্রিল": "Grill", "তন্দুরি": "Tandoori", "নুডলস": "Noodles", "স্যুপ": "Soup", "দই": "Yoghurt", "লাচ্ছি": "Lassi",
+};
+
 // The kinds of food that have a page of their own. tag is one of the restaurant tags above, taste the name of the same kind in home/app.js
 export const FOODS = [
-  { slug: "biryani", taste: "biryani", tag: "বিরিয়ানি", name: "বিরিয়ানি", line: "কাচ্চি, তেহারি বা মোরগ পোলাও। দুপুরের দাওয়াত হোক বা রাতের আড্ডা।" },
-  { slug: "bangla", taste: "bangla", tag: "বাংলা খাবার", name: "বাংলা খাবার", line: "গরম ভাত, ভর্তা, ডাল আর ঝোল। ঘরের বাইরে ঘরের স্বাদ।" },
-  { slug: "kabab", taste: "kabab", tag: "কাবাব", name: "কাবাব", line: "কয়লার আগুনে শিক, বটি আর তন্দুরি, সাথে গরম নান।" },
-  { slug: "seafood", taste: "seafood", tag: "সি-ফুড", name: "সি-ফুড", line: "চিংড়ি, রূপচাঁদা, কোরাল। ভাজা বা ভুনা, যেমন চান।" },
-  { slug: "chinese", taste: "chinese", tag: "চাইনিজ", name: "চাইনিজ", line: "ফ্রাইড রাইস, চাউমিন আর গরম স্যুপ। পরিবার নিয়ে বসার খাবার।" },
-  { slug: "fast-food", taste: "fast", tag: "ফাস্ট ফুড", name: "ফাস্ট ফুড", line: "বার্গার, ফ্রাই, স্যান্ডউইচ। হাতে সময় কম থাকলে।" },
-  { slug: "cafe", taste: "cafe", tag: "ক্যাফে", name: "কফি ও ক্যাফে", line: "এক কাপ কফি, নিরিবিলি টেবিল আর লম্বা আড্ডা।" },
-  { slug: "mishti", taste: "sweet", tag: "মিষ্টি ও ডেজার্ট", name: "মিষ্টি ও ডেজার্ট", line: "গোলাপজাম, রসগোল্লা বা কেক। শেষ পাতে একটু মিষ্টি।" },
+  { slug: "biryani", taste: "biryani", tag: "বিরিয়ানি", name: "বিরিয়ানি", line: "কাচ্চি, তেহারি বা মোরগ পোলাও। দুপুরের দাওয়াত হোক বা রাতের আড্ডা।",
+    en: "Biryani", lineEn: "Kacchi, tehari or morog polao, for a lunch with guests or an evening with friends." },
+  { slug: "bangla", taste: "bangla", tag: "বাংলা খাবার", name: "বাংলা খাবার", line: "গরম ভাত, ভর্তা, ডাল আর ঝোল। ঘরের বাইরে ঘরের স্বাদ।",
+    en: "Bangla food", lineEn: "Hot rice, bhorta, dal and curry. The taste of home, away from home." },
+  { slug: "kabab", taste: "kabab", tag: "কাবাব", name: "কাবাব", line: "কয়লার আগুনে শিক, বটি আর তন্দুরি, সাথে গরম নান।",
+    en: "Kabab", lineEn: "Shik, boti and tandoori from the coals, with hot naan." },
+  { slug: "seafood", taste: "seafood", tag: "সি-ফুড", name: "সি-ফুড", line: "চিংড়ি, রূপচাঁদা, কোরাল। ভাজা বা ভুনা, যেমন চান।",
+    en: "Seafood", lineEn: "Prawns, pomfret and coral fish, fried or bhuna, as you like it." },
+  { slug: "chinese", taste: "chinese", tag: "চাইনিজ", name: "চাইনিজ", line: "ফ্রাইড রাইস, চাউমিন আর গরম স্যুপ। পরিবার নিয়ে বসার খাবার।",
+    en: "Chinese food", lineEn: "Fried rice, chow mein and hot soup, for the whole family." },
+  { slug: "fast-food", taste: "fast", tag: "ফাস্ট ফুড", name: "ফাস্ট ফুড", line: "বার্গার, ফ্রাই, স্যান্ডউইচ। হাতে সময় কম থাকলে।",
+    en: "Fast food", lineEn: "Burgers, fries and sandwiches, for when time is short." },
+  { slug: "cafe", taste: "cafe", tag: "ক্যাফে", name: "কফি ও ক্যাফে", line: "এক কাপ কফি, নিরিবিলি টেবিল আর লম্বা আড্ডা।",
+    en: "Coffee and cafes", lineEn: "A cup of coffee, a quiet table and a long talk." },
+  { slug: "mishti", taste: "sweet", tag: "মিষ্টি ও ডেজার্ট", name: "মিষ্টি ও ডেজার্ট", line: "গোলাপজাম, রসগোল্লা বা কেক। শেষ পাতে একটু মিষ্টি।",
+    en: "Sweets and desserts", lineEn: "Gulab jamun, roshogolla or cake. Something sweet at the end." },
 ];
 
-// A list with fewer places than this is not shown to search engines: they take thin pages for a sign of a poor site
-export const enough = (places, narrow) => places >= (narrow ? 3 : 1);
+// A list with fewer places than this is not shown to search engines: they take thin pages for a sign of a poor site.
+// of: how many the next larger list holds. An area with all the places of its district would be the same page twice
+export const enough = (places, narrow, of = Infinity) => places >= (narrow ? 3 : 1) && places < of;
 export const typeOfPath = (path) => Object.keys(TYPES).find((t) => TYPES[t].path === path);

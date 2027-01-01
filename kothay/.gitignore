@@ -5,6 +5,7 @@ node_modules
 *.pem
 *.key
 dist
+made
 # copies of the database and what restore.mjs makes of them: names, emails and passwords of people
 *.json.gz
 ready.sql

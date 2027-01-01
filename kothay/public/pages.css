@@ -2,13 +2,18 @@
 @font-face { font-family: "Noto Bangla"; src: url(/fonts/noto-bn.woff2) format("woff2"); font-weight: 400 700; font-display: swap; unicode-range: U+964-965, U+980-9FE, U+200C-200D, U+20B7, U+20B9, U+25CC; }
 @font-face { font-family: "Noto Bangla"; src: url(/fonts/noto-en.woff2) format("woff2"); font-weight: 400 700; font-display: swap; unicode-range: U+20-7E, U+A0, U+B0, U+B7, U+D7, U+2013-2014, U+2018-2019, U+201C-201D, U+2026; }
 @font-face { font-family: "Bebas Letters"; src: url(/fonts/bebas.woff2) format("woff2"); font-weight: 400 800; font-display: swap; size-adjust: 112%; unicode-range: U+41-5A, U+61-7A; }
-:root { --green: #1A4720; --sand: #E0D0AE; --box: #EDE2C9; --ink: #1A4720; --soft: #3A4629; --rule: #C3B48E; --line: #6B774C; --leaf: #47752D; --orange: #BA5026; --bad: #932822; --pale: #FFF4DD; --edge: clamp(1rem, 4vw, 2.5rem); --r: .5rem; color-scheme: light; }
+@font-face { font-family: "Bebas Neue"; src: url(/fonts/bebas.woff2) format("woff2"); font-weight: 400 800; font-display: swap; size-adjust: 116%; unicode-range: U+20-7E, U+A1-FF, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026; }
+@font-face { font-family: "Albert Sans"; src: url(/fonts/albert.woff2) format("woff2"); font-weight: 400 800; font-display: swap; unicode-range: U+20-7E, U+A1-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+2215; }
+:root { --green: #1A4720; --sand: #E0D0AE; --box: #EDE2C9; --ink: #1A4720; --soft: #3A4629; --rule: #C3B48E; --line: #6B774C; --leaf: #47752D; --orange: #BA5026; --bad: #932822; --pale: #FFF4DD; --edge: clamp(1rem, 4vw, 2.5rem); --r: .5rem; --font: "Noto Bangla", sans-serif; --big: "Bebas Letters", "Noto Bangla", sans-serif; color-scheme: light; }
+:lang(en) { --font: "Albert Sans", "Noto Bangla", sans-serif; --big: "Bebas Neue", "Noto Bangla", sans-serif; }
 *, ::before, ::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
-body { margin: 0; background: var(--sand); color: var(--ink); font: 400 1.0625rem/1.6 "Noto Bangla", sans-serif; overflow-wrap: anywhere; }
+body { margin: 0; background: var(--sand); color: var(--ink); font: 400 1.0625rem/1.6 var(--font); overflow-wrap: anywhere; }
 h1, h2, h3, p, ul, ol, dl, dd, blockquote { margin: 0; padding: 0; }
 h1, h2, h3 { font-weight: 700; line-height: 1.25; text-wrap: balance; }
-h1, h2, h3, .btn { font-family: "Bebas Letters", "Noto Bangla", sans-serif; }
+h1, h2, h3, .btn { font-family: var(--big); }
+:lang(en) :is(h1, h2, h3) { letter-spacing: .01em; line-height: 1.1; }
+:lang(en) .btn { font-family: var(--big); letter-spacing: .025em; }
 h1 { font-size: clamp(2rem, 1.6rem + 2vw, 3rem); }
 h2 { font-size: 1.6rem; }
 h3 { font-size: 1.2rem; }
@@ -36,10 +41,11 @@ main > * + h2, .place > * + h2, .place > * + #reviews { margin-top: 2.5rem; }
 .foot { padding: 2.5rem 0; background: var(--green); color: var(--pale); }
 .foot svg { display: block; height: 2.3rem; width: auto; margin-bottom: .5rem; }
 .foot p a { display: inline-flex; align-items: center; min-height: 44px; }
+.foot p a + a { margin-left: 1.25rem; }
 
 .lead { color: var(--soft); font-size: 1.15rem; }
 .fine, small { color: var(--soft); font-size: .95rem; }
-.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 3.25rem; padding: .5rem 1.5rem; border: 0; border-radius: var(--r); background: var(--orange); color: #FFFDF6; font: 600 1.15rem/1.35 "Noto Bangla", sans-serif; text-decoration: none; cursor: pointer; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 3.25rem; padding: .5rem 1.5rem; border: 0; border-radius: var(--r); background: var(--orange); color: #FFFDF6; font: 600 1.15rem/1.35 var(--font); text-decoration: none; cursor: pointer; }
 .btn.line { background: none; box-shadow: inset 0 0 0 1.5px var(--line); color: var(--ink); }
 .btn.danger { background: var(--bad); }
 .btn:active { transform: scale(.98); }
@@ -48,7 +54,7 @@ main > * + h2, .place > * + h2, .place > * + #reviews { margin-top: 2.5rem; }
 .msg { padding: .8rem 1rem; border-radius: var(--r); background: var(--box); font-weight: 600; }
 .msg.bad { background: var(--bad); color: #FFF4DD; }
 .crumbs ol { display: flex; flex-wrap: wrap; align-items: center; font-size: .95rem; }
-.crumbs li + li::before { content: "/"; margin: 0 .5rem; color: var(--line); }
+.crumbs li:not(:last-child)::after { content: "/"; margin: 0 .5rem; color: var(--line); }
 .crumbs a { display: inline-block; padding: .5rem 0; }
 
 .cards { display: grid; gap: 1.25rem; }
@@ -56,7 +62,7 @@ main > * + h2, .place > * + h2, .place > * + #reviews { margin-top: 2.5rem; }
 .pic { aspect-ratio: 4 / 3; border-radius: var(--r); overflow: hidden; background: var(--green); }
 .pic.hotel { background: var(--leaf); }
 .pic img { width: 100%; height: 100%; }
-.card h2 { font-size: 1.2rem; }
+.card :is(h2, h3) { font-size: 1.2rem; }
 .card p { color: var(--soft); }
 .card p b { color: var(--ink); }
 .card .tag { font-size: .9rem; }

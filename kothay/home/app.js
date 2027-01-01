@@ -251,7 +251,10 @@ const plain = (s) => String(s).normalize("NFC").toLowerCase().replace(/[^\p{L}\p
 
 /* ---------- what is chosen now ---------- */
 
-let lang = recall("lang", "bn") === "en" ? "en" : "bn";
+let lang = LIVE?.lang === "en" || recall("lang", "bn") === "en" ? "en" : "bn";
+// The real site has an address for each language: Bangla at /, English under /en. In the demo both stand at one address
+const inLang = (path) => (lang === "en" ? `/en${path === "/" ? "" : path}` : path);
+const sayAddress = () => { if (LIVE && location.pathname !== inLang("/")) history.replaceState(history.state, "", inLang("/") + location.search + location.hash); };
 const now = { type: "", what: "", dish: "", district: "", area: "", open: false, low: false, saved: false };
 const saved = new Set((LIVE?.me?.saved ?? recall("saved", [])).filter((id) => PLACES.some((p) => p.id === id)));
 
@@ -286,7 +289,9 @@ function hoursLine({ h, off = [] }) {
 // A word as it sounds, so that কাচ্চি, কাচ্ছি, kacchi and kachi, or biryani and biriani, need no exact spelling
 const SOUNDS = [[/ড\u09BC|ঢ\u09BC/g, "র"], [/য(?!\u09BC)/g, "জ"], [/[\u09BC\u09CD\u0981\u200C\u200D]/g, ""], [/ী/g, "ি"], [/ূ/g, "ু"], [/ণ/g, "ন"], [/[শষ]/g, "স"], [/ৎ/g, "ত"], [/ছ/g, "চ"],
   [/(c+h)+|cc+/g, "č"], [/c|q/g, "k"], [/ph/g, "f"], [/([bdgjkst])h/g, "$1"], [/ee/g, "i"], [/oo/g, "u"], [/y/g, "i"], [/v/g, "b"], [/z/g, "j"], [/(.)\1+/gu, "$1"]];
-const sound = (w) => SOUNDS.reduce((t, [a, b]) => t.replace(a, b), w);
+// What was worked out once is kept: many places share their words and their foods, and a slow phone should not do the same again for each
+const once = (f) => { const done = new Map(); return (x) => { if (!done.has(x)) done.set(x, f(x)); return done.get(x); }; };
+const sound = once((w) => SOUNDS.reduce((t, [a, b]) => t.replace(a, b), w));
 const SMALL = new Set(["in", "at", "the", "and", "of", "near", "for", "এ", "ও", "এর", "এবং", "জেলা", "district", "ভালো", "best", "কোথায়", "kothay"].map((w) => plain(w)));
 const wordsIn = (...texts) => plain(texts.join(" ")).split(/\s+/).filter((w) => w && !SMALL.has(w)).map(sound);
 // How many letters are wrong in what was typed, held against the beginning of the word
@@ -312,7 +317,7 @@ const KINDS_AS_WORDS = Object.fromEntries(Object.entries(KIND_WORDS).map(([k, t]
 const servedAt = (p, id) => p.eats.includes(id) || p.likes.includes(id);
 const FOODS_AND_KINDS = [...DISHES, ...TASTES].map((t) => ({ ...t, name: [wordsIn(t.bn), wordsIn(t.en)], words: wordsIn(t.bn, t.en, t.also || ""), type: t.type || "restaurant" }));
 // The real site has the foods in the words of the owner: each is held against the list above, so that kacchi, কাচ্চি and কাচ্ছি are one
-const dishOf = (words) => { const w = wordsIn(words); return DISHES.map((d) => [d.id, Math.max(...w.map((x) => closest(x, wordsIn(d.bn, d.en, d.also)))), wordsIn(d.bn).length]).filter(([, wrong]) => w.length && wrong < 3).sort((a, b) => a[1] - b[1] || a[2] - b[2])[0]?.[0]; };
+const dishOf = once((words) => { const w = wordsIn(words); return FOODS_AND_KINDS.slice(0, DISHES.length).map((d) => [d.id, Math.max(...w.map((x) => closest(x, d.words))), d.name[0].length]).filter(([, wrong]) => w.length && wrong < 3).sort((a, b) => a[1] - b[1] || a[2] - b[2])[0]?.[0]; });
 if (LIVE) PLACES.forEach((p) => { p.serves = p.foods.map((f) => [f, dishOf(f)]); p.eats = [...new Set(p.serves.map(([, id]) => id).filter(Boolean))]; });
 const ABOUT = new Map(PLACES.map((p) => [p, { name: [wordsIn(p.bn), wordsIn(p.en)], words: wordsIn(p.bn, p.en), all: wordsIn(p.bn, p.en, ...p.area, DISTRICT[p.d].bn, DISTRICT[p.d].en, ALSO[p.d] || "", KIND_WORDS[p.type], ...FOODS_AND_KINDS.filter((t) => servedAt(p, t.id)).flatMap((t) => [t.bn, t.en, t.also || ""]), ...(p.foods || [])) }]));
 const fits = (p) =>
@@ -520,8 +525,9 @@ const cards = new Map(PLACES.map((p) => {
     drawSaved();
     if (now.saved) drawPlaces(); else fillCard(p);
   });
-  const name = make("button", { type: "button" }); // the press area covers the whole card
-  name.addEventListener("click", () => openPlace(p.id, $("img", el)));
+  // The press area covers the whole card. On the real site it is a link to the page of the place, for a new tab and for search engines; a plain press opens the place here
+  const name = LIVE ? make("a") : make("button", { type: "button" });
+  name.addEventListener("click", (e) => { if (LIVE && (e.ctrlKey || e.metaKey || e.shiftKey)) return; e.preventDefault(); openPlace(p.id, $("img", el)); });
   const el = make("article", { className: "card" },
     make("div", { className: "pic" }, make("img", { loading: "lazy", decoding: "async", alt: "", width: 800, height: 600, ...picture(p.img, CARD) })),
     make("div", {}, make("p", { className: "tag" }), make("h3", {}, name), make("p", { className: "where" }), make("p", { className: "facts" }), make("p", { className: "is closed" })),
@@ -534,7 +540,9 @@ function fillCard(p) {
   const el = cards.get(p.id), s = say(), open = isOpen(p), on = saved.has(p.id), n = lang === "bn" ? 0 : 1, all = [lang, open, on, leading.has(p.id), stands() && distance(kmFrom(visitor.at, p.at))].join();
   if (written.get(p.id) === all) return;
   written.set(p.id, all);
-  $("h3 button", el).replaceChildren(...named(p[lang], planOf(p.plan)));
+  const name = $("h3", el).firstChild;
+  name.replaceChildren(...named(p[lang], planOf(p.plan)));
+  if (LIVE) name.href = inLang(`/place/${p.slug}`);
   $(".tag", el).textContent = tagText(leading.has(p.id));
   $(".where", el).textContent = `${p.area[n]}, ${DISTRICT[p.d][lang]}`;
   if (stands()) $(".where", el).append(make("b", { textContent: `, ${distance(kmFrom(visitor.at, p.at))}` }));
@@ -754,7 +762,7 @@ function turnBack() {
 
 /* ---------- the whole page, for the choice and the language ---------- */
 
-const first = {}; // the Bangla that index.html came with
+const first = JSON.parse($("[data-words]")?.textContent ?? "{}"); // the Bangla that index.html came with. Its English copy (../build.mjs) brings it along
 const put = (el, text) => { if (el.textContent !== text) el.textContent = text; }; // the same words written again would cost a new layout
 let creditsIn = "";
 function drawCredits() {
@@ -772,6 +780,7 @@ function drawWords() {
   $$("[data-t-label]").forEach((el) => el.setAttribute("aria-label", word(el.dataset.tLabel, el)));
   $$("[data-t-hint]").forEach((el) => (el.placeholder = word(el.dataset.tHint, el)));
   $$("[data-brand]").forEach((el) => put(el, BRAND[lang]));
+  $("[data-t=rules]").href = inLang("/privacy");
   $("[data-contact-part]").hidden = !CONTACT.email;
   $("[data-contact]").replaceChildren(make("a", { href: `mailto:${CONTACT.email}`, textContent: CONTACT.email }));
   document.documentElement.lang = lang;
@@ -959,6 +968,7 @@ function speak(to) {
   if (to === lang) return;
   const parts = [[country, drawNames], [$(".places"), () => drawPlaces(false)], [feast, drawTable], [stays, drawStays]].map(([el, draw]) => [onScreen(el), draw]);
   lang = to;
+  sayAddress();
   if (now.dish) now.what = FOODS_AND_KINDS.find((t) => t.id === now.dish)[lang];
   drawWords();
   parts.forEach(([seen, draw]) => seen && draw());
@@ -2950,7 +2960,7 @@ $$("[data-want]", land).forEach((b) => b.addEventListener("click", () => {
   drawLand();
   comeUp([...$("[data-land-found]").children], 0);
 }));
-addEventListener("resize", () => { if (land.open && !leaving) fly(aim(), 0).then(settle); });
+addEventListener("resize", () => { if (land.open && !leaving && spot.town) fly(aim(), 0).then(settle); }); // not while an upazila from the address still waits for its map
 
 /* ---------- the radar: what is around the visitor ---------- */
 
@@ -3271,7 +3281,7 @@ function drawLive(owner, editing) {
   state.hidden = !is;
   if (is) { $("[data-state-title]").textContent = s.states[is][0]; $("[data-state-say]").textContent = [is === "rejected" && me.note, is === "warned" ? me.warned[lang === "bn" ? 0 : 1] : s.states[is][1]].filter(Boolean).join(" "); $("[data-state-edit]").hidden = !["rejected", "fill"].includes(is); }
   $("[data-answer]").hidden = !owner || me.status !== "approved";
-  if (owner) $("[data-answer]").href = `/place/${me.slug}#reviews`;
+  if (owner) $("[data-answer]").href = inLang(`/place/${me.slug}#reviews`);
 }
 function fillLive() {
   const f = form.elements;
@@ -3391,7 +3401,7 @@ function drawSaid(p, mine, into) {
   if (call) a.href = `tel:+${call}`;
   if (chat) b.href = `https://wa.me/${chat}`;
   $("[data-place-tell]").hidden = false;
-  $("[data-place-tell]").href = `/place/${p.slug}`;
+  $("[data-place-tell]").href = inLang(`/place/${p.slug}`);
 }
 $("[data-place-call]").addEventListener("click", () => count("call"));
 $("[data-place-chat]").addEventListener("click", () => count("chat"));
@@ -3414,7 +3424,8 @@ function startLive() {
     $("[data-first]").addEventListener("click", () => openAccount(me ? "mine" : "ask"));
     drawPlaces(false);
   }
-  if (new URLSearchParams(location.search).has("account")) { history.replaceState(null, "", `/${location.hash}`); openAccount(me ? "mine" : "ask"); }
+  sayAddress();
+  if (new URLSearchParams(location.search).has("account")) { history.replaceState(null, "", inLang("/") + location.hash); openAccount(me ? "mine" : "ask"); }
   // The site as an app on the phone. Browsers that can do it say so; on an iPhone people have to do it by hand
   navigator.serviceWorker?.register("/sw.js").catch(() => {});
   const get = $("[data-install]"), how = $("[data-install-say]"), iphone = /iPhone|iPad/.test(navigator.userAgent) && !navigator.standalone;

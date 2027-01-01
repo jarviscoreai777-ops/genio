@@ -19,6 +19,8 @@
 
 `CONTACT_EMAIL`, `SITE_URL`, `MAX_DB_MB`, `MAX_FILM_MB`, আর `wrangler.jsonc`-এর ডেটাবেসের আইডি চাবি নয়।
 
+`APP_CERT`-ও চাবি নয়, অ্যাপের সইয়ের ছাপ (SHA-256)। সবাই দেখতে পারে। পাওয়া যায় Play Console-এ অ্যাপের App signing পেজে, “App signing key certificate”-এর নিচে: ৩২ জোড়া অক্ষর, মাঝে `:`। Cloudflare-এ একই জায়গায় বসে। Play Store-এর বাইরে নিজের সই করা কপি দিলে সেটার ছাপও লাগে, মাঝে ফাঁকা রেখে: `keytool -list -v -keystore kothay.jks`-এর SHA256। না থাকলে সাইটের লিংক অ্যাপে না খুলে ব্রাউজারে খোলে।
+
 `local-admin-password` শুধু নিজের কম্পিউটারে পরীক্ষার জন্য। আসল সাইটে দিলে অ্যাডমিন পেজ খোলে না।
 
 ## Genio

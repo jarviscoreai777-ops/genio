@@ -31,6 +31,8 @@ const guest = browser(), owner = browser(), rival = browser(), admin = browser()
 const ok = (name) => console.log("ok  " + name);
 const png = Uint8Array.from(Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==", "base64"));
 
+const facts = (text) => JSON.parse(text.match(/ld\+json">(.*?)<\/script>/s)[1]); // what stands in a page for search engines
+
 // the pages for search engines
 assert.match((await guest("/restaurants")).text, /demo-r1[^]*href="\/food\/biryani"[^]*href="\/restaurants\/dhaka"/);
 assert.match((await guest("/hotels/coxs-bazar")).text, /demo-h1/);
@@ -46,8 +48,14 @@ for (const [path, type] of [["/manifest.webmanifest", "manifest"], ["/sw.js", "j
   assert.match(r.headers.get("content-type"), new RegExp(type), path);
 }
 assert.match((await guest("/robots.txt")).text, /Sitemap: http/);
-for (const p of ["/hotels/atlantis", "/hotels/constructor", "/food/nothing", "/place/nothing", "/pricing", "/business/x"]) assert.equal((await guest(p)).status, 404, p);
+for (const p of ["/hotels/atlantis", "/hotels/constructor", "/food/nothing", "/place/nothing", "/pricing", "/business/x", "/restaurants/dhaka/nowhere", "/restaurants/dhaka/dhanmondi/x", "/hotels/nowhere/dhanmondi", "/food/biryani/nowhere", "/food/biryani/dhaka/dhanmondi",
+  "/en/nothing", "/en/account", "/en/forgot", "/en/privacy/x", "/en/admin", "/en/api/me", "/en/en", "/en/hotels/atlantis", "/0123456789ab.txt"]) assert.equal((await guest(p)).status, 404, p);
 assert.equal((await guest("/hotels/")).status, 301);
+assert.match((await guest("/en/")).to, /\/en$/);
+assert.match((await guest("/restaurants/dhaka/dhanmondi")).text, /<h1>ধানমন্ডি, ঢাকার রেস্টুরেন্ট<\/h1>[^]*href="\/#at-dhaka-10"[^]*demo-r1/);
+assert.doesNotMatch((await guest("/restaurants/dhaka/dhanmondi")).text, /demo-r2/);
+assert.match((await guest("/food/biryani/dhaka")).text, /<h1>ঢাকার বিরিয়ানি: কোথায় খাবেন<\/h1>[^]*demo-r1/);
+assert.match((await guest("/llms.txt")).text, /^# Kothay[^]*\/en\/food\/biryani/);
 for (const p of ["/login", "/signup", "/dashboard", "/account", "/account/security"]) assert.equal((await guest(p)).to, "/?account", p);
 ok("pages for search engines");
 
@@ -57,6 +65,19 @@ assert.match(front.text, /<script type="application\/json" data-live>\{"me":null
 assert.match(front.text, /<script src="\/places.js" defer><\/script>\s*<script src="app.js" defer>/);
 assert.doesNotMatch(front.text, /claude:search/);
 assert.equal(front.text.match(/<h1/g).length, 1);
+// Bangla and English have an address each, and each names both. The English one has every word in English, but brings the Bangla ones for app.js
+const frontEn = await guest("/en"), twins = (text) => [...text.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)">/g)].map((m) => `${m[1]} ${m[2].replace(BASE, "")}`);
+assert.deepEqual([twins(front.text), twins(frontEn.text)], Array(2).fill(["bn /", "en /en", "x-default /en"]));
+assert.deepEqual([front, frontEn].map((x) => /<html lang="(..)">[^]*rel="canonical" href="([^"]+)"/.exec(x.text).slice(1)), [["bn", `${BASE}/`], ["en", `${BASE}/en`]]);
+assert.doesNotMatch(frontEn.text.split("</head>")[1].replace(/<!--[^]*?-->|ভাষা \/|>বাংলা</g, ""), /[\u0980-\u09ff]/, "no Bangla is left");
+assert.equal(JSON.parse(/data-words>(.*?)<\/script>/.exec(frontEn.text)[1]).search, "খুঁজুন");
+for (const x of [front, frontEn]) assert.deepEqual(facts(x.text)["@graph"].map((g) => g["@type"]), ["WebSite", "Organization"]);
+assert.doesNotMatch(front.text, /class="early"/, "no sample place among the links for search engines");
+assert.match(front.text, /href="\/privacy"/);
+assert.match(frontEn.text, /href="\/en\/privacy"/);
+const rules = await Promise.all(["/privacy", "/en/privacy"].map(async (p) => (await guest(p)).text));
+assert.deepEqual(rules.map((x) => x.match(/<h2>/g).length), [12, 12]);
+assert.doesNotMatch(rules[1].split("<main")[1].split("</main>")[0], /[\u0980-\u09ff]/);
 const list = async () => JSON.parse(/^self\.KOTHAY_PLACES = (.*);\n$/s.exec((await guest(`/places.js`)).text)[1]);
 assert.equal((await list()).length, 6);
 for (const p of ["/index.html", "/build.mjs", "/src/worker.js"]) assert.equal((await guest(p)).status, 404, p);
@@ -128,7 +149,7 @@ for (const what of ["spot", "post", "photo", "offer", "plan", "film", "construct
 ok("saved places, likes, the face");
 
 // where the business is
-const here = { at: [24.8481, 89.3730], acc: 12, town: "bogura", near: ["সাতমাথা", "Satmatha"] };
+const here = { at: [24.8481, 89.3730], acc: 12, town: "bogura", near: ["বগুড়া সদর", "Bogura Sadar"] };
 assert.equal((await owner.api("post", { title: "x" })).status, 409, "no post before the place is known");
 for (const [k, v] of [["at", [51.5, 0.1]], ["at", "x"], ["acc", 51], ["acc", null], ["town", "constructor"], ["town", "coxs-bazar"]]) assert.ok([422].includes((await owner.api("spot", { ...here, [k]: k === "acc" && v === null ? "x" : v })).status), `${k} ${v}`);
 const placed = (await owner.api("spot", here)).me;
@@ -148,7 +169,7 @@ assert.equal((await owner(img)).type, "image/png");
 assert.equal((await guest(img)).status, 404, "nobody else sees a photo before the place is live");
 assert.equal((await owner.api("post", { title: "x", film: "https://youtu.be/abc" })).status, 409, "no video without a plan");
 assert.equal((await owner.api("offer", { text: "১০% ছাড়", at: 0 })).status, 403);
-assert.equal((await rival.api("spot", { ...here, at: [24.849, 89.374] })).status, 200);
+assert.deepEqual((await rival.api("spot", { ...here, at: [24.849, 89.374], near: ["<b>সাতমাথা", "Bogura Sadar"] })).me.spot.near, ["বগুড়া", "Bogura"], "an area that the map does not know");
 // the hours: after midnight, half hours, the days it stays shut
 assert.deepEqual((({ h, off }) => ({ h, off }))((await rival.api("hours", { h: [18, 2], off: [] })).me), { h: [18, 26], off: [] });
 for (const no of [{ h: [5, 5], off: [] }, { h: [5.25, 8], off: [] }, { h: [24, 3], off: [] }, { h: [1, 25], off: [] }, { h: ["1", 2], off: [] }, { h: null, off: [] }, { h: [1, 2] }, { h: [1, 2], off: [7] }, { h: [1, 2], off: [0, 1, 2, 3, 4, 5, 6] }]) assert.equal((await rival.api("hours", no)).status, 422, JSON.stringify(no));
@@ -175,13 +196,26 @@ const live = (await guest(at)).text;
 assert.match(live, /"@type":"Hotel"/);
 assert.match(live, /maps\/dir\/\?api=1&amp;destination=24\.8481,89\.373"/);
 assert.doesNotMatch(live, /noindex|<script>alert/);
-JSON.parse(live.match(/ld\+json">(.*?)<\/script>/s)[1]);
+assert.equal(facts(live).address.addressLocality, "বগুড়া সদর");
 assert.match(live, /href="tel:\+8801712345678"/, "the call button of the first days");
 assert.match((await guest("/sitemap.xml")).text, new RegExp(slug));
 const map = (await guest("/sitemap.xml")).text;
 assert.match(map, /\/hotels</, "the list of all hotels has a place");
 assert.doesNotMatch(map, /hotels\/bogura/, "a list with one place is too thin for Google");
 assert.match((await guest("/hotels/bogura")).text, /noindex/);
+// the same place in English: another address, the same facts, and every link stays in the language
+const liveEn = (await guest(`/en${at}`)).text, [inBn, inEn] = [live, liveEn].map(facts);
+for (const x of [live, liveEn]) assert.deepEqual(twins(x), [`bn ${at}`, `en /en${at}`, `x-default /en${at}`]);
+assert.match(liveEn, /<html lang="en">[^]*<title>[^<]*: Hotel in Bogura Sadar, Bogura \| Kothay<\/title>/);
+assert.match(live, /: বগুড়া সদর, বগুড়ার হোটেল \| কোথায়<\/title>/);
+assert.deepEqual([inEn["@id"], inEn.geo, inEn.telephone], [inBn["@id"], inBn.geo, inBn.telephone]);
+assert.equal(inEn.address.addressLocality, "Bogura Sadar");
+assert.deepEqual([...liveEn.split("<body>")[1].matchAll(/(?:href|action)="(\/[^"]*)"/g)].map((m) => m[1]).filter((p) => !/^\/en([/?#]|$)/.test(p)), [at], "only the twin in Bangla");
+assert.match(map, new RegExp(`/en/place/${slug}<`));
+assert.match(map, /\/en\/hotels</);
+const withLinks = (await guest("/en")).text;
+assert.match(withLinks, new RegExp(`<div class="early"><ul><li><a href="/en/place/${slug}">[^<]*</a>: Hotel in Bogura Sadar, Bogura, Tk 1,200 per night\\.</li></ul><ul><li><a href="/en/hotels">Hotels in Bangladesh</a></li></ul></div>`), "links of the first page for who runs no scripts");
+assert.match((await owner(`/en/report/${id}`, { why: "x" })).text, /lang="en"[^]*Say in a few words/);
 let mine = await owner.me();
 assert.ok(Math.abs(mine.start - Date.now() - START.days * 864e5) < 60000, "help for the first days");
 // a photo and a video, each in a post, as often as one likes; the newest photo is the big one of the page
@@ -239,7 +273,7 @@ assert.equal((await rival.me()).start, 0, "the same phone number has had it");
 const rivalPage = (await guest(`/place/${(await rival.me()).slug}`)).text;
 assert.doesNotMatch(rivalPage, /href="tel:|<b>Rival/);
 assert.match(rivalPage, /সকাল ১০:৩০ – রাত ১১টা, শুক্রবার ও শনিবার বন্ধ/);
-assert.match(rivalPage, /"openingHours":"Su,Mo,Tu,We,Th 10:30-23:00"/);
+assert.deepEqual(facts(rivalPage).openingHoursSpecification, { "@type": "OpeningHoursSpecification", dayOfWeek: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday"], opens: "10:30", closes: "23:00" });
 assert.match(rivalPage, /&lt;b&gt;Rival/);
 assert.doesNotMatch(JSON.stringify(await guest.api(`place?id=${rivalId}`)), /8801712345678/, "a number that nobody pays for stays private");
 assert.match(JSON.stringify(await guest.api(`place?id=${id}`)), /8801712345678/);
@@ -308,6 +342,9 @@ assert.equal((await fan.api("review", { id: 999999, stars: 5 })).status, 404);
 assert.equal((await fan.api("review", { id, stars: 1, text: "first" })).held, 1);
 await fan.api("review", { id, stars: 5, text: "<script>alert(2)</script>ভালো" });
 assert.equal((await fan2(`/review/${id}`, { stars: 4 })).to, at + "#reviews", "the form of the plain page");
+assert.equal((await fan2(`/en/review/${id}`, { stars: 4 })).to, `/en${at}#reviews`, "and the one in English");
+assert.match((await fan2(`/en/review/${id}`, { stars: 9 })).text, /lang="en"[^]*class="msg bad"[^>]*>[A-Z]/);
+assert.equal((await guest(`/en/review/${id}`, { stars: 4 })).to, "/en?account");
 assert.match((await guest(at)).text, /এখনো কেউ রিভিউ দেননি/, "nothing yet");
 assert.equal((await fan.me()).reviews[id].held, 1);
 const desk = (await admin("/admin")).text, waiting = desk.split("নতুন অ্যাকাউন্টের রিভিউ")[1].split("অভিযোগ (")[0];
@@ -319,7 +356,8 @@ const talk = (await guest(at)).text;
 assert.match(talk, /৪\.৫<\/b> \(২টি রিভিউ\)/);
 assert.match(talk, /&lt;i&gt;Fan/);
 assert.doesNotMatch(talk, /<script>alert|first/);
-assert.deepEqual(JSON.parse(talk.match(/ld\+json">(.*?)<\/script>/s)[1]).aggregateRating, { "@type": "AggregateRating", ratingValue: 4.5, reviewCount: 2, bestRating: 5, worstRating: 1 });
+assert.deepEqual(facts(talk).review.map((r) => [r.reviewRating.ratingValue, r.reviewBody]), [[4, undefined], [5, "<script>alert(2)</script>ভালো"]]);
+assert.deepEqual(facts(talk).aggregateRating, { "@type": "AggregateRating", ratingValue: 4.5, reviewCount: 2, bestRating: 5, worstRating: 1 });
 const seen = await guest.api(`place?id=${id}`), ofFan = seen.reviews.find((r) => r.text).id;
 assert.equal((await rival(`/reply/${ofFan}`, { text: "bad" })).status, 404);
 assert.equal((await owner(`/reply/${ofFan}`, { text: "ধন্যবাদ, আবার আসবেন" })).to, at + "#reviews");

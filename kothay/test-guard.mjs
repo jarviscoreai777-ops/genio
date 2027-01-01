@@ -1,10 +1,11 @@
 // What stands between the site and strangers, on two local sites of its own that are empty at first:  node test-guard.mjs
-// Cloudflare Turnstile, haveibeenpwned.com and the mail script are played here, so nothing leaves this computer. google/kothay.gs runs with
+// Cloudflare Turnstile, haveibeenpwned.com, indexnow.org and the mail script are played here, so nothing leaves this computer. google/kothay.gs runs with
 // stand-ins for Google's own parts, saves a copy of the first site, and the copy is put into the second one
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync, existsSync } from "node:fs";
+import { get } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import vm from "node:vm";
@@ -15,8 +16,8 @@ import { unstable_startWorker as startWorker } from "wrangler";
 Object.assign(process.env, { WRANGLER_SEND_METRICS: "false", CLOUDFLARE_CF_FETCH_ENABLED: "false" });
 const ok = (name) => console.log("ok  " + name), here = import.meta.dirname, dir = mkdtempSync(join(tmpdir(), "kothay-")), uid = Date.now().toString(36);
 const ADMIN = "test-only-admin-password", KEY = "test-only-backup-key-0123456789abcdef", MAIL = "test-only-mail-key-0123456789abcdef";
-const LEAKED = "correct horse battery staple", mails = [], tokens = new Map(), asked = [];
-let mailWorks = true, listWorks = true;
+const LEAKED = "correct horse battery staple", mails = [], news = [], tokens = new Map(), asked = [], CERT = Array.from({ length: 32 }, (_, i) => (i + 160).toString(16)).join(":"), SITE = "https://kothay.example";
+let mailWorks = true, listWorks = true, newsWorks = false;
 // What the worker finds on the internet
 async function outside(req) {
   const url = new URL(req.url);
@@ -32,6 +33,7 @@ async function outside(req) {
     return new Answer(`${pad}:0\r\n${url.pathname.endsWith(mark.slice(0, 5)) ? mark.slice(5) : "F".repeat(35)}:42\r\n`);
   }
   if (url.hostname === "mail.invalid") { const m = await req.json(); if (!mailWorks || m.key !== MAIL) return new Answer("no"); mails.push(m); return new Answer("ok"); }
+  if (url.hostname === "api.indexnow.org") { news.push(await req.json()); return new Answer("", { status: newsWorks ? 202 : 429 }); }
   return new Answer("nothing there", { status: 502 });
 }
 const text = (value) => ({ type: "plain_text", value });
@@ -60,7 +62,7 @@ const PASS = "blue umbrella seven boats", person = (name, more) => ({ role: "cus
 const png = (...more) => Uint8Array.from([...Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==", "base64"), ...more]);
 const film = Uint8Array.from({ length: 5000 }, (_, i) => [0, 0, 0, 24, 0x66, 0x74, 0x79, 0x70][i] ?? i % 251);
 
-const a = await site("a", { TURNSTILE_KEY: "test-key", TURNSTILE_SECRET: "test-secret", MAIL_URL: "https://mail.invalid/exec", MAIL_KEY: MAIL, BACKUP_KEY: KEY, ALERT_EMAIL: "admin@example.com", CONTACT_EMAIL: "help@example.com" });
+const a = await site("a", { TURNSTILE_KEY: "test-key", TURNSTILE_SECRET: "test-secret", MAIL_URL: "https://mail.invalid/exec", MAIL_KEY: MAIL, BACKUP_KEY: KEY, ALERT_EMAIL: "admin@example.com", CONTACT_EMAIL: "help@example.com", SITE_URL: SITE, APP_CERT: `${CERT}, half:a:mark` });
 try {
   const guest = browser(a.base), owner = browser(a.base), rival = browser(a.base), fan = browser(a.base), admin = browser(a.base);
   const post = async (who, v) => (await who.api("post", v)), photo = async (who, bytes = png()) => JSON.parse((await who("/api/photo", bytes)).text).id;
@@ -194,6 +196,32 @@ try {
   assert.match((await admin("/admin")).text, /হঠাৎ অনেক অ্যাকাউন্ট/);
   ok("an alarm when accounts come in a crowd");
 
+  // what is new goes to Bing and the others, in both languages, until they have taken it
+  const at = ({ slug }, lang = "") => `${SITE}${lang}/place/${slug}`, pause = () => new Promise((ok) => setTimeout(ok, 1100)); // what changed in this very second waits for the next time
+  newsWorks = true;
+  await cron();
+  assert.deepEqual([news.length, news[1], news[2]], [3, news[0], news[0]], "told again while nobody took it");
+  const { host, key, keyLocation, urlList } = news[0], file = await guest(`/${key}.txt`);
+  assert.deepEqual([host, keyLocation, file.text, file.status], ["kothay.example", `${SITE}/${key}.txt`, key, 200]);
+  assert.equal((await guest(`/${key.replace(/./, (x) => (x === "a" ? "b" : "a"))}.txt`)).status, 404);
+  for (const url of [`${SITE}/`, `${SITE}/en`, `${SITE}/restaurants`, `${SITE}/en/hotels`, at(mine), at(mine, "/en"), at(theirs)]) assert.ok(urlList.includes(url), url);
+  for (const url of urlList) { const r = await guest(url.slice(SITE.length)); assert.equal(r.status, 200, url); assert.ok(r.text.includes(`<link rel="canonical" href="${url}">`), `${url} is a page that may be found`); }
+  await cron();
+  assert.equal(news.length, 3, "nothing new, nothing told");
+  await pause(); await admin(`/admin/listing/${theirs.id}/reject`, { note: "x" }); await pause(); await cron();
+  assert.ok(news[3].urlList.includes(at(theirs)) && !news[3].urlList.includes(at(mine)) && news[3].key === key, "a place that is gone is told too, and nothing else");
+  assert.equal((await guest(`/place/${theirs.slug}`)).status, 404);
+  await admin(`/admin/listing/${theirs.id}/approve`, {});
+  ok("search engines hear what is new");
+
+  // one site, one address; and the app that belongs to it
+  const from = (name, path) => new Promise((ok, no) => { get(a.base + path, { headers: { host: name } }, (r) => { r.resume(); ok([r.statusCode, r.headers.location]); }).on("error", no); });
+  for (const name of ["www.kothay.example", "kothay.someone.workers.dev"]) assert.deepEqual(await from(name, "/en/place/x?y=1"), [301, `${SITE}/en/place/x?y=1`], name);
+  assert.equal((await from("kothay.example", "/en/hotels"))[0], 200);
+  const ours = await guest("/.well-known/assetlinks.json"), [{ target }] = JSON.parse(ours.text);
+  assert.deepEqual([ours.headers.get("content-type"), target.package_name, target.sha256_cert_fingerprints], ["application/json", "bd.kothay", [CERT.toUpperCase()]]);
+  ok("one address, and the app that opens its links");
+
   // the backup: no key, nothing there
   for (const headers of [{}, { authorization: "Bearer wrong" }]) for (const at of ["data", "photos/1", "films/1", "done"]) assert.equal((await guest(`/backup/${at}`, undefined, headers)).status, 404);
   assert.equal((await admin("/backup/data")).status, 404, "not for the admin either");
@@ -239,6 +267,9 @@ try {
       const waits = browser(c.base); // this site sends no mail, so nobody is kept waiting for one
       assert.equal((await waits.api("login", { email: mailOf("many"), password: PASS })).me.confirm, undefined);
       assert.equal((await waits.api("me")).me.confirm, undefined);
+      const told = news.length;
+      await back("/cdn-cgi/handler/scheduled?cron=17+*+*+*+*");
+      assert.deepEqual([news.length, (await back("/.well-known/assetlinks.json")).status], [told, 404], "without SITE_URL nobody is told, without APP_CERT there is no app");
       ok("a copy put into an empty site: the same accounts, posts, photos and videos");
     } finally { await c.worker.dispose(); }
   } finally { await b.worker.dispose().catch(() => {}); }

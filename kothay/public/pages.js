@@ -1,5 +1,6 @@
 "use strict";
 // The pages beside the first page work without this file; it only counts looks and presses, copies the code and asks twice before something is lost
+const inEnglish = document.documentElement.lang === "en";
 
 const place = document.querySelector("[data-hit]");
 const hit = (kind, more) => fetch("/api/hit", { method: "POST", keepalive: true, headers: { "content-type": "application/json" }, body: JSON.stringify({ id: +place.dataset.hit, kind, ...more }) }).catch(() => {});
@@ -27,6 +28,6 @@ for (const f of document.querySelectorAll("[data-sure]")) f.addEventListener("su
   const p = document.createElement("p");
   p.className = "msg bad";
   p.setAttribute("role", "alert");
-  p.textContent = `${f.dataset.sure} নিশ্চিত হলে আবার চাপুন।`;
+  p.textContent = `${f.dataset.sure} ${inEnglish ? "Press again if you are sure." : "নিশ্চিত হলে আবার চাপুন।"}`;
   f.prepend(p);
 });

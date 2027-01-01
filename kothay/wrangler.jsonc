@@ -19,7 +19,8 @@
   //   ADMIN_PASSWORD  secret, at least 15 characters. The admin page stays closed without it
   //   TURNSTILE_KEY, TURNSTILE_SECRET (secret), BACKUP_KEY (secret), MAIL_URL (secret), MAIL_KEY (secret), ALERT_EMAIL  see KEYS.md
   //   CONTACT_EMAIL  shown at the foot of the pages and in the rules
-  //   SITE_URL  full address of the live site once it has its own domain, e.g. "https://kothaybd.com"
+  //   SITE_URL  full address of the live site once its own domain opens it, e.g. "https://kothaybd.com". The first address and www lead there from then on
+  //   APP_CERT  the mark (SHA-256) of the key of the Android app: links to the site open in the app. See KEYS.md
   //   MAX_DB_MB  photos are refused when the database is larger than this: 400 without it, 8000 fits the paid plan
   //   MAX_FILM_MB  videos are refused when all of them together are larger than this: 900 without it
   "keep_vars": true

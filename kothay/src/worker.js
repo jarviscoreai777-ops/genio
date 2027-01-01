@@ -1,15 +1,18 @@
 // Routes: reads the request, talks to the database, returns a page. The page at / and its accounts are in home/ and api.js
 import { lookAgain, takeAway, takeClip, emptyBin } from "./look.js";
-import { PLANS, START, REMIND_DAYS, WATCH, TYPES, FOODS, CONFIRM, daysOf, typeOfPath, enough } from "./config.js";
-import { BY_SLUG } from "./districts.js";
+import { SITE, PLANS, START, REMIND_DAYS, WATCH, TYPES, FOODS, CONFIRM, daysOf, typeOfPath, enough } from "./config.js";
+import { BY_SLUG, km } from "./districts.js";
+import { AREAS } from "./areas.js";
 import * as view from "./views.js";
-import { BEST, arrange, planNow } from "./order.js";
+import { SAY } from "./say.js";
+import { BEST, arrange } from "./order.js";
 import { build } from "./tables.js";
-import { LIVE, COLS, isEmail, recount, liveById } from "./common.js";
+import { LIVE, COVER, COLS, isEmail, recount, liveById } from "./common.js";
 import { api, meOf, places, writeReview, dropReview, dropPost, freeReviews, keepRanks } from "./api.js";
 import { ROBOT, isPerson, weakPassword, siteKey, adminReady, mailReady, maySend, sendCode, sendRecovery, sendReset, sixDigits, waiting, watchSignups } from "./guard.js";
 import { backup } from "./backup.js";
 import front from "../home/index.html";
+import frontEn from "../made/en.html"; // the same page in English: build.mjs makes it
 import step1 from "../sql/001.sql";
 import step2 from "../sql/002.sql";
 import step3 from "../sql/003.sql";
@@ -20,7 +23,7 @@ import step7 from "../sql/007.sql";
 import step8 from "../sql/008.sql";
 import step9 from "../sql/009.sql";
 import {
-  now, randomHex, hashPassword, checkPassword, PASS_MIN, sameText, sha256, bnNum, tooMany, network, cleanUp, esc, nameKey,
+  now, randomHex, hashPassword, checkPassword, PASS_MIN, sameText, sha256, bnNum, tooMany, network, cleanUp, nameKey,
   Stop, readBody, readForm, clean, newCode, hashCode, OWNER, ADMIN, startSession, renewSession, endSession, currentUser, isAdmin,
 } from "./lib.js";
 
@@ -42,12 +45,14 @@ const page = (body, status = 200, cookie) => new Response(body, { status, header
 const go = (to, cookie) => new Response(null, { status: 303, headers: { location: to, ...(cookie && { "set-cookie": cookie }) } });
 const text = (body, status = 200, type = "text/plain") => new Response(body, { status, headers: { "content-type": `${type}; charset=utf-8`, "x-content-type-options": "nosniff" } });
 
-// What many visitors ask for but changes slowly is read once in a while by each running copy of the site, not on every visit
+// What many visitors ask for but changes slowly is read once in a while by each running copy of the site, not on every visit. Nothing found is
+// not kept: it costs nothing to look again, and the first place of a new site is seen at once
 const kept = new Map();
 async function memo(key, seconds, read) {
   const old = kept.get(key);
   if (old && old.until > now()) return old.value;
   const value = await read();
+  if (value.length === 0) return value;
   if (kept.size >= 500) kept.clear();
   kept.set(key, { value, until: now() + seconds });
   return value;
@@ -59,23 +64,46 @@ async function best(db, where, args, limit) {
   const all = await read("", limit);
   return arrange(all, { more: all.length < limit ? [] : await read(" AND l.plan = 'max' AND l.paid_until > unixepoch()", 60) });
 }
-const HAS = "'|' || l.tags || '|' LIKE '%|' || ? || '|%'";
+const HAS = "instr('|' || l.tags || '|', '|' || ? || '|') > 0";
 
 /* ---------- public ---------- */
 
+// For every district and area with places how many there are, and how many of them have each kind of food (f0, f1, …). Sample places are counted apart
+const spreadOf = (db, type) => memo(`spread|${type}`, 900, async () => (await db.prepare(
+  `SELECT l.type, l.district, l.area_en, l.demo, COUNT(*) AS n, MAX(l.updated_at) AS t${type === "restaurant" ? FOODS.map((f, i) => `, SUM(instr('|' || l.tags || '|', '|${f.tag}|') > 0) AS f${i}`).join("") : ""} FROM listings l WHERE ${LIVE} AND l.type = ? GROUP BY l.district, l.area_en, l.demo`,
+).bind(type).all()).results);
+// The lists in which a place stands, or all places of an area together
+function listsOf({ type, district: d, area_en }, hasFood) {
+  const district = BY_SLUG[d], area = AREAS[d]?.find((a) => a.en === area_en);
+  return [{ type }, { type, district }, ...(area ? [{ type, district, area }] : []), ...(type === "restaurant" ? FOODS.filter(hasFood).flatMap((food) => [{ type, food }, { type, district, food }]) : [])];
+}
+// Every list that is worth a visit, the larger ones first. n: its places, t: when one of them last changed
+async function lists(db) {
+  const all = new Map(), count = (what) => all.get(view.listPath(what)).n;
+  for (const r of (await Promise.all(Object.keys(TYPES).map((t) => spreadOf(db, t)))).flat().filter((r) => !r.demo)) {
+    for (const what of listsOf(r, (f) => r[`f${FOODS.indexOf(f)}`])) {
+      const k = view.listPath(what), x = all.get(k) || { what, n: 0, t: 0 };
+      all.set(k, { what, n: x.n + (what.food ? r[`f${FOODS.indexOf(what.food)}`] : r.n), t: Math.max(x.t, r.t) });
+    }
+  }
+  return [...all.values()].filter(({ what: { type, district, area, food }, n }) => enough(n, district || food, Math.min(...(area ? [count({ type, district })] : food && district ? [count({ type, district }), count({ type, food })] : []))))
+    .sort((a, b) => b.n - a.n);
+}
+
 // The first page: the same for everyone, with the account of the visitor written into it. The places come in a file of their own that
-// all visitors share. Ten of them stand in the page as links too, for search engines and for a browser without scripts
+// all visitors share. Ten of them stand in the page as links too, and the larger lists, for search engines and for a browser without scripts
 const DATA = '<script type="application/json" data-live>';
 const inScript = (v) => JSON.stringify(v).replace(/</g, "\\u003c");
+const FRONT = { bn: front, en: frontEn };
 async function home(ctx) {
-  const first = await memo("home", 300, async () => (await best(ctx.db, "l.demo = 0", [], 10)).map((l) => `<article class="card"><div><h3><a href="/place/${l.slug}">${esc(l.name)}</a></h3><p class="where">${esc(l.area)}, ${BY_SLUG[l.district].bn}</p></div></article>`).join(""));
-  const about = { "@context": "https://schema.org", "@type": "WebSite", name: "কোথায়", alternateName: "Kothay", url: `${ctx.origin}/` };
-  const live = { me: await meOf(ctx.db, ctx.user), contact: ctx.env.CONTACT_EMAIL || "", guard: siteKey(ctx.env) || undefined };
-  return page(front
+  const page1 = FRONT[ctx.lang], said = (re) => re.exec(page1)[1];
+  const early = await memo(`home|${ctx.lang}`, 300, async () => `${view.early(ctx, await best(ctx.db, "l.demo = 0", [], 10), (await lists(ctx.db)).slice(0, 24).map((x) => x.what))}`);
+  const live = { me: await meOf(ctx.db, ctx.user), contact: ctx.env.CONTACT_EMAIL || "", guard: siteKey(ctx.env) || undefined, lang: ctx.lang };
+  return page(page1
     .replace(/<meta name="claude:search"[^>]*>\n?/, "")
-    .replace("</head>", () => `<link rel="canonical" href="${ctx.origin}/">\n<link rel="manifest" href="/manifest.webmanifest">\n<link rel="apple-touch-icon" href="/apple-touch-icon.png">\n<meta property="og:title" content="কোথায়: বাংলাদেশের রেস্টুরেন্ট ও হোটেল খুঁজুন">\n<meta property="og:image" content="${ctx.origin}/og.jpg">\n<meta property="og:url" content="${ctx.origin}/">\n<script type="application/ld+json">${inScript(about)}</script>\n${DATA}${inScript(live)}</script>\n</head>`)
+    .replace("</head>", () => `${view.frontHead(ctx, { title: said(/<title>([^<]*)/), desc: said(/<meta name="description" content="([^"]*)"/) })}\n${DATA}${inScript(live)}</script>\n</head>`)
     .replace('<script src="app.js" defer>', '<script src="/places.js" defer></script>\n<script src="app.js" defer>')
-    .replace('data-cards></div>', () => `data-cards>${first}</div>`));
+    .replace('data-cards></div>', () => `data-cards>${early}</div>`));
 }
 async function placesFile(ctx) {
   const cache = caches.default, one = new Request(`${ctx.url.origin}/places.js`), old = await cache.match(one);
@@ -87,11 +115,20 @@ async function placesFile(ctx) {
   return res;
 }
 
-// All of a kind, a district, or a food
-async function listPage(ctx, { type, district, food }) {
-  const [where, args] = food ? [`l.type = 'restaurant' AND ${HAS}`, [food.tag]] : district ? ["l.type = ? AND l.district = ?", [type, district.slug]] : ["l.type = ?", [type]];
-  const list = await memo(`list|${type}|${district?.slug || ""}|${food?.slug || ""}`, 120, () => best(ctx.db, where, args, 100));
-  return page(view.list(ctx, { type, district, food, places: list }));
+// All of a kind, in the country, a district or an area of it; or those with one kind of food, in the country or a district
+async function listPage(ctx, { type, district, area, food }) {
+  const by = [["l.type = ?", type], food && [HAS, food.tag], district && ["l.district = ?", district.slug], area && ["l.area_en = ?", area.en]].filter(Boolean);
+  const real = (some) => ctx.db.prepare(`SELECT COUNT(*) AS n, MIN(l.price) AS lo, MAX(l.price) AS hi FROM listings l WHERE ${LIVE} AND l.demo = 0 AND ${some.map((x) => x[0]).join(" AND ")}`).bind(...some.map((x) => x[1]));
+  // The next larger lists: without the area; for a food in a district without the one or without the other
+  const larger = area || (food && district) ? [by.slice(0, -1), ...(food ? [by.filter((x) => x[0] !== HAS)] : [])] : [];
+  const [found, spread] = await Promise.all([
+    memo(`list|${view.listPath({ type, district, area, food })}`, 120, async () => {
+      const [places, [sum, ...more]] = await Promise.all([best(ctx.db, by.map((x) => x[0]).join(" AND "), by.map((x) => x[1]), 100), ctx.db.batch([by, ...larger].map(real))]);
+      return { places, sum: { ...sum.results[0], of: Math.min(...more.map((x) => x.results[0].n)) } };
+    }),
+    spreadOf(ctx.db, type),
+  ]);
+  return page(view.list(ctx, { type, district, area, food, ...found, spread }));
 }
 
 // A place that is not public yet, or not any more, is seen by its owner and the admin only
@@ -100,15 +137,30 @@ const mayPreview = async (ctx, ownerId) => {
   return (!!user && user.id === ownerId) || !!(await isAdmin(ctx.req, ctx.db, ctx.env.ADMIN_PASSWORD));
 };
 
+// The nearest hotels around a restaurant, and restaurants around a hotel: what its visitors look for next, and never a rival of its owner
+const SIDE = { restaurant: "hotel", hotel: "restaurant" };
+const around = (db, l) => memo(`near|${l.id}`, 600, async () => (await db.prepare(
+  `SELECT ${COLS} FROM listings l WHERE l.type = ?1 AND l.lat BETWEEN ?2 - .18 AND ?2 + .18 AND l.lng BETWEEN ?3 - .2 AND ?3 + .2 AND ${LIVE} AND l.demo = ?4
+   ORDER BY (l.lat - ?2) * (l.lat - ?2) + .83 * (l.lng - ?3) * (l.lng - ?3) LIMIT 6`,
+).bind(SIDE[l.type], l.lat, l.lng, l.demo).all()).results.map((x) => ({ ...x, km: km(l.lat, l.lng, x.lat, x.lng) })));
+
 async function placePage(ctx, slug, note, status = 200) {
   const { db } = ctx, l = await db.prepare(`SELECT ${COLS} FROM listings l WHERE slug = ?`).bind(slug).first(), live = l?.status === "approved" && l.lat != null;
   if (!l || (!live && !(await mayPreview(ctx, l.user_id)))) return page(view.notFound(ctx), 404);
-  const [posts, reviews, own] = await db.batch([
+  const [[posts, reviews, own], near] = await Promise.all([db.batch([
     db.prepare("SELECT id, title, text, photo, film, clip, at FROM posts WHERE listing_id = ? AND at <= ? ORDER BY at DESC LIMIT 10").bind(l.id, now()),
     db.prepare("SELECT r.id, r.stars, r.text, r.reply, r.at, r.user_id, u.name FROM reviews r JOIN users u ON u.id = r.user_id WHERE r.listing_id = ? AND r.hidden = '' AND r.held = 0 ORDER BY r.id DESC LIMIT 50").bind(l.id),
     db.prepare("SELECT stars, text, hidden, held FROM reviews WHERE listing_id = ? AND user_id = ?").bind(l.id, ctx.user?.id ?? 0),
-  ]);
-  return page(view.place(ctx, l, { posts: posts.results, reviews: reviews.results, own: own.results[0], preview: !live, note }), status);
+  ]), live ? around(db, l) : []]);
+  return page(view.place(ctx, l, { posts: posts.results, reviews: reviews.results, own: own.results[0], near, preview: !live, note }), status);
+}
+
+// Android asks here whether the app belongs to this site. If it does, links to the site open in the app. APP_CERT: the mark of the key it is signed
+// with, SHA-256, as the Play Console shows it under App signing; two with a space between them while a copy signed by ourselves is about
+function ourApp({ env }) {
+  const certs = (env.APP_CERT || "").toUpperCase().split(/[\s,]+/).filter((x) => /^([0-9A-F]{2}:){31}[0-9A-F]{2}$/.test(x));
+  if (!certs.length) return text("Not found", 404);
+  return new Response(JSON.stringify([{ relation: ["delegate_permission/common.handle_all_urls"], target: { namespace: "android_app", package_name: SITE.app, sha256_cert_fingerprints: certs } }]), { headers: { "content-type": "application/json", "cache-control": "public, max-age=3600", "x-content-type-options": "nosniff" } });
 }
 
 // Seen by everybody: what stands in a post that is out. What the owner has only sent, or keeps for a later day, is still theirs alone
@@ -153,21 +205,54 @@ async function profilePicture(ctx, id) {
   return new Response(new Uint8Array(row.data), { headers: { "content-type": row.mime, "cache-control": "private, max-age=86400", "x-content-type-options": "nosniff" } });
 }
 
-async function sitemap(ctx) {
-  const { results } = await memo("sitemap", 600, () => ctx.db.prepare(`SELECT l.slug, l.type, l.tags, l.district, l.updated_at FROM listings l WHERE ${LIVE} AND l.demo = 0 LIMIT 40000`).all());
-  const urls = new Map([["/", { t: 0, n: 1 }]]);
-  const add = (path, t, narrow) => { const u = urls.get(path) || { t: 0, n: 0, narrow }; urls.set(path, { ...u, t: Math.max(u.t, t), n: u.n + 1 }); };
-  for (const l of results) {
-    add(`/${TYPES[l.type].path}`, l.updated_at);
-    add(`/${TYPES[l.type].path}/${l.district}`, l.updated_at, true);
-    add(`/place/${l.slug}`, l.updated_at);
-    for (const f of FOODS) if (l.type === "restaurant" && l.tags.split("|").includes(f.tag)) add(`/food/${f.slug}`, l.updated_at, true);
-  }
-  return text(
-    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[...urls].filter(([, u]) => enough(u.n, u.narrow)).map(([p, { t }]) =>
-      `<url><loc>${ctx.origin}${p}</loc>${t ? `<lastmod>${new Date(t * 1000).toISOString().slice(0, 10)}</lastmod>` : ""}</url>`).join("\n")}\n</urlset>\n`,
-    200, "application/xml");
+// When something on the page of a place last changed: its facts, a post that came out, a review
+const CHANGED = `MAX(l.updated_at, IFNULL((SELECT MAX(at) FROM posts WHERE listing_id = l.id AND at <= unixepoch()), 0), IFNULL((SELECT MAX(at) FROM reviews WHERE listing_id = l.id AND hidden = '' AND held = 0), 0))`;
+const LANGS = ["bn", "en"];
+// Every page that search engines may show, in both languages. A sitemap holds 50,000 addresses at most; the newest places go first
+const sitemap = async (ctx) => text(await memo(`sitemap|${ctx.origin}`, 600, async () => {
+  const [places, rest] = await Promise.all([ctx.db.prepare(`SELECT l.slug, ${CHANGED} AS t, ${COVER} FROM listings l WHERE ${LIVE} AND l.demo = 0 ORDER BY l.id DESC LIMIT 20000`).all(), lists(ctx.db)]);
+  const all = [{ path: "/" }, { path: "/privacy" }, ...rest.slice(0, 4000).map(({ what, t }) => ({ path: view.listPath(what), t })), ...places.results.map((l) => ({ path: `/place/${l.slug}`, t: l.t, photo: l.photo }))];
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${all.flatMap(({ path, t, photo }) => LANGS.map((lang) =>
+    `<url><loc>${ctx.origin}${view.to({ lang }, path)}</loc>${t ? `<lastmod>${new Date(t * 1000).toISOString().slice(0, 10)}</lastmod>` : ""}${photo ? `<image:image><image:loc>${ctx.origin}/img/${photo}</image:loc></image:image>` : ""}</url>`)).join("\n")}\n</urlset>\n`;
+}), 200, "application/xml");
+
+// Once an hour Bing and the others that share news this way (indexnow.org) hear which pages are new or changed; Copilot answers from Bing's pages.
+// Google takes no part and reads the sitemap. The key is no secret: it only shows that who sends the news can also put a file on the site
+const indexKey = (n) => n.toString(16).padStart(12, "0");
+async function indexFile({ db }, name) {
+  const mark = await db.prepare("SELECT n FROM marks WHERE key = 'indexnow'").first(), key = mark && indexKey(mark.n);
+  return name === `${key}.txt` ? text(key) : text("Not found", 404);
 }
+async function tellSearch(env) {
+  const site = (env.SITE_URL || "").replace(/\/+$/, "");
+  if (!site.startsWith("https://")) return;
+  const since = await env.DB.prepare("INSERT INTO marks (key, at, n) VALUES ('indexnow', 0, ?) ON CONFLICT (key) DO UPDATE SET n = n RETURNING at, n").bind(parseInt(randomHex(6), 16)).first();
+  // A place that was taken away is among them, so that its page is forgotten soon
+  const { results } = await env.DB.prepare(`SELECT * FROM (SELECT l.slug, l.type, l.district, l.area_en, l.tags, ${CHANGED} AS t FROM listings l WHERE l.status != 'pending' AND l.lat IS NOT NULL AND l.demo = 0) WHERE t > ?1 AND t < unixepoch() ORDER BY t LIMIT 2000`).bind(since.at).all();
+  if (!results.length) return;
+  const theirs = new Set(results.flatMap((l) => listsOf(l, (f) => l.tags.split("|").includes(f.tag))).map(view.listPath)), key = indexKey(since.n);
+  const paths = ["/", ...(await lists(env.DB)).map((x) => view.listPath(x.what)).filter((p) => theirs.has(p)).slice(0, 2000), ...results.map((l) => `/place/${l.slug}`)];
+  try {
+    const res = await fetch("https://api.indexnow.org/indexnow", {
+      method: "POST", headers: { "content-type": "application/json; charset=utf-8" }, signal: AbortSignal.timeout(10000),
+      body: JSON.stringify({ host: new URL(site).host, key, keyLocation: `${site}/${key}.txt`, urlList: paths.flatMap((p) => LANGS.map((lang) => site + view.to({ lang }, p))) }),
+    });
+    if (!res.ok) throw new Error(`answer ${res.status}`);
+    await env.DB.prepare("UPDATE marks SET at = ? WHERE key = 'indexnow'").bind(results.at(-1).t).run();
+  } catch (e) { console.error(JSON.stringify({ indexnow: String(e) })); } // the next hour tries again
+}
+
+// For programs that read before they answer (llmstxt.org): what this site is and how its addresses are made
+const llms = (ctx) => text(`# Kothay (কোথায়)
+
+> Restaurants and hotels in Bangladesh, in Bangla and English: prices, opening hours, foods, exact locations and reviews. Owners keep their own page up to date; visitors write the reviews.
+
+- [Restaurants](${ctx.origin}/en/restaurants) and [hotels](${ctx.origin}/en/hotels)
+- By district and area: ${ctx.origin}/en/restaurants/dhaka and ${ctx.origin}/en/restaurants/dhaka/dhanmondi, the same with hotels
+- By food: ${FOODS.map((f) => f.slug).join(", ")}, as in ${ctx.origin}/en/food/biryani and ${ctx.origin}/en/food/biryani/dhaka
+- Without /en the same pages are in Bangla
+- [All pages](${ctx.origin}/sitemap.xml)
+`);
 
 async function hit(ctx) {
   let id, kind, posts;
@@ -192,6 +277,7 @@ const HITS = { view: "viewed", chat: "chatted", call: "called", posts: "seen" };
 
 const words = (f, k, max = 80) => clean(f.get(k), max);
 const ACCOUNT = "/?account"; // opens the account on the first page
+const account = (ctx) => go(`${view.to(ctx, "/")}?account`);
 
 // A new recovery code goes to the mailbox too, once that is confirmed. Says whether it does
 async function mailed({ env, db, wait }, email, confirm, code) {
@@ -270,38 +356,39 @@ async function security(ctx, action, post) {
 
 /* ---------- reviews and reports, from the page of a place ---------- */
 
+const backTo = (ctx, slug) => go(view.to(ctx, `/place/${slug}#reviews`));
 async function review(ctx, id, remove) {
-  if (!ctx.user) return go(ACCOUNT);
+  if (!ctx.user) return account(ctx);
   const l = await liveById(ctx.db, id);
   if (!l) return page(view.notFound(ctx), 404);
-  if (remove) { await dropReview(ctx, id); return go(`/place/${l.slug}#reviews`); }
+  if (remove) { await dropReview(ctx, id); return backTo(ctx, l.slug); }
   const f = await readForm(ctx.req);
-  try { await writeReview(ctx, id, +f.get("stars"), f.get("text")); } catch (e) { if (e instanceof Stop) return placePage(ctx, l.slug, { bad: e.words }, e.status); throw e; }
-  return go(`/place/${l.slug}#reviews`);
+  try { await writeReview(ctx, id, +f.get("stars"), f.get("text")); } catch (e) { if (e instanceof Stop) return placePage(ctx, l.slug, { bad: (ctx.lang === "en" && e.en) || e.words }, e.status); throw e; }
+  return backTo(ctx, l.slug);
 }
 
 // The owner of the place answers under a review; an empty answer takes it away
 async function reply(ctx, id) {
-  if (!ctx.user) return go(ACCOUNT);
+  if (!ctx.user) return account(ctx);
   const said = words(await readForm(ctx.req), "text", 600);
   const r = await ctx.db.prepare(
     "UPDATE reviews SET reply = ? WHERE id = ? AND hidden = '' AND listing_id IN (SELECT id FROM listings WHERE user_id = ?) RETURNING (SELECT slug FROM listings WHERE id = listing_id) AS slug",
   ).bind(said, id, ctx.user.id).first();
-  return r ? go(`/place/${r.slug}#reviews`) : page(view.notFound(ctx), 404);
+  return r ? backTo(ctx, r.slug) : page(view.notFound(ctx), 404);
 }
 
 async function report(ctx, id) {
-  const { db, user } = ctx;
-  if (!user) return go(ACCOUNT);
+  const { db, user } = ctx, s = SAY[ctx.lang];
+  if (!user) return account(ctx);
   const l = await liveById(db, id);
   if (!l) return page(view.notFound(ctx), 404);
   const f = await readForm(ctx.req), why = words(f, "why", 300), about = +f.get("review") || null;
-  if (why.length < 5) return placePage(ctx, l.slug, { bad: "কী ভুল আছে একটু লিখুন।" }, 422);
-  if (await tooMany(db, `report:${user.id}`, 10, 86400)) return placePage(ctx, l.slug, { bad: "আজ অনেকবার জানিয়েছেন। কাল আবার চেষ্টা করুন।" }, 429);
+  if (why.length < 5) return placePage(ctx, l.slug, { bad: s.fewWords }, 422);
+  if (await tooMany(db, `report:${user.id}`, 10, 86400)) return placePage(ctx, l.slug, { bad: s.tooOften }, 429);
   // A review of another place is not taken as one of this place
   await db.prepare("INSERT OR IGNORE INTO reports (listing_id, review_id, user_id, why, at) SELECT ?1, ?2, ?3, ?4, ?5 WHERE ?2 IS NULL OR EXISTS (SELECT 1 FROM reviews WHERE id = ?2 AND listing_id = ?1)")
     .bind(l.id, about, user.id, why, now()).run();
-  return placePage(ctx, l.slug, { ok: "ধন্যবাদ। আমরা দেখে ব্যবস্থা নেব।" });
+  return placePage(ctx, l.slug, { ok: s.thanks });
 }
 
 /* ---------- admin ---------- */
@@ -377,7 +464,7 @@ async function adminArea(ctx, parts, post) {
       note = "আগের তথ্যই থাকল।";
     } else if (what === "listing" && action === "reject") {
       const why = words(await readForm(req), "note", 200);
-      await db.prepare("UPDATE listings SET status = 'rejected', note = ? WHERE id = ?").bind(why, +id).run();
+      await db.prepare("UPDATE listings SET status = 'rejected', note = ?, updated_at = ? WHERE id = ?").bind(why, now(), +id).run();
       note = "ব্যবসা বন্ধ করা হয়েছে। মালিক কারণটা দেখতে পাবেন।";
     } else if (what === "post" && action === "drop") {
       const p = await db.prepare("SELECT p.listing_id, l.name FROM posts p JOIN listings l ON l.id = p.listing_id WHERE p.id = ?").bind(+id).first();
@@ -458,7 +545,7 @@ async function adminArea(ctx, parts, post) {
 async function handle(req, env, exec, seen) {
   const url = new URL(req.url), db = env.DB;
   const ctx = {
-    req, env, db, url, seen, user: null,
+    req, env, db, url, seen, user: null, lang: "bn",
     origin: (env.SITE_URL || url.origin).replace(/\/+$/, ""),
     ip: network(req.headers.get("cf-connecting-ip") || "local"),
     wait: (p) => exec.waitUntil(p),
@@ -468,43 +555,64 @@ async function handle(req, env, exec, seen) {
   // Forms are only accepted from our own pages
   if (post && req.headers.get("origin") !== url.origin) return text("Forbidden", 403);
 
+  // One site, one address: who comes by www or by the first address of Cloudflare is led to the own domain
+  if (!post && env.SITE_URL && ctx.origin !== url.origin && /^www\.|\.workers\.dev$/.test(url.hostname)) {
+    return new Response(null, { status: 301, headers: { location: ctx.origin + url.pathname + url.search, "cache-control": "max-age=3600" } }); // for an hour only: a wrong SITE_URL can be put right
+  }
+
   const parts = url.pathname.split("/").filter(Boolean);
+  if (parts[0] === "en") return english(ctx, parts.slice(1), post);
   const [a, b] = parts;
   if (a === "img" && /^\d+$/.test(b || "") && !post) return image(ctx, +b);
   if (a === "film" && /^\d+$/.test(b || "") && !post) return reel(ctx, +b);
   if (a === "pic" && /^\d+$/.test(b || "") && !post) return profilePicture(ctx, +b);
   if (a === "robots.txt") return text(`User-agent: *\nDisallow: /admin\nDisallow: /account\nDisallow: /api\nDisallow: /backup\n\nSitemap: ${ctx.origin}/sitemap.xml\n`);
   if (a === "sitemap.xml") return sitemap(ctx);
+  if (a === "llms.txt") return llms(ctx);
+  if (url.pathname === "/.well-known/assetlinks.json") return ourApp(ctx);
+  if (/^[0-9a-f]{12}\.txt$/.test(a || "") && !post) return indexFile(ctx, a);
   if (a === "places.js" && !post) return placesFile(ctx);
   if (a === "backup" && !post) return backup(ctx, b, parts[2]);
 
   // One address per page: no trailing slash
-  if (!post && url.pathname.length > 1 && url.pathname.endsWith("/")) return Response.redirect(`${url.origin}/${parts.join("/")}${url.search}`, 301);
+  if (!post && url.pathname.length > 1 && url.pathname.endsWith("/")) return noSlash(url);
 
-  ctx.user = seen.user = await currentUser(req, db);
-  if (ctx.user && !mailReady(env)) ctx.user.confirm = ""; // nobody waits for a mail that cannot come
+  await meet(ctx);
   if (a === "api") return b === "hit" && post ? hit(ctx) : api(ctx, parts.slice(1), post);
   if (a === "admin") return adminArea(ctx, parts.slice(1), post);
   if (a === "account" && parts.length <= 2) return security(ctx, b, post);
-  if (post && /^\d+$/.test(b || "")) {
-    if (ctx.user?.confirm) return go(ACCOUNT);
-    if (a === "review") return review(ctx, +b, parts[2] === "delete");
-    if (a === "reply") return reply(ctx, +b);
-    if (a === "report") return report(ctx, +b);
-  }
   if (a === "forgot" && parts.length === 1) return post ? forgot(ctx) : page(view.forgot(ctx, { ask: mailReady(env) && !url.searchParams.has("code") }));
   if (a === "forgot" && b === "send" && mailReady(env)) return post ? forgot(ctx, true) : go("/forgot");
-  if (post) return page(view.notFound(ctx), 404);
-  if (!a) return home(ctx);
-  if (a === "privacy" && parts.length === 1) return page(view.privacy(ctx));
-  if (["login", "signup", "dashboard"].includes(a) && parts.length === 1) return go(ACCOUNT);
-  const type = typeOfPath(a);
-  if (type && parts.length === 1) return listPage(ctx, { type });
-  if (type && parts.length === 2 && Object.hasOwn(BY_SLUG, b)) return listPage(ctx, { type, district: BY_SLUG[b] });
-  const food = a === "food" && parts.length === 2 && FOODS.find((f) => f.slug === b);
-  if (food) return listPage(ctx, { type: "restaurant", food });
-  if (a === "place" && parts.length === 2) return placePage(ctx, b);
-  return page(view.notFound(ctx), 404);
+  if (!post && parts.length === 1 && ["login", "signup", "dashboard"].includes(a)) return go(ACCOUNT);
+  return visit(ctx, parts, post);
+}
+const noSlash = (url) => Response.redirect(`${url.origin}/${url.pathname.split("/").filter(Boolean).join("/")}${url.search}`, 301);
+async function meet(ctx) {
+  ctx.user = ctx.seen.user = await currentUser(ctx.req, ctx.db);
+  if (ctx.user && !mailReady(ctx.env)) ctx.user.confirm = ""; // nobody waits for a mail that cannot come
+}
+
+// What everyone may open stands at two addresses: in Bangla, and under /en in English
+async function english(ctx, parts, post) {
+  ctx.lang = "en";
+  if (!post && ctx.url.pathname.endsWith("/")) return noSlash(ctx.url);
+  await meet(ctx);
+  return visit(ctx, parts, post);
+}
+function visit(ctx, parts, post) {
+  const [a, b, c] = parts, n = parts.length, none = () => page(view.notFound(ctx), 404);
+  if (post) {
+    if (!/^\d+$/.test(b || "") || !["review", "reply", "report"].includes(a)) return none();
+    if (ctx.user?.confirm) return account(ctx);
+    return a === "review" ? review(ctx, +b, c === "delete") : a === "reply" ? reply(ctx, +b) : report(ctx, +b);
+  }
+  if (!n) return home(ctx);
+  if (a === "privacy" && n === 1) return page(view.privacy(ctx));
+  if (a === "place") return n === 2 ? placePage(ctx, b) : none();
+  // /restaurants, /restaurants/dhaka, /restaurants/dhaka/dhanmondi and /food/biryani, /food/biryani/dhaka
+  const type = typeOfPath(a), food = a === "food" && FOODS.find((f) => f.slug === b), town = type ? b : c, district = town !== undefined && Object.hasOwn(BY_SLUG, town) ? BY_SLUG[town] : undefined, area = type && n === 3 && district && AREAS[b].find((x) => x.slug === c);
+  if (type ? n > 3 || (n > 1 && !district) || (n > 2 && !area) : !food || n > 3 || (n > 2 && !district)) return none();
+  return listPage(ctx, { type: type || "restaurant", district, ...(food && { food }), ...(area && { area }) });
 }
 
 // The first visit to a new site makes the tables, the first visit after an update changes them
@@ -543,5 +651,6 @@ export default {
     await lookAgain(env);
     await emptyBin(env);
     await watchSignups(env);
+    await tellSearch(env);
   },
 };
